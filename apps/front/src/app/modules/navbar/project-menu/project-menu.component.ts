@@ -44,6 +44,7 @@ import { ApiService } from '#front/app/services/api.service';
 import { MyDialogService } from '#front/app/services/my-dialog.service';
 import { NavigateService } from '#front/app/services/navigate.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
+import { railMenuTooltip } from '../rail-menu-tooltip';
 import { railSubmenuPositions } from '../rail-submenu-positions';
 
 @Component({
@@ -57,14 +58,9 @@ export class ProjectMenuComponent implements OnInit {
 
   readonly submenuPositions = railSubmenuPositions;
 
-  readonly appendNewProjectTooltipTo = (reference: Element): Element => {
-    // CDK's popover is above document.body and outside the submenu's clip.
-    let popover: Element = reference.closest('.cdk-overlay-popover');
+  readonly menuTooltip = railMenuTooltip;
 
-    let container: Element = popover ?? reference.ownerDocument.body;
-
-    return container;
-  };
+  readonly isSideMenu$ = this.uiQuery.isSideMenu$;
 
   demoOrgName = DEMO_ORG_NAME;
 

@@ -49,6 +49,8 @@ import { NavigateService } from '#front/app/services/navigate.service';
   templateUrl: './branch-select.component.html'
 })
 export class BranchSelectComponent {
+  readonly isSideMenu$ = this.uiQuery.isSideMenu$;
+
   @ViewChild('branchSelect', { static: false })
   branchSelectElement: NgSelectComponent;
 

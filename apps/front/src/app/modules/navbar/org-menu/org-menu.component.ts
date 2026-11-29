@@ -22,6 +22,7 @@ import { UiQuery } from '#front/app/queries/ui.query';
 import { UserQuery, UserState } from '#front/app/queries/user.query';
 import { ApiService } from '#front/app/services/api.service';
 import { MyDialogService } from '#front/app/services/my-dialog.service';
+import { railMenuTooltip } from '../rail-menu-tooltip';
 import { railSubmenuPositions } from '../rail-submenu-positions';
 
 @Component({
@@ -34,6 +35,10 @@ export class OrgMenuComponent implements OnInit {
   popupPositions: ConnectedPosition[];
 
   readonly submenuPositions = railSubmenuPositions;
+
+  readonly menuTooltip = railMenuTooltip;
+
+  readonly isSideMenu$ = this.uiQuery.isSideMenu$;
 
   restrictedUserAlias = RESTRICTED_USER_ALIAS;
 

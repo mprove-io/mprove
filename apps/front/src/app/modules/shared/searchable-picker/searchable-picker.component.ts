@@ -24,6 +24,7 @@ export type SearchablePickerOption = {
   value: string;
   label: string;
   name?: string;
+  iconPath?: string;
 };
 
 @Component({

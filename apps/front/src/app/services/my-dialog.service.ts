@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { DialogService } from '@ngneat/dialog';
+import { type DialogRef, DialogService } from '@ngneat/dialog';
+import type { Observable } from 'rxjs';
 import { SPECIAL_ERROR } from '#common/constants/top-front';
 import type { ErrorData } from '#common/types/front/ui/error-data';
 import { EmailConfirmedDialogComponent } from '../modules/auth/main/03-confirm-email/email-confirmed-dialog/email-confirmed-dialog.component';
@@ -95,6 +96,10 @@ import {
   ChartsReplaceColumnFieldDialogComponent,
   ChartsReplaceColumnFieldDialogData
 } from '../modules/models/charts-replace-column-field-dialog/charts-replace-column-field-dialog.component';
+import {
+  type EditChartValue,
+  EditChartValueDialogComponent
+} from '../modules/models/edit-chart-value-dialog/edit-chart-value-dialog.component';
 import {
   CreateBranchDialogComponent,
   CreateBranchDialogData
@@ -1046,6 +1051,22 @@ export class MyDialogService {
       closeButton: false,
       data: item
     });
+  }
+
+  showEditChartValue(item: {
+    field: EditChartValue;
+  }): Observable<EditChartValue> {
+    let { field } = item;
+
+    let dialog: DialogRef<EditChartValue, EditChartValue> =
+      this.dialogService.open(EditChartValueDialogComponent, {
+        enableClose: { escape: true, backdrop: false },
+        closeButton: false,
+        width: 'min(100%, 480px)',
+        data: field
+      });
+
+    return dialog.afterClosed$;
   }
 
   showEditSessionTitle(item: EditSessionTitleDialogData): void {

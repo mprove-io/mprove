@@ -48,6 +48,8 @@ const topNavOverflowStageValues = [
   'branch'
 ] as const;
 
+const popupGap = 3;
+
 type TopNavOverflowStage = (typeof topNavOverflowStageValues)[number];
 
 type PageLookup = { path: string };
@@ -82,14 +84,14 @@ export class NavbarComponent implements OnInit {
       originY: 'bottom',
       overlayX: 'start',
       overlayY: 'top',
-      offsetY: 8
+      offsetY: popupGap
     },
     {
       originX: 'end',
       originY: 'bottom',
       overlayX: 'end',
       overlayY: 'top',
-      offsetY: 8
+      offsetY: popupGap
     }
   ];
 
@@ -99,7 +101,7 @@ export class NavbarComponent implements OnInit {
       originY: 'bottom',
       overlayX: 'end',
       overlayY: 'top',
-      offsetY: 8
+      offsetY: popupGap
     }
   ];
 
@@ -109,14 +111,14 @@ export class NavbarComponent implements OnInit {
       originY: 'top',
       overlayX: 'start',
       overlayY: 'top',
-      offsetX: 12
+      offsetX: popupGap
     },
     {
       originX: 'end',
       originY: 'bottom',
       overlayX: 'start',
       overlayY: 'bottom',
-      offsetX: 12
+      offsetX: popupGap
     }
   ];
 

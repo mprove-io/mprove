@@ -1,3 +1,5 @@
+@let isSideMenu = isSideMenu$ | async;
+
 <ng-select
   #branchSelect
   railPickerPopup
@@ -85,6 +87,7 @@
         repo.repoStatus !== repoStatusNeedCommit
       "
       tp="Not available for Session repos"
+      [tpPlacement]="isSideMenu ? 'right' : 'top'"
       [tpIsEnabled]="selectedBranchItem.repoType === 'session'"
     >
       <button
@@ -109,6 +112,7 @@
           : 'Switch to a Dev branch to merge'
       "
       [tpIsEnabled]="selectedBranchItem.repoType !== 'dev'"
+      [tpPlacement]="isSideMenu ? 'right' : 'top'"
     >
       <button
         data-cy="branchSelectMergeBranchButton"
@@ -135,6 +139,7 @@
         selectedBranchItem.branchId === defaultBranch ||
         selectedBranchItem.repoType === 'session'
       "
+      [tpPlacement]="isSideMenu ? 'right' : 'top'"
     >
       <button
         data-cy="branchSelectDeleteBranchButton"

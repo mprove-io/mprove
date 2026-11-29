@@ -8,7 +8,7 @@
   <button
     type="button"
     #trigger
-    class="list-toolbar-action aria-expanded:text-m600 flex min-w-0 flex-auto items-center disabled:cursor-default disabled:opacity-50 aria-expanded:shadow-none"
+    class="list-toolbar-action aria-expanded:text-m600 flex min-w-0 flex-auto items-center gap-2 disabled:cursor-default disabled:opacity-50 aria-expanded:shadow-none"
     [class]="useToolbarTextStyle() ? 'text-s500 text-lg' : 'text-s1 text-base'"
     [style.box-shadow]="isTriggerFocusRestored() ? 'none' : null"
     [style.background-color]="isTriggerFocusRestored() ? 'transparent' : null"
@@ -23,6 +23,10 @@
     (click)="open()"
     (keydown.arrowdown)="$event.preventDefault(); open()"
   >
+    @if (selectedOption()?.iconPath; as iconPath) {
+      <img class="size-6 shrink-0" [src]="iconPath" alt="" />
+    }
+
     <span class="truncate">{{
       selectedOption()?.name ?? selectedOption()?.label ?? placeholder()
     }}</span>
@@ -64,10 +68,15 @@
 
     @if (selectedOption(); as selected) {
       <div
-        class="flex min-h-[var(--rail-item-min-height)] items-center px-[var(--rail-item-padding-inline)] text-sm text-[var(--rail-muted)]"
+        class="flex min-h-[var(--rail-item-min-height)] items-center gap-2 px-[var(--rail-item-padding-inline)] text-sm text-[var(--rail-muted)]"
         aria-current="true"
-        >{{ selected.label }}</div
       >
+        @if (selected.iconPath) {
+          <img class="size-5 shrink-0" [src]="selected.iconPath" alt="" />
+        }
+
+        <span>{{ selected.label }}</span>
+      </div>
 
       <hr class="my-2 border-[var(--rail-line)]" />
     }
@@ -80,8 +89,13 @@
           [attr.tabindex]="i === activeIndex ? 0 : -1"
           (focus)="activeIndex = i"
           (click)="select({ value: option.value })"
-          >{{ option.label }}</button
         >
+          @if (option.iconPath) {
+            <img class="size-5 shrink-0" [src]="option.iconPath" alt="" />
+          }
+
+          <span class="truncate">{{ option.label }}</span>
+        </button>
       } @empty {
         <div class="px-2 py-1 text-sm">{{ emptyMessage() }}</div>
       }

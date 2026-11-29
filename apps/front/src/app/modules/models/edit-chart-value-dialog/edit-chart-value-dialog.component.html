@@ -1,0 +1,40 @@
+@let isLimit = ref.data.kind === 'limit';
+
+<div class="bg-m0 flex select-none flex-col p-9">
+  <h2 class="text-s2 mt-5 text-left text-2xl font-semibold">{{
+    isLimit ? 'Edit Limit' : 'Edit Chart Title'
+  }}</h2>
+
+  <form class="flex flex-col" [formGroup]="valueForm" (ngSubmit)="save()">
+    <input
+      #valueInput
+      autocomplete="off"
+      spellcheck="false"
+      [attr.data-cy]="isLimit ? 'modelLimitInput' : 'modelChartTitleInput'"
+      [attr.aria-label]="isLimit ? 'Limit' : 'Chart title'"
+      [attr.inputmode]="isLimit ? 'numeric' : null"
+      class="form-input border-s3 focus:border-m600 mt-9 rounded"
+      [ngClass]="{
+        'border-r600': valueControl.invalid && valueControl.touched
+      }"
+      formControlName="value"
+      [placeholder]="isLimit ? 'Limit' : 'Title'"
+    />
+    <m-validation [control]="valueControl"></m-validation>
+
+    <div class="mt-6">
+      <button
+        class="bg-m600 text-m0 w-28 rounded py-3 text-base font-medium"
+        type="submit"
+        >Save</button
+      >
+
+      <button
+        class="border-m600 text-m600 ml-3 w-28 rounded border py-3 text-base font-medium"
+        type="button"
+        (click)="ref.close()"
+        >Cancel</button
+      >
+    </div>
+  </form>
+</div>

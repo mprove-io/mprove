@@ -116,6 +116,14 @@ body {
     @apply border-s3 focus:border-m600 h-11 w-full rounded-md border-[1.5px] px-[var(--rail-item-padding-inline)] text-sm;
   }
 
+  .catalog-section-heading {
+    @apply ml-6 mr-5 mt-5 flex h-10 select-none items-center pl-3 pr-2 font-semibold;
+  }
+
+  .panel-outline-action {
+    @apply border-s300 text-s500 disabled:text-s400 h-10 shrink-0 select-none rounded border px-4 text-base font-normal enabled:cursor-pointer enabled:hover:bg-[var(--rail-hover)] disabled:cursor-default;
+  }
+
   .list-toolbar-action {
     @apply h-10 rounded-md px-2.5;
 
@@ -126,6 +134,10 @@ body {
         [aria-pressed='true']
       ) {
       @apply bg-s200;
+
+      .light-toolbar-hover & {
+        @apply bg-s100;
+      }
     }
   }
 }
@@ -647,8 +659,7 @@ ngneat-dialog {
     .charts-add-parameter-select,
     .charts-add-column-select,
     .charts-replace-column-select,
-    .format-number-select,
-    .main-chart-type-select
+    .format-number-select
   )
   .ng-select-container {
   @apply h-11;
@@ -688,10 +699,6 @@ ngneat-dialog {
 
 .ng-dropdown-panel.charts-add-column-select .scroll-host {
   max-height: 35vh;
-}
-
-.ng-dropdown-panel.main-chart-type-select .scroll-host {
-  max-height: 45vh;
 }
 
 .ng-dropdown-panel.chart-type-select .scroll-host {

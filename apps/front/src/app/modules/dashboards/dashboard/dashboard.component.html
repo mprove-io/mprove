@@ -3,12 +3,12 @@
     class="mb-3 flex min-w-[2px] flex-shrink-0 flex-col pb-4"
     *ngIf="!!dashboard"
   >
-    <div class="mt-6 w-full">
+    <div class="w-full">
       <div class="flex flex-col">
-        <div class="mr-5 flex min-h-[44px] flex-shrink-0 flex-grow flex-row">
+        <div class="mr-5 flex min-h-20 shrink-0 items-start py-5">
           <div
             (click)="toggleFiltersPanel()"
-            class="text-s1 mt-2 flex h-11 select-none flex-row items-start space-x-2 px-5 text-xl font-semibold"
+            class="text-s1 flex h-10 shrink-0 select-none items-center px-5 text-xl font-semibold"
             [ngClass]="{
               'cursor-pointer': dashboard.fields.length > 0,
               'cursor-default': dashboard.fields.length === 0
@@ -30,11 +30,11 @@
 
           <div class="ml-3 flex max-h-[270px] w-full flex-col overflow-auto">
             <div
-              class="mr-5 mt-1 flex min-h-[64px] flex-row items-start"
+              class="mr-5 flex min-h-10 items-center"
               *ngIf="!filtersIsExpanded && dashboard.fields.length > 0"
             >
               <m-bricks
-                class="mb-5 flex max-h-[150px] max-w-max cursor-pointer flex-row items-start justify-start overflow-auto"
+                class="flex max-h-[150px] max-w-max cursor-pointer overflow-auto"
                 [extendedFilters]="dashboard.extendedFilters"
                 [isKeepBackgroundColor]="false"
                 (click)="toggleFiltersPanel()"
@@ -50,15 +50,13 @@
               <button
                 type="button"
                 data-cy="dashboardAddFilterButton"
-                class="border-s400 text-s500 hover:bg-m0 h-11 flex-shrink-0 select-none rounded border px-4 py-2 text-base font-medium focus:outline-none"
+                class="panel-outline-action"
                 (click)="addFilter()"
                 >Add Filter</button
               >
 
-              <div class="min-h-[68px]"></div>
-
               <div
-                class="ml-7 mt-1 max-h-96 w-2 flex-1 overflow-auto"
+                class="ml-7 max-h-96 w-2 flex-1 overflow-auto"
                 *ngIf="
                   filtersIsExpanded === true && dashboard.fields.length > 0
                 "

@@ -1,3 +1,5 @@
+@let isSideMenu = isSideMenu$ | async;
+
 <button
   type="button"
   class="rail-popup-trigger rail-context-trigger"
@@ -45,7 +47,8 @@
 
     <div
       tp="Sign in with your own account to create an organization"
-      placement="left"
+      [tpPlacement]="isSideMenu ? 'right' : 'top'"
+      [tpAppendTo]="menuTooltip.appendTo"
       [tpIsEnabled]="user?.alias === restrictedUserAlias"
     >
       <button
@@ -92,7 +95,8 @@
 
       <div
         tp="Only organization owner can access"
-        placement="right"
+        [tpPlacement]="isSideMenu ? 'right' : 'top'"
+        [tpAppendTo]="menuTooltip.appendTo"
         [tpIsEnabled]="user?.userId !== nav?.orgOwnerId"
       >
         <button

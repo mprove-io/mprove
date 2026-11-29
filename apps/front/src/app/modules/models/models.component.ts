@@ -13,12 +13,7 @@ import {
   OnInit,
   ViewChild
 } from '@angular/core';
-import {
-  FormBuilder,
-  type FormControl,
-  type FormGroup,
-  Validators
-} from '@angular/forms';
+import { FormBuilder, type FormControl, type FormGroup } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { NgSelectComponent } from '@ng-select/ng-select';
@@ -34,6 +29,7 @@ import {
 } from 'rxjs/operators';
 import { CHARTS_PAGE_TITLE } from '#common/constants/page-titles';
 import {
+  DEFAULT_LIMIT,
   EMPTY_CHART_ID,
   EMPTY_MCONFIG_ID,
   EMPTY_QUERY_ID,
@@ -80,6 +76,7 @@ import type { ModelFieldY } from '#common/types/blockml/parts/model/model-field-
 import type { Query } from '#common/types/blockml/parts/query/query';
 import type { QueryPart } from '#common/types/front/query-info/query-part';
 import { getSelectValid } from '#front/app/functions/get-select-valid';
+import type { EditChartValue } from '#front/app/modules/models/edit-chart-value-dialog/edit-chart-value-dialog.component';
 import type { CatalogItemMatch } from '#front/app/modules/shared/catalog-search/match-catalog-items';
 import { matchModels } from '#front/app/modules/shared/catalog-search/match-models';
 import {
@@ -110,7 +107,6 @@ import { StructService } from '#front/app/services/struct.service';
 import { TimeService } from '#front/app/services/time.service';
 import { UiService } from '#front/app/services/ui.service';
 import { UnitsUiService } from '#front/app/services/units-ui.service';
-import { ValidationService } from '#front/app/services/validation.service';
 
 export class QueryPartItem {
   label: string;
@@ -129,6 +125,8 @@ export class ChartTypeItem {
   templateUrl: './models.component.html'
 })
 export class ModelsComponent implements OnInit, OnDestroy {
+  readonly defaultChartLimit: number = Number(DEFAULT_LIMIT);
+
   readonly chartTypeTable: ChartType = 'table';
   readonly chartTypePivotTable: ChartType = 'pivot_table';
   readonly chartTypeLine: ChartType = 'line';
@@ -579,16 +577,9 @@ export class ModelsComponent implements OnInit, OnDestroy {
       }
       this.checkAutoRun();
 
-      if (this.mconfig.limit) {
-        this.limitForm.controls['limit'].setValue(this.mconfig.limit);
-      }
-
       if (this.mconfig.chart) {
         this.chartTypeForm.controls['chartType'].setValue(
           this.mconfig.chart.type
-        );
-        this.chartTitleForm.controls['chartTitle'].setValue(
-          this.mconfig.chart.title
         );
       }
 
@@ -647,17 +638,6 @@ export class ModelsComponent implements OnInit, OnDestroy {
 
   manualNavToChart = false;
 
-  limitForm: FormGroup<{
-    limit: FormControl<number>;
-  }> = this.fb.group({
-    limit: this.fb.control<number>(undefined, [
-      Validators.required,
-      ValidationService.integerOrEmptyValidator,
-      Validators.min(1),
-      Validators.max(500)
-    ])
-  });
-
   queryPartForm: FormGroup<{
     queryPart: FormControl<QueryPart>;
   }> = this.fb.group({
@@ -668,12 +648,6 @@ export class ModelsComponent implements OnInit, OnDestroy {
     chartType: FormControl<ChartType>;
   }> = this.fb.group({
     chartType: this.fb.control<ChartType>(undefined)
-  });
-
-  chartTitleForm: FormGroup<{
-    chartTitle: FormControl<string>;
-  }> = this.fb.group({
-    chartTitle: this.fb.control<string>(undefined, [Validators.required])
   });
 
   chartTypesList: ChartTypeItem[] = [
@@ -717,19 +691,13 @@ export class ModelsComponent implements OnInit, OnDestroy {
   private searchSchemaTimer: any;
   updateChartAccessControls() {
     let chartTypeControl = this.chartTypeForm.controls['chartType'];
-    let chartTitleControl = this.chartTitleForm.controls['chartTitle'];
-    let limitControl = this.limitForm.controls['limit'];
 
     if (this.canAccessChartModel === false) {
       chartTypeControl.disable({ emitEvent: false });
-      chartTitleControl.disable({ emitEvent: false });
-      limitControl.disable({ emitEvent: false });
       return;
     }
 
     chartTypeControl.enable({ emitEvent: false });
-    chartTitleControl.enable({ emitEvent: false });
-    limitControl.enable({ emitEvent: false });
   }
 
   actionMapping: IActionMapping = {
@@ -1136,16 +1104,16 @@ export class ModelsComponent implements OnInit, OnDestroy {
     });
   }
 
-  limitBlur() {
+  private saveChartLimit(item: { limit: number }): void {
+    let { limit } = item;
+
     if (this.canAccessChartModel === false) {
       return;
     }
 
-    let limit = this.limitForm.controls['limit'];
+    let newMconfig: MconfigX = this.structService.makeMconfig();
 
-    let newMconfig = this.structService.makeMconfig();
-
-    if (!this.limitForm.valid || Number(limit.value) === newMconfig.limit) {
+    if (limit === (newMconfig.limit ?? this.defaultChartLimit)) {
       return;
     }
 
@@ -1157,11 +1125,11 @@ export class ModelsComponent implements OnInit, OnDestroy {
         queryOperation: {
           type: 'Limit',
           timezone: newMconfig.timezone,
-          limit: Number(limit.value)
+          limit: limit
         }
       });
     } else {
-      newMconfig.limit = Number(limit.value);
+      newMconfig.limit = limit;
 
       this.chartService.editChart({
         mconfig: newMconfig,
@@ -1392,23 +1360,30 @@ export class ModelsComponent implements OnInit, OnDestroy {
       .subscribe();
   }
 
-  chartTypeChange(newChartTypeValue?: ChartType) {
+  chartTypeChange(item: { chartType: string }): void {
+    let { chartType } = item;
+
     if (this.canAccessChartModel === false) {
       return;
     }
 
-    (document.activeElement as HTMLElement).blur();
+    let chartTypeOption: ChartTypeItem = this.chartTypesList.find(
+      option => option.value === chartType
+    );
 
-    if (this.mconfig.chart.type === newChartTypeValue) {
+    if (isUndefined(chartTypeOption)) {
       return;
     }
 
-    if (isDefined(newChartTypeValue)) {
-      this.chartTypeForm.controls['chartType'].setValue(newChartTypeValue);
+    let oldChartType: ChartType = this.mconfig.chart.type;
+
+    let newChartType: ChartType = chartTypeOption.value;
+
+    if (oldChartType === newChartType) {
+      return;
     }
 
-    let oldChartType = this.mconfig.chart.type;
-    let newChartType = this.chartTypeForm.controls['chartType'].value;
+    this.chartTypeForm.controls.chartType.setValue(newChartType);
 
     let newMconfig = this.structService.makeMconfig();
     newMconfig.chart.type = newChartType;
@@ -1465,16 +1440,50 @@ export class ModelsComponent implements OnInit, OnDestroy {
     });
   }
 
-  chartTitleBlur() {
+  editChartValue(item: { kind: EditChartValue['kind'] }): void {
+    let { kind } = item;
+
     if (this.canAccessChartModel === false) {
       return;
     }
 
-    let chartTitle = this.chartTitleForm.controls['chartTitle'].value;
+    let { chartId, modelId } = this.chart;
 
-    let newMconfig = this.structService.makeMconfig();
+    let field: EditChartValue =
+      kind === 'limit'
+        ? { kind: 'limit', value: this.mconfig.limit ?? this.defaultChartLimit }
+        : { kind: 'title', value: this.mconfig.chart.title };
 
-    if (!this.chartTitleForm.valid || chartTitle === newMconfig.chart.title) {
+    this.myDialogService
+      .showEditChartValue({ field: field })
+      .pipe(take(1))
+      .subscribe(result => {
+        if (
+          isUndefined(result) ||
+          this.chart?.chartId !== chartId ||
+          this.chart?.modelId !== modelId
+        ) {
+          return;
+        }
+
+        if (result.kind === 'limit') {
+          this.saveChartLimit({ limit: result.value });
+        } else {
+          this.saveChartTitle({ chartTitle: result.value });
+        }
+      });
+  }
+
+  private saveChartTitle(item: { chartTitle: string }): void {
+    let { chartTitle } = item;
+
+    if (this.canAccessChartModel === false) {
+      return;
+    }
+
+    let newMconfig: MconfigX = this.structService.makeMconfig();
+
+    if (chartTitle === newMconfig.chart.title) {
       return;
     }
 

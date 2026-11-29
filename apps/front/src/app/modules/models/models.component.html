@@ -298,7 +298,7 @@
 
             <div
               *ngIf="!!model?.modelId && model?.hasAccess !== false"
-              class="mb-5 mt-5 flex h-11 flex-row items-center pl-8 pr-6"
+              class="flex min-h-20 shrink-0 items-center py-5 pl-8 pr-6"
             >
               <m-search-icon class="text-s1 shrink-0"></m-search-icon>
 
@@ -372,8 +372,6 @@
                 [visibility]="'hover'"
                 [appearance]="'compact'"
               >
-                <div class="h-[12px]"></div>
-
                 <div
                   *ngIf="
                     filteredDraftsLength > 0 && alias !== restrictedUserAlias
@@ -387,13 +385,13 @@
                   >
                     <div
                       *ngIf="i === 0"
-                      class="text-s500 mb-2 ml-6 mr-5 mt-4 flex select-none items-center pl-3 pr-2 font-semibold"
+                      class="catalog-section-heading text-s500 mb-2"
                     >
                       <span>Drafts</span>
 
                       <button
                         type="button"
-                        class="hover:bg-m200 text-s500 ml-auto flex h-9 flex-shrink-0 items-center justify-center rounded px-2"
+                        class="hover:bg-s100 text-s500 ml-auto flex h-9 flex-shrink-0 items-center justify-center rounded px-2"
                         aria-label="Delete drafts"
                         tp="Delete drafts"
                         (click)="deleteDrafts()"
@@ -422,14 +420,12 @@
                   *ngIf="
                     filteredDraftsLength > 0 && alias === restrictedUserAlias
                   "
-                  class="text-s400 mb-4 ml-[24px] mr-[36px] mt-4 flex select-none flex-row justify-start font-semibold"
+                  class="catalog-section-heading text-s400 mb-4"
                 >
                   Drafts are hidden for Demo User</div
                 >
 
-                <div
-                  class="text-s500 mb-4 ml-6 mr-5 mt-4 flex h-9 select-none items-center pl-3 pr-2 font-semibold"
-                >
+                <div class="catalog-section-heading text-s500 mb-4">
                   <span class="min-w-0 truncate" title="Saved Charts"
                     >Saved Charts</span
                   >
@@ -437,7 +433,7 @@
                   <button
                     tp="by model"
                     type="button"
-                    class="hover:bg-m200 ml-auto flex h-9 w-9 flex-shrink-0 cursor-pointer select-none items-center justify-center rounded focus:outline-none"
+                    class="hover:bg-s100 ml-auto flex h-9 w-9 flex-shrink-0 cursor-pointer select-none items-center justify-center rounded focus:outline-none"
                     [ngClass]="{
                       'text-m600': chartsByModel === true,
                       'text-s500': chartsByModel === false
@@ -448,7 +444,7 @@
                   </button>
 
                   <button
-                    class="hover:bg-m200 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                    class="hover:bg-s100 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
                     type="button"
                     (click)="
                       setFavoritesOnly({
@@ -467,7 +463,7 @@
                   </button>
 
                   <button
-                    class="hover:bg-m200 text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                    class="hover:bg-s100 text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
                     type="button"
                     aria-label="Collapse folders"
                     tp="Fold"
@@ -784,12 +780,10 @@
           <div class="bg-m0 w-full flex-shrink-0 rounded shadow">
             <div class="flex flex-col">
               <div class="mr-5 flex flex-shrink-0 flex-grow flex-row">
-                <div
-                  class="mt-4 flex min-h-[76px] flex-shrink-0 flex-grow flex-row"
-                >
+                <div class="flex min-h-20 flex-1 items-start py-5">
                   <div
                     (click)="toggleFiltersPanel()"
-                    class="text-s1 mt-1 flex h-11 select-none flex-row items-start space-x-2 px-5 py-3 text-xl font-semibold"
+                    class="text-s1 flex h-10 shrink-0 select-none items-center px-5 text-xl font-semibold"
                     [ngClass]="{
                       'cursor-pointer':
                         canAccessChartModel !== false &&
@@ -836,13 +830,11 @@
                         "
                         type="button"
                         data-cy="chartsAddParameterButton"
-                        class="border-s400 text-s500 hover:bg-m0 ml-2 mt-2 h-11 flex-shrink-0 select-none rounded border px-4 py-2 focus:outline-none"
+                        class="panel-outline-action ml-2"
                         (click)="addParameter()"
                       >
                         Add Filter
                       </button>
-
-                      <div class="min-h-[68px]"></div>
 
                       <div
                         class="w-2 flex-1"
@@ -851,7 +843,7 @@
                         }"
                       >
                         <div
-                          class="flex flex-row items-start"
+                          class="flex min-h-10 items-center"
                           *ngIf="
                             !filtersIsExpanded &&
                             canAccessChartModel !== false &&
@@ -859,7 +851,7 @@
                           "
                         >
                           <m-bricks
-                            class="mb-5 ml-3 mr-5 mt-3 flex max-h-[150px] max-w-max cursor-pointer flex-row items-start justify-start overflow-auto"
+                            class="ml-3 mr-5 flex max-h-[150px] max-w-max cursor-pointer overflow-auto"
                             [extendedFilters]="mconfig.extendedFilters"
                             [isKeepBackgroundColor]="false"
                             (click)="toggleFiltersPanel()"
@@ -894,15 +886,15 @@
             }"
           >
             <div class="flex h-full flex-col">
-              <div
-                class="flex h-[92px] flex-shrink-0 flex-row items-center pb-6 pr-5 pt-6"
-              >
+              <div class="flex min-h-20 shrink-0 items-center py-5 pr-5">
                 <m-panel-title
                   [title]="'Chart'"
                   [isExpanded]="chartIsExpanded"
                   (toggleEvent)="toggleChartPanel()"
                   [showToggle]="true"
                 ></m-panel-title>
+
+                @let chartTitle = mconfig?.chart?.title;
 
                 <ng-template #templateChartSaveAs>
                   <div *ngIf="canAccessChartModel === false"
@@ -914,7 +906,7 @@
                       canAccessChartModel !== false &&
                       (isSelectValid === false ||
                         mconfig?.chart?.isValid === false ||
-                        chartTitleForm?.valid === false)
+                        !chartTitle)
                     "
                     >Chart is not valid</div
                   >
@@ -924,7 +916,7 @@
                       canAccessChartModel !== false &&
                       isSelectValid === true &&
                       mconfig?.chart?.isValid === true &&
-                      chartTitleForm?.valid === true &&
+                      !!chartTitle &&
                       alias === restrictedUserAlias
                     "
                     >Sign in with your own account to save a chart</div
@@ -939,42 +931,20 @@
                     canAccessChartModel === false ||
                     isSelectValid === false ||
                     mconfig?.chart?.isValid === false ||
-                    chartTitleForm?.valid === false ||
+                    !chartTitle ||
                     alias === restrictedUserAlias
                   "
                 >
                   <button
                     type="button"
                     data-cy="chartSaveAsButton"
-                    class="w-28 flex-shrink-0 select-none rounded border py-2 text-base font-medium focus:outline-none"
-                    [ngClass]="{
-                      'border-s300 text-s400 cursor-default':
-                        canAccessChartModel === false ||
-                        isSelectValid === false ||
-                        mconfig.chart.isValid === false ||
-                        chartTitleForm.valid === false ||
-                        alias === restrictedUserAlias,
-                      'border-s400 text-s500 hover:bg-s100':
-                        isSelectValid === true &&
-                        canAccessChartModel !== false &&
-                        mconfig.chart.isValid === true &&
-                        chartTitleForm.valid === true &&
-                        alias !== restrictedUserAlias &&
-                        chart.draft === false,
-                      'border-m600 text-m600':
-                        isSelectValid === true &&
-                        canAccessChartModel !== false &&
-                        mconfig.chart.isValid === true &&
-                        chartTitleForm.valid === true &&
-                        alias !== restrictedUserAlias &&
-                        chart.draft === true
-                    }"
+                    class="panel-outline-action"
                     (click)="chartSaveAs($event)"
                     [disabled]="
                       canAccessChartModel === false ||
                       isSelectValid === false ||
                       mconfig.chart.isValid === false ||
-                      chartTitleForm.valid === false ||
+                      !chartTitle ||
                       alias === restrictedUserAlias
                     "
                     >Save As</button
@@ -984,59 +954,20 @@
                 <button
                   *ngIf="mconfig?.select.length > 0"
                   data-cy="modelShowChartButton"
-                  class="text-s500 hover:bg-m200 ml-5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                  class="text-s500 hover:bg-s100 ml-5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
                   (click)="showChart($event)"
                 >
                   <m-chart-zoom-icon></m-chart-zoom-icon>
                 </button>
 
-                <div
-                  *ngIf="mconfig?.select.length > 0"
-                  class="text-s1 ml-10 select-none text-base"
-                  >Title</div
-                >
-
-                <div
-                  *ngIf="mconfig?.select.length > 0"
-                  [formGroup]="chartTitleForm"
-                  class="ml-5 mr-5 flex w-full flex-col items-start"
-                  tp="Read-only chart"
-                  tpPlacement="top-start"
-                  [tpIsEnabled]="canAccessChartModel === false"
-                >
-                  <div class="h-6"></div>
-                  <input
-                    autocomplete="off"
-                    spellcheck="false"
-                    data-cy="modelChartTitleInput"
-                    class="form-input border-s3 focus:border-m600 text-s500 h-10 w-full select-none rounded font-semibold disabled:cursor-default disabled:bg-gray-100 disabled:opacity-100"
-                    [ngClass]="{
-                      'border-r600':
-                        chartTitleForm.controls['chartTitle'].invalid &&
-                        chartTitleForm.controls['chartTitle'].touched
-                    }"
-                    formControlName="chartTitle"
-                    placeholder="Title"
-                    (blur)="chartTitleBlur()"
-                  />
-                  <m-validation
-                    [control]="chartTitleForm.controls['chartTitle']"
-                  ></m-validation>
-                </div>
-
-                <div
-                  *ngIf="mconfig?.select.length > 0"
-                  class="w-1/3 flex-shrink-0 pr-4"
-                >
-                  <div class="flex flex-row items-center justify-end space-x-5">
-                    <ng-container *ngIf="canAccessChartModel === true">
+                <!-- <ng-container *ngIf="canAccessChartModel === true">
                       <m-chart-table-icon
                         class="h-6 w-6 cursor-pointer"
                         [ngClass]="{
                           'text-m500': mconfig.chart?.type === 'table',
                           'text-s500': mconfig.chart?.type !== 'table'
                         }"
-                        (click)="chartTypeChange('table')"
+                        (click)="chartTypeChange({ chartType: 'table' })"
                       ></m-chart-table-icon>
 
                       <m-chart-pivot-table-icon
@@ -1045,7 +976,7 @@
                           'text-m500': mconfig.chart?.type === 'pivot_table',
                           'text-s500': mconfig.chart?.type !== 'pivot_table'
                         }"
-                        (click)="chartTypeChange('pivot_table')"
+                        (click)="chartTypeChange({ chartType: 'pivot_table' })"
                       ></m-chart-pivot-table-icon>
 
                       <m-chart-line-icon
@@ -1054,7 +985,7 @@
                           'text-m500': mconfig.chart?.type === 'line',
                           'text-s500': mconfig.chart?.type !== 'line'
                         }"
-                        (click)="chartTypeChange('line')"
+                        (click)="chartTypeChange({ chartType: 'line' })"
                       ></m-chart-line-icon>
 
                       <m-chart-bar-icon
@@ -1063,7 +994,7 @@
                           'text-m500': mconfig.chart?.type === 'bar',
                           'text-s500': mconfig.chart?.type !== 'bar'
                         }"
-                        (click)="chartTypeChange('bar')"
+                        (click)="chartTypeChange({ chartType: 'bar' })"
                       ></m-chart-bar-icon>
 
                       <m-chart-scatter-icon
@@ -1072,7 +1003,7 @@
                           'text-m500': mconfig.chart?.type === 'scatter',
                           'text-s500': mconfig.chart?.type !== 'scatter'
                         }"
-                        (click)="chartTypeChange('scatter')"
+                        (click)="chartTypeChange({ chartType: 'scatter' })"
                       ></m-chart-scatter-icon>
 
                       <m-chart-single-icon
@@ -1081,7 +1012,7 @@
                           'text-m500': mconfig.chart?.type === 'single',
                           'text-s500': mconfig.chart?.type !== 'single'
                         }"
-                        (click)="chartTypeChange('single')"
+                        (click)="chartTypeChange({ chartType: 'single' })"
                       ></m-chart-single-icon>
 
                       <m-chart-pie-icon
@@ -1090,71 +1021,42 @@
                           'text-m500': mconfig.chart?.type === 'pie',
                           'text-s500': mconfig.chart?.type !== 'pie'
                         }"
-                        (click)="chartTypeChange('pie')"
+                        (click)="chartTypeChange({ chartType: 'pie' })"
                       ></m-chart-pie-icon>
-                    </ng-container>
+                </ng-container> -->
 
-                    <div
-                      class="ml-5"
-                      tp="Read-only chart"
-                      [tpIsEnabled]="canAccessChartModel === false"
-                    >
-                      <form
-                        [formGroup]="chartTypeForm"
-                        *ngIf="mconfig?.select.length > 0"
-                        [ngClass]="{
-                          'pointer-events-none': canAccessChartModel === false
-                        }"
-                      >
-                        <ng-select
-                          #chartTypeSelect
-                          [fixNgSelectBottom]="chartTypeSelect"
-                          data-cy="mainChartTypeSelect"
-                          class="main-chart-type-select w-[calc(220px*2/3)] select-none text-base focus:outline-none"
-                          [items]="chartTypesList"
-                          [clearable]="false"
-                          [searchable]="false"
-                          (change)="chartTypeChange()"
-                          (keyup.esc)="
-                            $event.stopImmediatePropagation();
-                            chartTypeSelect.blur()
-                          "
-                          (keyup.enter)="
-                            $event.stopImmediatePropagation();
-                            chartTypeSelect.blur()
-                          "
-                          appendTo="body"
-                          bindLabel="label"
-                          bindValue="value"
-                          formControlName="chartType"
-                        >
-                          <ng-template ng-label-tmp let-item="item">
-                            <div
-                              class="ml-1 flex flex-row items-center justify-start space-x-3"
-                            >
-                              <img
-                                class="mb-[2px] h-6 w-6"
-                                [src]="item.iconPath"
-                              />
-                              <div> {{ item.label }} </div>
-                            </div>
-                          </ng-template>
+                <m-searchable-picker
+                  *ngIf="mconfig?.select.length > 0"
+                  class="light-toolbar-hover ml-2.5 shrink-0"
+                  label="Chart type"
+                  placeholder="Select chart type"
+                  disabledTooltip="Read-only chart"
+                  emptyMessage="No other chart types found"
+                  testId="mainChartTypeSelect"
+                  [options]="chartTypesList"
+                  [value]="chartTypeForm.controls.chartType.value"
+                  [isSearchEnabled]="false"
+                  [useToolbarTextStyle]="true"
+                  [isDisabled]="chartTypeForm.controls.chartType.disabled"
+                  (valueChange)="chartTypeChange({ chartType: $event })"
+                ></m-searchable-picker>
 
-                          <ng-template ng-option-tmp let-item="item">
-                            <div
-                              class="ml-1 flex flex-row items-center justify-start space-x-3"
-                            >
-                              <img
-                                class="mb-[2px] h-6 w-6"
-                                [src]="item.iconPath"
-                              />
-                              <div> {{ item.label }} </div>
-                            </div>
-                          </ng-template>
-                        </ng-select>
-                      </form>
-                    </div>
-                  </div>
+                <div
+                  *ngIf="mconfig?.select.length > 0"
+                  class="light-toolbar-hover ml-2 min-w-0"
+                  tp="Read-only chart"
+                  [tpIsEnabled]="canAccessChartModel === false"
+                >
+                  <button
+                    type="button"
+                    data-cy="modelChartTitleButton"
+                    class="list-toolbar-action text-s500 max-w-full truncate text-lg font-semibold enabled:cursor-pointer disabled:cursor-default"
+                    aria-label="Edit chart title"
+                    [title]="chartTitle"
+                    [disabled]="canAccessChartModel === false"
+                    (click)="editChartValue({ kind: 'title' })"
+                    >{{ chartTitle || 'Untitled chart' }}</button
+                  >
                 </div>
               </div>
 
@@ -1249,19 +1151,34 @@
             class="bg-m0 w-full rounded shadow"
             [ngClass]="{
               'min-h-0 flex-1': dataIsExpanded === true,
-              'h-[84px] flex-shrink-0': dataIsExpanded === false
+              'flex-shrink-0': dataIsExpanded === false
             }"
           >
             <div class="flex h-full flex-col">
-              <div class="flex h-[84px] flex-shrink-0 flex-row items-center">
+              <div class="flex min-h-20 shrink-0 items-center py-5">
                 <div class="flex flex-1 flex-row items-center">
                   <m-panel-title
-                    class="mb-1"
                     [title]="'Data'"
                     [isExpanded]="dataIsExpanded"
                     (toggleEvent)="toggleDataPanel()"
                     [showToggle]="true"
                   ></m-panel-title>
+
+                  <div
+                    *ngIf="mconfig?.select.length > 0"
+                    class="light-toolbar-hover ml-5 shrink-0"
+                    tp="Read-only chart"
+                    [tpIsEnabled]="canAccessChartModel === false"
+                  >
+                    <button
+                      type="button"
+                      data-cy="modelLimitButton"
+                      class="list-toolbar-action text-s500 text-lg enabled:cursor-pointer disabled:cursor-default"
+                      [disabled]="canAccessChartModel === false"
+                      (click)="editChartValue({ kind: 'limit' })"
+                      >Limit: {{ mconfig?.limit ?? defaultChartLimit }}</button
+                    >
+                  </div>
 
                   <div
                     *ngIf="mconfig?.select.length > 0"
@@ -1278,232 +1195,111 @@
                       [checked]="isFormat"
                     ></ui-switch>
                   </div>
-
-                  <div
-                    class="text-s1 ml-10 select-none text-base"
-                    *ngIf="mconfig?.select.length > 0"
-                    >Limit</div
-                  >
-
-                  <div
-                    [formGroup]="limitForm"
-                    *ngIf="mconfig?.select.length > 0"
-                    class="ml-5 flex flex-col items-start"
-                    tp="Read-only chart"
-                    [tpIsEnabled]="canAccessChartModel === false"
-                  >
-                    <div class="h-6"></div>
-                    <input
-                      autocomplete="off"
-                      spellcheck="false"
-                      data-cy="modelLimitInput"
-                      class="form-input border-s3 focus:border-m600 h-9 w-32 rounded disabled:cursor-default disabled:bg-gray-100 disabled:opacity-100"
-                      [ngClass]="{
-                        'border-r600':
-                          limitForm.controls['limit'].invalid &&
-                          limitForm.controls['limit'].touched
-                      }"
-                      formControlName="limit"
-                      (blur)="limitBlur()"
-                    />
-                    <m-validation
-                      [control]="limitForm.controls['limit']"
-                    ></m-validation>
-                  </div>
                 </div>
 
                 <div
-                  class="text-s1 flex flex-1 flex-row items-center"
-                  *ngIf="mconfig?.select.length > 0"
+                  class="light-toolbar-hover text-s1 flex flex-1 flex-row items-center gap-1"
+                  *ngIf="dataIsExpanded && mconfig?.select.length > 0"
                 >
-                  <div
+                  @let queryPart = queryPartForm.controls['queryPart'].value;
+
+                  <button
+                    type="button"
+                    class="list-toolbar-action flex shrink-0 cursor-pointer select-none items-center gap-2 whitespace-nowrap text-xl font-semibold"
+                    [attr.aria-expanded]="rightIsShow"
                     (click)="toggleInfoPanel()"
-                    class="flex h-11 cursor-pointer select-none flex-row items-center pl-2 pr-5 text-xl font-semibold"
                   >
-                    <div class="flex flex-row items-center space-x-2">
-                      <m-chevron-right-icon
-                        *ngIf="!rightIsShow"
-                      ></m-chevron-right-icon>
-                      <m-chevron-down-icon
-                        *ngIf="rightIsShow"
-                      ></m-chevron-down-icon>
+                    <m-chevron-right-icon
+                      *ngIf="!rightIsShow"
+                    ></m-chevron-right-icon>
+                    <m-chevron-down-icon
+                      *ngIf="rightIsShow"
+                    ></m-chevron-down-icon>
+                    <span>Query</span>
+                  </button>
 
-                      <div> Query </div>
-                    </div>
-                  </div>
-
-                  <div
+                  <button
+                    type="button"
+                    class="list-toolbar-action text-s400 aria-pressed:text-s1 shrink-0 cursor-pointer select-none whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] aria-pressed:font-semibold"
+                    data-label="TILE"
+                    [attr.aria-pressed]="
+                      rightIsShow && queryPart === 'YamlTile'
+                    "
                     (click)="setShowYamlTile()"
-                    class="ml-5 flex h-11 cursor-pointer select-none flex-row items-center text-lg"
+                    >TILE</button
                   >
-                    <div
-                      class="flex w-[50px] flex-row items-center justify-center"
-                    >
-                      <div
-                        [ngClass]="{
-                          'text-s400':
-                            rightIsShow === false ||
-                            queryPartForm.controls['queryPart'].value !==
-                              'YamlTile',
-                          'font-semibold':
-                            rightIsShow &&
-                            queryPartForm.controls['queryPart'].value ===
-                              'YamlTile'
-                        }"
-                      >
-                        TILE
-                      </div>
-                    </div>
-                  </div>
 
-                  <div
+                  <button
                     *ngIf="model.type === 'Malloy'"
+                    type="button"
+                    class="list-toolbar-action text-s400 aria-pressed:text-s1 shrink-0 cursor-pointer select-none whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] aria-pressed:font-semibold"
+                    data-label="GIVENS"
+                    [attr.aria-pressed]="
+                      rightIsShow && queryPart === 'JsonAppliedGivens'
+                    "
                     (click)="setShowJsonAppliedGivens()"
-                    class="ml-3 flex h-11 cursor-pointer select-none flex-row items-center text-lg"
+                    >GIVENS</button
                   >
-                    <div
-                      class="flex w-[75px] flex-row items-center justify-center"
-                    >
-                      <div
-                        [ngClass]="{
-                          'text-s400':
-                            rightIsShow === false ||
-                            queryPartForm.controls['queryPart'].value !==
-                              'JsonAppliedGivens',
-                          'font-semibold':
-                            rightIsShow &&
-                            queryPartForm.controls['queryPart'].value ===
-                              'JsonAppliedGivens'
-                        }"
-                      >
-                        GIVENS
-                      </div>
-                    </div>
-                  </div>
 
-                  <div
+                  <button
                     *ngIf="model.type === 'Store'"
+                    type="button"
+                    class="list-toolbar-action text-s400 aria-pressed:text-s1 shrink-0 cursor-pointer select-none whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] aria-pressed:font-semibold"
+                    data-label="REQUEST"
+                    [attr.aria-pressed]="
+                      rightIsShow && queryPart === 'JsonStoreRequestParts'
+                    "
                     (click)="setShowJsonStoreRequestParts()"
-                    class="ml-3 flex h-11 cursor-pointer select-none flex-row items-center text-lg"
+                    >REQUEST</button
                   >
-                    <div
-                      class="flex w-[100px] flex-row items-center justify-center"
-                    >
-                      <div
-                        [ngClass]="{
-                          'text-s400':
-                            rightIsShow === false ||
-                            queryPartForm.controls['queryPart'].value !==
-                              'JsonStoreRequestParts',
-                          'font-semibold':
-                            rightIsShow &&
-                            queryPartForm.controls['queryPart'].value ===
-                              'JsonStoreRequestParts'
-                        }"
-                      >
-                        REQUEST
-                      </div>
-                    </div>
-                  </div>
 
-                  <div
+                  <button
                     *ngIf="model.type === 'Store'"
+                    type="button"
+                    class="list-toolbar-action text-s400 aria-pressed:text-s1 shrink-0 cursor-pointer select-none whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] aria-pressed:font-semibold"
+                    data-label="JS"
+                    [attr.aria-pressed]="
+                      rightIsShow &&
+                      queryPart === 'JavascriptStoreRequestFunction'
+                    "
                     (click)="setShowJavascriptStoreRequestFunction()"
-                    class="ml-3 flex h-11 cursor-pointer select-none flex-row items-center text-lg"
+                    >JS</button
                   >
-                    <div
-                      class="flex w-[35px] flex-row items-center justify-center"
-                    >
-                      <div
-                        [ngClass]="{
-                          'text-s400':
-                            rightIsShow === false ||
-                            queryPartForm.controls['queryPart'].value !==
-                              'JavascriptStoreRequestFunction',
-                          'font-semibold':
-                            rightIsShow &&
-                            queryPartForm.controls['queryPart'].value ===
-                              'JavascriptStoreRequestFunction'
-                        }"
-                      >
-                        JS
-                      </div>
-                    </div>
-                  </div>
 
-                  <div
+                  <button
                     *ngIf="model.type === 'Malloy'"
+                    type="button"
+                    class="list-toolbar-action text-s400 aria-pressed:text-s1 shrink-0 cursor-pointer select-none whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] aria-pressed:font-semibold"
+                    data-label="MALLOY"
+                    [attr.aria-pressed]="
+                      rightIsShow && queryPart === 'MalloyQuery'
+                    "
                     (click)="setShowMalloyQuery()"
-                    class="ml-3 flex h-11 cursor-pointer select-none flex-row items-center text-lg"
+                    >MALLOY</button
                   >
-                    <div
-                      class="flex w-[88px] flex-row items-center justify-center"
-                    >
-                      <div
-                        [ngClass]="{
-                          'text-s400':
-                            rightIsShow === false ||
-                            queryPartForm.controls['queryPart'].value !==
-                              'MalloyQuery',
-                          'font-semibold':
-                            rightIsShow &&
-                            queryPartForm.controls['queryPart'].value ===
-                              'MalloyQuery'
-                        }"
-                      >
-                        MALLOY
-                      </div>
-                    </div>
-                  </div>
 
-                  <div
+                  <button
                     *ngIf="model.type === 'Malloy'"
+                    type="button"
+                    class="list-toolbar-action text-s400 aria-pressed:text-s1 shrink-0 cursor-pointer select-none whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] aria-pressed:font-semibold"
+                    data-label="SQL"
+                    [attr.aria-pressed]="
+                      rightIsShow && queryPart === 'SqlMalloy'
+                    "
                     (click)="setShowSqlMalloy()"
-                    class="ml-3 flex h-11 cursor-pointer select-none flex-row items-center text-lg"
+                    >SQL</button
                   >
-                    <div
-                      class="flex w-[50px] flex-row items-center justify-center"
-                    >
-                      <div
-                        [ngClass]="{
-                          'text-s400':
-                            rightIsShow === false ||
-                            queryPartForm.controls['queryPart'].value !==
-                              'SqlMalloy',
-                          'font-semibold':
-                            rightIsShow &&
-                            queryPartForm.controls['queryPart'].value ===
-                              'SqlMalloy'
-                        }"
-                      >
-                        SQL
-                      </div>
-                    </div>
-                  </div>
 
-                  <div
+                  <button
+                    type="button"
+                    class="list-toolbar-action text-s400 aria-pressed:text-s1 shrink-0 cursor-pointer select-none whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] aria-pressed:font-semibold"
+                    data-label="RESULT"
+                    [attr.aria-pressed]="
+                      rightIsShow && queryPart === 'JsonResults'
+                    "
                     (click)="setShowJsonResults()"
-                    class="ml-5 flex h-11 cursor-pointer select-none flex-row items-center text-lg"
+                    >RESULT</button
                   >
-                    <div
-                      class="flex w-[60px] flex-row items-center justify-center"
-                    >
-                      <div
-                        [ngClass]="{
-                          'text-s400':
-                            rightIsShow === false ||
-                            queryPartForm.controls['queryPart'].value !==
-                              'JsonResults',
-                          'font-semibold':
-                            rightIsShow &&
-                            queryPartForm.controls['queryPart'].value ===
-                              'JsonResults'
-                        }"
-                      >
-                        JSON
-                      </div>
-                    </div>
-                  </div>
 
                   <!-- <div
                     *ngIf="model.type === 'Malloy'"
@@ -1530,75 +1326,42 @@
                     </div>
                   </div> -->
 
-                  <div
+                  <button
                     *ngIf="model.type === 'Malloy'"
+                    type="button"
+                    class="list-toolbar-action text-s400 aria-pressed:text-s1 shrink-0 cursor-pointer select-none whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] aria-pressed:font-semibold"
+                    data-label="SOURCE"
+                    [attr.aria-pressed]="
+                      rightIsShow && queryPart === 'MalloySource'
+                    "
                     (click)="setShowMalloySource()"
-                    class="ml-3 flex h-11 cursor-pointer select-none flex-row items-center text-lg"
+                    >SOURCE</button
                   >
-                    <div
-                      class="flex w-[88px] flex-row items-center justify-center"
-                    >
-                      <div
-                        [ngClass]="{
-                          'text-s400':
-                            rightIsShow === false ||
-                            queryPartForm.controls['queryPart'].value !==
-                              'MalloySource',
-                          'font-semibold':
-                            rightIsShow &&
-                            queryPartForm.controls['queryPart'].value ===
-                              'MalloySource'
-                        }"
-                      >
-                        SOURCE
-                      </div>
-                    </div>
-                  </div>
 
-                  <div
+                  <button
                     *ngIf="model.type === 'Store'"
+                    type="button"
+                    class="list-toolbar-action text-s400 aria-pressed:text-s1 shrink-0 cursor-pointer select-none whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] aria-pressed:font-semibold"
+                    data-label="STORE"
+                    [attr.aria-pressed]="
+                      rightIsShow && queryPart === 'YamlStore'
+                    "
                     (click)="setShowYamlStore()"
-                    class="ml-3 flex h-11 cursor-pointer select-none flex-row items-center text-lg"
+                    >STORE</button
                   >
-                    <div
-                      class="flex w-[75px] flex-row items-center justify-center"
-                    >
-                      <div
-                        [ngClass]="{
-                          'text-s400':
-                            rightIsShow === false ||
-                            queryPartForm.controls['queryPart'].value !==
-                              'YamlStore',
-                          'font-semibold':
-                            rightIsShow &&
-                            queryPartForm.controls['queryPart'].value ===
-                              'YamlStore'
-                        }"
-                      >
-                        STORE
-                      </div>
-                    </div>
-                  </div>
 
-                  <div
-                    class="ml-5 select-none"
+                  <button
                     *ngIf="
                       rightIsShow === true &&
-                      mconfig?.select.length > 0 &&
-                      modelDefinitionQueryParts.includes(
-                        queryPartForm.controls['queryPart'].value
-                      )
+                      modelDefinitionQueryParts.includes(queryPart)
                     "
+                    type="button"
+                    class="list-toolbar-action text-m600 flex shrink-0 cursor-pointer select-none items-center gap-1 whitespace-nowrap text-lg"
+                    (click)="goToEditFile()"
                   >
-                    <button
-                      class="text-m600 flex flex-shrink-0 flex-row items-center focus:outline-none"
-                      (click)="goToEditFile()"
-                    >
-                      <m-arrow-narrow-right-icon></m-arrow-narrow-right-icon>
-
-                      <div class="ml-2 text-lg">File</div>
-                    </button>
-                  </div>
+                    <m-arrow-narrow-right-icon></m-arrow-narrow-right-icon>
+                    <span>File</span>
+                  </button>
 
                   <div class="flex flex-1"></div>
 

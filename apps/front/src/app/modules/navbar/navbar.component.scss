@@ -19,6 +19,7 @@
   --rail-picker-height: calc(46px + var(--rail-context-padding-top));
   --rail-picker-spinner-size: 1rem;
   --rail-picker-spinner-gap: 6px;
+  --rail-picker-popup-gap: 3px;
   --top-nav-selector-width: 7rem;
   --top-nav-selector-padding-block: 3px;
   --nav-padding-block-start: 4px;
@@ -107,7 +108,7 @@
     // Keep ng-select's vertical fit check, but dock the panel beside the rail.
     > .ng-dropdown-panel.rail-picker-select {
       --rail-picker-panel-start: calc(
-        100% - var(--rail-picker-popup-end) + 12px
+        100% - var(--rail-picker-popup-end) + var(--rail-picker-popup-gap)
       );
       --rail-picker-available-width: max(
         0px,
@@ -231,7 +232,7 @@
         padding: 8px;
         border: 1px solid var(--rail-line);
         border-radius: 8px;
-        @apply bg-m0;
+        @apply bg-m0 text-sm;
         box-shadow: var(--rail-popup-shadow);
 
         flex-direction: column;
@@ -624,6 +625,7 @@
 // CDK menus are portaled to the body; ng-select panels to the shell root.
 .rail-popup,
 .ng-dropdown-panel.rail-picker-select {
+  @apply text-sm;
   width: min(12rem, calc(100vw - 1rem));
   max-height: calc(100dvh - 1rem);
   overflow-y: auto;
@@ -702,7 +704,7 @@ body:has(.mprove-shell:not(.side-menu)) .rail-submenu--projects {
 
 .mprove-shell:not(.side-menu) > .ng-dropdown-panel.rail-picker-select {
   inset-block: var(--rail-picker-popup-top) auto !important;
-  margin-block-start: 8px;
+  margin-block-start: var(--rail-picker-popup-gap);
 
   &.rail-env-select {
     inset-inline: auto var(--rail-picker-popup-end) !important;

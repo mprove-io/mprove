@@ -1,13 +1,13 @@
 import type { ConnectedPosition } from '@angular/cdk/overlay';
 
-// Offset the first menu item's anchor by the popup's padding and border.
+// Align the first item with its trigger, leaving a small horizontal gap.
 export const railSubmenuPositions: ConnectedPosition[] = [
   {
     originX: 'end',
     originY: 'top',
     overlayX: 'start',
     overlayY: 'top',
-    offsetX: 7,
+    offsetX: 3,
     offsetY: -7
   },
   {
@@ -15,7 +15,7 @@ export const railSubmenuPositions: ConnectedPosition[] = [
     originY: 'top',
     overlayX: 'end',
     overlayY: 'top',
-    offsetX: -7,
+    offsetX: -3,
     offsetY: -7
   }
 ];

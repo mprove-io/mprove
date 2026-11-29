@@ -324,15 +324,13 @@
                       [visibility]="'hover'"
                       [appearance]="'compact'"
                     >
-                      <div class="h-[12px]"></div>
-
                       <div
                         *ngFor="let r of filteredReports; let i = index"
                         [attr.reportId]="r.reportId"
                       >
                         <div
                           *ngIf="filteredDraftsLength > 0 && i === 0"
-                          class="mb-2 ml-6 mr-5 mt-4 flex select-none items-center pl-3 pr-2 font-semibold"
+                          class="catalog-section-heading mb-2"
                           [ngClass]="{
                             'text-s400': alias === restrictedUserAlias,
                             'text-s500': alias !== restrictedUserAlias
@@ -347,7 +345,7 @@
                           <button
                             *ngIf="alias !== restrictedUserAlias"
                             type="button"
-                            class="hover:bg-m200 text-s500 ml-auto flex h-9 flex-shrink-0 items-center justify-center rounded px-2"
+                            class="hover:bg-s100 text-s500 ml-auto flex h-9 flex-shrink-0 items-center justify-center rounded px-2"
                             aria-label="Delete drafts"
                             tp="Delete drafts"
                             (click)="deleteDrafts()"
@@ -425,15 +423,13 @@
                         </div>
                       </div>
 
-                      <div
-                        class="text-s500 mb-4 ml-6 mr-5 mt-4 flex h-9 select-none items-center pl-3 pr-2 font-semibold"
-                      >
+                      <div class="catalog-section-heading text-s500 mb-4">
                         <span class="min-w-0 truncate" title="Saved Reports"
                           >Saved Reports</span
                         >
 
                         <button
-                          class="hover:bg-m200 ml-auto flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                          class="hover:bg-s100 ml-auto flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
                           type="button"
                           (click)="
                             setFavoritesOnly({
@@ -454,7 +450,7 @@
                         </button>
 
                         <button
-                          class="hover:bg-m200 text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                          class="hover:bg-s100 text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
                           type="button"
                           aria-label="Collapse folders"
                           tp="Fold"
@@ -607,7 +603,7 @@
                 *ngIf="showMetrics === true"
                 class="flex h-2 flex-1 flex-col"
               >
-                <div class="mb-5 mt-5 flex h-11 flex-row items-center">
+                <div class="flex min-h-20 shrink-0 items-center py-5">
                   <m-search-icon class="text-s1 ml-6"></m-search-icon>
 
                   <input
@@ -675,10 +671,10 @@
           *ngIf="lastUrl !== pathReports && lastUrl !== pathReportsList"
           class="bg-m0 flex min-w-[2px] flex-grow flex-col rounded shadow"
         >
-          <div class="mr-5 mt-6 flex min-h-[68px] flex-shrink-0 flex-row">
+          <div class="mr-5 flex min-h-20 shrink-0 items-start py-5">
             <div
               (click)="toggleFiltersPanel()"
-              class="text-s1 mt-2 flex h-11 select-none flex-row items-start space-x-2 px-5 text-xl font-semibold"
+              class="text-s1 flex h-10 shrink-0 select-none items-center px-5 text-xl font-semibold"
               [ngClass]="{
                 'cursor-pointer': report?.fields.length > 0,
                 'cursor-default': report?.fields.length === 0
@@ -700,11 +696,11 @@
 
             <div class="ml-3 flex max-h-[270px] w-full flex-col overflow-auto">
               <div
-                class="mr-5 mt-1 flex flex-row items-start"
+                class="mr-5 flex min-h-10 items-center"
                 *ngIf="!filtersIsExpanded && report?.fields.length > 0"
               >
                 <m-bricks
-                  class="mb-5 flex max-h-[150px] max-w-max cursor-pointer flex-row items-start justify-start overflow-auto"
+                  class="flex max-h-[150px] max-w-max cursor-pointer overflow-auto"
                   [extendedFilters]="report?.extendedFilters"
                   [metricsStartDateYYYYMMDD]="report?.metricsStartDateYYYYMMDD"
                   [metricsEndDateExcludedYYYYMMDD]="
@@ -727,13 +723,13 @@
                 <button
                   type="button"
                   data-cy="metricsAddFilterButton"
-                  class="border-s400 text-s500 hover:bg-m0 h-11 flex-shrink-0 select-none rounded border px-4 py-2 text-base font-medium focus:outline-none"
+                  class="panel-outline-action"
                   (click)="addFilter()"
                   >Add Filter</button
                 >
 
                 <div
-                  class="ml-7 mt-1 w-2 flex-1"
+                  class="ml-7 w-2 flex-1"
                   *ngIf="
                     filtersIsExpanded === true && report?.fields.length > 0
                   "
