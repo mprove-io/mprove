@@ -406,6 +406,8 @@ export class NavbarComponent implements OnInit {
   }
 
   navigateCharts() {
+    this.uiQuery.updatePart({ showSchema: false });
+
     if (!this.beginPageNavigation({ path: PATH_MODELS })) {
       return;
     }
