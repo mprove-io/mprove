@@ -3,7 +3,7 @@
     <div *ngIf="isExplorer === false">Explorer role required</div>
   </ng-template>
 
-  <div class="flex h-2 flex-1 flex-row overflow-y-hidden">
+  <div class="-ms-2 flex h-2 flex-1 flex-row overflow-y-hidden ps-2">
     <div
       class="mb-6 mr-6 mt-6 flex min-w-[2px] flex-grow flex-col [--left-panel-width:max(20%,15.5rem)]"
     >
@@ -360,16 +360,7 @@
                           }"
                         >
                           <div class="ml-4 mr-3 flex h-2 items-center">
-                            <div
-                              *ngIf="r.reportId === report?.reportId"
-                              data-cy="reportsSelectedSymbol"
-                              class="bg-m600 text-m0 h-9 w-[6px] focus:outline-none"
-                            ></div>
-
-                            <div
-                              *ngIf="r.reportId !== report?.reportId"
-                              class="h-9 w-[6px]"
-                            ></div>
+                            <div class="h-9 w-[6px]"></div>
                           </div>
 
                           <div
@@ -550,16 +541,7 @@
                               }"
                             >
                               <div class="ml-4 mr-3 flex h-2 items-center">
-                                <div
-                                  *ngIf="node.data.unitId === report?.reportId"
-                                  data-cy="reportsSelectedSymbol"
-                                  class="bg-m600 text-m0 h-9 w-[6px] focus:outline-none"
-                                ></div>
-
-                                <div
-                                  *ngIf="node.data.unitId !== report?.reportId"
-                                  class="h-9 w-[6px]"
-                                ></div>
+                                <div class="h-9 w-[6px]"></div>
                               </div>
 
                               <div

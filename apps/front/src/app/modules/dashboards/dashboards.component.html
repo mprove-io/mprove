@@ -1,5 +1,5 @@
 <div class="flex h-full cursor-default flex-col bg-[var(--rail-background)]">
-  <div class="flex h-2 flex-1 flex-row overflow-y-hidden">
+  <div class="-ms-2 flex h-2 flex-1 flex-row overflow-y-hidden ps-2">
     <div
       class="mb-6 mr-6 mt-6 flex min-w-[2px] flex-grow flex-col [--left-panel-width:max(20%,15.5rem)]"
     >
@@ -401,20 +401,7 @@
                           }"
                         >
                           <div class="ml-4 mr-3 flex h-2 items-center">
-                            <div
-                              *ngIf="
-                                dPart.dashboardId === dashboard?.dashboardId
-                              "
-                              data-cy="dashboardsSelectedSymbol"
-                              class="bg-m600 text-m0 h-9 w-[6px] focus:outline-none"
-                            ></div>
-
-                            <div
-                              *ngIf="
-                                dPart.dashboardId !== dashboard?.dashboardId
-                              "
-                              class="h-9 w-[6px]"
-                            ></div>
+                            <div class="h-9 w-[6px]"></div>
                           </div>
 
                           <div
@@ -600,20 +587,7 @@
                               }"
                             >
                               <div class="ml-4 mr-3 flex h-2 items-center">
-                                <div
-                                  *ngIf="
-                                    node.data.unitId === dashboard?.dashboardId
-                                  "
-                                  data-cy="dashboardsSelectedSymbol"
-                                  class="bg-m600 text-m0 h-9 w-[6px] focus:outline-none"
-                                ></div>
-
-                                <div
-                                  *ngIf="
-                                    node.data.unitId !== dashboard?.dashboardId
-                                  "
-                                  class="h-9 w-[6px]"
-                                ></div>
+                                <div class="h-9 w-[6px]"></div>
                               </div>
 
                               <div

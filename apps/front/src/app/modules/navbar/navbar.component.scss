@@ -39,7 +39,7 @@
     gap: 12px;
     padding-block: var(--nav-padding-block-start);
     padding-inline: var(--nav-logo-inset) 16px;
-    @apply bg-m0 select-none shadow;
+    @apply bg-m0 select-none rounded shadow;
     position: relative;
     z-index: 1;
   }
@@ -136,11 +136,6 @@
           (1.5rem + 2.75rem / 2) * 2 / 3 - var(--top-nav-row-height) / 2
         )
         var(--nav-logo-inset) 12px;
-      border-inline-end: 1px solid var(--rail-line);
-    }
-
-    .side-menu-no-divider {
-      border-inline-end-color: transparent;
     }
 
     .top-nav-content,
