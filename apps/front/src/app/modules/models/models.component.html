@@ -1,7 +1,7 @@
 <div class="flex h-full cursor-default flex-col bg-[var(--rail-background)]">
   <div class="-ms-2 flex h-2 flex-1 flex-row overflow-y-hidden ps-2">
     <div
-      class="mb-6 mr-6 mt-6 flex min-w-[2px] flex-grow flex-col [--charts-sidebar-width:max(25%,23rem)]"
+      class="mb-6 mr-6 mt-6 flex min-w-[2px] flex-grow flex-col [--charts-sidebar-width:max(25%,25rem)]"
     >
       <div class="flex h-11 flex-row items-center justify-between">
         <div class="flex w-full flex-row items-center">
@@ -40,6 +40,7 @@
               emptyMessage="No other models found"
               testId="modelsModelSelect"
               align="start"
+              [useToolbarTextStyle]="true"
               [options]="modelSelectItems"
               [value]="model?.modelId"
               (valueChange)="modelChange({ modelId: $event })"
@@ -146,7 +147,7 @@
           </ng-template>
 
           <div
-            class="flex h-11 flex-1 flex-row items-center"
+            class="flex h-11 min-w-0 flex-1 flex-row items-center"
             *ngIf="lastUrl !== pathModels && mconfig?.select.length > 0"
           >
             <!-- <div
@@ -162,17 +163,20 @@
 
             <div class="flex-grow"></div>
 
-            <div class="text-s1 mr-9 flex flex-row items-center text-base">
+            <div
+              class="text-s1 mr-9 flex min-w-0 flex-row items-center text-base"
+            >
               <!-- <div *ngIf="isRunningDry === true">Calculating ... </div> -->
               <!-- <div *ngIf="isRunning === true">Running ... </div> -->
               <!-- <div *ngIf="isCanceling === true">Canceling ... </div> -->
 
-              <div *ngIf="!!dryQueryEstimate"
+              <div *ngIf="!!dryQueryEstimate" class="text-s400 font-semibold"
                 >Estimate - {{ dryDataSize }} - {{ dryTimeAgo$ | async }}
               </div>
 
               <m-query-status
                 *ngIf="!dryQueryEstimate"
+                class="text-s400 min-w-0 font-semibold"
                 [query]="query"
                 [showDataRowsLength]="true"
                 [showLastCompleteDuration]="true"

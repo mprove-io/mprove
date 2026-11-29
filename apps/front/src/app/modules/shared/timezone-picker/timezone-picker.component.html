@@ -4,6 +4,7 @@
   emptyMessage="No other timezones found"
   [options]="timezones"
   [value]="value()"
+  [useToolbarTextStyle]="true"
   [isDisabled]="isDisabled()"
   [testId]="testId()"
   (valueChange)="timezoneChange.emit($event)"

@@ -92,7 +92,7 @@
 
           <div
             *ngIf="!!dashboard?.dashboardId"
-            class="flex w-full flex-row items-center"
+            class="flex w-full min-w-0 flex-row items-center"
           >
             <!-- <div class="text-s1 ml-5 text-xl">{{
               (dashboard.title ? dashboard.title : dashboard.dashboardId)
@@ -101,12 +101,13 @@
 
             <div class="flex-grow"></div>
 
-            <div class="flex flex-row justify-end">
+            <div class="flex min-w-0 flex-row justify-end">
               <div
                 *ngIf="!!lastCompletedQuery"
-                class="flex flex-row items-center justify-end"
+                class="flex min-w-0 flex-row items-center justify-end"
               >
                 <m-query-status
+                  class="text-s400 min-w-0 font-semibold"
                   [query]="lastCompletedQuery"
                   [showDataRowsLength]="false"
                   [showLastCompleteDuration]="false"

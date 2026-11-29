@@ -37,6 +37,7 @@ export class SearchablePickerComponent {
   readonly value = input<string>();
   readonly label = input.required<string>();
   readonly placeholder = input('');
+  readonly useToolbarTextStyle = input(false);
   readonly isDisabled = input(false);
   readonly disabledTooltip = input('');
   readonly emptyMessage = input.required<string>();

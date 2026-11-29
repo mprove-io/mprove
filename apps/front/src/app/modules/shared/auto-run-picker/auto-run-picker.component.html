@@ -1,9 +1,10 @@
-<div class="relative w-40">
+<div class="relative w-44">
   <m-searchable-picker
     class="flex"
     label="Auto Run"
     emptyMessage="No other Auto Run options found"
     testId="refreshSelect"
+    [useToolbarTextStyle]="true"
     [isSearchEnabled]="false"
     [options]="options()"
     [value]="selectedValue()"

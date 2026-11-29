@@ -8,7 +8,8 @@
   <button
     type="button"
     #trigger
-    class="list-toolbar-action text-s1 aria-expanded:text-m600 flex min-w-0 flex-auto items-center text-base disabled:cursor-default disabled:opacity-50 aria-expanded:shadow-none"
+    class="list-toolbar-action aria-expanded:text-m600 flex min-w-0 flex-auto items-center disabled:cursor-default disabled:opacity-50 aria-expanded:shadow-none"
+    [class]="useToolbarTextStyle() ? 'text-s500 text-lg' : 'text-s1 text-base'"
     [style.box-shadow]="isTriggerFocusRestored() ? 'none' : null"
     [style.background-color]="isTriggerFocusRestored() ? 'transparent' : null"
     [attr.data-cy]="testId()"

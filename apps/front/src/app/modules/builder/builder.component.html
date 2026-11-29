@@ -11,49 +11,46 @@
               {{ pageTitle }}
             </div>
             <div
-              class="ml-7 flex cursor-pointer flex-row items-center"
+              class="ml-3.5 flex flex-row items-center"
               tp="Need to Save changes"
               [tpIsEnabled]="needSave === true"
-              (click)="setBuilderLeft('Tree')"
             >
               <!-- <m-document-icon></m-document-icon> -->
 
               <button
-                class="flex w-[calc(54px*2/3)] items-center justify-center text-lg focus:outline-none"
-                [ngClass]="{
-                  'text-m500 font-semibold': builderLeft === 'Tree',
-                  'text-s500': builderLeft !== 'Tree'
-                }"
+                type="button"
+                class="list-toolbar-action text-s500 aria-pressed:text-m500 whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] enabled:cursor-pointer aria-pressed:font-semibold"
+                data-label="Files"
+                [attr.aria-pressed]="builderLeft === 'Tree'"
+                (click)="setBuilderLeft('Tree')"
                 [disabled]="needSave === true"
                 >Files</button
               >
             </div>
 
             <div
-              class="ml-7"
+              class="ml-1"
               tp="Need to Save changes"
               [tpIsEnabled]="needSave === true"
             >
               <button
-                class="flex flex-shrink-0 cursor-pointer flex-row items-center focus:outline-none"
+                type="button"
+                class="list-toolbar-action text-s500 aria-pressed:text-m500 flex flex-shrink-0 items-center gap-2 whitespace-nowrap text-lg enabled:cursor-pointer aria-pressed:font-semibold"
+                [attr.aria-pressed]="
+                  builderLeft === 'ChangesToCommit' ||
+                  builderLeft === 'ChangesToPush'
+                "
                 (click)="changesOnClick()"
                 [disabled]="needSave === true"
               >
-                <div
-                  class="w-[calc(85px*2/3)] flex-shrink-0 truncate text-center text-lg"
-                  [ngClass]="{
-                    'text-m500 font-semibold':
-                      builderLeft === 'ChangesToCommit' ||
-                      builderLeft === 'ChangesToPush',
-                    'text-s500':
-                      builderLeft !== 'ChangesToCommit' &&
-                      builderLeft !== 'ChangesToPush'
-                  }"
-                  >Changes</div
+                <span
+                  class="after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)]"
+                  data-label="Changes"
+                  >Changes</span
                 >
 
                 <div
-                  class="text-m0 ml-4 flex h-7 min-w-7 flex-shrink-0 items-center justify-center rounded px-2 py-[1px]"
+                  class="text-m0 flex h-7 min-w-7 flex-shrink-0 items-center justify-center rounded px-2 py-[1px] text-base font-normal"
                   [ngClass]="{
                     'bg-m500':
                       builderLeft === 'ChangesToCommit' ||
@@ -303,11 +300,8 @@
               tp="Refresh repo status (git fetch). Does not validate files."
               type="button"
               data-cy="filesRefreshButton"
-              class="ml-4 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
-              [ngClass]="{
-                'cursor-default': needSave === true,
-                'hover:bg-m200': needSave === false
-              }"
+              class="text-s500 enabled:hover:bg-s200 enabled:hover:text-s1 focus-visible:bg-s200 focus-visible:text-s1 ml-4 flex size-10 flex-shrink-0 items-center justify-center rounded-md disabled:cursor-default"
+              aria-label="Refresh repo status"
               [disabled]="needSave === true"
               (click)="refresh()"
             >
@@ -349,134 +343,67 @@
               <m-scroll-icon></m-scroll-icon>
             </button>
 
+            @let isRightPanelVisible =
+              !secondFileNodeId &&
+              (builderLeft === 'Tree' ||
+                builderLeft === 'Info' ||
+                lastUrl === pathNewSession ||
+                lastUrl === pathSelectFile ||
+                !file?.fileId);
+
             <button
-              class="flex w-[calc(90px*2/3)] select-none items-center justify-center text-lg focus:outline-none"
-              [ngClass]="{
-                'text-m500 font-semibold':
-                  builderRight === 'Sessions' &&
-                  !secondFileNodeId &&
-                  (builderLeft === 'Tree' ||
-                    builderLeft === 'Info' ||
-                    lastUrl === pathNewSession ||
-                    lastUrl === pathSelectFile ||
-                    !file?.fileId),
-                'text-s500':
-                  builderRight !== 'Sessions' ||
-                  !(
-                    !secondFileNodeId &&
-                    (builderLeft === 'Tree' ||
-                      builderLeft === 'Info' ||
-                      lastUrl === pathNewSession ||
-                      lastUrl === pathSelectFile ||
-                      !file?.fileId)
-                  )
-              }"
+              type="button"
+              class="list-toolbar-action text-s500 aria-pressed:text-m500 cursor-pointer select-none whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] aria-pressed:font-semibold"
+              data-label="Sessions"
+              [attr.aria-pressed]="
+                isRightPanelVisible && builderRight === 'Sessions'
+              "
               (click)="setBuilderRight('Sessions')"
               >Sessions</button
             >
 
             <div
+              class="ml-2 flex items-center"
               tp="FileEditor role is required"
               [tpIsEnabled]="isEditor === false && isAdmin === false"
             >
               <button
-                class="ml-7 flex w-[calc(150px*2/3)] select-none items-center justify-center text-lg focus:outline-none"
-                [ngClass]="{
-                  'text-m500 font-semibold':
-                    builderRight === 'Schema' &&
-                    !secondFileNodeId &&
-                    (builderLeft === 'Tree' ||
-                      builderLeft === 'Info' ||
-                      lastUrl === pathNewSession ||
-                      lastUrl === pathSelectFile ||
-                      !file?.fileId),
-                  'text-s500':
-                    builderRight !== 'Schema' ||
-                    secondFileNodeId ||
-                    !(
-                      builderLeft === 'Tree' ||
-                      builderLeft === 'Info' ||
-                      lastUrl === pathNewSession ||
-                      lastUrl === pathSelectFile ||
-                      !file?.fileId
-                    ),
-                  'cursor-default opacity-60':
-                    isEditor === false && isAdmin === false
-                }"
+                type="button"
+                class="list-toolbar-action text-s500 aria-pressed:text-m500 select-none whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] enabled:cursor-pointer disabled:cursor-default disabled:opacity-60 aria-pressed:font-semibold"
+                data-label="DWH Schema"
+                [attr.aria-pressed]="
+                  isRightPanelVisible && builderRight === 'Schema'
+                "
                 [disabled]="isEditor === false && isAdmin === false"
                 (click)="setBuilderRight('Schema')"
                 >DWH Schema</button
               >
             </div>
 
+            @let isValidationActive =
+              isRightPanelVisible && builderRight === 'Validation';
+
             <button
-              class="ml-7 mr-5 flex w-[calc(155px*2/3)] select-none flex-row items-center justify-center text-lg focus:outline-none"
-              [ngClass]="{
-                'text-m500 font-semibold':
-                  builderRight === 'Validation' &&
-                  !secondFileNodeId &&
-                  (builderLeft === 'Tree' ||
-                    builderLeft === 'Info' ||
-                    lastUrl === pathNewSession ||
-                    lastUrl === pathSelectFile ||
-                    !file?.fileId),
-                'text-s500':
-                  builderRight !== 'Validation' ||
-                  !(
-                    !secondFileNodeId &&
-                    (builderLeft === 'Tree' ||
-                      builderLeft === 'Info' ||
-                      lastUrl === pathNewSession ||
-                      lastUrl === pathSelectFile ||
-                      !file?.fileId)
-                  )
-              }"
+              type="button"
+              class="list-toolbar-action text-s500 aria-pressed:text-m500 ml-2 mr-5 flex cursor-pointer select-none items-center gap-2 whitespace-nowrap text-lg aria-pressed:font-semibold"
+              [attr.aria-pressed]="isValidationActive"
               (click)="setBuilderRight('Validation')"
-              ><span class="w-[calc(100px*2/3)]">Validation</span>
+              ><span
+                class="after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)]"
+                data-label="Validation"
+                >Validation</span
+              >
               <div
-                class="text-m0 ml-4 flex h-7 min-w-7 flex-shrink-0 select-none items-center justify-center rounded px-2 py-[1px]"
+                class="text-m0 flex h-7 min-w-7 flex-shrink-0 select-none items-center justify-center rounded px-2 py-[1px] font-normal"
                 [ngClass]="{
-                  'bg-m500':
-                    builderRight === 'Validation' &&
-                    !secondFileNodeId &&
-                    (builderLeft === 'Tree' ||
-                      builderLeft === 'Info' ||
-                      lastUrl === pathNewSession ||
-                      lastUrl === pathSelectFile ||
-                      !file?.fileId),
-                  'bg-a500':
-                    (builderRight !== 'Validation' ||
-                      !(
-                        !secondFileNodeId &&
-                        (builderLeft === 'Tree' ||
-                          builderLeft === 'Info' ||
-                          lastUrl === pathNewSession ||
-                          lastUrl === pathSelectFile ||
-                          !file?.fileId)
-                      )) &&
-                    nav?.needValidate === true,
+                  'bg-m500': isValidationActive,
+                  'bg-a500': !isValidationActive && nav?.needValidate === true,
                   'bg-r1':
-                    (builderRight !== 'Validation' ||
-                      !(
-                        !secondFileNodeId &&
-                        (builderLeft === 'Tree' ||
-                          builderLeft === 'Info' ||
-                          lastUrl === pathNewSession ||
-                          lastUrl === pathSelectFile ||
-                          !file?.fileId)
-                      )) &&
+                    !isValidationActive &&
                     nav?.needValidate === false &&
                     struct?.errors?.length > 0,
                   'bg-s400':
-                    (builderRight !== 'Validation' ||
-                      !(
-                        !secondFileNodeId &&
-                        (builderLeft === 'Tree' ||
-                          builderLeft === 'Info' ||
-                          lastUrl === pathNewSession ||
-                          lastUrl === pathSelectFile ||
-                          !file?.fileId)
-                      )) &&
+                    !isValidationActive &&
                     nav?.needValidate === false &&
                     !(struct?.errors?.length > 0)
                 }"
