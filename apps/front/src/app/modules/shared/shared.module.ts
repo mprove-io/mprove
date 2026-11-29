@@ -18,6 +18,7 @@ import { FieldOptionsComponent } from '../models/model-tree/field-options/field-
 import { MiniChartRendererComponent } from '../reports/report/mini-chart-renderer/mini-chart-renderer.component';
 import { ReportAddRowDialogComponent } from '../reports/report-add-row-dialog/report-add-row-dialog.component';
 import { SpaceOptionsComponent } from '../reports/space-options/space-options.component';
+import { AutoRunPickerComponent } from './auto-run-picker/auto-run-picker.component';
 import { AvatarComponent } from './avatar/avatar.component';
 import { BricksComponent } from './bricks/bricks.component';
 import { CatalogSearchComponent } from './catalog-search/catalog-search.component';
@@ -342,6 +343,7 @@ let sharedComponents = [
     Grid,
     UiSwitchModule,
     NgScrollbarModule,
+    AutoRunPickerComponent,
     TimezonePickerComponent,
     NgxEchartsModule.forRoot({
       echarts: () => import('echarts')
@@ -352,6 +354,7 @@ let sharedComponents = [
     ...pipesArray,
     ...directivesArray,
     CatalogSearchComponent,
+    AutoRunPickerComponent,
     TimezonePickerComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]

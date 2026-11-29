@@ -47,23 +47,19 @@
     [attr.aria-label]="label()"
     aria-modal="true"
     cdkTrapFocus
-    (keydown)="
-      moveFocus({
-        event: $event,
-        input: searchInput,
-        resultList: searchResults
-      })
-    "
+    (keydown)="moveFocus({ event: $event, resultList: searchResults })"
   >
-    <input
-      #searchInput
-      type="search"
-      [attr.aria-label]="'Search ' + label()"
-      [placeholder]="'Search ' + label()"
-      autocomplete="off"
-      class="search-popup-input form-input mb-2"
-      (input)="search({ term: searchInput.value })"
-    />
+    @if (isSearchEnabled()) {
+      <input
+        #searchInput
+        type="search"
+        [attr.aria-label]="'Search ' + label()"
+        [placeholder]="'Search ' + label()"
+        autocomplete="off"
+        class="search-popup-input form-input mb-2"
+        (input)="search({ term: searchInput.value })"
+      />
+    }
 
     @if (selectedOption(); as selected) {
       <div

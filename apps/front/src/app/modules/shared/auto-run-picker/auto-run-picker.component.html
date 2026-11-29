@@ -1,0 +1,24 @@
+<div class="relative w-40">
+  <m-searchable-picker
+    class="flex"
+    label="Auto Run"
+    emptyMessage="No other Auto Run options found"
+    testId="refreshSelect"
+    [isSearchEnabled]="false"
+    [options]="options()"
+    [value]="selectedValue()"
+    (valueChange)="select({ value: $event })"
+  ></m-searchable-picker>
+
+  @if (isAutoRun() && canSetInterval() && intervalSeconds() > 0) {
+    <div
+      aria-hidden="true"
+      class="bg-s200 pointer-events-none absolute inset-x-2.5 bottom-0.5 h-1.5 overflow-hidden rounded-full"
+    >
+      <div
+        class="bg-g1 h-full transition-all duration-[50ms] ease-linear"
+        [style.width.%]="progress()"
+      ></div>
+    </div>
+  }
+</div>

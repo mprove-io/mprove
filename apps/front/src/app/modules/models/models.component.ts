@@ -45,7 +45,6 @@ import {
   RESTRICTED_USER_ALIAS,
   SHARED_SPACE_ID
 } from '#common/constants/top';
-import { REFRESH_LIST } from '#common/constants/top-front';
 import { encodeFilePath } from '#common/functions/encode-file-path/encode-file-path';
 
 import { isDefined } from '#common/functions/is-defined/is-defined';
@@ -80,7 +79,6 @@ import type { ModelField } from '#common/types/blockml/parts/model/model-field';
 import type { ModelFieldY } from '#common/types/blockml/parts/model/model-field-y';
 import type { Query } from '#common/types/blockml/parts/query/query';
 import type { QueryPart } from '#common/types/front/query-info/query-part';
-import type { RefreshItem } from '#common/types/front/ui/refresh-item';
 import { getSelectValid } from '#front/app/functions/get-select-valid';
 import type { CatalogItemMatch } from '#front/app/modules/shared/catalog-search/match-catalog-items';
 import { matchModels } from '#front/app/modules/shared/catalog-search/match-models';
@@ -479,6 +477,7 @@ export class ModelsComponent implements OnInit, OnDestroy {
   query: Query;
   qData: QDataRow[];
 
+  refreshSeconds = 0;
   refreshProgress = 0;
   refreshSubscription: Subscription;
   refreshId: string;
@@ -500,7 +499,7 @@ export class ModelsComponent implements OnInit, OnDestroy {
   isAutoRun$ = this.uiQuery.isAutoRun$.pipe(
     tap(x => {
       this.isAutoRun = x;
-      this.checkRefreshSelector();
+      this.resetRefreshIfUnavailable();
       this.cd.detectChanges();
     })
   );
@@ -509,7 +508,7 @@ export class ModelsComponent implements OnInit, OnDestroy {
   alias$ = this.userQuery.alias$.pipe(
     tap(x => {
       this.alias = x;
-      this.checkRefreshSelector();
+      this.resetRefreshIfUnavailable();
       this.cd.detectChanges();
     })
   );
@@ -576,8 +575,7 @@ export class ModelsComponent implements OnInit, OnDestroy {
 
       this.isAutoRun = this.uiQuery.getValue().isAutoRun;
       if (this.isAutoRun === true && this.chart.chartId !== this.refreshId) {
-        this.refreshForm.controls.refresh.setValue(0);
-        this.refreshChange();
+        this.setRefreshInterval({ intervalSeconds: 0 });
       }
       this.checkAutoRun();
 
@@ -601,14 +599,6 @@ export class ModelsComponent implements OnInit, OnDestroy {
       }
     })
   );
-
-  refreshForm: FormGroup<{
-    refresh: FormControl<number>;
-  }> = this.fb.group({
-    refresh: this.fb.control<number>(undefined)
-  });
-
-  refreshList: RefreshItem[] = REFRESH_LIST;
 
   isFormat = true;
 
@@ -1003,13 +993,18 @@ export class ModelsComponent implements OnInit, OnDestroy {
     this.cd.detectChanges();
   }
 
-  toggleAutoRun() {
-    let newIsAutoRunValue = !this.isAutoRun;
+  changeAutoRun(item: { isAutoRun: boolean; intervalSeconds: number }): void {
+    let { isAutoRun, intervalSeconds } = item;
 
-    this.isAutoRun = newIsAutoRunValue;
-    this.checkAutoRun();
+    let isAutoRunChanged = this.isAutoRun !== isAutoRun;
 
-    this.uiQuery.updatePart({ isAutoRun: newIsAutoRunValue });
+    this.isAutoRun = isAutoRun;
+    this.setRefreshInterval({ intervalSeconds: intervalSeconds });
+
+    if (isAutoRunChanged) {
+      this.checkAutoRun();
+      this.uiQuery.updatePart({ isAutoRun: isAutoRun });
+    }
   }
 
   checkAutoRun() {
@@ -1025,37 +1020,19 @@ export class ModelsComponent implements OnInit, OnDestroy {
     }
   }
 
-  checkRefreshSelector() {
-    if (this.isAutoRun === false) {
-      if (isDefined(this.refreshForm.controls.refresh.value)) {
-        this.refreshForm.controls.refresh.setValue(undefined);
-      }
-
-      if (this.refreshForm.controls.refresh.enabled) {
-        this.refreshForm.controls.refresh.disable();
-      }
-
-      this.refreshChange();
-    } else if (this.isAutoRun === true) {
-      if (isUndefined(this.refreshForm.controls.refresh.value)) {
-        this.refreshForm.controls.refresh.setValue(0);
-      }
-
-      if (
-        this.refreshForm.controls.refresh.disabled &&
-        this.alias !== this.restrictedUserAlias
-      ) {
-        this.refreshForm.controls.refresh.enable();
-      } else if (this.alias === this.restrictedUserAlias) {
-        this.refreshForm.controls.refresh.disable();
-      }
+  resetRefreshIfUnavailable(): void {
+    if (
+      this.refreshSeconds > 0 &&
+      (!this.isAutoRun || this.alias === this.restrictedUserAlias)
+    ) {
+      this.setRefreshInterval({ intervalSeconds: 0 });
     }
   }
 
-  refreshChange() {
-    let refreshValueSeconds: number =
-      this.refreshForm.controls['refresh'].value;
+  setRefreshInterval(item: { intervalSeconds: number }): void {
+    let { intervalSeconds } = item;
 
+    this.refreshSeconds = intervalSeconds;
     this.refreshProgress = 0;
 
     if (this.refreshSubscription) {
@@ -1064,13 +1041,13 @@ export class ModelsComponent implements OnInit, OnDestroy {
 
     this.refreshId = this.chart?.chartId;
 
-    if (isUndefined(refreshValueSeconds) || refreshValueSeconds === 0) {
+    if (intervalSeconds === 0) {
       return;
     }
 
-    let intervalMs = refreshValueSeconds * 1000;
+    let intervalMs = intervalSeconds * 1000;
 
-    let part = refreshValueSeconds >= 5 * 60 ? 1000 : 50;
+    let part = intervalSeconds >= 5 * 60 ? 1000 : 50;
 
     this.refreshSubscription = interval(part).subscribe(() => {
       this.refreshProgress = Math.min(

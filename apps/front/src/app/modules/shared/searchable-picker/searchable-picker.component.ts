@@ -40,6 +40,7 @@ export class SearchablePickerComponent {
   readonly isDisabled = input(false);
   readonly disabledTooltip = input('');
   readonly emptyMessage = input.required<string>();
+  readonly isSearchEnabled = input(true);
   readonly testId = input.required<string>();
   readonly align = input<'start' | 'end'>('end');
   readonly valueChange = output<string>();
@@ -104,6 +105,8 @@ export class SearchablePickerComponent {
 
   private readonly searchInput =
     viewChild<ElementRef<HTMLInputElement>>('searchInput');
+  private readonly searchResults =
+    viewChild<ElementRef<HTMLDivElement>>('searchResults');
   private readonly trigger =
     viewChild<ElementRef<HTMLButtonElement>>('trigger');
   isOpen = false;
@@ -111,7 +114,11 @@ export class SearchablePickerComponent {
 
   constructor(private inputModalityDetector: InputModalityDetector) {
     afterRenderEffect(() => {
-      this.searchInput()?.nativeElement.focus();
+      if (this.isSearchEnabled()) {
+        this.searchInput()?.nativeElement.focus();
+      } else {
+        this.searchResults()?.nativeElement.querySelector('button')?.focus();
+      }
     });
   }
 
@@ -151,12 +158,10 @@ export class SearchablePickerComponent {
     }
   }
 
-  moveFocus(item: {
-    event: KeyboardEvent;
-    input: HTMLInputElement;
-    resultList: HTMLDivElement;
-  }): void {
-    let { event, input, resultList } = item;
+  moveFocus(item: { event: KeyboardEvent; resultList: HTMLDivElement }): void {
+    let { event, resultList } = item;
+
+    let input: HTMLInputElement = this.searchInput()?.nativeElement;
 
     if (event.isComposing) {
       return;
@@ -197,7 +202,7 @@ export class SearchablePickerComponent {
     if (event.key === 'ArrowDown') {
       buttons[index + 1]?.focus();
     } else if (event.key === 'ArrowUp') {
-      (buttons[index - 1] ?? input).focus();
+      (buttons[index - 1] ?? input)?.focus();
     } else if (event.key === 'Home') {
       buttons[0]?.focus();
     } else if (event.key === 'End') {

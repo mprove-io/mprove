@@ -208,98 +208,14 @@
                 (timezoneChange)="timezoneChange({ timezone: $event })"
               ></m-timezone-picker>
 
-              <div
-                class="ml-7 flex cursor-pointer flex-row items-center"
-                (click)="toggleAutoRun()"
-              >
-                <ui-switch
-                  class="mt-1"
-                  [checked]="isAutoRun"
-                  color="#64BD63"
-                ></ui-switch>
-
-                <div
-                  class="text-s1 ml-5 flex h-9 flex-shrink-0 select-none items-center text-base"
-                  >Auto Run</div
-                >
-              </div>
-
-              <ng-template #templateAutoRunSelector>
-                <div *ngIf="alias === restrictedUserAlias"
-                  >Sign in with your own account to change the Auto Run
-                  interval</div
-                >
-
-                <div
-                  *ngIf="alias !== restrictedUserAlias && isAutoRun === false"
-                  >Enable Auto Run to use selector</div
-                >
-              </ng-template>
-
-              <div
-                class="ml-5 flex flex-col items-stretch"
-                [tp]="templateAutoRunSelector"
-                [tpIsEnabled]="
-                  alias === restrictedUserAlias || isAutoRun === false
-                "
-              >
-                <div
-                  *ngIf="
-                    isAutoRun === true &&
-                    alias !== restrictedUserAlias &&
-                    refreshForm.controls['refresh'].value !== 0
-                  "
-                  class="h-[6px] w-full"
-                ></div>
-
-                <form [formGroup]="refreshForm">
-                  <ng-select
-                    #refreshSelect
-                    [fixNgSelectBottom]="refreshSelect"
-                    data-cy="refreshSelect"
-                    class="popup-55 w-[100px] select-none"
-                    [items]="refreshList"
-                    [clearable]="false"
-                    [searchable]="false"
-                    (change)="refreshChange()"
-                    (keyup.esc)="
-                      $event.stopImmediatePropagation(); refreshSelect.blur()
-                    "
-                    (keyup.enter)="
-                      $event.stopImmediatePropagation(); refreshSelect.blur()
-                    "
-                    appendTo="body"
-                    bindLabel="label"
-                    bindValue="value"
-                    formControlName="refresh"
-                  >
-                    <ng-template ng-label-tmp let-item="item">
-                      <div class="ml-1 truncate">{{
-                        alias !== restrictedUserAlias ? item.label : ''
-                      }}</div>
-                    </ng-template>
-
-                    <ng-template ng-option-tmp let-item="item">
-                      <div class="ml-1 truncate">{{ item.label }}</div>
-                    </ng-template>
-                  </ng-select>
-                </form>
-
-                <div
-                  *ngIf="
-                    isAutoRun === true &&
-                    alias !== restrictedUserAlias &&
-                    refreshForm.controls['refresh'].value !== 0
-                  "
-                  class="bg-s200 h-[6px] w-full overflow-hidden rounded-full"
-                >
-                  <div
-                    class="bg-g1 h-full transition-all duration-[50ms] ease-linear"
-                    [style.width.%]="refreshProgress"
-                  >
-                  </div>
-                </div>
-              </div>
+              <m-auto-run-picker
+                class="ml-5 shrink-0"
+                [isAutoRun]="isAutoRun"
+                [intervalSeconds]="refreshSeconds"
+                [canSetInterval]="alias !== restrictedUserAlias"
+                [progress]="refreshProgress"
+                (selectionChange)="changeAutoRun($event)"
+              ></m-auto-run-picker>
 
               <button
                 type="button"

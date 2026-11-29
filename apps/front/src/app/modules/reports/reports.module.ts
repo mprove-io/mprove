@@ -9,7 +9,6 @@ import { AgGridModule } from 'ag-grid-angular';
 import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
 import { NgScrollbarModule } from 'ngx-scrollbar';
 import { NgxSpinnerModule } from 'ngx-spinner';
-import { UiSwitchModule } from 'ngx-ui-switch';
 import { SharedModule } from '../shared/shared.module';
 import { MetricsTreeComponent } from './metrics-tree/metrics-tree.component';
 import { ChartHeaderComponent } from './report/chart-header/chart-header.component';
@@ -61,7 +60,6 @@ ModuleRegistry.registerModules([AllCommunityModule]);
     RouterModule,
     TreeModule,
     NgSelectModule,
-    UiSwitchModule,
     NgxSpinnerModule,
     TippyDirective,
     AgGridModule,
