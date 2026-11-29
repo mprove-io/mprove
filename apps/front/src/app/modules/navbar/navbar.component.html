@@ -1,3 +1,4 @@
+@let isSideMenu = isSideMenuLayout();
 @let popupPositions = isSideMenu ? sidePopupPositions : topPopupPositions;
 @let selectorPopupPositions =
   isSideMenu ? sidePopupPositions : topSelectorPopupPositions;
@@ -24,7 +25,8 @@
       class="top-nav-logo flex flex-none cursor-pointer items-center rounded"
       [attr.aria-label]="isSideMenu ? 'Show top navigation' : 'Show left menu'"
       aria-controls="mprove-navigation"
-      (click)="isSideMenu = !isSideMenu; isTopNavOverflowOpen = false"
+      [disabled]="isNavigationLayoutSaving()"
+      (click)="toggleNavigationLayout()"
     >
       <img
         class="w-[6.75rem] select-none object-contain [--mprove-spacing-scale:initial]"

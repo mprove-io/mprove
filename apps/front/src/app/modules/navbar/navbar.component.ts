@@ -6,10 +6,12 @@ import {
   DestroyRef,
   type ElementRef,
   type OnInit,
+  type Signal,
   signal,
   ViewChild,
   ViewEncapsulation
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { filter, finalize, take, tap } from 'rxjs/operators';
 import {
@@ -36,6 +38,7 @@ import { UiQuery } from '#front/app/queries/ui.query';
 import { ApiService } from '#front/app/services/api.service';
 import { NavigateService } from '#front/app/services/navigate.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
+import { UiService } from '#front/app/services/ui.service';
 import { environment } from '#front/environments/environment';
 
 const topNavOverflowStageValues = [
@@ -57,7 +60,14 @@ type PageLookup = { path: string };
   encapsulation: ViewEncapsulation.None
 })
 export class NavbarComponent implements OnInit {
-  isSideMenu = true;
+  readonly isSideMenuLayout: Signal<boolean> = toSignal(
+    this.uiQuery.isSideMenu$,
+    {
+      requireSync: true
+    }
+  );
+
+  readonly isNavigationLayoutSaving = signal(false);
 
   isTopNavOverflowOpen = false;
 
@@ -198,6 +208,7 @@ export class NavbarComponent implements OnInit {
     private structQuery: StructQuery,
     private navigateService: NavigateService,
     private uiQuery: UiQuery,
+    private uiService: UiService,
     private memberQuery: MemberQuery,
     private apiService: ApiService,
     private cd: ChangeDetectorRef,
@@ -237,6 +248,33 @@ export class NavbarComponent implements OnInit {
     this.updateActivePage({ url: this.router.url });
   }
 
+  async toggleNavigationLayout(): Promise<void> {
+    if (this.isNavigationLayoutSaving()) {
+      return;
+    }
+
+    let isPreviousSideMenu: boolean = this.isSideMenuLayout();
+
+    let isSideMenu: boolean = !isPreviousSideMenu;
+
+    this.isTopNavOverflowOpen = false;
+    this.isNavigationLayoutSaving.set(true);
+
+    this.uiQuery.updatePart({ isSideMenu: isSideMenu });
+
+    let isSaved = false;
+
+    try {
+      isSaved = await this.uiService.setUserUi({ isSideMenu: isSideMenu });
+    } finally {
+      if (!isSaved) {
+        this.uiQuery.updatePart({ isSideMenu: isPreviousSideMenu });
+      }
+
+      this.isNavigationLayoutSaving.set(false);
+    }
+  }
+
   closeTopNavOverflow(item: { overflowButton: HTMLButtonElement }): void {
     let { overflowButton } = item;
 
@@ -252,7 +290,7 @@ export class NavbarComponent implements OnInit {
   private updateTopNavOverflow(item: { navHeader: HTMLElement }): void {
     let { navHeader } = item;
 
-    if (this.isSideMenu) {
+    if (this.isSideMenuLayout()) {
       return;
     }
 

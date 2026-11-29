@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createStore, select, withProps } from '@ngneat/elf';
 import { GridApi, IRowNode } from 'ag-grid-community';
+import type { Observable } from 'rxjs';
 import {
   DEFAULT_METRICS_COLUMN_NAME_WIDTH,
   DEFAULT_METRICS_TIME_COLUMNS_NARROW_WIDTH,
@@ -74,6 +75,7 @@ export class UiState {
   projectReportLinks: ProjectReportLink[];
   projectSelectedGivenLinks: ProjectSelectedGivenLink[];
   chartsByModel: boolean;
+  isSideMenu: boolean;
   permissionsAutoAcceptSessionIds: string[];
   isOptimisticLoading: boolean;
   newSessionPermissionsAutoAccept: boolean;
@@ -138,6 +140,7 @@ let uiState: UiState = {
   projectReportLinks: [],
   projectSelectedGivenLinks: [],
   chartsByModel: false,
+  isSideMenu: true,
   permissionsAutoAcceptSessionIds: [],
   newSessionPermissionsAutoAccept: true,
   newSessionExplorerModelExtraId: undefined,
@@ -202,6 +205,10 @@ export class UiQuery extends BaseQuery<UiState> {
   );
 
   chartsByModel$ = this.store.pipe(select(state => state.chartsByModel));
+
+  isSideMenu$: Observable<boolean> = this.store.pipe(
+    select((state: UiState) => state.isSideMenu)
+  );
 
   showMetricsModelName$ = this.store.pipe(
     select(state => state.showMetricsModelName)

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { take } from 'rxjs/operators';
+import { firstValueFrom } from 'rxjs';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import type { ProjectChartLink } from '#common/types/backend/parts/project-chart-link';
@@ -33,13 +33,14 @@ export class UiService {
     projectReportLinks?: ProjectReportLink[];
     projectSelectedGivenLinks?: ProjectSelectedGivenLink[];
     chartsByModel?: boolean;
+    isSideMenu?: boolean;
     permissionsAutoAcceptSessionIds?: string[];
     newSessionPermissionsAutoAccept?: boolean;
     newSessionExplorerModelExtraId?: string;
     newSessionExplorerVariant?: string;
     newSessionEditorModelExtraId?: string;
     newSessionEditorVariant?: string;
-  }) {
+  }): Promise<boolean> {
     let {
       timezone,
       modelTreeLevels,
@@ -50,6 +51,7 @@ export class UiService {
       projectReportLinks,
       projectSelectedGivenLinks,
       chartsByModel,
+      isSideMenu,
       permissionsAutoAcceptSessionIds,
       newSessionPermissionsAutoAccept,
       newSessionExplorerModelExtraId,
@@ -88,6 +90,7 @@ export class UiService {
       chartsByModel: isDefined(chartsByModel)
         ? chartsByModel
         : uiState.chartsByModel,
+      isSideMenu: isSideMenu ?? uiState.isSideMenu,
       permissionsAutoAcceptSessionIds: isDefined(
         permissionsAutoAcceptSessionIds
       )
@@ -116,13 +119,14 @@ export class UiService {
       ui: ui
     };
 
-    this.apiService
-      .req({
+    let isSaved: boolean = await firstValueFrom(
+      this.apiService.req({
         route: 'api/ToBackendSetUserUi',
         payload: payload
       })
-      .pipe(take(1))
-      .subscribe();
+    ).then(response => response.type === 'Success');
+
+    return isSaved;
   }
 
   setProjectChartLink(item: { chartId: string }) {

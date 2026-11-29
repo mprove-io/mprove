@@ -54,6 +54,8 @@ export function userTabToApi(item: { user: UserTab }): User {
         ? user.ui?.chartsByModel
         : defaultSrvUi.chartsByModel,
       //
+      isSideMenu: user.ui?.isSideMenu ?? defaultSrvUi.isSideMenu,
+      //
       modelTreeLevels: isDefined(user.ui?.modelTreeLevels)
         ? user.ui?.modelTreeLevels
         : defaultSrvUi.modelTreeLevels,
