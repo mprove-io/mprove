@@ -64,12 +64,19 @@
             </div>
           </div>
 
-          <div class="ml-12 flex flex-shrink-0 items-center">
-            <m-left-panel-icon
-              class="text-s500 mr-2 flex-shrink-0 cursor-pointer"
+          <div class="ml-10 flex flex-shrink-0 items-center">
+            <button
+              type="button"
+              class="text-s500 hover:bg-s200 hover:text-s1 focus-visible:bg-s200 focus-visible:text-s1 flex size-10 flex-shrink-0 items-center justify-center rounded-md"
+              aria-label="Toggle reports sidebar"
+              [attr.aria-expanded]="isShowLeft"
               (click)="toggleShowLeft()"
-              [isFilled]="isShowLeft === true"
-            ></m-left-panel-icon>
+            >
+              <m-left-panel-icon
+                aria-hidden="true"
+                [isFilled]="isShowLeft === true"
+              ></m-left-panel-icon>
+            </button>
 
             <button
               type="button"
@@ -409,7 +416,7 @@
                               r.reportId === report.reportId
                             "
                             data-cy="reportsDeleteDraftButton"
-                            class="hover:bg-m200 text-s500 ml-3 flex h-9 flex-shrink-0 items-center justify-center rounded px-2 focus:outline-none"
+                            class="hover:bg-m200 text-s500 ml-2 flex h-9 flex-shrink-0 items-center justify-center rounded px-2 focus:outline-none"
                             (click)="deleteDraftReport($event, r)"
                           >
                             <m-trash-icon></m-trash-icon>
@@ -420,10 +427,12 @@
                       <div
                         class="text-s500 mb-4 ml-6 mr-5 mt-4 flex h-9 select-none items-center pl-3 pr-2 font-semibold"
                       >
-                        <span>Saved Reports</span>
+                        <span class="min-w-0 truncate" title="Saved Reports"
+                          >Saved Reports</span
+                        >
 
                         <button
-                          class="text-s500 ml-auto flex h-6 w-6 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                          class="hover:bg-m200 text-s500 ml-auto flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
                           type="button"
                           aria-label="Collapse folders"
                           tp="Fold"
@@ -433,7 +442,7 @@
                         </button>
 
                         <button
-                          class="ml-4 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                          class="hover:bg-m200 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
                           type="button"
                           (click)="
                             setFavoritesOnly({

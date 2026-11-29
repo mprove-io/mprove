@@ -427,10 +427,12 @@
                 <div
                   class="text-s500 mb-4 ml-6 mr-5 mt-4 flex h-9 select-none items-center pl-3 pr-2 font-semibold"
                 >
-                  <span>Saved Charts</span>
+                  <span class="min-w-0 truncate" title="Saved Charts"
+                    >Saved Charts</span
+                  >
 
                   <button
-                    class="text-s500 ml-auto flex h-6 w-6 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                    class="hover:bg-m200 text-s500 ml-auto flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
                     type="button"
                     aria-label="Collapse folders"
                     tp="Fold"
@@ -440,7 +442,7 @@
                   </button>
 
                   <button
-                    class="ml-4 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                    class="hover:bg-m200 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
                     type="button"
                     (click)="
                       setFavoritesOnly({
@@ -461,7 +463,7 @@
                   <button
                     tp="by model"
                     type="button"
-                    class="ml-5 flex h-6 w-6 flex-shrink-0 cursor-pointer select-none items-center justify-center rounded focus:outline-none"
+                    class="hover:bg-m200 ml-2 flex h-9 w-9 flex-shrink-0 cursor-pointer select-none items-center justify-center rounded focus:outline-none"
                     [ngClass]="{
                       'text-m600': chartsByModel === true,
                       'text-s500': chartsByModel === false
@@ -733,7 +735,7 @@
                         chart.draft === true && itemChartId === chart.chartId
                       "
                       data-cy="chartsDeleteDraftButton"
-                      class="hover:bg-m200 text-s500 ml-3 flex h-9 flex-shrink-0 items-center justify-center rounded px-2 focus:outline-none"
+                      class="hover:bg-m200 text-s500 ml-2 flex h-9 flex-shrink-0 items-center justify-center rounded px-2 focus:outline-none"
                       (click)="deleteDraftChart($event, itemChartUnit)"
                     >
                       <m-trash-icon></m-trash-icon>

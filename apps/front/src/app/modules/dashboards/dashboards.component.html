@@ -51,11 +51,18 @@
             </div>
           </div>
 
-          <m-left-panel-icon
-            class="text-s500 ml-12 mr-2 flex-shrink-0 cursor-pointer"
+          <button
+            type="button"
+            class="text-s500 hover:bg-s200 hover:text-s1 focus-visible:bg-s200 focus-visible:text-s1 ml-10 flex size-10 flex-shrink-0 items-center justify-center rounded-md"
+            aria-label="Toggle dashboards sidebar"
+            [attr.aria-expanded]="showDashboardsLeftPanel"
             (click)="toggleShowLeft()"
-            [isFilled]="showDashboardsLeftPanel === true"
-          ></m-left-panel-icon>
+          >
+            <m-left-panel-icon
+              aria-hidden="true"
+              [isFilled]="showDashboardsLeftPanel === true"
+            ></m-left-panel-icon>
+          </button>
 
           <button
             type="button"
@@ -451,7 +458,7 @@
                               dPart.dashboardId === dashboard?.dashboardId
                             "
                             data-cy="dashboardsDeleteDraftButton"
-                            class="hover:bg-m200 text-s500 ml-3 flex h-9 flex-shrink-0 items-center justify-center rounded px-2 focus:outline-none"
+                            class="hover:bg-m200 text-s500 ml-2 flex h-9 flex-shrink-0 items-center justify-center rounded px-2 focus:outline-none"
                             (click)="deleteDraftDashboard($event, dPart)"
                           >
                             <m-trash-icon></m-trash-icon>
@@ -467,7 +474,7 @@
                         >
 
                         <button
-                          class="text-s500 ml-auto flex h-6 w-6 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                          class="hover:bg-m200 text-s500 ml-auto flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
                           type="button"
                           aria-label="Collapse folders"
                           tp="Fold"
@@ -477,7 +484,7 @@
                         </button>
 
                         <button
-                          class="ml-2 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                          class="hover:bg-m200 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
                           type="button"
                           (click)="
                             setFavoritesOnly({
