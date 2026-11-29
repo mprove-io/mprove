@@ -3,7 +3,7 @@
     <div *ngIf="isExplorer === false">Explorer role required</div>
   </ng-template>
 
-  <div class="flex h-2 flex-1 flex-row">
+  <div class="flex h-2 flex-1 flex-row overflow-y-hidden">
     <div
       class="mb-6 mr-6 mt-6 flex min-w-[2px] flex-grow flex-col [--left-panel-width:max(20%,15.5rem)]"
     >
@@ -13,17 +13,36 @@
             class="flex h-11 min-w-[var(--left-panel-width)] flex-shrink-0 items-center gap-3 pl-6"
           >
             <div
-              data-cy="metricsTitle"
-              class="text-s1 flex-shrink-0 select-none whitespace-nowrap text-2xl font-semibold"
+              class="flex shrink-0 items-center gap-1"
+              role="group"
+              aria-label="Sidebar view"
             >
-              {{ pageTitle }}
-            </div>
+              <button
+                type="button"
+                data-cy="metricsTitle"
+                class="list-toolbar-action text-s500 aria-pressed:text-m500 cursor-pointer select-none whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] aria-pressed:font-semibold"
+                [attr.data-label]="pageTitle"
+                [attr.aria-pressed]="showMetrics === false"
+                (click)="setShowReports()"
+                >{{ pageTitle }}</button
+              >
 
-            <m-left-panel-icon
-              class="text-s500 flex-shrink-0 cursor-pointer"
-              (click)="toggleShowLeft()"
-              [isFilled]="isShowLeft === true"
-            ></m-left-panel-icon>
+              <div
+                class="flex items-center"
+                [tp]="templateExplorer"
+                [tpIsEnabled]="isExplorer === false"
+              >
+                <button
+                  type="button"
+                  class="list-toolbar-action text-s500 aria-pressed:text-m500 disabled:text-s400 cursor-pointer select-none whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] disabled:cursor-default aria-pressed:cursor-default aria-pressed:font-semibold"
+                  data-label="Metrics"
+                  [attr.aria-pressed]="showMetrics"
+                  (click)="setShowMetrics()"
+                  [disabled]="isExplorer === false"
+                  >Metrics</button
+                >
+              </div>
+            </div>
 
             <div
               class="ml-auto flex-shrink-0"
@@ -46,6 +65,12 @@
           </div>
 
           <div class="ml-12 flex flex-shrink-0 items-center">
+            <m-left-panel-icon
+              class="text-s500 mr-2 flex-shrink-0 cursor-pointer"
+              (click)="toggleShowLeft()"
+              [isFilled]="isShowLeft === true"
+            ></m-left-panel-icon>
+
             <button
               type="button"
               class="list-toolbar-action cursor-pointer select-none content-center whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)]"
@@ -273,56 +298,7 @@
           *ngIf="isShowLeft === true"
         >
           <div class="bg-m0 flex w-full flex-grow rounded shadow">
-            <div class="text-s1 mt-[30px] flex w-full flex-col text-base">
-              <div
-                class="text-s1 mb-[18px] flex h-11 w-full flex-shrink-0 flex-row items-center"
-              >
-                <div
-                  (click)="setShowReports()"
-                  class="ml-6 flex cursor-pointer select-none flex-row items-center pl-0 pr-2 text-lg"
-                >
-                  <div
-                    class="flex w-[90px] flex-row items-center justify-center"
-                  >
-                    <div
-                      [ngClass]="{
-                        'text-s400': showMetrics === true,
-                        'font-semibold': showMetrics === false
-                      }"
-                    >
-                      REPORTS
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  class="ml-2 flex select-none flex-row items-center text-lg"
-                  [tp]="templateExplorer"
-                  [tpIsEnabled]="isExplorer === false"
-                >
-                  <div
-                    class="flex w-[94px] flex-row items-center justify-center pl-2"
-                    (click)="setShowMetrics()"
-                  >
-                    <div
-                      [ngClass]="{
-                        'cursor-pointer': isExplorer !== false,
-                        'text-s400': showMetrics === false,
-                        'font-semibold':
-                          isExplorer !== false && showMetrics === true
-                      }"
-                    >
-                      METRICS
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="divide-s300 ml-6 mr-9 flex flex-col divide-y">
-                <div class="flex flex-row"></div>
-                <div class="flex flex-row"></div>
-              </div>
-
+            <div class="text-s1 flex w-full flex-col text-base">
               <div
                 *ngIf="showMetrics === false"
                 class="flex h-2 flex-1 flex-col"
