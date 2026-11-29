@@ -406,7 +406,6 @@
                       *ngTemplateOutlet="
                         chartsItem;
                         context: {
-                          itemI: i,
                           itemChartId: c.chartId,
                           itemModelId: c.modelId,
                           itemTitle: c.title,
@@ -436,13 +435,16 @@
                   >
 
                   <button
-                    class="hover:bg-m200 text-s500 ml-auto flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                    tp="by model"
                     type="button"
-                    aria-label="Collapse folders"
-                    tp="Fold"
-                    (click)="collapseChartsTree()"
+                    class="hover:bg-m200 ml-auto flex h-9 w-9 flex-shrink-0 cursor-pointer select-none items-center justify-center rounded focus:outline-none"
+                    [ngClass]="{
+                      'text-m600': chartsByModel === true,
+                      'text-s500': chartsByModel === false
+                    }"
+                    (click)="toggleChartsByModel()"
                   >
-                    <m-folder-minus-icon></m-folder-minus-icon>
+                    <m-folder-tree-icon></m-folder-tree-icon>
                   </button>
 
                   <button
@@ -465,16 +467,13 @@
                   </button>
 
                   <button
-                    tp="by model"
+                    class="hover:bg-m200 text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
                     type="button"
-                    class="hover:bg-m200 ml-2 flex h-9 w-9 flex-shrink-0 cursor-pointer select-none items-center justify-center rounded focus:outline-none"
-                    [ngClass]="{
-                      'text-m600': chartsByModel === true,
-                      'text-s500': chartsByModel === false
-                    }"
-                    (click)="toggleChartsByModel()"
+                    aria-label="Collapse folders"
+                    tp="Fold"
+                    (click)="collapseChartsTree()"
                   >
-                    <m-folder-tree-icon></m-folder-tree-icon>
+                    <m-folder-minus-icon></m-folder-minus-icon>
                   </button>
                 </div>
 
@@ -498,9 +497,7 @@
                           class="hover:bg-m50 relative flex w-full flex-row items-center rounded pl-2"
                           [style.padding-left.px]="(node.level - 1) * 12"
                         >
-                          <div
-                            class="ml-2 flex flex-shrink-0 flex-row space-x-1"
-                          >
+                          <div class="ml-2 flex flex-shrink-0">
                             <div
                               class="h-6 w-6"
                               *ngIf="node.hasChildren === false"
@@ -515,31 +512,14 @@
                               class="text-s500"
                               *ngIf="node.isExpanded && node.hasChildren"
                             ></m-chevron-down-icon>
-
-                            <m-folder-closed-icon
-                              class="text-m500"
-                              *ngIf="!node.isExpanded || !node.hasChildren"
-                            ></m-folder-closed-icon>
-
-                            <m-folder-open-icon
-                              class="text-m600"
-                              *ngIf="node.isExpanded && node.hasChildren"
-                            ></m-folder-open-icon>
                           </div>
 
                           <div class="ml-3 flex min-w-[2px] flex-1 truncate">
-                            <span
-                              class="text-s1 truncate text-base"
-                              [ngClass]="{
-                                'font-semibold':
-                                  node.data.isSelectedAncestor === true
-                              }"
-                              >{{
-                                node.data.isSynthetic === true
-                                  ? node.data.title
-                                  : (node.data.title | capitalize)
-                              }}</span
-                            >
+                            <span class="text-s1 truncate text-base">{{
+                              node.data.isSynthetic === true
+                                ? node.data.title
+                                : (node.data.title | capitalize)
+                            }}</span>
                           </div>
 
                           <div
@@ -564,7 +544,6 @@
                           *ngTemplateOutlet="
                             chartsItem;
                             context: {
-                              itemI: null,
                               itemChartId: node.data.unitId,
                               itemModelId: node.data.modelId,
                               itemTitle: node.data.title,
@@ -598,7 +577,6 @@
 
                 <ng-template
                   #chartsItem
-                  let-itemI="itemI"
                   let-itemChartId="itemChartId"
                   let-itemModelId="itemModelId"
                   let-itemTitle="itemTitle"
@@ -613,7 +591,7 @@
                     [attr.chartId]="itemChartId"
                     class="hover:bg-m50 group mr-5 flex h-11 flex-row items-center rounded pr-2 hover:cursor-pointer"
                     [style.padding-left.px]="
-                      itemLevel == null ? null : (itemLevel - 1) * 12
+                      itemLevel > 1 ? (itemLevel - 2) * 12 : null
                     "
                     (click)="
                       navToChart({
@@ -623,26 +601,12 @@
                     "
                     [ngClass]="{
                       'bg-m50': itemChartId === selectedChartId,
-                      'ml-5': itemIsDraft === true,
-                      'mt-4': itemIsDraft === true && itemI === 0,
-                      'mb-5':
-                        itemI != null &&
-                        ((itemIsDraft === false &&
-                          itemI ===
-                            (filteredCharts | slice: filteredDraftsLength)
-                              .length -
-                              1) ||
-                          (itemIsDraft === true &&
-                            filteredDraftsLength === filteredCharts.length &&
-                            itemI === filteredCharts.length - 1))
+                      'ml-6': itemIsDraft === true
                     }"
                   >
-                    <div class="ml-4 mr-3 flex h-2 items-center">
-                      <div class="h-9 w-[6px]"></div>
-                    </div>
-
                     <div
-                      class="ml-1 h-6 w-6 flex-shrink-0"
+                      class="h-6 w-6 flex-shrink-0"
+                      [class]="itemIsDraft === true ? 'ml-2' : 'ml-11'"
                       [ngClass]="{
                         'text-m600': itemChartId === selectedChartId,
                         'text-s500': itemChartId !== selectedChartId
@@ -696,7 +660,7 @@
                       *ngIf="
                         itemIsDraft === false && itemChartId !== emptyChartId
                       "
-                      class="ml-2 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded focus:outline-none group-hover:visible"
+                      class="hover:bg-m200 hover:text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none group-hover:visible"
                       type="button"
                       (click)="
                         toggleFavoriteChart({
@@ -709,7 +673,7 @@
                         'text-s400': itemIsFavorite !== true
                       }"
                       [class.invisible]="
-                        favoritesOnly === true || itemIsFavorite !== true
+                        favoritesOnly !== true && itemIsFavorite !== true
                       "
                     >
                       <m-star-icon

@@ -1,7 +1,7 @@
 <div class="flex h-full cursor-default flex-col bg-[var(--rail-background)]">
   <div class="-ms-2 flex h-2 flex-1 flex-row overflow-y-hidden ps-2">
     <div
-      class="mb-6 mr-6 mt-6 flex min-w-[2px] flex-grow flex-col [--left-panel-width:max(20%,15.5rem)]"
+      class="mb-6 mr-6 mt-6 flex min-w-[2px] flex-grow flex-col [--left-panel-width:max(21%,16.5rem)]"
     >
       <div class="flex h-11 flex-row items-center justify-between">
         <div class="flex w-full flex-row items-center">
@@ -408,12 +408,13 @@
                               dPart.dashboardId === dashboard?.dashboardId
                           }"
                         >
-                          <div class="ml-4 mr-3 flex h-2 items-center">
-                            <div class="h-9 w-[6px]"></div>
-                          </div>
+                          <m-document-icon
+                            class="text-s500 ml-3 flex-shrink-0"
+                            aria-hidden="true"
+                          ></m-document-icon>
 
                           <div
-                            class="ml-1 select-none truncate"
+                            class="ml-3 select-none truncate"
                             [ngClass]="{
                               'text-m600 font-semibold':
                                 dPart.dashboardId === dashboard?.dashboardId,
@@ -475,17 +476,7 @@
                         >
 
                         <button
-                          class="hover:bg-m200 text-s500 ml-auto flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
-                          type="button"
-                          aria-label="Collapse folders"
-                          tp="Fold"
-                          (click)="collapseDashboardsTree()"
-                        >
-                          <m-folder-minus-icon></m-folder-minus-icon>
-                        </button>
-
-                        <button
-                          class="hover:bg-m200 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                          class="hover:bg-m200 ml-auto flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
                           type="button"
                           (click)="
                             setFavoritesOnly({
@@ -501,6 +492,16 @@
                           <m-star-icon
                             [isFilled]="favoritesOnly === true"
                           ></m-star-icon>
+                        </button>
+
+                        <button
+                          class="hover:bg-m200 text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                          type="button"
+                          aria-label="Collapse folders"
+                          tp="Fold"
+                          (click)="collapseDashboardsTree()"
+                        >
+                          <m-folder-minus-icon></m-folder-minus-icon>
                         </button>
                       </div>
 
@@ -524,9 +525,7 @@
                                 class="hover:bg-m50 relative flex w-full flex-row items-center rounded pl-2"
                                 [style.padding-left.px]="(node.level - 1) * 12"
                               >
-                                <div
-                                  class="ml-2 flex flex-shrink-0 flex-row space-x-1"
-                                >
+                                <div class="ml-2 flex flex-shrink-0">
                                   <div
                                     class="h-6 w-6"
                                     *ngIf="node.hasChildren === false"
@@ -541,35 +540,16 @@
                                     class="text-s500"
                                     *ngIf="node.isExpanded && node.hasChildren"
                                   ></m-chevron-down-icon>
-
-                                  <m-folder-closed-icon
-                                    class="text-m500"
-                                    *ngIf="
-                                      !node.isExpanded || !node.hasChildren
-                                    "
-                                  ></m-folder-closed-icon>
-
-                                  <m-folder-open-icon
-                                    class="text-m600"
-                                    *ngIf="node.isExpanded && node.hasChildren"
-                                  ></m-folder-open-icon>
                                 </div>
 
                                 <div
                                   class="ml-3 flex min-w-[2px] flex-1 truncate"
                                 >
-                                  <span
-                                    class="text-s1 truncate text-base"
-                                    [ngClass]="{
-                                      'font-semibold':
-                                        node.data.isSelectedAncestor === true
-                                    }"
-                                    >{{
-                                      node.data.isSynthetic === true
-                                        ? node.data.title
-                                        : (node.data.title | capitalize)
-                                    }}</span
-                                  >
+                                  <span class="text-s1 truncate text-base">{{
+                                    node.data.isSynthetic === true
+                                      ? node.data.title
+                                      : (node.data.title | capitalize)
+                                  }}</span>
                                 </div>
 
                                 <div
@@ -588,18 +568,21 @@
                               [attr.dashboardId]="node.data.unitId"
                               class="hover:bg-m50 group mr-5 flex h-11 flex-row items-center rounded pr-2 hover:cursor-pointer"
                               (click)="dashboardTreeNodeOnClick({ node: node })"
-                              [style.padding-left.px]="(node.level - 1) * 12"
+                              [style.padding-left.px]="
+                                node.level > 1 ? (node.level - 2) * 12 : null
+                              "
                               [ngClass]="{
                                 'bg-m50':
                                   node.data.unitId === dashboard?.dashboardId
                               }"
                             >
-                              <div class="ml-4 mr-3 flex h-2 items-center">
-                                <div class="h-9 w-[6px]"></div>
-                              </div>
+                              <m-document-icon
+                                class="text-s500 ml-11 flex-shrink-0"
+                                aria-hidden="true"
+                              ></m-document-icon>
 
                               <div
-                                class="ml-1 select-none truncate"
+                                class="ml-3 select-none truncate"
                                 [ngClass]="{
                                   'text-m600 font-semibold':
                                     node.data.unitId === dashboard?.dashboardId,
@@ -613,7 +596,7 @@
                               <div class="flex flex-grow"></div>
 
                               <button
-                                class="ml-2 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded focus:outline-none group-hover:visible"
+                                class="hover:bg-m200 hover:text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none group-hover:visible"
                                 type="button"
                                 (click)="
                                   toggleFavoriteDashboard({
@@ -626,7 +609,7 @@
                                   'text-s400': node.data.isFavorite !== true
                                 }"
                                 [class.invisible]="
-                                  favoritesOnly === true ||
+                                  favoritesOnly !== true &&
                                   node.data.isFavorite !== true
                                 "
                               >
