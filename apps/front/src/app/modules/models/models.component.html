@@ -16,7 +16,7 @@
               <button
                 type="button"
                 data-cy="modelTitle"
-                class="list-toolbar-action text-s500 aria-pressed:text-m500 cursor-pointer select-none whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] aria-pressed:cursor-default aria-pressed:font-semibold"
+                class="list-toolbar-action text-s500 aria-pressed:text-m500 cursor-pointer select-none whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] aria-pressed:font-semibold"
                 [attr.data-label]="pageTitle"
                 [attr.aria-pressed]="showSchema === false"
                 (click)="setShowCharts()"
@@ -383,7 +383,7 @@
                   >
                     <div
                       *ngIf="i === 0"
-                      class="text-s500 mb-2 ml-6 mr-5 flex select-none items-center pl-3 pr-2 font-semibold"
+                      class="text-s500 mb-2 ml-6 mr-5 mt-4 flex select-none items-center pl-3 pr-2 font-semibold"
                     >
                       <span>Drafts</span>
 
@@ -425,20 +425,19 @@
                 >
 
                 <div
-                  class="mb-4 ml-[24px] mr-[36px] mt-4 flex select-none flex-row items-center justify-start"
+                  class="text-s500 mb-4 ml-6 mr-5 mt-4 flex h-9 select-none items-center pl-3 pr-2 font-semibold"
                 >
+                  <span>Saved Charts</span>
+
                   <button
-                    class="text-s500 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                    class="text-s500 ml-auto flex h-6 w-6 flex-shrink-0 items-center justify-center rounded focus:outline-none"
                     type="button"
+                    aria-label="Collapse folders"
                     tp="Fold"
                     (click)="collapseChartsTree()"
                   >
                     <m-folder-minus-icon></m-folder-minus-icon>
                   </button>
-
-                  <div class="text-s500 ml-[12px] font-semibold"
-                    >Saved Charts</div
-                  >
 
                   <button
                     class="ml-4 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded focus:outline-none"
@@ -633,16 +632,7 @@
                     }"
                   >
                     <div class="ml-4 mr-3 flex h-2 items-center">
-                      <div
-                        *ngIf="itemChartId === selectedChartId"
-                        data-cy="chartsSelectedSymbol"
-                        class="bg-m600 text-m0 h-9 w-[6px] focus:outline-none"
-                      ></div>
-
-                      <div
-                        *ngIf="itemChartId !== selectedChartId"
-                        class="h-9 w-[6px]"
-                      ></div>
+                      <div class="h-9 w-[6px]"></div>
                     </div>
 
                     <div

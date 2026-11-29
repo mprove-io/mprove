@@ -362,7 +362,7 @@
                       >
                         <div
                           *ngIf="filteredDraftsLength > 0 && i === 0"
-                          class="mb-2 ml-6 mr-5 flex select-none items-center pl-3 pr-2 font-semibold"
+                          class="mb-2 ml-6 mr-5 mt-4 flex select-none items-center pl-3 pr-2 font-semibold"
                           [ngClass]="{
                             'text-s400': alias === restrictedUserAlias,
                             'text-s500': alias !== restrictedUserAlias
@@ -472,20 +472,19 @@
                       </div>
 
                       <div
-                        class="mb-4 ml-[24px] mr-[36px] mt-4 flex select-none flex-row items-center justify-start"
+                        class="text-s500 mb-4 ml-6 mr-5 mt-4 flex h-9 select-none items-center pl-3 pr-2 font-semibold"
                       >
+                        <span>Saved Dashboards</span>
+
                         <button
-                          class="text-s500 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                          class="text-s500 ml-auto flex h-6 w-6 flex-shrink-0 items-center justify-center rounded focus:outline-none"
                           type="button"
+                          aria-label="Collapse folders"
                           tp="Fold"
                           (click)="collapseDashboardsTree()"
                         >
                           <m-folder-minus-icon></m-folder-minus-icon>
                         </button>
-
-                        <div class="text-s500 ml-[12px] font-semibold"
-                          >Saved Dashboards</div
-                        >
 
                         <button
                           class="ml-4 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded focus:outline-none"
