@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { FormBuilder, type FormControl, type FormGroup } from '@angular/forms';
 
+import { UI_CHART_TYPES } from '#common/constants/ui-chart-types';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import type { ChartType } from '#common/types/blockml/parts/chart/chart-type';
 import type { MconfigChartSeries } from '#common/types/blockml/parts/mconfig/mconfig-chart-series';
@@ -25,8 +26,8 @@ import { ChartTypeItem } from '../../models/models.component';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ChartEditorSeriesElementComponent implements OnChanges {
-  readonly stackableChartTypes: ChartType[] = ['line', 'bar'];
-  readonly cartesianChartTypes: ChartType[] = ['line', 'bar', 'scatter'];
+  readonly stackableChartTypes: ChartType[] = UI_CHART_TYPES.seriesType;
+  readonly cartesianChartTypes: ChartType[] = UI_CHART_TYPES.seriesYAxisIndex;
 
   @Input()
   seriesElement: ChartSeriesWithField;

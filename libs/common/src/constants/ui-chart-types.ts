@@ -17,6 +17,8 @@ type UiChartTypes = {
   yAxisGroup: ChartType[];
   yAxis: { scale: ChartType[] };
   seriesGroup: ChartType[];
+  seriesType: ChartType[];
+  seriesYAxisIndex: ChartType[];
 };
 
 export const UI_CHART_TYPES: UiChartTypes = {
@@ -45,5 +47,7 @@ export const UI_CHART_TYPES: UiChartTypes = {
   yAxis: {
     scale: ['line', 'bar', 'scatter']
   },
-  seriesGroup: ['line', 'bar', 'scatter', 'pie']
+  seriesGroup: ['line', 'bar', 'scatter', 'pie'],
+  seriesType: ['line', 'bar'],
+  seriesYAxisIndex: ['line', 'bar', 'scatter']
 };

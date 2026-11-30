@@ -34,7 +34,7 @@
             </div>
 
             <m-searchable-picker
-              class="flex min-w-0"
+              class="flex min-w-0 font-semibold"
               label="Model"
               placeholder="Select a model"
               emptyMessage="No other models found"
@@ -176,7 +176,11 @@
 
               <m-query-status
                 *ngIf="!dryQueryEstimate"
-                class="text-s400 min-w-0 font-semibold"
+                class="min-w-0 font-semibold"
+                [ngClass]="{
+                  'text-s500': query?.status === 'Completed',
+                  'text-s400': query?.status !== 'Completed'
+                }"
                 [query]="query"
                 [showDataRowsLength]="true"
                 [showLastCompleteDuration]="true"
@@ -783,7 +787,7 @@
                 <div class="flex min-h-20 flex-1 items-start py-5">
                   <div
                     (click)="toggleFiltersPanel()"
-                    class="text-s1 flex h-10 shrink-0 select-none items-center px-5 text-xl font-semibold"
+                    class="text-s1 ml-6 flex h-10 shrink-0 select-none items-center pl-1.5 pr-5 text-xl font-semibold"
                     [ngClass]="{
                       'cursor-pointer':
                         canAccessChartModel !== false &&
@@ -886,7 +890,7 @@
             }"
           >
             <div class="flex h-full flex-col">
-              <div class="flex min-h-20 shrink-0 items-center py-5 pr-5">
+              <div class="flex min-h-20 shrink-0 items-center py-5 pl-1 pr-5">
                 <m-panel-title
                   [title]="'Chart'"
                   [isExpanded]="chartIsExpanded"
@@ -1184,11 +1188,11 @@
 
                   <div
                     *ngIf="mconfig?.select.length > 0"
-                    class="ml-5 flex cursor-pointer flex-row items-center"
+                    class="hover:bg-s100 ml-5 flex h-10 cursor-pointer flex-row items-center rounded-md px-2.5"
                     (click)="toggleFormat()"
                   >
                     <div
-                      class="text-s1 flex h-9 select-none items-center text-base"
+                      class="text-s500 flex h-9 select-none items-center text-lg"
                       >Format</div
                     >
 
@@ -1207,7 +1211,7 @@
 
                   <button
                     type="button"
-                    class="list-toolbar-action flex shrink-0 cursor-pointer select-none items-center gap-2 whitespace-nowrap text-xl font-semibold"
+                    class="hover:bg-s100 ml-2.5 flex h-10 shrink-0 cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-md pl-1.5 pr-2.5 text-xl font-semibold"
                     [attr.aria-expanded]="rightIsShow"
                     (click)="toggleInfoPanel()"
                   >

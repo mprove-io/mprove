@@ -27,7 +27,6 @@ import { makeCopy } from '#common/functions/make-copy/make-copy';
 import { setChartSeries } from '#common/functions/set-chart-series/set-chart-series';
 import type { MconfigField } from '#common/types/backend/parts/mconfig/mconfig-field';
 import type { ReportX } from '#common/types/backend/parts/report/report-x';
-import type { ChartType } from '#common/types/blockml/parts/chart/chart-type';
 import type { FieldClass } from '#common/types/blockml/parts/field/field-class';
 import type { FieldResult } from '#common/types/blockml/parts/field/field-result';
 import type { MconfigChart } from '#common/types/blockml/parts/mconfig/mconfig-chart';
@@ -61,8 +60,6 @@ const selectableFieldClasses = [
   templateUrl: './chart-editor.component.html'
 })
 export class ChartEditorComponent implements OnChanges {
-  readonly nonSeriesChartTypes: ChartType[] = ['table', 'single'];
-
   @ViewChild('xFieldSelect', { static: false })
   xFieldSelectElement: NgSelectComponent;
 
@@ -345,6 +342,16 @@ export class ChartEditorComponent implements OnChanges {
           a.dataRowId > b.dataRowId ? 1 : b.dataRowId > a.dataRowId ? -1 : 0
         );
     }
+
+    this.chartSeriesWithField = this.chartSeriesWithField.filter(series => {
+      let isTypeEditable = UI_CHART_TYPES.seriesType.includes(series.type);
+
+      let isYAxisIndexEditable = UI_CHART_TYPES.seriesYAxisIndex.includes(
+        series.type
+      );
+
+      return isTypeEditable || isYAxisIndexEditable;
+    });
   }
 
   getIsValid() {

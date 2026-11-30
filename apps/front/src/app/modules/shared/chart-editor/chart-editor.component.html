@@ -309,11 +309,11 @@
 
     <div
       *ngIf="isReport === false && uiChartTypes.format.indexOf(chart.type) > -1"
-      class="mb-5 ml-2 flex max-w-min cursor-pointer flex-row items-center"
+      class="hover:bg-s100 mb-5 ml-2 flex h-10 w-fit cursor-pointer flex-row items-center rounded-md px-2.5"
       (click)="toggleFormat()"
     >
       <div
-        class="text-s1 flex h-9 flex-shrink-0 select-none items-center text-base"
+        class="text-s1 flex h-9 flex-shrink-0 select-none items-center text-lg"
         >Format</div
       >
 
@@ -690,8 +690,25 @@
       </div>
     </div>
 
+    @let isPivotOptionsAvailable =
+      isReport === false && uiChartTypes.pivot.includes(chart.type);
+    @let isSeriesOptionsAvailable =
+      uiChartTypes.seriesGroup.includes(chart.type) &&
+      chartSeriesWithField.length > 0;
+    @let isXAxisOptionsAvailable =
+      isReport === false &&
+      uiChartTypes.xAxis.scale.includes(chart.type) &&
+      xFieldResult === 'number';
+    @let isYAxisOptionsAvailable =
+      uiChartTypes.yAxis.scale.includes(chart.type) && chart.yAxis.length > 0;
+    @let isChartOptionsAvailable =
+      isPivotOptionsAvailable ||
+      isSeriesOptionsAvailable ||
+      isXAxisOptionsAvailable ||
+      isYAxisOptionsAvailable;
+
     <div
-      *ngIf="isReport === false && nonSeriesChartTypes.indexOf(chart?.type) < 0"
+      *ngIf="isReport === false && isChartOptionsAvailable"
       class="text-s500 mt-7 flex h-12 w-fit cursor-pointer select-none flex-row items-start justify-start pr-5 font-semibold"
       (click)="toggleChartOptions()"
     >
@@ -706,17 +723,14 @@
     </div>
 
     <div
-      *ngIf="isReport === true"
+      *ngIf="isReport === true && isChartOptionsAvailable"
       class="text-s500 mt-5 flex h-12 select-none flex-row items-start justify-start pl-2 pr-5 font-semibold"
     >
       <div> CHART OPTIONS </div>
     </div>
 
     <div
-      *ngIf="
-        chartOptionsIsExpanded === true &&
-        uiChartTypes.pivot.indexOf(chart.type) > -1
-      "
+      *ngIf="chartOptionsIsExpanded === true && isPivotOptionsAvailable"
       class="flex flex-col pl-5"
     >
       <div
@@ -785,7 +799,7 @@
     <div
       *ngIf="
         (chartOptionsIsExpanded === true || isReport === true) &&
-        uiChartTypes.seriesGroup.indexOf(chart.type) > -1
+        isSeriesOptionsAvailable
       "
       class="flex flex-col"
       [ngClass]="{
@@ -812,10 +826,7 @@
     </div>
 
     <div
-      *ngIf="
-        (chartOptionsIsExpanded === true || isReport === true) &&
-        uiChartTypes.xAxisGroup.indexOf(chart.type) > -1
-      "
+      *ngIf="chartOptionsIsExpanded === true && isXAxisOptionsAvailable"
       class="flex flex-col"
       [ngClass]="{
         'pl-5': isReport === false
@@ -835,11 +846,6 @@
 
       <div *ngIf="xAxisIsExpanded" class="flex flex-col">
         <div
-          *ngIf="
-            uiChartTypes.xAxis.scale.indexOf(chart.type) > -1 &&
-            isReport === false &&
-            xFieldResult === 'number'
-          "
           class="mb-5 ml-[32px] flex max-w-min cursor-pointer flex-row items-center"
           (click)="toggleXAxisScale()"
         >
@@ -856,7 +862,7 @@
     <div
       *ngIf="
         (chartOptionsIsExpanded === true || isReport === true) &&
-        uiChartTypes.yAxisGroup.indexOf(chart.type) > -1
+        isYAxisOptionsAvailable
       "
       class="flex flex-col"
       [ngClass]="{

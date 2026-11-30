@@ -121,7 +121,7 @@ body {
   }
 
   .panel-outline-action {
-    @apply border-s300 text-s500 disabled:text-s400 h-10 shrink-0 select-none rounded border px-4 text-base font-normal enabled:cursor-pointer enabled:hover:bg-[var(--rail-hover)] disabled:cursor-default;
+    @apply border-s400 text-s500 disabled:border-s300 disabled:text-s400 h-10 shrink-0 select-none rounded border px-4 text-base font-normal enabled:cursor-pointer enabled:hover:bg-[var(--rail-hover)] disabled:cursor-default;
   }
 
   .list-toolbar-action {

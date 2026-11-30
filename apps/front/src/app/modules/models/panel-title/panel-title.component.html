@@ -1,12 +1,11 @@
-<div
+<button
+  type="button"
+  [disabled]="!showToggle"
+  [attr.aria-expanded]="showToggle ? isExpanded : null"
   (click)="toggle()"
-  class="text-s1 flex select-none flex-row items-center space-x-2 px-5 pb-2 pt-2 text-xl font-semibold"
-  [ngClass]="{
-    'cursor-pointer': showToggle === true,
-    'cursor-default': showToggle === false
-  }"
+  class="text-s1 enabled:hover:bg-s100 ml-5 mr-2.5 flex h-10 select-none items-center gap-2 rounded-md pl-1.5 pr-2.5 text-xl font-semibold enabled:cursor-pointer"
 >
-  <div class="h-6 w-6" *ngIf="showToggle === false"></div>
+  <span class="h-6 w-6" *ngIf="showToggle === false"></span>
 
   <m-chevron-right-icon
     *ngIf="showToggle === true && !isExpanded"
@@ -16,5 +15,5 @@
     *ngIf="showToggle === true && isExpanded"
   ></m-chevron-down-icon>
 
-  <div> {{ title }} </div>
-</div>
+  <span>{{ title }}</span>
+</button>
