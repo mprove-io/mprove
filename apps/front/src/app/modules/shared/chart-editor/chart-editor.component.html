@@ -369,7 +369,8 @@
     <ng-template #fieldPickerOption let-option>
       @if (fieldByPickerValue.get(option.value); as field) {
         <m-field-result
-          class="size-5 shrink-0"
+          class="flex size-5 shrink-0 items-center justify-center"
+          [ngClass]="{ '-mt-[2px]': field.result === 'string' }"
           [size]="2"
           [fieldClass]="field.fieldClass"
           [result]="field.result"
@@ -378,6 +379,25 @@
         <m-field-label [column]="field" class="min-w-0"></m-field-label>
       } @else {
         <span class="truncate">{{ option.label }}</span>
+      }
+    </ng-template>
+
+    <ng-template #emptyMultiField>
+      <span
+        class="text-s500 flex h-8 w-5 shrink-0 select-none items-center justify-center"
+      >
+        <m-minus-sm-icon aria-hidden="true"></m-minus-sm-icon>
+        <span class="sr-only">No field selected</span>
+      </span>
+    </ng-template>
+
+    <ng-template #multiFieldPickerOption let-option>
+      @if (option.value === '') {
+        <ng-container *ngTemplateOutlet="emptyMultiField"></ng-container>
+      } @else {
+        <ng-container
+          *ngTemplateOutlet="fieldPickerOption; context: { $implicit: option }"
+        ></ng-container>
       }
     </ng-template>
 
@@ -452,7 +472,7 @@
         [value]="
           chart.type === 'scatter' ? (chart.multiField ?? '') : chart.multiField
         "
-        [optionTemplate]="fieldPickerOption"
+        [optionTemplate]="multiFieldPickerOption"
         [isSearchEnabled]="multiFieldOptions.length > 8"
         [showSelectedInList]="true"
         [isTriggerToggleEnabled]="true"
@@ -460,14 +480,14 @@
         (valueChange)="multiFieldChange({ multiField: $event || undefined })"
       ></m-searchable-picker>
 
-      <div
+      <ng-container
         *ngIf="
           (chart.type !== 'scatter' && dimensions.length < 2) ||
           (chart.type === 'scatter' && dimensions.length < 1)
         "
-        class="text-s500 flex h-8 select-none items-center"
-        ><m-minus-sm-icon></m-minus-sm-icon
-      ></div>
+      >
+        <ng-container *ngTemplateOutlet="emptyMultiField"></ng-container>
+      </ng-container>
     </div>
 
     <div
@@ -658,9 +678,11 @@
           [yAxisIndexList]="yAxisIndexList"
           [isReport]="isReport"
           [isExpanded]="
-            isReport === true
-              ? seriesToggleExpandList.indexOf(seriesElement.dataRowId) > -1
-              : seriesToggleExpandList.indexOf(seriesElement.dataField) < 0
+            seriesToggleExpandList.includes(
+              isReport === true
+                ? seriesElement.dataRowId
+                : seriesElement.dataField
+            )
           "
           (chartToggleSeries)="chartToggleSeries($event)"
           (chartSeriesElementUpdate)="chartSeriesElementUpdate($event)"
@@ -741,11 +763,7 @@
             class="block"
             [yAxisIndex]="i"
             [yAxisElement]="yAxisElement"
-            [isExpanded]="
-              isReport === true
-                ? yAxisToggleExpandList.indexOf(i) > -1
-                : yAxisToggleExpandList.indexOf(i) < 0
-            "
+            [isExpanded]="yAxisToggleExpandList.includes(i)"
             [chartType]="chart.type"
             (chartDeleteYAxisElement)="chartDeleteYAxisElement($event)"
             (chartToggleYAxisElement)="chartToggleYAxisElement($event)"

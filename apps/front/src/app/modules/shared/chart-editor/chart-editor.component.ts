@@ -19,7 +19,6 @@ import {
 import { UI_CHART_TYPES } from '#common/constants/ui-chart-types';
 
 import { isDefined } from '#common/functions/is-defined/is-defined';
-import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import { makeCopy } from '#common/functions/make-copy/make-copy';
 import { setChartSeries } from '#common/functions/set-chart-series/set-chart-series';
 import type { MconfigField } from '#common/types/backend/parts/mconfig/mconfig-field';
@@ -153,7 +152,7 @@ export class ChartEditorComponent implements OnChanges {
 
   chartOptionsIsExpanded = false;
 
-  xAxisIsExpanded: boolean; // initial set in ngOnChanges
+  xAxisIsExpanded = false;
   yAxisIsExpanded = true;
   seriesToggleExpandList: string[] = [];
   yAxisToggleExpandList: number[] = [];
@@ -173,10 +172,6 @@ export class ChartEditorComponent implements OnChanges {
   ) {}
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (isUndefined(this.xAxisIsExpanded) && isDefined(this.isReport)) {
-      this.xAxisIsExpanded = this.isReport === false;
-    }
-
     this.yAxisIndexList = this.chart.yAxis.map((x, i) => i);
 
     if (this.isReport === false) {
@@ -702,8 +697,14 @@ export class ChartEditorComponent implements OnChanges {
     this.chartEditorUpdateChart({ chartPart: newChart, isCheck: false });
   }
 
-  toggleChartOptions() {
+  toggleChartOptions(): void {
     this.chartOptionsIsExpanded = !this.chartOptionsIsExpanded;
+
+    if (this.chartOptionsIsExpanded) {
+      this.xAxisIsExpanded = false;
+      this.seriesToggleExpandList = [];
+      this.yAxisToggleExpandList = [];
+    }
   }
 
   toggleXAxis() {

@@ -28,6 +28,7 @@ import type { ChartX } from '#common/types/backend/parts/chart/chart-x';
 import type { MconfigX } from '#common/types/backend/parts/mconfig/mconfig-x';
 import type { ModelTreeLevel } from '#common/types/backend/parts/ui/model-tree-level';
 import type { FieldClass } from '#common/types/blockml/parts/field/field-class';
+import type { FieldResult } from '#common/types/blockml/parts/field/field-result';
 import type { Filter } from '#common/types/blockml/parts/filter/filter';
 import type { Fraction } from '#common/types/blockml/parts/fraction/fraction';
 import type { FractionControl } from '#common/types/blockml/parts/fraction/fraction-control';
@@ -73,6 +74,8 @@ export class ModelTreeComponent implements AfterViewInit {
   readonly fieldClassCalculation: FieldClass = 'calculation';
   readonly fieldClassFilter: FieldClass = 'filter';
   readonly fieldClassInfo: FieldClass = 'info';
+
+  readonly fieldResultString: FieldResult = 'string';
 
   nodesExtra: ModelNodeExtra[] = [];
 

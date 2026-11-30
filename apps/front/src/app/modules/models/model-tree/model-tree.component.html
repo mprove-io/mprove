@@ -124,6 +124,7 @@
                     class="ml-1 flex h-6 w-6 flex-shrink-0 items-center justify-center"
                   >
                     <m-field-result
+                      [ngClass]="{ '-mt-[2px]': node.fieldResult === 'string' }"
                       [fieldClass]="node.nodeClass"
                       [result]="node.fieldResult"
                       [size]="2"
@@ -373,6 +374,9 @@
                     class="ml-1 flex h-6 w-6 flex-shrink-0 items-center justify-center"
                   >
                     <m-field-result
+                      [ngClass]="{
+                        '-mt-[2px]': node.data.fieldResult === fieldResultString
+                      }"
                       [fieldClass]="node.data.nodeClass"
                       [result]="node.data.fieldResult"
                       [size]="2"
