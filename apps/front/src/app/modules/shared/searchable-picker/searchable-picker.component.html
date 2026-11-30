@@ -66,7 +66,7 @@
       />
     }
 
-    @if (selectedOption(); as selected) {
+    @if (!showSelectedInList() && selectedOption(); as selected) {
       <div
         class="flex min-h-[var(--rail-item-min-height)] items-center gap-2 px-[var(--rail-item-padding-inline)] text-sm text-[var(--rail-muted)]"
         aria-current="true"
@@ -81,11 +81,19 @@
       <hr class="my-2 border-[var(--rail-line)]" />
     }
 
-    <div #searchResults class="max-h-72 overflow-y-auto text-sm">
+    <div
+      #searchResults
+      class="text-sm"
+      [class.max-h-72]="isResultListScrollable()"
+      [class.overflow-y-auto]="isResultListScrollable()"
+    >
       @for (option of visibleOptions(); track option.value; let i = $index) {
+        @let isSelected = option.value === value();
         <button
           type="button"
           class="rail-item"
+          [attr.aria-current]="isSelected ? 'true' : null"
+          [attr.aria-disabled]="isSelected ? 'true' : null"
           [attr.tabindex]="i === activeIndex ? 0 : -1"
           (focus)="activeIndex = i"
           (click)="select({ value: option.value })"

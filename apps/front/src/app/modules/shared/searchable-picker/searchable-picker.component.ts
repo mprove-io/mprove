@@ -43,6 +43,8 @@ export class SearchablePickerComponent {
   readonly disabledTooltip = input('');
   readonly emptyMessage = input.required<string>();
   readonly isSearchEnabled = input(true);
+  readonly isResultListScrollable = input(true);
+  readonly showSelectedInList = input(false);
   readonly testId = input.required<string>();
   readonly align = input<'start' | 'end'>('end');
   readonly valueChange = output<string>();
@@ -87,6 +89,7 @@ export class SearchablePickerComponent {
   readonly visibleOptions: Signal<SearchablePickerOption[]> = computed(() => {
     let query: string = this.term();
     let value: string = this.value();
+    let isSelectedInList: boolean = this.showSelectedInList();
     let options: SearchablePickerOption[] = this.options();
 
     let indexSet: Set<number> =
@@ -96,7 +99,7 @@ export class SearchablePickerComponent {
 
     let visibleOptions: SearchablePickerOption[] = options.filter(
       (option, index) =>
-        option.value !== value &&
+        (isSelectedInList || option.value !== value) &&
         (isUndefined(indexSet) ||
           indexSet.has(index) ||
           option.value.toLowerCase().includes(query))
@@ -153,11 +156,12 @@ export class SearchablePickerComponent {
   select(item: { value: string }): void {
     let { value } = item;
 
-    this.close();
-
-    if (!this.isDisabled() && value !== this.value()) {
-      this.valueChange.emit(value);
+    if (this.isDisabled() || value === this.value()) {
+      return;
     }
+
+    this.close();
+    this.valueChange.emit(value);
   }
 
   moveFocus(item: { event: KeyboardEvent; resultList: HTMLDivElement }): void {

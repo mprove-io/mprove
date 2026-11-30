@@ -951,15 +951,6 @@
                   >
                 </div>
 
-                <button
-                  *ngIf="mconfig?.select.length > 0"
-                  data-cy="modelShowChartButton"
-                  class="text-s500 hover:bg-s100 ml-5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
-                  (click)="showChart($event)"
-                >
-                  <m-chart-zoom-icon></m-chart-zoom-icon>
-                </button>
-
                 <!-- <ng-container *ngIf="canAccessChartModel === true">
                       <m-chart-table-icon
                         class="h-6 w-6 cursor-pointer"
@@ -1025,22 +1016,6 @@
                       ></m-chart-pie-icon>
                 </ng-container> -->
 
-                <m-searchable-picker
-                  *ngIf="mconfig?.select.length > 0"
-                  class="light-toolbar-hover ml-2.5 shrink-0"
-                  label="Chart type"
-                  placeholder="Select chart type"
-                  disabledTooltip="Read-only chart"
-                  emptyMessage="No other chart types found"
-                  testId="mainChartTypeSelect"
-                  [options]="chartTypesList"
-                  [value]="chartTypeForm.controls.chartType.value"
-                  [isSearchEnabled]="false"
-                  [useToolbarTextStyle]="true"
-                  [isDisabled]="chartTypeForm.controls.chartType.disabled"
-                  (valueChange)="chartTypeChange({ chartType: $event })"
-                ></m-searchable-picker>
-
                 <div
                   *ngIf="mconfig?.select.length > 0"
                   class="light-toolbar-hover ml-2 min-w-0"
@@ -1058,6 +1033,33 @@
                     >{{ chartTitle || 'Untitled chart' }}</button
                   >
                 </div>
+
+                <button
+                  *ngIf="mconfig?.select.length > 0"
+                  data-cy="modelShowChartButton"
+                  class="text-s500 hover:bg-s100 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                  (click)="showChart($event)"
+                >
+                  <m-chart-zoom-icon></m-chart-zoom-icon>
+                </button>
+
+                <m-searchable-picker
+                  *ngIf="mconfig?.select.length > 0"
+                  class="light-toolbar-hover ml-2.5 shrink-0"
+                  label="Chart type"
+                  placeholder="Select chart type"
+                  disabledTooltip="Read-only chart"
+                  emptyMessage="No chart types found"
+                  testId="mainChartTypeSelect"
+                  [options]="chartTypesList"
+                  [value]="chartTypeForm.controls.chartType.value"
+                  [isSearchEnabled]="false"
+                  [isResultListScrollable]="false"
+                  [showSelectedInList]="true"
+                  [useToolbarTextStyle]="true"
+                  [isDisabled]="chartTypeForm.controls.chartType.disabled"
+                  (valueChange)="chartTypeChange({ chartType: $event })"
+                ></m-searchable-picker>
               </div>
 
               <div
