@@ -4,6 +4,7 @@ import {
   InputModalityDetector
 } from '@angular/cdk/a11y';
 import { type ConnectedPosition, OverlayModule } from '@angular/cdk/overlay';
+import { NgTemplateOutlet } from '@angular/common';
 import {
   afterRenderEffect,
   ChangeDetectionStrategy,
@@ -14,6 +15,7 @@ import {
   output,
   type Signal,
   signal,
+  type TemplateRef,
   viewChild
 } from '@angular/core';
 import uFuzzy from '@leeoniya/ufuzzy';
@@ -29,15 +31,22 @@ export type SearchablePickerOption = {
 
 @Component({
   selector: 'm-searchable-picker',
-  imports: [A11yModule, OverlayModule, TippyDirective],
+  imports: [A11yModule, NgTemplateOutlet, OverlayModule, TippyDirective],
   templateUrl: './searchable-picker.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SearchablePickerComponent {
   readonly options = input.required<SearchablePickerOption[]>();
+  readonly optionTemplate =
+    input<
+      TemplateRef<{
+        $implicit: SearchablePickerOption;
+      }>
+    >();
   readonly value = input<string>();
   readonly label = input.required<string>();
   readonly placeholder = input('');
+  readonly popupWidth = input<string>();
   readonly useToolbarTextStyle = input(false);
   readonly isDisabled = input(false);
   readonly disabledTooltip = input('');
@@ -45,6 +54,7 @@ export class SearchablePickerComponent {
   readonly isSearchEnabled = input(true);
   readonly isResultListScrollable = input(true);
   readonly showSelectedInList = input(false);
+  readonly isTriggerToggleEnabled = input(false);
   readonly testId = input.required<string>();
   readonly align = input<'start' | 'end'>('end');
   readonly valueChange = output<string>();
@@ -131,6 +141,25 @@ export class SearchablePickerComponent {
     this.term.set('');
     this.activeIndex = 0;
     this.isOpen = true;
+  }
+
+  toggle(): void {
+    if (this.isOpen) {
+      this.close();
+    } else {
+      this.open();
+    }
+  }
+
+  closeOnOutsideClick(item: { event: MouseEvent }): void {
+    let { event } = item;
+
+    if (
+      this.isTriggerToggleEnabled() &&
+      !event.composedPath().includes(this.trigger()?.nativeElement)
+    ) {
+      this.close();
+    }
   }
 
   search(item: { term: string }): void {

@@ -124,6 +124,51 @@ body {
     @apply border-s400 text-s500 disabled:border-s300 disabled:text-s400 h-10 shrink-0 select-none rounded border px-4 text-base font-normal enabled:cursor-pointer enabled:hover:bg-[var(--rail-hover)] disabled:cursor-default;
   }
 
+  .chart-setting-group {
+    --chart-setting-group-indent: 0.75rem;
+  }
+
+  .chart-setting-nested {
+    --chart-setting-row-indent: 0.75rem;
+  }
+
+  :is(.chart-setting-row, .chart-setting-switch, .chart-setting-disclosure) {
+    @apply text-s500 hover:bg-s100 flex h-11 w-full items-center rounded pr-2;
+    padding-inline-start: calc(
+      0.5rem + var(--chart-setting-group-indent, 0px) +
+        var(--chart-setting-row-indent, 0px)
+    );
+  }
+
+  .chart-setting-row {
+    @apply relative gap-3;
+
+    .list-toolbar-action {
+      @apply h-8 px-0 text-base;
+
+      &[aria-expanded='true'] {
+        @apply text-s500;
+      }
+
+      &:enabled::before {
+        @apply absolute inset-0 cursor-pointer;
+        content: '';
+      }
+    }
+  }
+
+  .chart-setting-label {
+    @apply text-s500 flex min-h-8 shrink-0 select-none items-center text-base font-normal;
+  }
+
+  .chart-setting-switch {
+    @apply cursor-pointer select-none gap-3 text-base;
+  }
+
+  .chart-setting-disclosure {
+    @apply cursor-pointer select-none;
+  }
+
   .list-toolbar-action {
     @apply h-10 rounded-md px-2.5;
 
@@ -137,6 +182,10 @@ body {
 
       .light-toolbar-hover & {
         @apply bg-s100;
+      }
+
+      .chart-setting-row & {
+        @apply bg-transparent;
       }
     }
   }

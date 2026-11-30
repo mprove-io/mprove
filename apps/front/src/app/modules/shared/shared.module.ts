@@ -162,6 +162,7 @@ import { CompletedRingComponent } from './rings/completed-ring/completed-ring.co
 import { DocumentRingComponent } from './rings/document-ring/document-ring.component';
 import { EmailRingComponent } from './rings/email-ring/email-ring.component';
 import { RowMetricLabelComponent } from './row-metric-label/row-metric-label.component';
+import { SearchablePickerComponent } from './searchable-picker/searchable-picker.component';
 import { SuggestFieldLabelComponent } from './suggest-field-label/suggest-field-label.component';
 import { TimezonePickerComponent } from './timezone-picker/timezone-picker.component';
 import { ValidationComponent } from './validation/validation.component';
@@ -344,6 +345,7 @@ let sharedComponents = [
     UiSwitchModule,
     NgScrollbarModule,
     AutoRunPickerComponent,
+    SearchablePickerComponent,
     TimezonePickerComponent,
     NgxEchartsModule.forRoot({
       echarts: () => import('echarts')

@@ -20,16 +20,22 @@
     [attr.aria-expanded]="isOpen && !isDisabled()"
     [disabled]="isDisabled()"
     (blur)="isTriggerFocusRestored.set(false)"
-    (click)="open()"
+    (click)="toggle()"
     (keydown.arrowdown)="$event.preventDefault(); open()"
   >
-    @if (selectedOption()?.iconPath; as iconPath) {
-      <img class="size-6 shrink-0" [src]="iconPath" alt="" />
-    }
+    @if (optionTemplate() && selectedOption(); as selected) {
+      <ng-container
+        *ngTemplateOutlet="optionTemplate(); context: { $implicit: selected }"
+      ></ng-container>
+    } @else {
+      @if (selectedOption()?.iconPath; as iconPath) {
+        <img class="size-6 shrink-0" [src]="iconPath" alt="" />
+      }
 
-    <span class="truncate">{{
-      selectedOption()?.name ?? selectedOption()?.label ?? placeholder()
-    }}</span>
+      <span class="truncate">{{
+        selectedOption()?.name ?? selectedOption()?.label ?? placeholder()
+      }}</span>
+    }
   </button>
 </span>
 
@@ -40,17 +46,19 @@
   [cdkConnectedOverlayPositions]="positions()"
   [cdkConnectedOverlayViewportMargin]="8"
   [cdkConnectedOverlayPush]="true"
-  [cdkConnectedOverlayHasBackdrop]="true"
+  [cdkConnectedOverlayHasBackdrop]="!isTriggerToggleEnabled()"
   cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
   (backdropClick)="close()"
+  (overlayOutsideClick)="closeOnOutsideClick({ event: $event })"
   (detach)="isOpen = false"
   (overlayKeydown)="$event.key === 'Escape' && close()"
 >
   <div
     class="rail-popup searchable-picker-popup"
+    [style.--searchable-picker-width]="popupWidth()"
     role="dialog"
     [attr.aria-label]="label()"
-    aria-modal="true"
+    [attr.aria-modal]="isTriggerToggleEnabled() ? null : 'true'"
     cdkTrapFocus
     (keydown)="moveFocus({ event: $event, resultList: searchResults })"
   >
@@ -98,11 +106,25 @@
           (focus)="activeIndex = i"
           (click)="select({ value: option.value })"
         >
-          @if (option.iconPath) {
-            <img class="size-5 shrink-0" [src]="option.iconPath" alt="" />
-          }
+          @if (optionTemplate(); as template) {
+            <ng-container
+              *ngTemplateOutlet="template; context: { $implicit: option }"
+            ></ng-container>
+          } @else {
+            @if (option.iconPath) {
+              @if (isSelected) {
+                <span
+                  class="bg-m500 size-5 shrink-0 [mask-repeat:no-repeat] [mask-size:contain]"
+                  [style.mask-image]="'url(' + option.iconPath + ')'"
+                  aria-hidden="true"
+                ></span>
+              } @else {
+                <img class="size-5 shrink-0" [src]="option.iconPath" alt="" />
+              }
+            }
 
-          <span class="truncate">{{ option.label }}</span>
+            <span class="truncate">{{ option.label }}</span>
+          }
         </button>
       } @empty {
         <div class="px-2 py-1 text-sm">{{ emptyMessage() }}</div>

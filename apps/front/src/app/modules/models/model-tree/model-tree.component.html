@@ -61,7 +61,8 @@
                     node.isSelected === true &&
                     node.required === false &&
                     expandableFieldClasses.includes(node.nodeClass),
-                  'hover:bg-m50':
+                  'hover:bg-s100':
+                    node.isSelected !== true &&
                     node.required === false &&
                     expandableFieldClasses.includes(node.nodeClass)
                 }"
@@ -300,7 +301,8 @@
                     node.data.isSelected === true &&
                     node.data.required === false &&
                     expandableFieldClasses.includes(node.data.nodeClass),
-                  'hover:bg-m50':
+                  'hover:bg-s100':
+                    node.data.isSelected !== true &&
                     node.data.required === false &&
                     expandableFieldClasses.includes(node.data.nodeClass)
                 }"

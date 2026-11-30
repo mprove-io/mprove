@@ -642,7 +642,7 @@
 }
 
 .rail-popup.searchable-picker-popup {
-  width: min(18rem, calc(100vw - 1rem));
+  width: min(var(--searchable-picker-width, 18rem), calc(100vw - 1rem));
   padding: var(--search-popup-padding);
 }
 

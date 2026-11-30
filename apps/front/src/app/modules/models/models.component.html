@@ -494,7 +494,7 @@
                         (click)="chartsTreeNodeOnClick({ node: node })"
                       >
                         <div
-                          class="hover:bg-m50 relative flex w-full flex-row items-center rounded pl-2"
+                          class="hover:bg-s100 relative flex w-full flex-row items-center rounded pl-2"
                           [style.padding-left.px]="(node.level - 1) * 12"
                         >
                           <div class="ml-2 flex flex-shrink-0">
@@ -589,7 +589,7 @@
                 >
                   <div
                     [attr.chartId]="itemChartId"
-                    class="hover:bg-m50 group mr-5 flex h-11 flex-row items-center rounded pr-2 hover:cursor-pointer"
+                    class="group mr-5 flex h-11 flex-row items-center rounded pr-2 hover:cursor-pointer"
                     [style.padding-left.px]="
                       itemLevel > 1 ? (itemLevel - 2) * 12 : null
                     "
@@ -601,6 +601,7 @@
                     "
                     [ngClass]="{
                       'bg-m50': itemChartId === selectedChartId,
+                      'hover:bg-s100': itemChartId !== selectedChartId,
                       'ml-6': itemIsDraft === true
                     }"
                   >
@@ -1055,6 +1056,7 @@
                   disabledTooltip="Read-only chart"
                   emptyMessage="No chart types found"
                   testId="mainChartTypeSelect"
+                  popupWidth="12rem"
                   [options]="chartTypesList"
                   [value]="chartTypeForm.controls.chartType.value"
                   [isSearchEnabled]="false"

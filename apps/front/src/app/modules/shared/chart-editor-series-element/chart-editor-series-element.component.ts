@@ -4,20 +4,18 @@ import {
   EventEmitter,
   Input,
   OnChanges,
-  Output,
-  SimpleChanges
+  Output
 } from '@angular/core';
-import { FormBuilder, type FormControl, type FormGroup } from '@angular/forms';
 
 import { UI_CHART_TYPES } from '#common/constants/ui-chart-types';
-import { isDefined } from '#common/functions/is-defined/is-defined';
+import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import type { ChartType } from '#common/types/blockml/parts/chart/chart-type';
 import type { MconfigChartSeries } from '#common/types/blockml/parts/mconfig/mconfig-chart-series';
 import type { ChartSeriesWithField } from '#common/types/front/chart/chart-series-with-field';
 import type { EventChartSeriesElementUpdate } from '#common/types/front/chart/events/event-chart-series-element-update';
 import type { EventChartToggleSeries } from '#common/types/front/chart/events/event-chart-toggle-series';
-import { setValueAndMark } from '#front/app/functions/set-value-and-mark';
-import { ChartTypeItem } from '../../models/models.component';
+import type { ChartTypeItem } from '../../models/models.component';
+import type { SearchablePickerOption } from '../searchable-picker/searchable-picker.component';
 
 @Component({
   standalone: false,
@@ -59,41 +57,25 @@ export class ChartEditorSeriesElementComponent implements OnChanges {
     }
   ];
 
-  seriesTypeForm: FormGroup<{
-    seriesType: FormControl<ChartType>;
-  }> = this.fb.group({
-    seriesType: this.fb.control<ChartType>(undefined)
-  });
+  yAxisOptions: SearchablePickerOption[] = [];
 
-  yAxisIndexForm: FormGroup<{
-    yAxisIndex: FormControl<number>;
-  }> = this.fb.group({
-    yAxisIndex: this.fb.control<number>(undefined)
-  });
-
-  constructor(private fb: FormBuilder) {}
-
-  ngOnChanges(changes: SimpleChanges): void {
-    setValueAndMark({
-      control: this.seriesTypeForm.controls['seriesType'],
-      value: this.seriesElement.type
-    });
-
-    setValueAndMark({
-      control: this.yAxisIndexForm.controls['yAxisIndex'],
-      value: this.seriesElement.yAxisIndex
-    });
+  ngOnChanges(): void {
+    this.yAxisOptions = this.yAxisIndexList.map(index => ({
+      value: String(index),
+      label: index === 0 ? 'Left' : 'Right'
+    }));
   }
 
-  seriesTypeChange(newSeriesTypeValue?: ChartType) {
-    (document.activeElement as HTMLElement).blur();
+  seriesTypeChange(item: { value: string }): void {
+    let { value } = item;
 
-    if (isDefined(newSeriesTypeValue)) {
-      this.seriesTypeForm.controls['seriesType'].setValue(newSeriesTypeValue);
+    let seriesType: ChartType = this.seriesTypesList.find(
+      option => option.value === value
+    )?.value;
+
+    if (isUndefined(seriesType)) {
+      return;
     }
-
-    let seriesType: ChartType =
-      this.seriesTypeForm.controls['seriesType'].value;
 
     let newSeriesPart: MconfigChartSeries = {
       type: seriesType
@@ -106,10 +88,16 @@ export class ChartEditorSeriesElementComponent implements OnChanges {
     });
   }
 
-  yAxisIndexChange() {
-    (document.activeElement as HTMLElement).blur();
+  yAxisIndexChange(item: { value: string }): void {
+    let { value } = item;
 
-    let yAxisIndex: number = this.yAxisIndexForm.controls['yAxisIndex'].value;
+    let yAxisIndex: number = this.yAxisIndexList.find(
+      index => String(index) === value
+    );
+
+    if (isUndefined(yAxisIndex)) {
+      return;
+    }
 
     let newSeriesPart: MconfigChartSeries = {
       yAxisIndex: yAxisIndex

@@ -2,14 +2,11 @@ import type { CdkDragDrop } from '@angular/cdk/drag-drop';
 import {
   Component,
   ElementRef,
-  HostListener,
   Input,
   OnChanges,
   SimpleChanges,
   ViewChild
 } from '@angular/core';
-import { FormBuilder, type FormControl, type FormGroup } from '@angular/forms';
-import { NgSelectComponent } from '@ng-select/ng-select';
 import {
   DEFAULT_CHART_Y_AXIS,
   DEFAULT_PIVOT_COLUMNS_WIDTH,
@@ -38,7 +35,6 @@ import type { EventChartToggleSeries } from '#common/types/front/chart/events/ev
 import type { EventChartToggleYAxisElement } from '#common/types/front/chart/events/event-chart-toggle-y-axis-element';
 import type { EventChartYAxisElementUpdate } from '#common/types/front/chart/events/event-chart-y-axis-element-update';
 import type { SeriesPart } from '#common/types/front/chart/series-part';
-import { setValueAndMark } from '#front/app/functions/set-value-and-mark';
 import type { PivotAxis } from '#front/app/modules/shared/chart-editor/pivot-axis';
 import { ChartQuery } from '#front/app/queries/chart.query';
 import { StructQuery } from '#front/app/queries/struct.query';
@@ -47,6 +43,7 @@ import { DataService } from '#front/app/services/data.service';
 import { FormatNumberService } from '#front/app/services/format-number.service';
 import { ReportService } from '#front/app/services/report.service';
 import { StructService } from '#front/app/services/struct.service';
+import type { SearchablePickerOption } from '../searchable-picker/searchable-picker.component';
 
 const selectableFieldClasses = [
   'dimension',
@@ -60,18 +57,6 @@ const selectableFieldClasses = [
   templateUrl: './chart-editor.component.html'
 })
 export class ChartEditorComponent implements OnChanges {
-  @ViewChild('xFieldSelect', { static: false })
-  xFieldSelectElement: NgSelectComponent;
-
-  @ViewChild('yFieldSelect', { static: false })
-  yFieldSelectElement: NgSelectComponent;
-
-  @ViewChild('multiFieldSelect', { static: false })
-  multiFieldSelectElement: NgSelectComponent;
-
-  @ViewChild('sizeFieldSelect', { static: false })
-  sizeFieldSelectElement: NgSelectComponent;
-
   @ViewChild('pivotValuesList', { static: false })
   pivotValuesListElement: ElementRef<HTMLDivElement>;
 
@@ -80,14 +65,6 @@ export class ChartEditorComponent implements OnChanges {
 
   @ViewChild('pivotColumnDimensionsList', { static: false })
   pivotColumnDimensionsListElement: ElementRef<HTMLDivElement>;
-
-  @HostListener('window:keyup.esc')
-  onEscKeyUp() {
-    this.xFieldSelectElement?.close();
-    this.multiFieldSelectElement?.close();
-    this.yFieldSelectElement?.close();
-    this.sizeFieldSelectElement?.close();
-  }
 
   pivotThemeList = [
     { value: 'standard', label: 'Standard' },
@@ -149,6 +126,12 @@ export class ChartEditorComponent implements OnChanges {
   dimensions: MconfigField[];
   dimensionsPlusEmpty: MconfigField[];
 
+  fieldByPickerValue = new Map<string, MconfigField>();
+  xFieldOptions: SearchablePickerOption[];
+  yFieldOptions: SearchablePickerOption[];
+  sizeFieldOptions: SearchablePickerOption[];
+  multiFieldOptions: SearchablePickerOption[];
+
   numbersMeasuresAndCalculations: MconfigField[];
   numbersMeasuresAndCalculationsPlusEmpty: MconfigField[];
 
@@ -166,29 +149,7 @@ export class ChartEditorComponent implements OnChanges {
 
   xFieldResult: FieldResult;
 
-  xFieldForm: FormGroup<{
-    xField: FormControl<string>;
-  }> = this.fb.group({
-    xField: this.fb.control<string>(undefined)
-  });
-
-  yFieldForm: FormGroup<{
-    yField: FormControl<string>;
-  }> = this.fb.group({
-    yField: this.fb.control<string>(undefined)
-  });
-
-  sizeFieldForm: FormGroup<{
-    sizeField: FormControl<string>;
-  }> = this.fb.group({
-    sizeField: this.fb.control<string>(undefined)
-  });
-
-  multiFieldForm: FormGroup<{
-    multiField: FormControl<string>;
-  }> = this.fb.group({
-    multiField: this.fb.control<string>(undefined)
-  });
+  chartFieldsIsExpanded = true;
 
   chartOptionsIsExpanded = false;
 
@@ -202,7 +163,6 @@ export class ChartEditorComponent implements OnChanges {
   isDebugPivot = false;
 
   constructor(
-    private fb: FormBuilder,
     private structService: StructService,
     private structQuery: StructQuery,
     private chartQuery: ChartQuery,
@@ -274,24 +234,27 @@ export class ChartEditorComponent implements OnChanges {
           ? this.numbersDimensionsMeasuresCalculations
           : this.numbersMeasuresAndCalculations;
 
-      setValueAndMark({
-        control: this.xFieldForm.controls['xField'],
-        value: this.chart.xField
-      });
+      this.fieldByPickerValue = new Map(
+        this.mconfigFields.map(field => [field.id, field])
+      );
+      this.fieldByPickerValue.set('', EMPTY_MCONFIG_FIELD);
 
-      setValueAndMark({
-        control: this.yFieldForm.controls['yField'],
-        value: this.chart.yFields.length > 0 ? this.chart.yFields[0] : undefined
+      this.xFieldOptions = this.makeFieldOptions({
+        fields:
+          this.chart.type === 'scatter'
+            ? this.dimensionsMeasuresCalculations
+            : this.dimensions
       });
-
-      setValueAndMark({
-        control: this.sizeFieldForm.controls['sizeField'],
-        value: this.chart.sizeField
+      this.yFieldOptions = this.makeFieldOptions({
+        fields: this.numbersMeasuresAndCalculations
       });
-
-      setValueAndMark({
-        control: this.multiFieldForm.controls['multiField'],
-        value: this.chart.multiField
+      this.sizeFieldOptions = this.makeFieldOptions({
+        fields: this.numbersDimensionsMeasuresCalculationsPlusEmpty
+      });
+      this.multiFieldOptions = this.makeFieldOptions({
+        fields: UI_CHART_TYPES.nullableMultiField.includes(this.chart.type)
+          ? this.dimensionsPlusEmpty
+          : this.dimensions
       });
 
       let seriesCopy = makeCopy(this.chart.series);
@@ -452,8 +415,21 @@ export class ChartEditorComponent implements OnChanges {
     }
   }
 
-  xFieldChange() {
-    let xField: string = this.xFieldForm.controls['xField'].value;
+  makeFieldOptions(item: { fields: MconfigField[] }): SearchablePickerOption[] {
+    let { fields } = item;
+
+    let options: SearchablePickerOption[] = fields.map(field => ({
+      value: field.id ?? '',
+      label: [field.topLabel, field.groupLabel, field.label]
+        .filter(Boolean)
+        .join(' - ')
+    }));
+
+    return options;
+  }
+
+  xFieldChange(item: { xField: string }): void {
+    let { xField } = item;
 
     let newChart: MconfigChart = <MconfigChart>{
       xField: xField
@@ -465,11 +441,6 @@ export class ChartEditorComponent implements OnChanges {
     ) {
       let newMultiFieldValue = this.dimensions.filter(x => x.id !== xField)[0]
         .id;
-
-      setValueAndMark({
-        control: this.multiFieldForm.controls['multiField'],
-        value: newMultiFieldValue
-      });
 
       newChart.multiField = newMultiFieldValue;
     }
@@ -627,8 +598,8 @@ export class ChartEditorComponent implements OnChanges {
     });
   }
 
-  yFieldChange() {
-    let yField: string = this.yFieldForm.controls['yField'].value;
+  yFieldChange(item: { yField: string }): void {
+    let { yField } = item;
 
     let newChart: MconfigChart = <MconfigChart>{
       yFields: [yField]
@@ -637,8 +608,8 @@ export class ChartEditorComponent implements OnChanges {
     this.chartEditorUpdateChart({ chartPart: newChart, isCheck: false });
   }
 
-  sizeFieldChange() {
-    let sizeField: string = this.sizeFieldForm.controls['sizeField'].value;
+  sizeFieldChange(item: { sizeField?: string }): void {
+    let { sizeField } = item;
 
     let newChart: MconfigChart = <MconfigChart>{
       sizeField: sizeField
@@ -647,8 +618,8 @@ export class ChartEditorComponent implements OnChanges {
     this.chartEditorUpdateChart({ chartPart: newChart, isCheck: false });
   }
 
-  multiFieldChange() {
-    let multiField: string = this.multiFieldForm.controls['multiField'].value;
+  multiFieldChange(item: { multiField?: string }): void {
+    let { multiField } = item;
 
     let newChart: MconfigChart = <MconfigChart>{
       multiField: multiField
@@ -657,11 +628,6 @@ export class ChartEditorComponent implements OnChanges {
     if (UI_CHART_TYPES.nullableMultiField.indexOf(this.chart.type) < 0) {
       let newXFieldValue = this.dimensions.filter(x => x.id !== multiField)[0]
         .id;
-
-      setValueAndMark({
-        control: this.xFieldForm.controls['xField'],
-        value: newXFieldValue
-      });
 
       newChart.xField = newXFieldValue;
     }
@@ -677,8 +643,8 @@ export class ChartEditorComponent implements OnChanges {
     this.chartEditorUpdateChart({ chartPart: newChart, isCheck: false });
   }
 
-  pivotThemeChange(event: Event) {
-    let pivotTheme = (event.target as HTMLSelectElement).value;
+  pivotThemeChange(item: { pivotTheme: string }): void {
+    let { pivotTheme } = item;
 
     let newChart: MconfigChart = <MconfigChart>{
       pivotTheme: pivotTheme
