@@ -1440,7 +1440,7 @@ export class ModelsComponent implements OnInit, OnDestroy {
     });
   }
 
-  editChartValue(item: { kind: EditChartValue['kind'] }): void {
+  editChartValue(item: { kind: 'title' | 'limit' }): void {
     let { kind } = item;
 
     if (this.canAccessChartModel === false) {
@@ -1468,7 +1468,7 @@ export class ModelsComponent implements OnInit, OnDestroy {
 
         if (result.kind === 'limit') {
           this.saveChartLimit({ limit: result.value });
-        } else {
+        } else if (result.kind === 'title') {
           this.saveChartTitle({ chartTitle: result.value });
         }
       });

@@ -1,8 +1,6 @@
-@let isLimit = ref.data.kind === 'limit';
-
 <div class="bg-m0 flex select-none flex-col p-9">
   <h2 class="text-s2 mt-5 text-left text-2xl font-semibold">{{
-    isLimit ? 'Edit Limit' : 'Edit Chart Title'
+    fieldUi.heading
   }}</h2>
 
   <form class="flex flex-col" [formGroup]="valueForm" (ngSubmit)="save()">
@@ -10,15 +8,15 @@
       #valueInput
       autocomplete="off"
       spellcheck="false"
-      [attr.data-cy]="isLimit ? 'modelLimitInput' : 'modelChartTitleInput'"
-      [attr.aria-label]="isLimit ? 'Limit' : 'Chart title'"
-      [attr.inputmode]="isLimit ? 'numeric' : null"
+      [attr.data-cy]="fieldUi.testId"
+      [attr.aria-label]="fieldUi.label"
+      [attr.inputmode]="isNumeric ? 'numeric' : null"
       class="form-input border-s3 focus:border-m600 mt-9 rounded"
       [ngClass]="{
         'border-r600': valueControl.invalid && valueControl.touched
       }"
       formControlName="value"
-      [placeholder]="isLimit ? 'Limit' : 'Title'"
+      [placeholder]="fieldUi.placeholder"
     />
     <m-validation [control]="valueControl"></m-validation>
 

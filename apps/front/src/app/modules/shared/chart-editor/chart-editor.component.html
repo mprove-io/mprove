@@ -616,47 +616,29 @@
         ></m-searchable-picker>
       </div>
 
-      <div class="chart-setting-row">
-        <label class="chart-setting-label w-44" for="pivotFirstColumnWidth"
-          >First column width</label
-        >
+      <button
+        type="button"
+        class="chart-setting-row cursor-pointer text-left"
+        data-cy="pivotFirstColumnWidthButton"
+        aria-haspopup="dialog"
+        (click)="editPivotWidth({ field: 'firstColumnWidth' })"
+      >
+        <span class="chart-setting-label w-44">First column width</span>
+        <span>{{
+          chart.firstColumnWidth || defaultPivotFirstColumnWidth
+        }}</span>
+      </button>
 
-        <input
-          id="pivotFirstColumnWidth"
-          class="form-input h-8 w-24 px-2 text-base"
-          type="text"
-          inputmode="numeric"
-          pattern="[0-9]*"
-          [value]="chart.firstColumnWidth || defaultPivotFirstColumnWidth"
-          (change)="
-            pivotWidthChange({
-              event: $event,
-              field: 'firstColumnWidth'
-            })
-          "
-        />
-      </div>
-
-      <div class="chart-setting-row">
-        <label class="chart-setting-label w-44" for="pivotValueColumnsWidth"
-          >Value columns width</label
-        >
-
-        <input
-          id="pivotValueColumnsWidth"
-          class="form-input h-8 w-24 px-2 text-base"
-          type="text"
-          inputmode="numeric"
-          pattern="[0-9]*"
-          [value]="chart.valueColumnsWidth || defaultPivotColumnsWidth"
-          (change)="
-            pivotWidthChange({
-              event: $event,
-              field: 'valueColumnsWidth'
-            })
-          "
-        />
-      </div>
+      <button
+        type="button"
+        class="chart-setting-row cursor-pointer text-left"
+        data-cy="pivotValueColumnsWidthButton"
+        aria-haspopup="dialog"
+        (click)="editPivotWidth({ field: 'valueColumnsWidth' })"
+      >
+        <span class="chart-setting-label w-44">Value columns width</span>
+        <span>{{ chart.valueColumnsWidth || defaultPivotColumnsWidth }}</span>
+      </button>
     </div>
 
     <div

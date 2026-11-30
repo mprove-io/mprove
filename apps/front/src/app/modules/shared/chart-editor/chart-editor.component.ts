@@ -1,12 +1,14 @@
 import type { CdkDragDrop } from '@angular/cdk/drag-drop';
 import {
   Component,
+  DestroyRef,
   ElementRef,
   Input,
   OnChanges,
   SimpleChanges,
   ViewChild
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   DEFAULT_CHART_Y_AXIS,
   DEFAULT_PIVOT_COLUMNS_WIDTH,
@@ -19,6 +21,7 @@ import {
 import { UI_CHART_TYPES } from '#common/constants/ui-chart-types';
 
 import { isDefined } from '#common/functions/is-defined/is-defined';
+import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import { makeCopy } from '#common/functions/make-copy/make-copy';
 import { setChartSeries } from '#common/functions/set-chart-series/set-chart-series';
 import type { MconfigField } from '#common/types/backend/parts/mconfig/mconfig-field';
@@ -40,6 +43,7 @@ import { StructQuery } from '#front/app/queries/struct.query';
 import { ChartService } from '#front/app/services/chart.service';
 import { DataService } from '#front/app/services/data.service';
 import { FormatNumberService } from '#front/app/services/format-number.service';
+import { MyDialogService } from '#front/app/services/my-dialog.service';
 import { ReportService } from '#front/app/services/report.service';
 import { StructService } from '#front/app/services/struct.service';
 import type { SearchablePickerOption } from '../searchable-picker/searchable-picker.component';
@@ -162,6 +166,8 @@ export class ChartEditorComponent implements OnChanges {
   isDebugPivot = false;
 
   constructor(
+    private destroyRef: DestroyRef,
+    private myDialogService: MyDialogService,
     private structService: StructService,
     private structQuery: StructQuery,
     private chartQuery: ChartQuery,
@@ -648,21 +654,46 @@ export class ChartEditorComponent implements OnChanges {
     this.chartEditorUpdateChart({ chartPart: newChart, isCheck: false });
   }
 
-  pivotWidthChange(item: {
-    event: Event;
+  editPivotWidth(item: {
     field: 'firstColumnWidth' | 'valueColumnsWidth';
-  }) {
-    let { event, field } = item;
-    let value = Number((event.target as HTMLInputElement).value);
+  }): void {
+    let { field } = item;
 
-    if (!Number.isFinite(value) || value < 1) {
+    if (this.canAccessModel === false) {
       return;
     }
 
-    let newChart: MconfigChart = <MconfigChart>{};
-    newChart[field] = Math.round(value);
+    let chart: MconfigChart = this.chart;
 
-    this.chartEditorUpdateChart({ chartPart: newChart, isCheck: false });
+    let defaultWidth: number =
+      field === 'firstColumnWidth'
+        ? this.defaultPivotFirstColumnWidth
+        : this.defaultPivotColumnsWidth;
+
+    let width: number = chart[field] || defaultWidth;
+
+    this.myDialogService
+      .showEditChartValue({
+        field: { kind: field, value: width }
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(result => {
+        if (
+          isUndefined(result) ||
+          result.kind !== field ||
+          this.chart !== chart
+        ) {
+          return;
+        }
+
+        if (result.value !== width) {
+          let newChart: MconfigChart = <MconfigChart>{};
+
+          newChart[field] = result.value;
+
+          this.chartEditorUpdateChart({ chartPart: newChart, isCheck: false });
+        }
+      });
   }
 
   chartToggleSeries(eventToggleSeries: EventChartToggleSeries) {
