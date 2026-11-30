@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   FormBuilder,
   type FormControl,
@@ -7,12 +8,11 @@ import {
 } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { take, tap } from 'rxjs/operators';
+import { finalize, take, tap } from 'rxjs/operators';
 import { FORGOT_YOUR_PASSWORD_PAGE_TITLE } from '#common/constants/page-titles';
 import { PATH_LOGIN, PATH_PASSWORD_RESET_SENT } from '#common/constants/top';
 import type { ToBackendResetUserPasswordRequest } from '#common/types/backend/routes/users/reset-user-password/reset-user-password-request';
 import { ApiService } from '#front/app/services/api.service';
-import { SpinnerService } from '#front/app/services/spinner.service';
 
 @Component({
   standalone: false,
@@ -21,6 +21,10 @@ import { SpinnerService } from '#front/app/services/spinner.service';
 })
 export class ForgotPasswordComponent implements OnInit {
   pageTitle = FORGOT_YOUR_PASSWORD_PAGE_TITLE;
+
+  readonly isBusy = signal(false);
+
+  readonly loginLink: string = `/${PATH_LOGIN}`;
 
   resetPasswordForm: FormGroup<{
     email: FormControl<string>;
@@ -33,7 +37,7 @@ export class ForgotPasswordComponent implements OnInit {
   });
 
   constructor(
-    private spinnerService: SpinnerService,
+    private destroyRef: DestroyRef,
     private fb: FormBuilder,
     private router: Router,
     private apiService: ApiService,
@@ -44,7 +48,11 @@ export class ForgotPasswordComponent implements OnInit {
     this.title.setTitle(this.pageTitle);
   }
 
-  resetPassword() {
+  resetPassword(): void {
+    if (this.isBusy()) {
+      return;
+    }
+
     this.resetPasswordForm.markAllAsTouched();
 
     if (!this.resetPasswordForm.valid) {
@@ -56,6 +64,8 @@ export class ForgotPasswordComponent implements OnInit {
     let payload: ToBackendResetUserPasswordRequest['input'] = {
       email: email
     };
+
+    this.isBusy.set(true);
 
     this.apiService
       .req({
@@ -72,12 +82,9 @@ export class ForgotPasswordComponent implements OnInit {
           this.router.navigate([PATH_PASSWORD_RESET_SENT]);
         }),
         take(1),
-        this.spinnerService.appTrack()
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.isBusy.set(false))
       )
       .subscribe();
-  }
-
-  backToLogin() {
-    this.router.navigate([PATH_LOGIN]);
   }
 }

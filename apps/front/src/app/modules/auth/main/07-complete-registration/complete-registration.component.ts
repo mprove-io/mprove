@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   FormBuilder,
   type FormControl,
@@ -7,7 +8,7 @@ import {
 } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
-import { take, tap } from 'rxjs/operators';
+import { finalize, take, tap } from 'rxjs/operators';
 import { COMPLETE_REGISTRATION_PAGE_TITLE } from '#common/constants/page-titles';
 import { PATH_LOGIN_SUCCESS } from '#common/constants/top';
 import { LOCAL_STORAGE_TOKEN } from '#common/constants/top-front';
@@ -18,7 +19,6 @@ import { UserQuery } from '#front/app/queries/user.query';
 import { ApiService } from '#front/app/services/api.service';
 import { AuthService } from '#front/app/services/auth.service';
 import { MyDialogService } from '#front/app/services/my-dialog.service';
-import { SpinnerService } from '#front/app/services/spinner.service';
 
 @Component({
   standalone: false,
@@ -32,6 +32,8 @@ export class CompleteRegistrationComponent implements OnInit {
   bToken: string;
   email: string;
 
+  readonly isBusy = signal(false);
+
   setPasswordForm: FormGroup<{
     newPassword: FormControl<string>;
   }> = this.fb.group({
@@ -43,7 +45,7 @@ export class CompleteRegistrationComponent implements OnInit {
   });
 
   constructor(
-    private spinnerService: SpinnerService,
+    private destroyRef: DestroyRef,
     private fb: FormBuilder,
     private apiService: ApiService,
     private authService: AuthService,
@@ -62,12 +64,21 @@ export class CompleteRegistrationComponent implements OnInit {
     this.emailVerificationToken =
       this.route.snapshot.queryParamMap.get('token');
     this.bToken = this.route.snapshot.queryParamMap.get('b');
+
     if (isDefined(this.bToken)) {
-      this.email = atob(this.bToken);
+      try {
+        this.email = atob(this.bToken);
+      } catch {
+        this.email = '';
+      }
     }
   }
 
-  setPassword() {
+  setPassword(): void {
+    if (this.isBusy()) {
+      return;
+    }
+
     this.setPasswordForm.markAllAsTouched();
 
     if (!this.setPasswordForm.valid) {
@@ -78,6 +89,8 @@ export class CompleteRegistrationComponent implements OnInit {
       emailVerificationToken: this.emailVerificationToken,
       newPassword: this.setPasswordForm.value.newPassword
     };
+
+    this.isBusy.set(true);
 
     this.apiService
       .req({
@@ -100,11 +113,14 @@ export class CompleteRegistrationComponent implements OnInit {
             this.myDialogService.showEmailConfirmed();
             this.userQuery.update(user);
             localStorage.setItem(LOCAL_STORAGE_TOKEN, token);
-            this.router.navigate([PATH_LOGIN_SUCCESS]);
+            void this.router.navigate([PATH_LOGIN_SUCCESS], {
+              replaceUrl: true
+            });
           }
         }),
         take(1),
-        this.spinnerService.appTrack()
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.isBusy.set(false))
       )
       .subscribe();
   }

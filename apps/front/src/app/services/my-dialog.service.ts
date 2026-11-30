@@ -371,7 +371,8 @@ export class MyDialogService {
   showEmailConfirmed(): void {
     this.dialogService.open(EmailConfirmedDialogComponent, {
       enableClose: false,
-      closeButton: false
+      closeButton: false,
+      width: 360
     });
   }
 

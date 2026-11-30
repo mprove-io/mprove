@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   FormBuilder,
   type FormControl,
@@ -6,14 +7,12 @@ import {
   Validators
 } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
-import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
-import { filter, take, tap } from 'rxjs/operators';
+import { ActivatedRoute, Router } from '@angular/router';
+import { finalize, take, tap } from 'rxjs/operators';
 import { LOG_IN_PAGE_TITLE } from '#common/constants/page-titles';
 import {
   PATH_FORGOT_PASSWORD,
-  PATH_LOGIN,
   PATH_LOGIN_SUCCESS,
-  PATH_REGISTER,
   PATH_VERIFY_EMAIL,
   RESTRICTED_USER_EMAIL
 } from '#common/constants/top';
@@ -23,8 +22,6 @@ import type { ToBackendLoginUserOutput } from '#common/types/backend/routes/user
 import type { ToBackendLoginUserRequest } from '#common/types/backend/routes/users/login-user/login-user-request';
 import { UserQuery } from '#front/app/queries/user.query';
 import { ApiService } from '#front/app/services/api.service';
-import { AuthService } from '#front/app/services/auth.service';
-import { SpinnerService } from '#front/app/services/spinner.service';
 
 @Component({
   standalone: false,
@@ -50,33 +47,21 @@ export class LoginComponent implements OnInit {
     ])
   });
 
-  currentRoute: string;
+  readonly isBusy = signal(false);
 
-  pathRegister = PATH_REGISTER;
-  pathLogin = PATH_LOGIN;
-  lastUrl: string;
-
-  routerEvents$ = this.router.events.pipe(
-    filter(ev => ev instanceof NavigationEnd),
-    tap((x: any) => {
-      this.lastUrl = x.url.split('/')[1];
-    })
-  );
+  readonly forgotPasswordLink: string = `/${PATH_FORGOT_PASSWORD}`;
 
   constructor(
-    private spinnerService: SpinnerService,
+    private destroyRef: DestroyRef,
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private apiService: ApiService,
     private router: Router,
     private userQuery: UserQuery,
-    private authService: AuthService,
     private title: Title
   ) {}
 
   ngOnInit() {
-    this.lastUrl = this.router.url.split('/')[1];
-
     this.title.setTitle(this.pageTitle);
 
     this.userQuery.reset();
@@ -91,15 +76,11 @@ export class LoginComponent implements OnInit {
     }
   }
 
-  navSignUp() {
-    this.router.navigate([PATH_REGISTER]);
-  }
+  login(): void {
+    if (this.isBusy()) {
+      return;
+    }
 
-  navLogin() {
-    this.router.navigate([PATH_LOGIN]);
-  }
-
-  login() {
     this.loginForm.markAllAsTouched();
 
     if (!this.loginForm.valid) {
@@ -110,6 +91,8 @@ export class LoginComponent implements OnInit {
       email: this.loginForm.value.email,
       password: this.loginForm.value.password
     };
+
+    this.isBusy.set(true);
 
     this.apiService
       .req({
@@ -137,12 +120,9 @@ export class LoginComponent implements OnInit {
           }
         }),
         take(1),
-        this.spinnerService.appTrack()
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.isBusy.set(false))
       )
       .subscribe();
-  }
-
-  forgotPassword() {
-    this.router.navigate([PATH_FORGOT_PASSWORD]);
   }
 }

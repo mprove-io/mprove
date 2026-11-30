@@ -20,12 +20,13 @@ body {
   }
 }
 
-// Keep the rail menus and search popups at a shared density.
+// Keep the rail menus, search popups, and auth cards at a shared density.
 :where(
     .rail,
     .rail-popup,
     .ng-dropdown-panel.rail-picker-select,
-    .catalog-search-dialog
+    .catalog-search-dialog,
+    m-auth-card
   ) {
   --mprove-spacing-scale: 0.8125;
   --mprove-line-height-scale: 1;

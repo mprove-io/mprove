@@ -1,4 +1,5 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   FormBuilder,
   type FormControl,
@@ -6,20 +7,15 @@ import {
   Validators
 } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
-import { NavigationEnd, Router } from '@angular/router';
-import { filter, take, tap } from 'rxjs/operators';
+import { Router } from '@angular/router';
+import { finalize, take, tap } from 'rxjs/operators';
 import { SIGN_UP_PAGE_TITLE } from '#common/constants/page-titles';
-import {
-  PATH_LOGIN,
-  PATH_REGISTER,
-  PATH_VERIFY_EMAIL
-} from '#common/constants/top';
+import { PATH_VERIFY_EMAIL } from '#common/constants/top';
 import type { ToBackendCheckSignUpOutput } from '#common/types/backend/routes/check/check-sign-up/check-sign-up-output';
 import type { ToBackendRegisterUserOutput } from '#common/types/backend/routes/users/register-user/register-user-output';
 import type { ToBackendRegisterUserRequest } from '#common/types/backend/routes/users/register-user/register-user-request';
 import { UserQuery } from '#front/app/queries/user.query';
 import { ApiService } from '#front/app/services/api.service';
-import { SpinnerService } from '#front/app/services/spinner.service';
 
 @Component({
   standalone: false,
@@ -45,37 +41,22 @@ export class RegisterComponent implements OnInit {
     ])
   });
 
-  currentRoute: string;
+  readonly isRegisterOnlyInvitedUsers = signal(false);
 
-  pathRegister = PATH_REGISTER;
-  pathLogin = PATH_LOGIN;
-  lastUrl: string;
+  readonly isCheckingSignUp = signal(true);
 
-  isRegisterOnlyInvitedUsers = false;
-
-  routerEvents$ = this.router.events.pipe(
-    filter(ev => ev instanceof NavigationEnd),
-    tap((x: any) => {
-      this.lastUrl = x.url.split('/')[1];
-    })
-  );
-
-  spinnerNameRegisterCheck: string = 'RegisterCheck';
-  checkLoaded = false;
+  readonly isBusy = signal(false);
 
   constructor(
-    private spinnerService: SpinnerService,
+    private destroyRef: DestroyRef,
     private fb: FormBuilder,
     private apiService: ApiService,
     private router: Router,
     private userQuery: UserQuery,
-    private cd: ChangeDetectorRef,
     private title: Title
   ) {}
 
   ngOnInit() {
-    this.lastUrl = this.router.url.split('/')[1];
-
     this.title.setTitle(this.pageTitle);
 
     this.apiService
@@ -91,27 +72,22 @@ export class RegisterComponent implements OnInit {
 
           let output: ToBackendCheckSignUpOutput = resp.output;
 
-          this.isRegisterOnlyInvitedUsers = output.isRegisterOnlyInvitedUsers;
-
-          this.checkLoaded = true;
-
-          this.cd.detectChanges();
+          this.isRegisterOnlyInvitedUsers.set(
+            output.isRegisterOnlyInvitedUsers
+          );
         }),
         take(1),
-        this.spinnerService.localTrack({ name: this.spinnerNameRegisterCheck })
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.isCheckingSignUp.set(false))
       )
       .subscribe();
   }
 
-  navSignUp() {
-    this.router.navigate([PATH_REGISTER]);
-  }
+  register(): void {
+    if (this.isBusy()) {
+      return;
+    }
 
-  navLogin() {
-    this.router.navigate([PATH_LOGIN]);
-  }
-
-  register() {
     this.registerForm.markAllAsTouched();
 
     if (!this.registerForm.valid) {
@@ -122,6 +98,8 @@ export class RegisterComponent implements OnInit {
       email: this.registerForm.value.email,
       password: this.registerForm.value.password
     };
+
+    this.isBusy.set(true);
 
     this.apiService
       .req({
@@ -143,7 +121,8 @@ export class RegisterComponent implements OnInit {
           this.router.navigate([PATH_VERIFY_EMAIL]);
         }),
         take(1),
-        this.spinnerService.appTrack()
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.isBusy.set(false))
       )
       .subscribe();
   }

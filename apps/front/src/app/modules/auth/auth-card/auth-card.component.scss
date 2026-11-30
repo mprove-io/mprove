@@ -1,0 +1,269 @@
+m-auth-card {
+  --auth-block-gutter: 32px;
+  --auth-inline-gutter: 16px;
+  --auth-rise: 32px;
+  --auth-surface: #fff;
+  --auth-tab-hover: #f3f4f6; // Mprove s100.
+  --auth-text: #18181b;
+  --auth-disabled: #8a8a93;
+  --auth-accent: #0084d1; // Mprove m600.
+  --auth-accent-ink: #0069a8; // Mprove favicon blue.
+  --auth-accent-soft: #f0f9ff; // Mprove m50.
+  --auth-danger: #bb5750;
+  --auth-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  padding: var(--auth-block-gutter) var(--auth-inline-gutter);
+  padding-bottom: calc(var(--auth-block-gutter) + 2 * var(--auth-rise));
+
+  .auth-stack {
+    width: 360px;
+    max-width: 100%;
+    margin: auto;
+  }
+
+  &.auth-anchored {
+    // Anchor the form independently of feedback so the card grows downward.
+    padding-top: max(
+      var(--auth-block-gutter),
+      calc(50dvh - 9rem - var(--auth-rise))
+    );
+
+    .auth-stack {
+      margin-block: 0;
+    }
+  }
+
+  .auth-logo {
+    display: block;
+    width: 116px;
+    height: 28px;
+    object-fit: contain;
+    margin: 0 auto 16px;
+  }
+
+  .auth-card {
+    padding: 24px;
+  }
+
+  .auth-entry {
+    padding-bottom: 32px;
+  }
+
+  .auth-status {
+    text-align: center;
+  }
+
+  h1 {
+    margin: 0 0 20px;
+    color: var(--auth-text);
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0 0 16px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .auth-status-copy {
+    margin-bottom: 0;
+  }
+
+  .auth-tabs {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-bottom: 12px;
+
+    a {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: var(--mprove-font-base);
+      font-weight: 500;
+      line-height: var(--mprove-leading-base);
+
+      &:hover:not([aria-current='page']) {
+        background: var(--auth-tab-hover);
+      }
+
+      &[aria-current='page'] {
+        color: var(--auth-accent);
+      }
+    }
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  input {
+    display: block;
+    width: 100%;
+    height: 34px;
+    padding: 0 10px;
+    background: var(--auth-surface);
+    transition: border-color 150ms var(--auth-ease);
+  }
+
+  input.form-input:focus {
+    // Keep the text position fixed when Mprove's focus color is applied.
+    border-width: 1px;
+  }
+
+  &.auth-highlight-invalid-inputs input[aria-invalid='true']:not(:focus) {
+    border-color: var(--auth-danger);
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--auth-accent);
+    outline-offset: 2px;
+  }
+
+  .auth-primary {
+    display: block;
+    width: 100%;
+    min-height: 34px;
+    margin-top: 12px;
+    padding: 7px 12px;
+    border-radius: 6px;
+    background: var(--auth-accent);
+    color: var(--auth-surface);
+    font-weight: 500;
+    text-align: center;
+    transition: background-color 120ms var(--auth-ease);
+
+    &:hover:not(:disabled) {
+      background: var(--auth-accent-ink);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+  }
+
+  .auth-status-action {
+    width: fit-content;
+    min-width: 96px;
+    margin: 24px auto 0;
+  }
+
+  .auth-link {
+    display: block;
+    margin-top: 12px;
+    color: var(--auth-accent-ink);
+    font-size: 12px;
+
+    &:hover:not(:disabled) {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .auth-forgot-link {
+    align-self: flex-end;
+    margin-top: 0;
+    color: var(--auth-accent);
+  }
+
+  .auth-back-link {
+    text-align: center;
+  }
+
+  .auth-resend-prompt {
+    margin: 24px 0 4px;
+  }
+
+  .auth-resend-button {
+    margin: 0 auto;
+
+    &:disabled {
+      color: var(--auth-disabled);
+      cursor: default;
+    }
+  }
+
+  .auth-error {
+    min-height: 14px;
+    padding: 0 10px;
+    color: var(--auth-danger);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 14px;
+  }
+
+  .auth-entry-feedback {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    &:has(> *) {
+      padding-top: 12px;
+    }
+
+    .auth-error {
+      min-height: 0;
+      padding: 0;
+      font-size: var(--mprove-font-xs);
+      font-weight: 400;
+      line-height: var(--mprove-leading-xs);
+    }
+
+    p {
+      margin: 0;
+      font-size: 12px;
+    }
+  }
+
+  .auth-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin: 0 auto 16px;
+    border-radius: 8px;
+    background: var(--auth-accent-soft);
+    color: var(--auth-accent-ink);
+
+    svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+
+  @media (max-width: 420px) {
+    --auth-block-gutter: 24px;
+    --auth-inline-gutter: 12px;
+
+    .auth-card {
+      padding: 20px;
+    }
+
+    .auth-entry {
+      padding-bottom: 32px;
+    }
+  }
+
+  &.auth-dialog {
+    min-height: 0;
+    padding: 0;
+    background: var(--auth-surface);
+
+    .auth-card {
+      box-shadow: none;
+    }
+  }
+}

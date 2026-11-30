@@ -1,25 +1,24 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { from, of, Subscription } from 'rxjs';
-import { concatMap, delay, map, startWith, take, tap } from 'rxjs/operators';
+import { timer } from 'rxjs';
+import { finalize, map, take, tap } from 'rxjs/operators';
 import { VERIFY_YOUR_EMAIL_ADDRESS_PAGE_TITLE } from '#common/constants/page-titles';
 import { PATH_LOGIN } from '#common/constants/top';
-import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import type { ToBackendResendUserEmailOutput } from '#common/types/backend/routes/users/resend-user-email/resend-user-email-output';
 import type { ToBackendResendUserEmailRequest } from '#common/types/backend/routes/users/resend-user-email/resend-user-email-request';
 import { UserQuery } from '#front/app/queries/user.query';
 import { ApiService } from '#front/app/services/api.service';
 import { AuthService } from '#front/app/services/auth.service';
-import { SpinnerService } from '#front/app/services/spinner.service';
 
 @Component({
   standalone: false,
   selector: 'm-verify-email',
   templateUrl: './verify-email.component.html'
 })
-export class VerifyEmailComponent implements OnInit, OnDestroy {
+export class VerifyEmailComponent implements OnInit {
   pageTitle = VERIFY_YOUR_EMAIL_ADDRESS_PAGE_TITLE;
 
   userId: string;
@@ -36,13 +35,12 @@ export class VerifyEmailComponent implements OnInit, OnDestroy {
     })
   );
 
-  isResendEnabled = true;
-  buttonText = 'Resend it now';
+  readonly isBusy = signal(false);
 
-  timerSubscription: Subscription;
+  readonly resendSeconds = signal(0);
 
   constructor(
-    private spinnerService: SpinnerService,
+    private destroyRef: DestroyRef,
     private userQuery: UserQuery,
     private authService: AuthService,
     private apiService: ApiService,
@@ -56,10 +54,16 @@ export class VerifyEmailComponent implements OnInit, OnDestroy {
     this.authService.clearLocalStorage();
   }
 
-  resendEmail() {
+  resendEmail(): void {
+    if (this.isBusy() || this.resendSeconds() > 0 || isUndefined(this.userId)) {
+      return;
+    }
+
     let payload: ToBackendResendUserEmailRequest['input'] = {
       userId: this.userId
     };
+
+    this.isBusy.set(true);
 
     this.apiService
       .req({
@@ -83,34 +87,17 @@ export class VerifyEmailComponent implements OnInit, OnDestroy {
           }
         }),
         take(1),
-        this.spinnerService.appTrack()
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.isBusy.set(false))
       )
       .subscribe();
   }
 
-  startTimer() {
-    this.isResendEnabled = false;
+  private startTimer(): void {
+    this.resendSeconds.set(5);
 
-    this.timerSubscription = from([4, 3, 2, 1, 0])
-      .pipe(
-        concatMap(v => of(v).pipe(delay(1000))),
-        startWith(5),
-        tap(x => {
-          if (x > 0) {
-            this.buttonText = `Message sent. Retry available in ${x}`;
-          } else {
-            this.isResendEnabled = true;
-            this.buttonText = 'Resend it now';
-          }
-        })
-      )
-      .subscribe();
-  }
-
-  ngOnDestroy() {
-    if (isDefined(this.timerSubscription)) {
-      this.timerSubscription?.unsubscribe();
-      this.timerSubscription = undefined;
-    }
+    timer(1000, 1000)
+      .pipe(take(5), takeUntilDestroyed(this.destroyRef))
+      .subscribe(index => this.resendSeconds.set(4 - index));
   }
 }

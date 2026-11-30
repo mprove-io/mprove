@@ -1,8 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
-import { NgxSpinnerModule } from 'ngx-spinner';
-import { SharedModule } from '../shared/shared.module';
+import { RouterLink } from '@angular/router';
+import { AuthButtonLabelComponent } from './auth-button-label/auth-button-label.component';
+import { AuthCardComponent } from './auth-card/auth-card.component';
+import { AuthFieldComponent } from './auth-field/auth-field.component';
+import { AuthValidationComponent } from './auth-validation/auth-validation.component';
 import { RegisterComponent } from './main/01-register/register.component';
 import { VerifyEmailComponent } from './main/02-verify-email/verify-email.component';
 import { ConfirmEmailComponent } from './main/03-confirm-email/confirm-email.component';
@@ -31,6 +34,14 @@ import { NewPasswordWasSetComponent } from './password/04-new-password-was-set/n
     UpdatePasswordComponent,
     NewPasswordWasSetComponent
   ],
-  imports: [CommonModule, ReactiveFormsModule, SharedModule, NgxSpinnerModule]
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    RouterLink,
+    AuthButtonLabelComponent,
+    AuthCardComponent,
+    AuthFieldComponent,
+    AuthValidationComponent
+  ]
 })
 export class AuthModule {}

@@ -189,6 +189,11 @@ export const appRoutes: Routes = [
         path: PATH_PASSWORD_RESET_SENT
       },
       {
+        component: PasswordResetSentComponent,
+        path: PATH_PASSWORD_RESET_SENT_AUTH,
+        resolve: [NavBarResolver]
+      },
+      {
         component: UpdatePasswordComponent,
         path: PATH_UPDATE_PASSWORD
       },
@@ -206,10 +211,6 @@ export const appRoutes: Routes = [
       {
         component: LoginSuccessComponent,
         path: PATH_LOGIN_SUCCESS
-      },
-      {
-        component: PasswordResetSentComponent,
-        path: PATH_PASSWORD_RESET_SENT_AUTH
       },
       {
         component: ProfileComponent,

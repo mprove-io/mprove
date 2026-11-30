@@ -1,0 +1,51 @@
+<div class="auth-stack">
+  @if (!isDialog) {
+    <img
+      class="auth-logo"
+      src="assets/logo/mprove_logo_web-01-b.svg"
+      alt="Mprove"
+    />
+  }
+  <section
+    class="auth-card bg-m0 rounded-lg text-sm shadow"
+    [class.auth-entry]="entry"
+    [class.auth-status]="status"
+    [attr.aria-busy]="isBusy()"
+  >
+    @if (entry) {
+      <nav class="auth-tabs" aria-label="Authentication">
+        <a
+          [routerLink]="loginLink"
+          [attr.aria-current]="entry === 'login' ? 'page' : null"
+          >Log In</a
+        >
+        <a
+          [routerLink]="registerLink"
+          [attr.aria-current]="entry === 'register' ? 'page' : null"
+          >Sign Up</a
+        >
+      </nav>
+    }
+    @if (status) {
+      <div class="auth-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          @if (status === 'email') {
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <path d="m3 7 9 6 9-6" />
+          } @else {
+            <circle cx="12" cy="12" r="9" />
+            <path d="m8 12 3 3 5-6" />
+          }
+        </svg>
+      </div>
+    }
+    <h1 [class.sr-only]="entry" [attr.data-cy]="titleTestId">{{ title }}</h1>
+    <ng-content />
+  </section>
+</div>
+<dialog
+  #busyOverlay
+  class="fixed inset-0 m-0 h-full max-h-none w-full max-w-none border-0 bg-transparent p-0 outline-none backdrop:bg-transparent"
+  aria-label="Authentication in progress"
+  (cancel)="$event.preventDefault()"
+></dialog>

@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
-import { take, tap } from 'rxjs/operators';
+import { finalize, take, tap } from 'rxjs/operators';
 import { EMAIL_CONFIRMATION_PAGE_TITLE } from '#common/constants/page-titles';
 import {
   PATH_EMAIL_CONFIRMED,
@@ -15,7 +16,6 @@ import { UserQuery } from '#front/app/queries/user.query';
 import { ApiService } from '#front/app/services/api.service';
 import { AuthService } from '#front/app/services/auth.service';
 import { MyDialogService } from '#front/app/services/my-dialog.service';
-import { SpinnerService } from '#front/app/services/spinner.service';
 
 @Component({
   standalone: false,
@@ -27,8 +27,10 @@ export class ConfirmEmailComponent implements OnInit {
 
   emailVerificationToken: string;
 
+  readonly isBusy = signal(false);
+
   constructor(
-    private spinnerService: SpinnerService,
+    private destroyRef: DestroyRef,
     private route: ActivatedRoute,
     private apiService: ApiService,
     private userQuery: UserQuery,
@@ -49,6 +51,8 @@ export class ConfirmEmailComponent implements OnInit {
     let payload: ToBackendConfirmUserEmailRequest['input'] = {
       emailVerificationToken: this.emailVerificationToken
     };
+
+    this.isBusy.set(true);
 
     this.apiService
       .req({
@@ -71,14 +75,19 @@ export class ConfirmEmailComponent implements OnInit {
             this.myDialogService.showEmailConfirmed();
             this.userQuery.update(user);
             localStorage.setItem(LOCAL_STORAGE_TOKEN, token);
-            this.router.navigate([PATH_LOGIN_SUCCESS]);
+            void this.router.navigate([PATH_LOGIN_SUCCESS], {
+              replaceUrl: true
+            });
           } else {
             // email was verified already
-            this.router.navigate([PATH_EMAIL_CONFIRMED]);
+            void this.router.navigate([PATH_EMAIL_CONFIRMED], {
+              replaceUrl: true
+            });
           }
         }),
         take(1),
-        this.spinnerService.appTrack()
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.isBusy.set(false))
       )
       .subscribe();
   }

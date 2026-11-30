@@ -1,19 +1,10 @@
-<div class="bg-m0 flex h-56 select-none flex-col items-center p-9">
-  <div>
-    <m-completed-ring></m-completed-ring>
-  </div>
-
-  <div
-    data-cy="emailIsConfirmedDialogTitle"
-    class="text-s2 mt-5 flex-grow text-2xl font-semibold"
-    >Email is confirmed!</div
+<m-auth-card
+  [isDialog]="true"
+  title="Email is confirmed!"
+  titleTestId="emailIsConfirmedDialogTitle"
+  status="success"
+>
+  <button type="button" class="auth-primary auth-status-action" (click)="onOk()"
+    >Ok</button
   >
-
-  <div>
-    <button
-      class="bg-m600 text-m0 w-28 rounded py-3 text-base font-medium focus:outline-none"
-      (click)="onOk()"
-      >Ok</button
-    >
-  </div>
-</div>
+</m-auth-card>
