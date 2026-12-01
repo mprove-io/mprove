@@ -11,8 +11,10 @@ import {
   HostListener,
   OnDestroy,
   OnInit,
+  type Signal,
   ViewChild
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, type FormControl, type FormGroup } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
@@ -593,9 +595,10 @@ export class ModelsComponent implements OnInit, OnDestroy {
 
   isFormat = true;
 
-  resultsIsShowTemp = false;
-
-  rightIsShow = true;
+  readonly isQueryInfoOpen: Signal<boolean> = toSignal(
+    this.uiQuery.isQueryInfoOpen$,
+    { requireSync: true }
+  );
 
   dryTimeAgo$ = interval(1000).pipe(
     startWith(0),
@@ -851,101 +854,59 @@ export class ModelsComponent implements OnInit, OnDestroy {
   }
 
   setShowJsonStoreRequestParts() {
-    if (this.rightIsShow === false) {
-      this.rightIsShow = true;
-    }
-
-    this.queryPartForm.controls['queryPart'].setValue('JsonStoreRequestParts');
+    this.selectQueryInfoPart({ queryPart: 'JsonStoreRequestParts' });
   }
 
   setShowJsonAppliedGivens() {
-    if (this.rightIsShow === false) {
-      this.rightIsShow = true;
-    }
-
-    this.queryPartForm.controls['queryPart'].setValue('JsonAppliedGivens');
+    this.selectQueryInfoPart({ queryPart: 'JsonAppliedGivens' });
   }
 
   setShowMalloyQuery() {
-    if (this.rightIsShow === false) {
-      this.rightIsShow = true;
-    }
-
-    this.queryPartForm.controls['queryPart'].setValue('MalloyQuery');
+    this.selectQueryInfoPart({ queryPart: 'MalloyQuery' });
   }
 
   setShowMalloyCompiledQuery() {
-    if (this.rightIsShow === false) {
-      this.rightIsShow = true;
-    }
-
-    this.queryPartForm.controls['queryPart'].setValue('MalloyCompiledQuery');
+    this.selectQueryInfoPart({ queryPart: 'MalloyCompiledQuery' });
   }
 
   setShowSqlMalloy() {
-    if (this.rightIsShow === false) {
-      this.rightIsShow = true;
-    }
-
-    this.queryPartForm.controls['queryPart'].setValue('SqlMalloy');
+    this.selectQueryInfoPart({ queryPart: 'SqlMalloy' });
   }
 
   setShowSqlMain() {
-    if (this.rightIsShow === false) {
-      this.rightIsShow = true;
-    }
-
-    this.queryPartForm.controls['queryPart'].setValue('SqlMain');
+    this.selectQueryInfoPart({ queryPart: 'SqlMain' });
   }
 
   setShowMalloySource() {
-    if (this.rightIsShow === false) {
-      this.rightIsShow = true;
-    }
-
-    this.queryPartForm.controls['queryPart'].setValue('MalloySource');
+    this.selectQueryInfoPart({ queryPart: 'MalloySource' });
   }
 
   setShowYamlTile() {
-    if (this.rightIsShow === false) {
-      this.rightIsShow = true;
-    }
-
-    this.queryPartForm.controls['queryPart'].setValue('YamlTile');
+    this.selectQueryInfoPart({ queryPart: 'YamlTile' });
   }
 
   setShowYamlStore() {
-    if (this.rightIsShow === false) {
-      this.rightIsShow = true;
-    }
-
-    this.queryPartForm.controls['queryPart'].setValue('YamlStore');
+    this.selectQueryInfoPart({ queryPart: 'YamlStore' });
   }
 
   setShowYamlModel() {
-    if (this.rightIsShow === false) {
-      this.rightIsShow = true;
-    }
-
-    this.queryPartForm.controls['queryPart'].setValue('YamlModel');
+    this.selectQueryInfoPart({ queryPart: 'YamlModel' });
   }
 
   setShowJavascriptStoreRequestFunction() {
-    if (this.rightIsShow === false) {
-      this.rightIsShow = true;
-    }
-
-    this.queryPartForm.controls['queryPart'].setValue(
-      'JavascriptStoreRequestFunction'
-    );
+    this.selectQueryInfoPart({ queryPart: 'JavascriptStoreRequestFunction' });
   }
 
   setShowJsonResults() {
-    if (this.rightIsShow === false) {
-      this.rightIsShow = true;
-    }
+    this.selectQueryInfoPart({ queryPart: 'JsonResults' });
+  }
 
-    this.queryPartForm.controls['queryPart'].setValue('JsonResults');
+  private selectQueryInfoPart(item: { queryPart: QueryPart }): void {
+    let { queryPart } = item;
+
+    this.queryPartForm.controls['queryPart'].setValue(queryPart);
+
+    this.setQueryInfoOpen({ isQueryInfoOpen: true });
   }
 
   setShowCharts() {
@@ -1041,29 +1002,6 @@ export class ModelsComponent implements OnInit, OnDestroy {
 
   toggleFormat() {
     this.isFormat = !this.isFormat;
-  }
-
-  toggleResults() {
-    if (this.rightIsShow === true) {
-      this.rightIsShow = false;
-    }
-  }
-
-  toggleSplit() {
-    if (this.rightIsShow === false) {
-      this.resultsIsShowTemp = true;
-      this.rightIsShow = false;
-      setTimeout(() => {
-        this.rightIsShow = true;
-        this.resultsIsShowTemp = false;
-      });
-    }
-  }
-
-  toggleRight() {
-    if (this.rightIsShow === false) {
-      this.rightIsShow = true;
-    }
   }
 
   expandFiltersPanel() {
@@ -1612,8 +1550,20 @@ export class ModelsComponent implements OnInit, OnDestroy {
     });
   }
 
-  toggleInfoPanel() {
-    this.rightIsShow = !this.rightIsShow;
+  toggleInfoPanel(): void {
+    this.setQueryInfoOpen({ isQueryInfoOpen: !this.isQueryInfoOpen() });
+  }
+
+  private setQueryInfoOpen(item: { isQueryInfoOpen: boolean }): void {
+    let { isQueryInfoOpen } = item;
+
+    if (isQueryInfoOpen === this.isQueryInfoOpen()) {
+      return;
+    }
+
+    this.uiQuery.updatePart({ isQueryInfoOpen: isQueryInfoOpen });
+
+    void this.uiService.setUserUi({ isQueryInfoOpen: isQueryInfoOpen });
   }
 
   toggleModelTreeLevels() {
@@ -1900,7 +1850,7 @@ export class ModelsComponent implements OnInit, OnDestroy {
   removeModelLevelFromChartNodes(item: { nodes: SpaceNodeX[] }): SpaceNodeX[] {
     let { nodes } = item;
 
-    return nodes.reduce((acc: SpaceNodeX[], node) => {
+    let chartNodes: SpaceNodeX[] = nodes.reduce((acc: SpaceNodeX[], node) => {
       if (node.type === 'spaceUnit') {
         acc.push(node);
 
@@ -1926,6 +1876,12 @@ export class ModelsComponent implements OnInit, OnDestroy {
 
       return acc;
     }, []);
+
+    chartNodes.sort((a, b) =>
+      a.type === b.type ? 0 : a.type === 'spaceFolder' ? -1 : 1
+    );
+
+    return chartNodes;
   }
 
   toggleChartsByModel() {

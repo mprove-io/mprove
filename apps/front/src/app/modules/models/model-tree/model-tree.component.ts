@@ -634,12 +634,14 @@ export class ModelTreeComponent implements AfterViewInit {
       });
     }
 
-    let nodesExtra =
-      this.modelTreeLevels === 'Flat' || this.modelTreeLevels === 'FlatTime'
-        ? flatNodes
-        : this.modelTreeLevels === 'NestedFlatTime'
-          ? nestedFlatTimeNodes
-          : nestedNodes;
+    let nodesExtra: ModelNodeExtra[] = this.sortFieldFoldersFirstRecursive({
+      nodes:
+        this.modelTreeLevels === 'Flat' || this.modelTreeLevels === 'FlatTime'
+          ? flatNodes
+          : this.modelTreeLevels === 'NestedFlatTime'
+            ? nestedFlatTimeNodes
+            : nestedNodes
+    });
 
     if (isDefinedAndNotEmpty(searchSchemaWord)) {
       let filteredNodesExtra: ModelNodeExtra[] = makeCopy(nodesExtra);
@@ -699,6 +701,40 @@ export class ModelTreeComponent implements AfterViewInit {
     } else {
       this.nodesExtra = nodesExtra;
     }
+  }
+
+  private sortFieldFoldersFirstRecursive(item: {
+    nodes: ModelNodeExtra[];
+  }): ModelNodeExtra[] {
+    let { nodes } = item;
+
+    let sortedNodes: ModelNodeExtra[] = [];
+
+    let folders: ModelNodeExtra[] = [];
+
+    let fields: ModelNodeExtra[] = [];
+
+    nodes.forEach(node => {
+      if (node.nodeClass === 'info') {
+        sortedNodes.push(...folders, ...fields, node);
+
+        folders = [];
+        fields = [];
+      } else if (node.children?.length > 0) {
+        folders.push({
+          ...node,
+          children: this.sortFieldFoldersFirstRecursive({
+            nodes: node.children
+          })
+        });
+      } else {
+        fields.push(node);
+      }
+    });
+
+    sortedNodes.push(...folders, ...fields);
+
+    return sortedNodes;
   }
 
   fieldSearchFn(item: {

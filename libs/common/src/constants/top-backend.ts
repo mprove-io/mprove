@@ -91,6 +91,7 @@ export const DEFAULT_SRV_UI: Ui = {
   projectReportLinks: [],
   chartsByModel: false,
   isSideMenu: true,
+  isQueryInfoOpen: false,
   permissionsAutoAcceptSessionIds: [],
   newSessionPermissionsAutoAccept: true,
   newSessionExplorerModelExtraId: undefined,

@@ -34,6 +34,7 @@ export class UiService {
     projectSelectedGivenLinks?: ProjectSelectedGivenLink[];
     chartsByModel?: boolean;
     isSideMenu?: boolean;
+    isQueryInfoOpen?: boolean;
     permissionsAutoAcceptSessionIds?: string[];
     newSessionPermissionsAutoAccept?: boolean;
     newSessionExplorerModelExtraId?: string;
@@ -52,6 +53,7 @@ export class UiService {
       projectSelectedGivenLinks,
       chartsByModel,
       isSideMenu,
+      isQueryInfoOpen,
       permissionsAutoAcceptSessionIds,
       newSessionPermissionsAutoAccept,
       newSessionExplorerModelExtraId,
@@ -91,6 +93,7 @@ export class UiService {
         ? chartsByModel
         : uiState.chartsByModel,
       isSideMenu: isSideMenu ?? uiState.isSideMenu,
+      isQueryInfoOpen: isQueryInfoOpen ?? uiState.isQueryInfoOpen,
       permissionsAutoAcceptSessionIds: isDefined(
         permissionsAutoAcceptSessionIds
       )

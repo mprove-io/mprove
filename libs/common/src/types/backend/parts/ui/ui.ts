@@ -52,6 +52,7 @@ export type Ui = {
   projectSelectedGivenLinks?: ProjectSelectedGivenLink[];
   chartsByModel?: boolean;
   isSideMenu?: boolean;
+  isQueryInfoOpen?: boolean;
   permissionsAutoAcceptSessionIds?: string[];
   newSessionPermissionsAutoAccept?: boolean;
   newSessionExplorerModelExtraId?: string;
@@ -74,6 +75,7 @@ export let zUi = z
     projectSelectedGivenLinks: z.array(zProjectSelectedGivenLink).nullish(),
     chartsByModel: z.boolean().nullish(),
     isSideMenu: z.boolean().nullish(),
+    isQueryInfoOpen: z.boolean().nullish(),
     permissionsAutoAcceptSessionIds: z.array(z.string()).nullish(),
     newSessionPermissionsAutoAccept: z.boolean().nullish(),
     newSessionExplorerModelExtraId: z.string().nullish(),

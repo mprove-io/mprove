@@ -76,6 +76,7 @@ export class UiState {
   projectSelectedGivenLinks: ProjectSelectedGivenLink[];
   chartsByModel: boolean;
   isSideMenu: boolean;
+  isQueryInfoOpen: boolean;
   permissionsAutoAcceptSessionIds: string[];
   isOptimisticLoading: boolean;
   newSessionPermissionsAutoAccept: boolean;
@@ -141,6 +142,7 @@ let uiState: UiState = {
   projectSelectedGivenLinks: [],
   chartsByModel: false,
   isSideMenu: true,
+  isQueryInfoOpen: false,
   permissionsAutoAcceptSessionIds: [],
   newSessionPermissionsAutoAccept: true,
   newSessionExplorerModelExtraId: undefined,
@@ -208,6 +210,10 @@ export class UiQuery extends BaseQuery<UiState> {
 
   isSideMenu$: Observable<boolean> = this.store.pipe(
     select((state: UiState) => state.isSideMenu)
+  );
+
+  isQueryInfoOpen$: Observable<boolean> = this.store.pipe(
+    select((state: UiState) => state.isQueryInfoOpen)
   );
 
   showMetricsModelName$ = this.store.pipe(

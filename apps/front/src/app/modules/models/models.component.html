@@ -498,7 +498,7 @@
                           class="hover:bg-s100 relative flex w-full flex-row items-center rounded pl-2"
                           [style.padding-left.px]="(node.level - 1) * 12"
                         >
-                          <div class="ml-2 flex flex-shrink-0">
+                          <div class="ml-3 flex flex-shrink-0">
                             <div
                               class="h-6 w-6"
                               *ngIf="node.hasChildren === false"
@@ -592,7 +592,7 @@
                     [attr.chartId]="itemChartId"
                     class="group mr-5 flex h-11 flex-row items-center rounded pr-2 hover:cursor-pointer"
                     [style.padding-left.px]="
-                      itemLevel > 1 ? (itemLevel - 2) * 12 : null
+                      itemLevel > 1 ? (itemLevel - 1) * 12 : null
                     "
                     (click)="
                       navToChart({
@@ -606,10 +606,7 @@
                       'ml-6': itemIsDraft === true
                     }"
                   >
-                    <div
-                      class="text-s500 h-6 w-6 flex-shrink-0"
-                      [class]="itemIsDraft === true ? 'ml-3' : 'ml-11'"
-                    >
+                    <div class="text-s500 ml-3 h-6 w-6 flex-shrink-0">
                       <!-- <img [src]="c.iconPath" /> -->
 
                       <m-chart-table-icon
@@ -1154,6 +1151,8 @@
             }"
           >
             <div class="flex h-full flex-col">
+              @let rightIsShow = isQueryInfoOpen();
+
               <div class="flex min-h-20 shrink-0 items-center py-5">
                 <div class="flex flex-1 flex-row items-center">
                   <m-panel-title
