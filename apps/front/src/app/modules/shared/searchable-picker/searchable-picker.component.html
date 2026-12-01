@@ -69,7 +69,7 @@
         [attr.aria-label]="'Search ' + label()"
         [placeholder]="'Search ' + label()"
         autocomplete="off"
-        class="search-popup-input form-input mb-2"
+        class="search-popup-input form-input mb-2 block"
         (input)="search({ term: searchInput.value })"
       />
     }
@@ -91,7 +91,7 @@
 
     <div
       #searchResults
-      class="text-sm"
+      class="text-sm [&>.rail-item:last-child]:mb-0"
       [class.max-h-72]="isResultListScrollable()"
       [class.overflow-y-auto]="isResultListScrollable()"
     >

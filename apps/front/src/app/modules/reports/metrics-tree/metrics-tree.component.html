@@ -19,16 +19,16 @@
           <div
             class="group-bar flex w-full flex-row pr-5"
             [ngClass]="{
-              'h-[60px] pl-3': node.data.isField === false,
+              'pl-3': node.data.isField === false,
               'h-11 pl-8': node.data.isField === true
             }"
           >
             <div
               data-cy="metricsTreeItem"
-              class="hover:bg-m50 flex w-full cursor-pointer select-none flex-row rounded pr-5"
+              class="hover:bg-s100 flex w-full cursor-pointer select-none flex-row rounded pr-5"
               [ngClass]="{
                 'pl-6': node.data.isField === true,
-                'pl-2': node.data.isField === false
+                'py-2 pl-2': node.data.isField === false
               }"
               (click)="nodeOnClick(node)"
             >
@@ -69,7 +69,7 @@
                         'ml-2': node.hasChildren === false
                       }"
                     ></span> -->
-                        <span class="ml-3 truncate text-base">
+                        <span class="ml-3 truncate text-base/5">
                           <span *ngIf="node.data.isField === true">
                             <span>{{ node.data.metric.partNodeLabel }}</span>
 
@@ -85,7 +85,7 @@
                       </div>
 
                       <div class="flex" *ngIf="node.data.isField === false">
-                        <span class="truncate text-base">
+                        <span class="truncate text-base/5">
                           <span class="">
                             <span class="text-s400 ml-3"
                               >by {{ node.data.timeLabel }}</span

@@ -107,7 +107,7 @@
                 class="flex min-w-0 flex-row items-center justify-end"
               >
                 <m-query-status
-                  class="text-s400 min-w-0 font-semibold"
+                  class="text-s500 min-w-0 font-semibold"
                   [query]="lastCompletedQuery"
                   [showDataRowsLength]="false"
                   [showLastCompleteDuration]="false"
@@ -399,11 +399,13 @@
                             alias !== restrictedUserAlias &&
                             dPart.draft === true
                           "
-                          class="hover:bg-m50 group ml-6 mr-5 flex h-11 flex-row items-center rounded pr-2 hover:cursor-pointer"
+                          class="group ml-6 mr-5 flex h-11 flex-row items-center rounded pr-2 hover:cursor-pointer"
                           (click)="navToDashboard(dPart.dashboardId)"
                           [ngClass]="{
                             'bg-m50':
-                              dPart.dashboardId === dashboard?.dashboardId
+                              dPart.dashboardId === dashboard?.dashboardId,
+                            'hover:bg-s100':
+                              dPart.dashboardId !== dashboard?.dashboardId
                           }"
                         >
                           <m-document-icon
@@ -411,15 +413,7 @@
                             aria-hidden="true"
                           ></m-document-icon>
 
-                          <div
-                            class="ml-3 select-none truncate"
-                            [ngClass]="{
-                              'text-m600 font-semibold':
-                                dPart.dashboardId === dashboard?.dashboardId,
-                              'text-s1':
-                                dPart.dashboardId !== dashboard?.dashboardId
-                            }"
-                          >
+                          <div class="text-s1 ml-3 select-none truncate">
                             {{ dPart.title | capitalize }}
                           </div>
 
@@ -466,7 +460,7 @@
                         </div>
                       </div>
 
-                      <div class="catalog-section-heading text-s500 mb-4">
+                      <div class="catalog-section-heading text-s500 mb-2">
                         <span class="min-w-0 truncate" title="Saved Dashboards"
                           >Saved Dashboards</span
                         >
@@ -518,7 +512,7 @@
                               (click)="dashboardTreeNodeOnClick({ node: node })"
                             >
                               <div
-                                class="hover:bg-m50 relative flex w-full flex-row items-center rounded pl-2"
+                                class="hover:bg-s100 relative flex w-full flex-row items-center rounded pl-2"
                                 [style.padding-left.px]="(node.level - 1) * 12"
                               >
                                 <div class="ml-2 flex flex-shrink-0">
@@ -562,14 +556,16 @@
                             <div
                               *ngIf="node.data.type === 'spaceUnit'"
                               [attr.dashboardId]="node.data.unitId"
-                              class="hover:bg-m50 group mr-5 flex h-11 flex-row items-center rounded pr-2 hover:cursor-pointer"
+                              class="group mr-5 flex h-11 flex-row items-center rounded pr-2 hover:cursor-pointer"
                               (click)="dashboardTreeNodeOnClick({ node: node })"
                               [style.padding-left.px]="
                                 node.level > 1 ? (node.level - 2) * 12 : null
                               "
                               [ngClass]="{
                                 'bg-m50':
-                                  node.data.unitId === dashboard?.dashboardId
+                                  node.data.unitId === dashboard?.dashboardId,
+                                'hover:bg-s100':
+                                  node.data.unitId !== dashboard?.dashboardId
                               }"
                             >
                               <m-document-icon
@@ -577,22 +573,14 @@
                                 aria-hidden="true"
                               ></m-document-icon>
 
-                              <div
-                                class="ml-3 select-none truncate"
-                                [ngClass]="{
-                                  'text-m600 font-semibold':
-                                    node.data.unitId === dashboard?.dashboardId,
-                                  'text-s1':
-                                    node.data.unitId !== dashboard?.dashboardId
-                                }"
-                              >
+                              <div class="text-s1 ml-3 select-none truncate">
                                 {{ node.data.title | capitalize }}
                               </div>
 
                               <div class="flex flex-grow"></div>
 
                               <button
-                                class="hover:bg-m200 hover:text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none group-hover:visible"
+                                class="catalog-row-action hover:bg-m200 hover:text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none group-hover:visible"
                                 type="button"
                                 (click)="
                                   toggleFavoriteDashboard({

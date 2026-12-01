@@ -157,6 +157,61 @@ export class ModelTreeComponent implements AfterViewInit {
     }
   }
 
+  getFieldRowClasses(
+    item:
+      | { node: ModelNodeExtra; flatIndex: number }
+      | { node: ModelNodeExtra; treeNode: TreeNode }
+  ): string[] {
+    let { node } = item;
+
+    let classes: string[] =
+      node.isField === false ? ['mr-5', 'pl-3'] : ['pr-3'];
+
+    if (
+      node.required === false &&
+      this.expandableFieldClasses.includes(node.nodeClass)
+    ) {
+      classes.push('hover:bg-s100');
+    }
+
+    if (!this.hasFieldSelectionBorder({ node: node })) {
+      return classes;
+    }
+
+    let previousNode: ModelNodeExtra =
+      'treeNode' in item
+        ? item.treeNode.findPreviousNode(true)?.data
+        : this.nodesExtra[item.flatIndex - 1];
+
+    let nextNode: ModelNodeExtra =
+      'treeNode' in item
+        ? item.treeNode.findNextNode(true, true)?.data
+        : this.nodesExtra[item.flatIndex + 1];
+
+    classes.push('model-field-selection');
+
+    if (!this.hasFieldSelectionBorder({ node: previousNode })) {
+      classes.push('model-field-selection-start');
+    }
+
+    if (!this.hasFieldSelectionBorder({ node: nextNode })) {
+      classes.push('model-field-selection-end');
+    }
+
+    return classes;
+  }
+
+  private hasFieldSelectionBorder(item: { node?: ModelNodeExtra }): boolean {
+    let { node } = item;
+
+    let isFieldSelectionBorder: boolean =
+      node?.isSelected === true &&
+      node.required === false &&
+      this.expandableFieldClasses.includes(node.nodeClass);
+
+    return isFieldSelectionBorder;
+  }
+
   flatNodeOnClick(nodeData: ModelNodeExtra) {
     if (nodeData.nodeClass === 'filter' || nodeData.nodeClass === 'info') {
       return;

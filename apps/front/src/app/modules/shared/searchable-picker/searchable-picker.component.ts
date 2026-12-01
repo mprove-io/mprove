@@ -246,10 +246,14 @@ export class SearchablePickerComponent {
   }
 
   private selectFirst(): void {
-    let options: SearchablePickerOption[] = this.visibleOptions();
+    let value: string = this.value();
 
-    if (options.length > 0) {
-      this.select({ value: options[0].value });
+    let option: SearchablePickerOption = this.visibleOptions().find(
+      option => option.value !== value
+    );
+
+    if (!isUndefined(option)) {
+      this.select({ value: option.value });
     }
   }
 }

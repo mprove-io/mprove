@@ -1,0 +1,14 @@
+.model-field-selection {
+  &::after {
+    @apply border-s300 pointer-events-none absolute inset-0 border-x;
+    content: '';
+  }
+
+  &.model-field-selection-start::after {
+    @apply rounded-t border-t;
+  }
+
+  &.model-field-selection-end::after {
+    @apply rounded-b border-b;
+  }
+}

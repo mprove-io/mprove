@@ -37,9 +37,10 @@
               class="flex min-w-0 font-semibold"
               label="Model"
               placeholder="Select a model"
-              emptyMessage="No other models found"
+              emptyMessage="No models found"
               testId="modelsModelSelect"
               align="start"
+              [showSelectedInList]="true"
               [useToolbarTextStyle]="true"
               [options]="modelSelectItems"
               [value]="model?.modelId"
@@ -429,7 +430,7 @@
                   Drafts are hidden for Demo User</div
                 >
 
-                <div class="catalog-section-heading text-s500 mb-4">
+                <div class="catalog-section-heading text-s500 mb-2">
                   <span class="min-w-0 truncate" title="Saved Charts"
                     >Saved Charts</span
                   >
@@ -606,12 +607,8 @@
                     }"
                   >
                     <div
-                      class="h-6 w-6 flex-shrink-0"
-                      [class]="itemIsDraft === true ? 'ml-2' : 'ml-11'"
-                      [ngClass]="{
-                        'text-m600': itemChartId === selectedChartId,
-                        'text-s500': itemChartId !== selectedChartId
-                      }"
+                      class="text-s500 h-6 w-6 flex-shrink-0"
+                      [class]="itemIsDraft === true ? 'ml-3' : 'ml-11'"
                     >
                       <!-- <img [src]="c.iconPath" /> -->
 
@@ -644,14 +641,7 @@
                       ></m-chart-pie-icon>
                     </div>
 
-                    <div
-                      class="ml-3 mt-[2px] select-none truncate"
-                      [ngClass]="{
-                        'text-m600 font-semibold':
-                          itemChartId === selectedChartId,
-                        'text-s1': itemChartId !== selectedChartId
-                      }"
-                    >
+                    <div class="text-s1 ml-3 mt-[2px] select-none truncate">
                       {{ itemTitle | capitalize }}
                     </div>
 
@@ -661,7 +651,7 @@
                       *ngIf="
                         itemIsDraft === false && itemChartId !== emptyChartId
                       "
-                      class="hover:bg-m200 hover:text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none group-hover:visible"
+                      class="catalog-row-action hover:bg-m200 hover:text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none group-hover:visible"
                       type="button"
                       (click)="
                         toggleFavoriteChart({

@@ -121,6 +121,12 @@ body {
     @apply ml-6 mr-5 mt-5 flex h-10 select-none items-center pl-3 pr-2 font-semibold;
   }
 
+  .catalog-row-action {
+    .hover\:bg-s100 &:enabled:hover {
+      @apply bg-s200;
+    }
+  }
+
   .panel-outline-action {
     @apply border-s400 text-s500 disabled:border-s300 disabled:text-s400 h-10 shrink-0 select-none rounded border px-4 text-base font-normal enabled:cursor-pointer enabled:hover:bg-[var(--rail-hover)] disabled:cursor-default;
   }

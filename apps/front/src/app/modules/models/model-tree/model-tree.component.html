@@ -23,7 +23,7 @@
           (modelTreeLevels === 'FlatTime' || modelTreeLevels === 'Flat')
         "
       >
-        <div *ngFor="let node of nodesExtra">
+        <div *ngFor="let node of nodesExtra; let i = index">
           <div
             class="group-bar flex h-11 w-full flex-row"
             [ngClass]="{
@@ -54,18 +54,7 @@
             >
               <div
                 class="relative flex w-full flex-row items-center rounded"
-                [ngClass]="{
-                  'mr-5 pl-3': node.isField === false,
-                  'pr-3': node.isField === true,
-                  'bg-m50':
-                    node.isSelected === true &&
-                    node.required === false &&
-                    expandableFieldClasses.includes(node.nodeClass),
-                  'hover:bg-s100':
-                    node.isSelected !== true &&
-                    node.required === false &&
-                    expandableFieldClasses.includes(node.nodeClass)
-                }"
+                [ngClass]="getFieldRowClasses({ node: node, flatIndex: i })"
               >
                 <div class="flex min-w-[2px] flex-row items-center">
                   <div
@@ -92,36 +81,7 @@
 
                   <div
                     *ngIf="node.isField === true"
-                    class="mr-3 flex h-2 items-center"
-                    [ngClass]="{
-                      'ml-[10px]': !(node.children?.length > 0)
-                    }"
-                  >
-                    <div
-                      *ngIf="
-                        node.isSelected === true && node.nodeClass !== 'filter'
-                      "
-                      data-cy="modelTreeSelectedSymbol"
-                      class="h-[10px] w-[10px] rounded-full focus:outline-none"
-                      [ngClass]="{
-                        'bg-m600':
-                          node.nodeClass === 'measure' ||
-                          node.nodeClass === 'calculation' ||
-                          node.nodeClass === 'dimension'
-                      }"
-                    ></div>
-
-                    <div
-                      *ngIf="
-                        node.isSelected === false || node.nodeClass === 'filter'
-                      "
-                      class="h-[10px] w-[10px]"
-                    ></div>
-                  </div>
-
-                  <div
-                    *ngIf="node.isField === true"
-                    class="ml-1 flex h-6 w-6 flex-shrink-0 items-center justify-center"
+                    class="ml-4 flex h-6 w-6 flex-shrink-0 items-center justify-center"
                   >
                     <m-field-result
                       [ngClass]="{ '-mt-[2px]': node.fieldResult === 'string' }"
@@ -138,9 +98,8 @@
                     }"
                   >
                     <span
-                      class="truncate"
                       *ngIf="node.nodeClass === 'info'"
-                      class="text-s500 font-semibold"
+                      class="text-s500 ml-1.5 truncate font-semibold"
                     >
                       {{ node.label | uppercase }}
                     </span>
@@ -295,25 +254,13 @@
             >
               <div
                 class="relative flex w-full flex-row items-center rounded"
-                [ngClass]="{
-                  'mr-5 pl-3': node.data.isField === false,
-                  'pr-3': node.data.isField === true,
-                  'bg-m50':
-                    node.data.isSelected === true &&
-                    node.data.required === false &&
-                    expandableFieldClasses.includes(node.data.nodeClass),
-                  'hover:bg-s100':
-                    node.data.isSelected !== true &&
-                    node.data.required === false &&
-                    expandableFieldClasses.includes(node.data.nodeClass)
-                }"
+                [ngClass]="
+                  getFieldRowClasses({ node: node.data, treeNode: node })
+                "
               >
                 <div class="flex min-w-[2px] flex-row items-center">
                   <div
-                    *ngIf="
-                      !node.data.isField &&
-                      node.data.nodeClass !== fieldClassInfo
-                    "
+                    *ngIf="!node.data.isField"
                     class="flex flex-row items-center space-x-1"
                   >
                     <div
@@ -324,6 +271,11 @@
                           node.data.isField === false
                       }"
                     >
+                      <div
+                        *ngIf="node.data.nodeClass === fieldClassInfo"
+                        class="w-6"
+                      ></div>
+
                       <m-chevron-right-icon
                         *ngIf="!node.isExpanded && node.hasChildren"
                       ></m-chevron-right-icon>
@@ -336,38 +288,12 @@
 
                   <div
                     *ngIf="node.data.isField === true"
-                    class="mr-3 flex h-2 items-center"
+                    class="mr-8"
                     [ngClass]="{
-                      'ml-[10px]':
-                        !node.hasChildren &&
-                        node.parent?.data.nodeClass !== fieldClassDimension,
-                      'ml-[44px]':
+                      'ml-[34px]':
                         node.parent?.data.nodeClass === fieldClassDimension
                     }"
-                  >
-                    <div
-                      *ngIf="
-                        node.data.isSelected === true &&
-                        node.data.nodeClass !== fieldClassFilter
-                      "
-                      data-cy="modelTreeSelectedSymbol"
-                      class="h-[10px] w-[10px] rounded-full focus:outline-none"
-                      [ngClass]="{
-                        'bg-m600':
-                          node.data.nodeClass === fieldClassMeasure ||
-                          node.data.nodeClass === fieldClassCalculation ||
-                          node.data.nodeClass === fieldClassDimension
-                      }"
-                    ></div>
-
-                    <div
-                      *ngIf="
-                        node.data.isSelected === false ||
-                        node.data.nodeClass === fieldClassFilter
-                      "
-                      class="h-[10px] w-[10px]"
-                    ></div>
-                  </div>
+                  ></div>
 
                   <div
                     *ngIf="node.data.isField === true"
@@ -390,9 +316,8 @@
                     }"
                   >
                     <span
-                      class="truncate"
                       *ngIf="node.data.nodeClass === fieldClassInfo"
-                      class="text-s500 font-semibold"
+                      class="text-s500 ml-3 truncate font-semibold"
                     >
                       {{ node.data.label | uppercase }}
                     </span>
