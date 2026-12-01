@@ -122,8 +122,12 @@ body {
   }
 
   .catalog-row-action {
-    .hover\:bg-s100 &:enabled:hover {
+    .hover\:bg-s100 &:not(:disabled):hover {
       @apply bg-s200;
+    }
+
+    .bg-selected-row &:not(:disabled):hover {
+      @apply bg-selected-row-hover;
     }
   }
 

@@ -111,6 +111,8 @@ module.exports = {
     },
     backgroundColor: theme => ({
       ...theme('colors'),
+      'selected-row': '#e5edf3',
+      'selected-row-hover': '#d4e0ea',
       m0,
       m1,
       m150,

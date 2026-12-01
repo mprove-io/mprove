@@ -361,7 +361,7 @@
                           class="group ml-5 mr-5 flex h-11 flex-row items-center rounded pr-2 hover:cursor-pointer"
                           (click)="navToReport(r)"
                           [ngClass]="{
-                            'bg-m50': r.reportId === report.reportId,
+                            'bg-selected-row': r.reportId === report.reportId,
                             'hover:bg-s100': r.reportId !== report.reportId
                           }"
                         >
@@ -391,7 +391,7 @@
                               [disabled]="isExplorer === false"
                             >
                               <div
-                                class="hover:bg-m200 flex h-9 w-9 flex-shrink-0 flex-row items-center justify-center rounded px-2"
+                                class="catalog-row-action hover:bg-m200 flex h-9 w-9 flex-shrink-0 flex-row items-center justify-center rounded px-2"
                               >
                                 <m-save-icon
                                   [ngClass]="{
@@ -409,7 +409,7 @@
                               r.reportId === report.reportId
                             "
                             data-cy="reportsDeleteDraftButton"
-                            class="hover:bg-m200 text-s500 ml-2 flex h-9 flex-shrink-0 items-center justify-center rounded px-2 focus:outline-none"
+                            class="catalog-row-action hover:bg-m200 text-s500 ml-2 flex h-9 flex-shrink-0 items-center justify-center rounded px-2 focus:outline-none"
                             (click)="deleteDraftReport($event, r)"
                           >
                             <m-trash-icon></m-trash-icon>
@@ -516,7 +516,8 @@
                               (click)="reportTreeNodeOnClick({ node: node })"
                               [style.padding-left.px]="(node.level - 1) * 12"
                               [ngClass]="{
-                                'bg-m50': node.data.unitId === report.reportId,
+                                'bg-selected-row':
+                                  node.data.unitId === report.reportId,
                                 'hover:bg-s100':
                                   node.data.unitId !== report.reportId
                               }"

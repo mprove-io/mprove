@@ -4,16 +4,19 @@
   class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded"
   [ngClass]="{
     'invisible group-hover:visible': secondFileNodeId !== fileNodeId,
-    'hover:bg-m200 cursor-pointer': isDisabled === false,
+    'cursor-pointer': isDisabled === false,
     'cursor-default': isDisabled === true
   }"
 >
   <button
     class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded"
+    [ngClass]="{
+      'catalog-row-action hover:bg-m200': isDisabled === false
+    }"
     (click)="rightOnClick($event, fileNodeId)"
   >
     <m-right-panel-icon
-      class="text-m600"
+      class="text-s500"
       [isFilled]="secondFileNodeId === fileNodeId"
     ></m-right-panel-icon>
   </button>

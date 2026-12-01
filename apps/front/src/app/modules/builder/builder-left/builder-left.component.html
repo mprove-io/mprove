@@ -105,30 +105,19 @@
             <div *ngIf="!!word" class="mr-5">
               <div
                 *ngFor="let fileItem of filteredFileItems"
-                class="hover:bg-m50 group flex flex-row items-center rounded py-2 pl-3 pr-3 hover:cursor-pointer"
+                class="group flex flex-row items-center rounded py-2 pl-3 pr-3 hover:cursor-pointer"
                 [ngClass]="{
-                  'bg-m50': fileId === fileItem.fileId
+                  'bg-selected-row': fileId === fileItem.fileId,
+                  'hover:bg-s100': fileId !== fileItem.fileId
                 }"
                 (click)="fileItemOnClick(fileItem.fileId)"
               >
                 <div class="flex flex-col">
-                  <div
-                    class="truncate text-base"
-                    [ngClass]="{
-                      'text-m600 font-semibold': fileId === fileItem.fileId,
-                      'text-s1': fileId !== fileItem.fileId
-                    }"
-                  >
+                  <div class="text-s1 truncate text-base">
                     {{ fileItem.fileName }}
                   </div>
 
-                  <div
-                    class="truncate text-base"
-                    [ngClass]="{
-                      'text-m600': fileId === fileItem.fileId,
-                      'text-s400': fileId !== fileItem.fileId
-                    }"
-                  >
+                  <div class="text-s400 truncate text-base">
                     {{ fileItem.parentPath }}
                   </div>
                 </div>
@@ -166,11 +155,13 @@
                   <div
                     data-cy="filesTreeItem"
                     (click)="nodeOnClick(node)"
-                    class="hover:bg-m50 mycls group flex w-full cursor-pointer select-none flex-row rounded"
+                    class="mycls group flex w-full cursor-pointer select-none flex-row rounded"
                     [style.padding-left.px]="(node.level - 2) * 12"
                     [ngClass]="{
-                      'text-m600 bg-m50 font-semibold':
-                        !!fileNodeId && node.data.id === fileNodeId
+                      'bg-selected-row':
+                        !!fileNodeId && node.data.id === fileNodeId,
+                      'hover:bg-s100':
+                        !fileNodeId || node.data.id !== fileNodeId
                     }"
                   >
                     <div
@@ -198,7 +189,7 @@
                           ></m-chevron-down-icon>
 
                           <m-folder-closed-icon
-                            class="text-m500"
+                            class="text-s500"
                             *ngIf="!node.isExpanded || !node.hasChildren"
                           ></m-folder-closed-icon>
                           <svg
@@ -206,7 +197,7 @@
                             xmlns="http://www.w3.org/2000/svg"
                             viewBox="0 0 24 24"
                             fill="currentColor"
-                            class="text-m500 h-6 w-6"
+                            class="text-s500 h-6 w-6"
                             aria-hidden="true"
                           >
                             <path
@@ -216,26 +207,13 @@
                         </div>
 
                         <div
-                          *ngIf="
-                            !node.data.isFolder &&
-                            !!fileNodeId &&
-                            node.data.id === fileNodeId
-                          "
-                          data-cy="filesSelectedSymbol"
-                          class="bg-m600 text-m0 h-9 w-[6px] focus:outline-none"
-                        ></div>
-
-                        <div
-                          *ngIf="
-                            !node.data.isFolder &&
-                            (!fileNodeId || node.data.id !== fileNodeId)
-                          "
+                          *ngIf="!node.data.isFolder"
                           class="h-9 w-[6px]"
                         ></div>
 
                         <div
                           *ngIf="!node.data.isFolder"
-                          class="ml-3 w-7 flex-shrink-0 text-center font-bold"
+                          class="text-s500 ml-3 w-7 flex-shrink-0 text-center"
                         >
                           <m-document-icon></m-document-icon>
                         </div>
@@ -262,12 +240,12 @@
                       ></m-files-right-panel-toggle>
 
                       <div
-                        class="text-s1 ml-3 flex flex-shrink-0 opacity-0 focus-within:opacity-100 group-hover:opacity-100"
+                        class="text-s500 ml-3 flex flex-shrink-0 opacity-0 focus-within:opacity-100 group-hover:opacity-100"
                       >
                         @if (nav?.repoType === 'production') {
                           <button
                             type="button"
-                            class="hover:bg-m200 flex h-8 w-8 items-center justify-center rounded"
+                            class="catalog-row-action hover:bg-m200 flex h-8 w-8 items-center justify-center rounded"
                             aria-label="Repository item options"
                             [tp]="productionTreeOptions"
                             [tpHideOnEscape]="true"
@@ -366,30 +344,19 @@
           >
             <div
               *ngFor="let change of repo.changesToCommit"
-              class="hover:bg-m50 ml-6 mr-5 flex flex-row items-center rounded py-2 pl-3 pr-6 hover:cursor-pointer"
+              class="ml-6 mr-5 flex flex-row items-center rounded py-2 pl-3 pr-6 hover:cursor-pointer"
               [ngClass]="{
-                'bg-m50': fileId === change.fileId
+                'bg-selected-row': fileId === change.fileId,
+                'hover:bg-s100': fileId !== change.fileId
               }"
               (click)="changeToCommitOnClick(change.fileId)"
             >
               <div class="flex flex-col">
-                <div
-                  class="truncate text-base"
-                  [ngClass]="{
-                    'text-m600 font-semibold': fileId === change.fileId,
-                    'text-s1': fileId !== change.fileId
-                  }"
-                >
+                <div class="text-s1 truncate text-base">
                   {{ change.fileName }}
                 </div>
 
-                <div
-                  class="truncate text-base"
-                  [ngClass]="{
-                    'text-m600': fileId === change.fileId,
-                    'text-s400': fileId !== change.fileId
-                  }"
-                >
+                <div class="text-s400 truncate text-base">
                   {{ change.parentPath }}
                 </div>
               </div>
@@ -416,30 +383,19 @@
           >
             <div
               *ngFor="let change of repo.changesToPush"
-              class="hover:bg-m50 ml-6 mr-5 flex flex-row items-center rounded py-2 pl-3 pr-6 hover:cursor-pointer"
+              class="ml-6 mr-5 flex flex-row items-center rounded py-2 pl-3 pr-6 hover:cursor-pointer"
               [ngClass]="{
-                'bg-m50': fileId === change.fileId
+                'bg-selected-row': fileId === change.fileId,
+                'hover:bg-s100': fileId !== change.fileId
               }"
               (click)="changeToPushOnClick(change.fileId)"
             >
               <div class="flex w-full flex-col">
-                <div
-                  class="truncate text-base"
-                  [ngClass]="{
-                    'text-m600 font-semibold': fileId === change.fileId,
-                    'text-s1': fileId !== change.fileId
-                  }"
-                >
+                <div class="text-s1 truncate text-base">
                   {{ change.fileName }}
                 </div>
 
-                <div
-                  class="truncate text-base"
-                  [ngClass]="{
-                    'text-m600': fileId === change.fileId,
-                    'text-s400': fileId !== change.fileId
-                  }"
-                >
+                <div class="text-s400 truncate text-base">
                   {{ change.parentPath }}
                 </div>
               </div>

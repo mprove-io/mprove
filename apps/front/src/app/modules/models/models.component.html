@@ -601,7 +601,7 @@
                       })
                     "
                     [ngClass]="{
-                      'bg-m50': itemChartId === selectedChartId,
+                      'bg-selected-row': itemChartId === selectedChartId,
                       'hover:bg-s100': itemChartId !== selectedChartId,
                       'ml-5': itemIsDraft === true
                     }"
@@ -680,7 +680,7 @@
                       (click)="chartSaveAs($event)"
                     >
                       <div
-                        class="hover:bg-m200 flex h-9 w-9 flex-shrink-0 flex-row items-center justify-center rounded px-2"
+                        class="catalog-row-action hover:bg-m200 flex h-9 w-9 flex-shrink-0 flex-row items-center justify-center rounded px-2"
                       >
                         <m-save-icon class="text-s500"></m-save-icon>
                       </div>
@@ -691,7 +691,7 @@
                         chart.draft === true && itemChartId === chart.chartId
                       "
                       data-cy="chartsDeleteDraftButton"
-                      class="hover:bg-m200 text-s500 ml-2 flex h-9 flex-shrink-0 items-center justify-center rounded px-2 focus:outline-none"
+                      class="catalog-row-action hover:bg-m200 text-s500 ml-2 flex h-9 flex-shrink-0 items-center justify-center rounded px-2 focus:outline-none"
                       (click)="deleteDraftChart($event, itemChartUnit)"
                     >
                       <m-trash-icon></m-trash-icon>
