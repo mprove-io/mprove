@@ -50,7 +50,6 @@ import { MetricHeaderComponent } from './metric-header/metric-header.component';
 import { MetricRendererComponent } from './metric-renderer/metric-renderer.component';
 import { MiniChartHeaderComponent } from './mini-chart-header/mini-chart-header.component';
 import { MiniChartRendererComponent } from './mini-chart-renderer/mini-chart-renderer.component';
-import { RowIdHeaderComponent } from './row-id-header/row-id-header.component';
 import { RowIdRendererComponent } from './row-id-renderer/row-id-renderer.component';
 import { StatusHeaderComponent } from './status-header/status-header.component';
 import { StatusRendererComponent } from './status-renderer/status-renderer.component';
@@ -99,7 +98,7 @@ export class ReportComponent {
 
   overlayNoRowsTemplate = `
     <span class="font-ms text-lg font-medium text-s1">
-      To add a row, click the plus button in the upper left corner
+      Use Add Metric above the table to add a row
     </span>
   `;
 
@@ -150,7 +149,7 @@ export class ReportComponent {
       resizable: false,
       pinned: 'left',
       width: 90,
-      headerComponent: RowIdHeaderComponent,
+      headerName: '',
       cellRenderer: RowIdRendererComponent
     },
     {

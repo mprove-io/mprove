@@ -8,7 +8,6 @@ import {
   ChangeDetectorRef,
   Component,
   ElementRef,
-  HostListener,
   OnDestroy,
   OnInit,
   ViewChild
@@ -21,7 +20,6 @@ import {
 } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
-import { NgSelectComponent } from '@ng-select/ng-select';
 import { IRowNode } from 'ag-grid-community';
 import { EChartsInitOpts, EChartsOption } from 'echarts';
 import {
@@ -63,7 +61,6 @@ import type { ToBackendGetReportOutput } from '#common/types/backend/routes/repo
 import type { ToBackendGetReportRequest } from '#common/types/backend/routes/reports/get-report/get-report-request';
 import type { Fraction } from '#common/types/blockml/parts/fraction/fraction';
 import type { FractionTsUnit } from '#common/types/blockml/parts/fraction/fraction-ts-unit';
-import type { FractionType } from '#common/types/blockml/parts/fraction/fraction-type';
 import type { Query } from '#common/types/blockml/parts/query/query';
 import type { RowType } from '#common/types/blockml/parts/report/row/row-type';
 import type { DataPoint } from '#common/types/front/chart/data-point';
@@ -108,22 +105,12 @@ export class TimeSpecItem {
   styleUrls: ['reports.component.scss']
 })
 export class ReportsComponent implements OnInit, OnDestroy {
-  readonly timeRangeFractionTypes: FractionType[] = ['TsIsBetween'];
-
   personalSpaceId = PERSONAL_SPACE_ID;
   sharedSpaceId = SHARED_SPACE_ID;
-
-  @ViewChild('timeSpecSelect', { static: false })
-  timeSpecSelectElement: NgSelectComponent;
 
   @ViewChild('leftReportsContainer') leftReportsContainer!: ElementRef;
 
   @ViewChild('reportsTree') reportsTree: TreeComponent;
-
-  @HostListener('window:keyup.esc')
-  onEscKeyUp() {
-    this.timeSpecSelectElement?.close();
-  }
 
   isInitialScrollCompleted = false;
 
@@ -631,6 +618,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
   );
 
   fractions: Fraction[] = [];
+  showMetricsParameters = false;
   showMetricsModelName = false;
   showMetricsTimeFieldName = false;
   showMetricsChart = false;
@@ -654,6 +642,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
     tap(x => {
       this.fractions = [x.timeRangeFraction];
 
+      this.showMetricsParameters = x.showMetricsParameters;
       this.showMetricsModelName = x.showMetricsModelName;
       this.showMetricsTimeFieldName = x.showMetricsTimeFieldName;
       this.showMetricsChart = x.showMetricsChart;
@@ -928,16 +917,23 @@ export class ReportsComponent implements OnInit, OnDestroy {
     }
   }
 
-  timeSpecChange(timeSpecValue?: TimeSpec) {
-    if (timeSpecValue === this.timeSpecForm.controls['timeSpec'].value) {
+  timeSpecChange(item: { timeSpec: string }): void {
+    let { timeSpec: selectedValue } = item;
+
+    let option: TimeSpecItem = this.timeSpecList.find(
+      option => option.value === selectedValue
+    );
+
+    if (
+      isUndefined(option) ||
+      option.value === this.timeSpecForm.controls.timeSpec.value
+    ) {
       return;
     }
 
-    if (isDefined(timeSpecValue)) {
-      this.timeSpecForm.controls['timeSpec'].setValue(timeSpecValue);
-    }
+    let timeSpec: TimeSpec = option.value;
 
-    let timeSpec = this.timeSpecForm.controls['timeSpec'].value;
+    this.timeSpecForm.controls.timeSpec.setValue(timeSpec);
 
     let fraction = this.fractions[0];
 
@@ -1069,6 +1065,26 @@ export class ReportsComponent implements OnInit, OnDestroy {
       report: this.report,
       apiService: this.apiService
     });
+  }
+
+  addMetric(): void {
+    this.myDialogService.showReportAddRow({
+      apiService: this.apiService
+    });
+  }
+
+  editListeners(): void {
+    this.myDialogService.showReportEditListeners({
+      reportService: this.reportService,
+      apiService: this.apiService,
+      report: this.report
+    });
+  }
+
+  setShowMetricsParameters(item: { isShown: boolean }): void {
+    let { isShown } = item;
+
+    this.uiQuery.updatePart({ showMetricsParameters: isShown });
   }
 
   async navToReport(item: { reportId: string }): Promise<void> {

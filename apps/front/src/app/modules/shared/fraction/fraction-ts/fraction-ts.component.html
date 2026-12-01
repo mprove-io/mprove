@@ -1,8 +1,114 @@
+<ng-template
+  #reportTimeSelect
+  let-field="field"
+  let-label="label"
+  let-options="options"
+  let-testId="testId"
+>
+  <m-searchable-picker
+    class="light-toolbar-hover shrink-0 [&_.list-toolbar-action]:px-1.5"
+    [label]="label"
+    [testId]="testId"
+    emptyMessage="No time options found"
+    popupWidth="14rem"
+    align="start"
+    [options]="options"
+    [value]="reportTimeValue({ field: field })"
+    [isDisabled]="isDisabled === true"
+    [isSearchEnabled]="false"
+    [showSelectedInList]="true"
+    [useToolbarTextStyle]="true"
+    (valueChange)="
+      selectReportTimeOption({ field: field, value: $event, options: options })
+    "
+  ></m-searchable-picker>
+</ng-template>
+
+<ng-template
+  #reportTimeValueEdit
+  let-control="control"
+  let-field="field"
+  let-label="label"
+  let-testId="testId"
+>
+  <div class="light-toolbar-hover shrink-0">
+    <button
+      type="button"
+      class="list-toolbar-action text-s500 px-1.5 text-lg enabled:cursor-pointer disabled:cursor-default"
+      [attr.aria-label]="label + ': ' + (control.value ?? '')"
+      [disabled]="isDisabled === true"
+      (click)="
+        editReportTimeValue({
+          control: control,
+          field: field,
+          label: label,
+          testId: testId
+        })
+      "
+      >{{
+        control.value === '' ? 'Set value' : (control.value ?? 'Set value')
+      }}</button
+    >
+  </div>
+</ng-template>
+
+<ng-template #reportTimeValueDialog let-dialog>
+  <div
+    class="bg-m0 flex select-none flex-col p-9"
+    cdkTrapFocus
+    [cdkTrapFocusAutoCapture]="true"
+  >
+    <h2 class="text-s2 mt-5 text-left text-2xl font-semibold">
+      Edit {{ dialog.data.label }}
+    </h2>
+
+    <form
+      class="flex flex-col"
+      (ngSubmit)="saveReportTimeValue({ dialog: dialog })"
+    >
+      <input
+        cdkFocusInitial
+        autocomplete="off"
+        spellcheck="false"
+        [attr.data-cy]="dialog.data.testId"
+        [attr.aria-label]="dialog.data.label"
+        [attr.inputmode]="dialog.data.isNumeric ? 'numeric' : null"
+        class="form-input border-s3 focus:border-m600 mt-9 rounded"
+        [class.border-r600]="
+          dialog.data.control.invalid && dialog.data.control.touched
+        "
+        [formControl]="dialog.data.control"
+      />
+      <m-validation [control]="dialog.data.control"></m-validation>
+
+      <div class="mt-6">
+        <button
+          class="bg-m600 text-m0 w-28 rounded py-3 text-base font-medium"
+          type="submit"
+          >Save</button
+        >
+
+        <button
+          class="border-m600 text-m600 ml-3 w-28 rounded border py-3 text-base font-medium"
+          type="button"
+          (click)="dialog.close()"
+          >Cancel</button
+        >
+      </div>
+    </form>
+  </div>
+</ng-template>
+
 <div
-  class="ml-2 flex flex-row space-x-5"
+  class="fraction-ts-row"
+  [class.report-time-controls]="isMetrics === true"
   [ngClass]="{
-    'h-16': betweenRangeFractionTypes.indexOf(fraction.type) < 0,
-    'h-32': betweenRangeFractionTypes.includes(fraction.type)
+    'ml-2': isMetrics !== true,
+    'h-16':
+      isMetrics !== true &&
+      betweenRangeFractionTypes.indexOf(fraction.type) < 0,
+    'h-32':
+      isMetrics !== true && betweenRangeFractionTypes.includes(fraction.type)
   }"
 >
   <div
@@ -12,12 +118,22 @@
     <ng-container *ngTemplateOutlet="tSelect"></ng-container>
 
     <ng-template #tSelect>
+      <ng-container
+        [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+        [ngTemplateOutletContext]="{
+          field: 'type',
+          label: 'Time filter',
+          options: fractionTsTypesList,
+          testId: 'fractionTsTypeSelect'
+        }"
+      ></ng-container>
+
       <ng-select
+        *ngIf="isMetrics !== true"
         #fractionTsTypeSelect
         [fixNgSelectBottom]="fractionTsTypeSelect"
         data-cy="fractionTsTypeSelect"
         class="fraction-type-select"
-        [class.w-[180px]]="isMetrics === true"
         [class.w-[280px]]="isMetrics === false"
         [class.mt-[32px]]="betweenRangeFractionTypes.includes(fraction.type)"
         [items]="fractionTsTypesList"
@@ -102,7 +218,18 @@
       tp="Turn off formula to activate control"
       [tpIsEnabled]="isDisabled === true"
     >
+      <ng-container
+        [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+        [ngTemplateOutletContext]="{
+          field: 'tsMomentType',
+          label: 'Time reference',
+          options: fractionTsMomentTypesList,
+          testId: 'fractionTsMomentTypeSelect'
+        }"
+      ></ng-container>
+
       <ng-select
+        *ngIf="isMetrics !== true"
         #fractionTsMomentTypeSelect
         [fixNgSelectBottom]="fractionTsMomentTypeSelect"
         data-cy="fractionTsMomentTypeSelect"
@@ -139,11 +266,21 @@
       singleBoundaryFractionTypes.includes(fraction.type) &&
       fraction.tsMomentType === 'Timestamp'
     "
-    class="flex flex-row space-x-5"
+    class="fraction-ts-row"
   >
     <div class="flex h-9 items-center">UTC</div>
 
-    <form [formGroup]="tsTimestampValueForm">
+    <ng-container
+      [ngTemplateOutlet]="isMetrics === true ? reportTimeValueEdit : null"
+      [ngTemplateOutletContext]="{
+        control: tsTimestampValueForm.controls.tsTimestampValue,
+        field: 'tsTimestampValue',
+        label: 'timestamp',
+        testId: 'fractionTsTimestampValueInput'
+      }"
+    ></ng-container>
+
+    <form *ngIf="isMetrics !== true" [formGroup]="tsTimestampValueForm">
       <div
         tp="Turn off formula to activate control"
         [tpIsEnabled]="isDisabled === true"
@@ -182,7 +319,28 @@
     tp="Turn off formula to activate control"
     [tpIsEnabled]="isDisabled === true"
   >
+    @let onUnitOptions =
+      dayEqualityFractionTypes.includes(fraction.type) &&
+      adjacentPeriodMomentTypes.includes(fraction.tsMomentType)
+        ? fractionTsOnDayUnitsList
+        : fraction.tsMomentType === 'Literal'
+          ? fractionTsLiteralUnitsList
+          : fraction.tsMomentType === 'This'
+            ? fractionTsMixUnitsTempList
+            : fractionTsOnUnitsList;
+
+    <ng-container
+      [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+      [ngTemplateOutletContext]="{
+        field: 'tsMomentUnit',
+        label: 'Time unit',
+        options: onUnitOptions,
+        testId: 'tsMomentOnUnitSelect'
+      }"
+    ></ng-container>
+
     <ng-select
+      *ngIf="isMetrics !== true"
       #tsMomentOnUnitSelect
       [fixNgSelectBottom]="tsMomentOnUnitSelect"
       data-cy="tsMomentOnUnitSelect"
@@ -193,16 +351,7 @@
       [class.w-[150px]]="
         fraction.tsMomentType !== 'Literal' && fraction.tsMomentType !== 'This'
       "
-      [items]="
-        dayEqualityFractionTypes.includes(fraction.type) &&
-        adjacentPeriodMomentTypes.includes(fraction.tsMomentType)
-          ? fractionTsOnDayUnitsList
-          : fraction.tsMomentType === 'Literal'
-            ? fractionTsLiteralUnitsList
-            : fraction.tsMomentType === 'This'
-              ? fractionTsMixUnitsTempList
-              : fractionTsOnUnitsList
-      "
+      [items]="onUnitOptions"
       [clearable]="false"
       [searchable]="false"
       [disabled]="isDisabled === true"
@@ -251,9 +400,23 @@
       calendarBoundaryFractionTypes.includes(fraction.type) &&
       offsetMomentTypes.includes(fraction.tsMomentType)
     "
-    class="flex flex-row space-x-5"
+    class="fraction-ts-row"
   >
-    <form [formGroup]="tsMomentAgoFromNowQuantityForm">
+    <ng-container
+      [ngTemplateOutlet]="isMetrics === true ? reportTimeValueEdit : null"
+      [ngTemplateOutletContext]="{
+        control:
+          tsMomentAgoFromNowQuantityForm.controls.tsMomentAgoFromNowQuantity,
+        field: 'tsMomentAgoFromNowQuantity',
+        label: 'time offset',
+        testId: 'fractionTsMomentAgoFromNowQuantityInput'
+      }"
+    ></ng-container>
+
+    <form
+      *ngIf="isMetrics !== true"
+      [formGroup]="tsMomentAgoFromNowQuantityForm"
+    >
       <div
         tp="Turn off formula to activate control"
         [tpIsEnabled]="isDisabled === true"
@@ -297,7 +460,18 @@
       tp="Turn off formula to activate control"
       [tpIsEnabled]="isDisabled === true"
     >
+      <ng-container
+        [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+        [ngTemplateOutletContext]="{
+          field: 'tsMomentUnit',
+          label: 'Time offset unit',
+          options: reportOffsetUnitOptions,
+          testId: 'tsMomentAgoFromNowUnitSelect'
+        }"
+      ></ng-container>
+
       <ng-select
+        *ngIf="isMetrics !== true"
         #tsMomentAgoFromNowUnitSelect
         [fixNgSelectBottom]="tsMomentAgoFromNowUnitSelect"
         data-cy="tsMomentAgoFromNowUnitSelect"
@@ -462,7 +636,7 @@
       hourEqualityFractionTypes.includes(fraction.type) &&
       fraction.tsMomentType === 'Literal'
     "
-    class="flex flex-row space-x-5"
+    class="fraction-ts-row"
   >
     <div
       tp="Turn off formula to activate control"
@@ -501,7 +675,7 @@
       minuteEqualityFractionTypes.includes(fraction.type) &&
       fraction.tsMomentType === 'Literal'
     "
-    class="flex flex-row space-x-5"
+    class="fraction-ts-row"
   >
     <div
       tp="Turn off formula to activate control"
@@ -537,14 +711,25 @@
   <!-- between -->
   <div
     *ngIf="betweenRangeFractionTypes.includes(fraction.type)"
-    class="flex flex-col"
+    class="fraction-ts-range flex flex-col"
   >
-    <div class="flex h-16 flex-row space-x-5">
+    <div class="fraction-ts-row" [class.h-16]="isMetrics !== true">
       <div
         tp="Turn off formula to activate control"
         [tpIsEnabled]="isDisabled === true"
       >
+        <ng-container
+          [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+          [ngTemplateOutletContext]="{
+            field: 'tsFromMomentType',
+            label: 'Start time reference',
+            options: fractionTsMomentTypesList,
+            testId: 'fractionTsFromMomentTypeSelect'
+          }"
+        ></ng-container>
+
         <ng-select
+          *ngIf="isMetrics !== true"
           #fractionTsFromMomentTypeSelect
           [fixNgSelectBottom]="fractionTsFromMomentTypeSelect"
           data-cy="fractionTsFromMomentTypeSelect"
@@ -579,11 +764,21 @@
 
       <div
         *ngIf="fraction.tsFromMomentType === 'Timestamp'"
-        class="flex flex-row space-x-5"
+        class="fraction-ts-row"
       >
         <div class="flex h-9 items-center">UTC</div>
 
-        <form [formGroup]="tsFromTimestampValueForm">
+        <ng-container
+          [ngTemplateOutlet]="isMetrics === true ? reportTimeValueEdit : null"
+          [ngTemplateOutletContext]="{
+            control: tsFromTimestampValueForm.controls.tsFromTimestampValue,
+            field: 'tsFromTimestampValue',
+            label: 'start timestamp',
+            testId: 'fractionTsFromTimestampValueInput'
+          }"
+        ></ng-container>
+
+        <form *ngIf="isMetrics !== true" [formGroup]="tsFromTimestampValueForm">
           <div
             tp="Turn off formula to activate control"
             [tpIsEnabled]="isDisabled === true"
@@ -617,9 +812,24 @@
 
       <div
         *ngIf="offsetMomentTypes.includes(fraction.tsFromMomentType)"
-        class="flex flex-row space-x-5"
+        class="fraction-ts-row"
       >
-        <form [formGroup]="tsFromMomentAgoFromNowQuantityForm">
+        <ng-container
+          [ngTemplateOutlet]="isMetrics === true ? reportTimeValueEdit : null"
+          [ngTemplateOutletContext]="{
+            control:
+              tsFromMomentAgoFromNowQuantityForm.controls
+                .tsFromMomentAgoFromNowQuantity,
+            field: 'tsFromMomentAgoFromNowQuantity',
+            label: 'start time offset',
+            testId: 'fractionTsFromMomentAgoFromNowQuantityInput'
+          }"
+        ></ng-container>
+
+        <form
+          *ngIf="isMetrics !== true"
+          [formGroup]="tsFromMomentAgoFromNowQuantityForm"
+        >
           <div
             tp="Turn off formula to activate control"
             [tpIsEnabled]="isDisabled === true"
@@ -658,7 +868,18 @@
           tp="Turn off formula to activate control"
           [tpIsEnabled]="isDisabled === true"
         >
+          <ng-container
+            [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+            [ngTemplateOutletContext]="{
+              field: 'tsFromMomentUnit',
+              label: 'Start time offset unit',
+              options: reportOffsetUnitOptions,
+              testId: 'tsFromMomentAgoFromNowUnitSelect'
+            }"
+          ></ng-container>
+
           <ng-select
+            *ngIf="isMetrics !== true"
             #tsFromMomentAgoFromNowUnitSelect
             [fixNgSelectBottom]="tsFromMomentAgoFromNowUnitSelect"
             data-cy="tsFromMomentAgoFromNowUnitSelect"
@@ -718,20 +939,32 @@
         tp="Turn off formula to activate control"
         [tpIsEnabled]="isDisabled === true"
       >
+        @let fromUnitOptions =
+          fraction.tsFromMomentType === 'Literal'
+            ? fractionTsLiteralUnitsList
+            : fraction.tsFromMomentType === 'This'
+              ? fractionTsMixUnitsTempList
+              : fractionTsOnUnitsList;
+
+        <ng-container
+          [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+          [ngTemplateOutletContext]="{
+            field: 'tsFromMomentUnit',
+            label: 'Start time unit',
+            options: fromUnitOptions,
+            testId: 'tsFromMomentOnUnitSelect'
+          }"
+        ></ng-container>
+
         <ng-select
+          *ngIf="isMetrics !== true"
           #tsFromMomentOnUnitSelect
           [fixNgSelectBottom]="tsFromMomentOnUnitSelect"
           data-cy="tsFromMomentOnUnitSelect"
           class="fraction-mix-unit-select"
           [class.w-[110px]]="fraction.tsFromMomentType === 'Literal'"
           [class.w-[150px]]="fraction.tsFromMomentType !== 'Literal'"
-          [items]="
-            fraction.tsFromMomentType === 'Literal'
-              ? fractionTsLiteralUnitsList
-              : fraction.tsFromMomentType === 'This'
-                ? fractionTsMixUnitsTempList
-                : fractionTsOnUnitsList
-          "
+          [items]="fromUnitOptions"
           [clearable]="false"
           [searchable]="false"
           [disabled]="isDisabled === true"
@@ -814,14 +1047,25 @@
       </div>
     </div>
 
-    <div class="flex h-16 flex-row space-x-5">
+    <div class="fraction-ts-row" [class.h-16]="isMetrics !== true">
       <!-- <div class="flex h-[36px] items-center justify-center">to</div> -->
 
       <div
         tp="Turn off formula to activate control"
         [tpIsEnabled]="isDisabled === true"
       >
+        <ng-container
+          [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+          [ngTemplateOutletContext]="{
+            field: 'tsToMomentType',
+            label: 'End time reference',
+            options: fractionTsMomentTypesList,
+            testId: 'fractionTsToMomentTypeSelect'
+          }"
+        ></ng-container>
+
         <ng-select
+          *ngIf="isMetrics !== true"
           #fractionTsToMomentTypeSelect
           [fixNgSelectBottom]="fractionTsToMomentTypeSelect"
           data-cy="fractionTsToMomentTypeSelect"
@@ -856,11 +1100,21 @@
 
       <div
         *ngIf="fraction.tsToMomentType === 'Timestamp'"
-        class="flex flex-row space-x-5"
+        class="fraction-ts-row"
       >
         <div class="flex h-9 items-center">UTC</div>
 
-        <form [formGroup]="tsToTimestampValueForm">
+        <ng-container
+          [ngTemplateOutlet]="isMetrics === true ? reportTimeValueEdit : null"
+          [ngTemplateOutletContext]="{
+            control: tsToTimestampValueForm.controls.tsToTimestampValue,
+            field: 'tsToTimestampValue',
+            label: 'end timestamp',
+            testId: 'fractionTsToTimestampValueInput'
+          }"
+        ></ng-container>
+
+        <form *ngIf="isMetrics !== true" [formGroup]="tsToTimestampValueForm">
           <div
             tp="Turn off formula to activate control"
             [tpIsEnabled]="isDisabled === true"
@@ -892,9 +1146,24 @@
 
       <div
         *ngIf="offsetMomentTypes.includes(fraction.tsToMomentType)"
-        class="flex flex-row space-x-5"
+        class="fraction-ts-row"
       >
-        <form [formGroup]="tsToMomentAgoFromNowQuantityForm">
+        <ng-container
+          [ngTemplateOutlet]="isMetrics === true ? reportTimeValueEdit : null"
+          [ngTemplateOutletContext]="{
+            control:
+              tsToMomentAgoFromNowQuantityForm.controls
+                .tsToMomentAgoFromNowQuantity,
+            field: 'tsToMomentAgoFromNowQuantity',
+            label: 'end time offset',
+            testId: 'fractionTsToMomentAgoFromNowQuantityInput'
+          }"
+        ></ng-container>
+
+        <form
+          *ngIf="isMetrics !== true"
+          [formGroup]="tsToMomentAgoFromNowQuantityForm"
+        >
           <div
             tp="Turn off formula to activate control"
             [tpIsEnabled]="isDisabled === true"
@@ -933,7 +1202,18 @@
           tp="Turn off formula to activate control"
           [tpIsEnabled]="isDisabled === true"
         >
+          <ng-container
+            [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+            [ngTemplateOutletContext]="{
+              field: 'tsToMomentUnit',
+              label: 'End time offset unit',
+              options: reportOffsetUnitOptions,
+              testId: 'tsToMomentAgoFromNowUnitSelect'
+            }"
+          ></ng-container>
+
           <ng-select
+            *ngIf="isMetrics !== true"
             #tsToMomentAgoFromNowUnitSelect
             [fixNgSelectBottom]="tsToMomentAgoFromNowUnitSelect"
             data-cy="tsToMomentAgoFromNowUnitSelect"
@@ -993,20 +1273,32 @@
         tp="Turn off formula to activate control"
         [tpIsEnabled]="isDisabled === true"
       >
+        @let toUnitOptions =
+          fraction.tsToMomentType === 'Literal'
+            ? fractionTsLiteralUnitsList
+            : fraction.tsToMomentType === 'This'
+              ? fractionTsMixUnitsTempList
+              : fractionTsOnUnitsList;
+
+        <ng-container
+          [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+          [ngTemplateOutletContext]="{
+            field: 'tsToMomentUnit',
+            label: 'End time unit',
+            options: toUnitOptions,
+            testId: 'tsToMomentOnUnitSelect'
+          }"
+        ></ng-container>
+
         <ng-select
+          *ngIf="isMetrics !== true"
           #tsToMomentOnUnitSelect
           [fixNgSelectBottom]="tsToMomentOnUnitSelect"
           data-cy="tsToMomentOnUnitSelect"
           class="fraction-mix-unit-select"
           [class.w-[110px]]="fraction.tsToMomentType === 'Literal'"
           [class.w-[150px]]="fraction.tsToMomentType !== 'Literal'"
-          [items]="
-            fraction.tsToMomentType === 'Literal'
-              ? fractionTsLiteralUnitsList
-              : fraction.tsToMomentType === 'This'
-                ? fractionTsMixUnitsTempList
-                : fractionTsOnUnitsList
-          "
+          [items]="toUnitOptions"
           [clearable]="false"
           [searchable]="false"
           [disabled]="isDisabled === true"
@@ -1095,7 +1387,7 @@
     *ngIf="
       fraction.type === 'TsIsBefore' && fraction.tsMomentType === 'Literal'
     "
-    class="flex flex-row space-x-5"
+    class="fraction-ts-row"
   >
     <div
       tp="Turn off formula to activate control"
@@ -1137,7 +1429,7 @@
     *ngIf="
       fraction.type === 'TsIsThrough' && fraction.tsMomentType === 'Literal'
     "
-    class="flex flex-row space-x-5"
+    class="fraction-ts-row"
   >
     <div
       tp="Turn off formula to activate control"
@@ -1177,7 +1469,7 @@
   <!-- is after -->
   <div
     *ngIf="fraction.type === 'TsIsAfter' && fraction.tsMomentType === 'Literal'"
-    class="flex flex-row space-x-5"
+    class="fraction-ts-row"
   >
     <div
       tp="Turn off formula to activate control"
@@ -1219,7 +1511,7 @@
     *ngIf="
       fraction.type === 'TsIsStarting' && fraction.tsMomentType === 'Literal'
     "
-    class="flex flex-row space-x-5"
+    class="fraction-ts-row"
   >
     <div
       tp="Turn off formula to activate control"
@@ -1259,7 +1551,7 @@
   <!-- is begin for -->
   <div
     *ngIf="durationRangeFractionTypes.includes(fraction.type)"
-    class="flex flex-row space-x-5"
+    class="fraction-ts-row"
   >
     <div
       *ngIf="fraction.tsMomentType === 'Literal'"
@@ -1301,7 +1593,17 @@
 
     <div class="flex h-9 items-center">for</div>
 
-    <form [formGroup]="tsForValueForm">
+    <ng-container
+      [ngTemplateOutlet]="isMetrics === true ? reportTimeValueEdit : null"
+      [ngTemplateOutletContext]="{
+        control: tsForValueForm.controls.tsForValue,
+        field: 'tsForValue',
+        label: 'duration',
+        testId: 'fractionTsForValueInput'
+      }"
+    ></ng-container>
+
+    <form *ngIf="isMetrics !== true" [formGroup]="tsForValueForm">
       <div
         tp="Turn off formula to activate control"
         [tpIsEnabled]="isDisabled === true"
@@ -1332,7 +1634,18 @@
       tp="Turn off formula to activate control"
       [tpIsEnabled]="isDisabled === true"
     >
+      <ng-container
+        [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+        [ngTemplateOutletContext]="{
+          field: 'tsForUnit',
+          label: 'Duration unit',
+          options: fractionTsForUnitsList,
+          testId: 'tsForUnitsSelect'
+        }"
+      ></ng-container>
+
       <ng-select
+        *ngIf="isMetrics !== true"
         #tsForUnitsSelect
         [fixNgSelectBottom]="tsForUnitsSelect"
         data-cy="tsForUnitsSelect"
@@ -1383,9 +1696,19 @@
   <!-- in last -->
   <div
     *ngIf="pastRangeFractionTypes.includes(fraction.type)"
-    class="flex flex-row space-x-5"
+    class="fraction-ts-row"
   >
-    <form [formGroup]="tsLastValueForm">
+    <ng-container
+      [ngTemplateOutlet]="isMetrics === true ? reportTimeValueEdit : null"
+      [ngTemplateOutletContext]="{
+        control: tsLastValueForm.controls.tsLastValue,
+        field: 'tsLastValue',
+        label: 'past period length',
+        testId: 'fractionTsLastValueInput'
+      }"
+    ></ng-container>
+
+    <form *ngIf="isMetrics !== true" [formGroup]="tsLastValueForm">
       <div
         tp="Turn off formula to activate control"
         [tpIsEnabled]="isDisabled === true"
@@ -1416,7 +1739,18 @@
       tp="Turn off formula to activate control"
       [tpIsEnabled]="isDisabled === true"
     >
+      <ng-container
+        [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+        [ngTemplateOutletContext]="{
+          field: 'tsLastUnit',
+          label: 'Past period unit',
+          options: fractionTsLastNextUnitsList,
+          testId: 'tsLastUnitsSelect'
+        }"
+      ></ng-container>
+
       <ng-select
+        *ngIf="isMetrics !== true"
         #tsLastUnitsSelect
         [fixNgSelectBottom]="tsLastUnitsSelect"
         data-cy="tsLastUnitsSelect"
@@ -1469,7 +1803,18 @@
       tp="Turn off formula to activate control"
       [tpIsEnabled]="isDisabled === true"
     >
+      <ng-container
+        [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+        [ngTemplateOutletContext]="{
+          field: 'tsLastCompleteOption',
+          label: 'Period completion',
+          options: fractionTsLastCompleteOptionsList,
+          testId: 'tsLastCompleteOptionsSelect'
+        }"
+      ></ng-container>
+
       <ng-select
+        *ngIf="isMetrics !== true"
         #tsLastCompleteOptionsSelect
         [fixNgSelectBottom]="tsLastCompleteOptionsSelect"
         data-cy="tsLastCompleteOptionsSelect"
@@ -1504,9 +1849,19 @@
   <!-- in next -->
   <div
     *ngIf="futureRangeFractionTypes.includes(fraction.type)"
-    class="flex flex-row space-x-5"
+    class="fraction-ts-row"
   >
-    <form [formGroup]="tsNextValueForm">
+    <ng-container
+      [ngTemplateOutlet]="isMetrics === true ? reportTimeValueEdit : null"
+      [ngTemplateOutletContext]="{
+        control: tsNextValueForm.controls.tsNextValue,
+        field: 'tsNextValue',
+        label: 'future period length',
+        testId: 'fractionTsNextValueInput'
+      }"
+    ></ng-container>
+
+    <form *ngIf="isMetrics !== true" [formGroup]="tsNextValueForm">
       <div
         tp="Turn off formula to activate control"
         [tpIsEnabled]="isDisabled === true"
@@ -1537,7 +1892,18 @@
       tp="Turn off formula to activate control"
       [tpIsEnabled]="isDisabled === true"
     >
+      <ng-container
+        [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+        [ngTemplateOutletContext]="{
+          field: 'tsNextUnit',
+          label: 'Future period unit',
+          options: fractionTsLastNextUnitsList,
+          testId: 'tsNextUnitsSelect'
+        }"
+      ></ng-container>
+
       <ng-select
+        *ngIf="isMetrics !== true"
         #tsNextUnitsSelect
         [fixNgSelectBottom]="tsNextUnitsSelect"
         data-cy="tsNextUnitsSelect"

@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  DestroyRef,
   ElementRef,
   EventEmitter,
   HostListener,
@@ -10,15 +11,18 @@ import {
   OnInit,
   Output,
   SimpleChanges,
+  type TemplateRef,
   ViewChild
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   FormBuilder,
-  type FormControl,
+  FormControl,
   type FormGroup,
   Validators
 } from '@angular/forms';
 import { NgSelectComponent } from '@ng-select/ng-select';
+import { type DialogRef, DialogService } from '@ngneat/dialog';
 import '@vaadin/date-picker';
 import {
   DatePicker,
@@ -86,6 +90,41 @@ const betweenRangeFractionTypes = [
   'TsIsBetween',
   'TsIsNotBetween'
 ] satisfies FractionType[];
+
+type ReportTimeField = keyof Pick<
+  Fraction,
+  | 'type'
+  | 'tsMomentType'
+  | 'tsFromMomentType'
+  | 'tsToMomentType'
+  | 'tsMomentUnit'
+  | 'tsFromMomentUnit'
+  | 'tsToMomentUnit'
+  | 'tsForUnit'
+  | 'tsLastUnit'
+  | 'tsLastCompleteOption'
+  | 'tsNextUnit'
+>;
+
+type ReportTimeValueField = keyof Pick<
+  Fraction,
+  | 'tsTimestampValue'
+  | 'tsFromTimestampValue'
+  | 'tsToTimestampValue'
+  | 'tsMomentAgoFromNowQuantity'
+  | 'tsFromMomentAgoFromNowQuantity'
+  | 'tsToMomentAgoFromNowQuantity'
+  | 'tsForValue'
+  | 'tsLastValue'
+  | 'tsNextValue'
+>;
+
+type ReportTimeValueDialogData = {
+  label: string;
+  testId: string;
+  isNumeric: boolean;
+  control: FormControl<string>;
+};
 
 @Component({
   standalone: false,
@@ -297,6 +336,11 @@ export class FractionTsComponent implements OnInit, OnChanges {
 
   @ViewChild('datePickerBetweenTo') datePickerBetweenTo: ElementRef<DatePicker>;
   @ViewChild('timePickerBetweenTo') timePickerBetweenTo: ElementRef<TimePicker>;
+
+  @ViewChild('reportTimeValueDialog')
+  private reportTimeValueDialog: TemplateRef<{
+    $implicit: DialogRef<ReportTimeValueDialogData, string>;
+  }>;
 
   tsForValueForm: FormGroup<{
     tsForValue: FormControl<string | number>;
@@ -592,6 +636,8 @@ export class FractionTsComponent implements OnInit, OnChanges {
 
   fractionTsOnUnitsList: FractionTsMixUnitItem[] = [];
   fractionTsAgoFromNowUnitsList: FractionTsMixUnitItem[] = [];
+
+  reportOffsetUnitOptions: FractionTsMixUnitItem[] = [];
   fractionTsOnDayUnitsList: FractionTsMixUnitItem[] = [];
   fractionTsLiteralUnitsList: FractionTsMixUnitItem[] = [];
 
@@ -878,7 +924,9 @@ export class FractionTsComponent implements OnInit, OnChanges {
     private fb: FormBuilder,
     private structQuery: StructQuery,
     private timeService: TimeService,
-    private cd: ChangeDetectorRef
+    private cd: ChangeDetectorRef,
+    private dialogService: DialogService,
+    private destroyRef: DestroyRef
   ) {}
 
   ngOnInit() {
@@ -929,6 +977,13 @@ export class FractionTsComponent implements OnInit, OnChanges {
     ];
 
     this.fractionTsAgoFromNowUnitsList = this.fractionTsMixUnitsTempList;
+
+    this.reportOffsetUnitOptions = this.fractionTsAgoFromNowUnitsList.map(
+      option => ({
+        ...option,
+        label: `${option.label}s`
+      })
+    );
 
     this.fractionTsLastNextUnitsList = this.fractionTsUnitsFullList;
     this.fractionTsForUnitsList = this.fractionTsUnitsFullList;
@@ -1316,8 +1371,178 @@ export class FractionTsComponent implements OnInit, OnChanges {
     this.timeToStr = `${pad(hour)}:${pad(minute)}:${pad(second)}`;
   }
 
-  typeChange(fractionTypeItem: FractionTypeItem) {
-    let fractionType = fractionTypeItem.value;
+  reportTimeValue(item: { field: ReportTimeField }): string {
+    let { field } = item;
+
+    let value: string = this.fraction[field];
+
+    return value;
+  }
+
+  editReportTimeValue(item: {
+    control: FormControl<string> | FormControl<string | number>;
+    field: ReportTimeValueField;
+    label: string;
+    testId: string;
+  }): void {
+    let { control, field, label, testId } = item;
+
+    let fraction: Fraction = this.fraction;
+
+    let data: ReportTimeValueDialogData = {
+      label: label,
+      testId: testId,
+      isNumeric:
+        field !== 'tsTimestampValue' &&
+        field !== 'tsFromTimestampValue' &&
+        field !== 'tsToTimestampValue',
+      control: new FormControl(String(control.value ?? ''), {
+        nonNullable: true,
+        validators: control.validator
+      })
+    };
+
+    let dialog: DialogRef<ReportTimeValueDialogData, string> =
+      this.dialogService.open(this.reportTimeValueDialog, {
+        enableClose: { escape: true, backdrop: false },
+        closeButton: false,
+        width: 'min(100%, 480px)',
+        data: data
+      });
+
+    dialog.afterClosed$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(value => {
+        if (isUndefined(value) || this.fraction !== fraction) {
+          return;
+        }
+
+        control.setValue(value);
+
+        this.commitReportTimeValue({ field: field });
+        this.cd.markForCheck();
+      });
+  }
+
+  saveReportTimeValue(item: {
+    dialog: DialogRef<ReportTimeValueDialogData, string>;
+  }): void {
+    let { dialog } = item;
+
+    let control: FormControl<string> = dialog.data.control;
+
+    let value: string = control.value.trim();
+
+    control.setValue(value);
+    control.markAsTouched();
+
+    if (control.valid) {
+      dialog.close(value);
+    }
+  }
+
+  private commitReportTimeValue(item: { field: ReportTimeValueField }): void {
+    let { field } = item;
+
+    switch (field) {
+      case 'tsTimestampValue':
+        this.timestampValueBlur();
+        break;
+      case 'tsFromTimestampValue':
+        this.betweenFromTimestampValueBlur();
+        break;
+      case 'tsToTimestampValue':
+        this.betweenToTimestampValueBlur();
+        break;
+      case 'tsMomentAgoFromNowQuantity':
+        this.agoFromNowQuantityBlur();
+        break;
+      case 'tsFromMomentAgoFromNowQuantity':
+        this.betweenFromMomentAgoFromNowQuantityBlur();
+        break;
+      case 'tsToMomentAgoFromNowQuantity':
+        this.betweenToMomentAgoFromNowQuantityBlur();
+        break;
+      case 'tsForValue':
+        this.forValueBlur();
+        break;
+      case 'tsLastValue':
+        this.lastValueBlur();
+        break;
+      case 'tsNextValue':
+        this.nextValueBlur();
+        break;
+    }
+  }
+
+  selectReportTimeOption<Field extends ReportTimeField>(item: {
+    field: Field;
+    value: string;
+    options: { value: Fraction[Field] }[];
+  }): void {
+    let { field, value, options } = item;
+
+    let option: { value: Fraction[Field] } = options.find(
+      candidate => candidate.value === value
+    );
+
+    if (isUndefined(option)) {
+      return;
+    }
+
+    this.fraction[field] = option.value;
+
+    switch (field) {
+      case 'type':
+        this.typeChange({ value: this.fraction.type });
+        break;
+      case 'tsMomentType':
+        this.momentChange();
+        break;
+      case 'tsFromMomentType':
+        this.betweenFromMomentChange();
+        break;
+      case 'tsToMomentType':
+        this.betweenToMomentChange();
+        break;
+      case 'tsMomentUnit':
+        if (this.offsetMomentTypes.includes(this.fraction.tsMomentType)) {
+          this.agoFromNowUnitChange();
+        } else {
+          this.onUnitChange();
+        }
+        break;
+      case 'tsFromMomentUnit':
+        if (this.offsetMomentTypes.includes(this.fraction.tsFromMomentType)) {
+          this.betweenFromMomentAgoFromNowUnitChange();
+        } else {
+          this.betweenFromUnitChange();
+        }
+        break;
+      case 'tsToMomentUnit':
+        if (this.offsetMomentTypes.includes(this.fraction.tsToMomentType)) {
+          this.betweenToMomentAgoFromNowUnitChange();
+        } else {
+          this.betweenToUnitChange();
+        }
+        break;
+      case 'tsForUnit':
+        this.tsForUnitChange();
+        break;
+      case 'tsLastUnit':
+        this.lastUnitChange();
+        break;
+      case 'tsLastCompleteOption':
+        this.lastCompleteOptionChange();
+        break;
+      case 'tsNextUnit':
+        this.nextUnitChange();
+        break;
+    }
+  }
+
+  typeChange(item: { value: FractionType }): void {
+    let { value: fractionType } = item;
 
     this.resetDates({ useFraction: false });
 

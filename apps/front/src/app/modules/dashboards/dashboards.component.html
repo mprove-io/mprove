@@ -6,7 +6,7 @@
       <div class="flex h-11 flex-row items-center justify-between">
         <div class="flex w-full flex-row items-center">
           <div
-            class="flex min-w-[var(--left-panel-width)] flex-shrink-0 items-center gap-3 pl-6"
+            class="flex w-[var(--left-panel-width)] shrink-0 items-center gap-3 pl-6"
           >
             <div
               data-cy="dashboardsTitle"
@@ -15,7 +15,7 @@
             </div>
 
             <div
-              class="ml-auto flex-shrink-0"
+              class="ml-auto min-w-0"
               [tp]="templateNewDashboard"
               [tpIsEnabled]="
                 alias === restrictedUserAlias || isExplorer === false
@@ -24,7 +24,8 @@
               <button
                 type="button"
                 data-cy="dashboardsNewDashboardButton"
-                class="text-m0 h-11 flex-shrink-0 select-none rounded px-5 py-2 text-base font-medium focus:outline-none"
+                class="text-m0 h-11 w-full select-none truncate rounded px-5 py-2 text-base font-medium focus:outline-none"
+                title="New Dashboard"
                 [ngClass]="{
                   'bg-m600':
                     alias !== restrictedUserAlias && isExplorer === true,
@@ -53,7 +54,7 @@
 
           <button
             type="button"
-            class="text-s500 hover:bg-s200 hover:text-s1 focus-visible:bg-s200 focus-visible:text-s1 ml-10 flex size-10 flex-shrink-0 items-center justify-center rounded-md"
+            class="text-s500 hover:bg-s200 hover:text-s1 focus-visible:bg-s200 focus-visible:text-s1 ml-12 flex size-10 shrink-0 items-center justify-center rounded-md"
             aria-label="Toggle dashboards sidebar"
             [attr.aria-expanded]="showDashboardsLeftPanel"
             (click)="toggleShowLeft()"
@@ -179,7 +180,7 @@
                 <button
                   type="button"
                   data-cy="dashboardRunButton"
-                  class="text-m0 ml-6 mr-9 flex h-12 w-24 select-none items-center justify-center rounded text-base font-medium focus:outline-none"
+                  class="text-m0 ml-6 mr-8 flex h-12 w-24 select-none items-center justify-center rounded text-base font-medium focus:outline-none"
                   [ngClass]="{
                     'bg-m600': dashboard.tiles.length > 0,
                     'cursor-default':
@@ -256,22 +257,11 @@
             dashboard.draft === true ||
             dashboard.canEditOrDeleteDashboard === false
           "
-          class="ml-[44px] flex h-11 flex-shrink-0"
         >
           <button
             type="button"
             data-cy="dashboardAddTileButton"
-            class="flex-shrink-0 select-none rounded border px-5 py-2 text-base font-medium focus:outline-none"
-            [ngClass]="{
-              'border-s400 text-s500 hover:bg-m0':
-                isExplorer === true &&
-                dashboard.draft === false &&
-                dashboard.canEditOrDeleteDashboard === true,
-              'border-s300 text-s400 cursor-default':
-                isExplorer === false ||
-                dashboard.draft === true ||
-                dashboard.canEditOrDeleteDashboard === false
-            }"
+            class="panel-outline-action"
             (click)="addTile()"
             [disabled]="
               isExplorer === false ||
@@ -292,51 +282,33 @@
           [tpIsEnabled]="
             dashboard.tiles.length === 0 || dashboard.fields.length === 0
           "
-          class="ml-5 h-11 flex-shrink-0"
         >
           <button
             type="button"
             data-cy="dashboardEditListenButton"
-            class="flex h-11 select-none flex-row items-center rounded border px-4 py-2 text-base font-medium focus:outline-none"
+            class="panel-outline-action flex items-center gap-2"
             (click)="editListeners()"
-            [ngClass]="{
-              'border-s400 text-s500 hover:bg-m0':
-                dashboard.tiles.length > 0 && dashboard.fields.length > 0,
-              'border-s300 text-s400 cursor-default':
-                dashboard.tiles.length === 0 || dashboard.fields.length === 0
-            }"
             [disabled]="
               dashboard.tiles.length === 0 || dashboard.fields.length === 0
             "
           >
-            <m-link-icon
-              class="text-s500"
-              [ngClass]="{
-                'text-s500':
-                  dashboard.tiles.length > 0 && dashboard.fields.length > 0,
-                'text-s400':
-                  dashboard.tiles.length === 0 || dashboard.fields.length === 0
-              }"
-            ></m-link-icon>
-
-            <div class="ml-3"> Listeners </div>
+            <m-link-icon aria-hidden="true"></m-link-icon>
+            <span>Listeners</span>
           </button>
         </div>
 
-        <div
-          class="ml-10 flex cursor-pointer flex-row items-center"
-          (click)="toggleShowTileParameters()"
+        <label
+          class="text-s500 hover:bg-s100 flex h-10 cursor-pointer select-none items-center gap-3 rounded-md px-2.5 text-base"
         >
           <ui-switch
-            class="mt-1"
-            [checked]="showTileParameters"
+            class="flex shrink-0 items-center"
+            ariaLabel="Show Tile Parameters"
             color="#64BD63"
+            [checked]="showTileParameters"
+            (change)="setShowTileParameters({ isShown: $event })"
           ></ui-switch>
-
-          <div class="text-s1 ml-5 flex h-9 select-none items-center text-base"
-            >Show Tile Parameters</div
-          >
-        </div>
+          <span>Show Tile Parameters</span>
+        </label>
       </ng-template>
 
       <div class="mt-6 flex h-2 flex-1 flex-row">

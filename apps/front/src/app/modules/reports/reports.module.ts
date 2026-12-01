@@ -9,6 +9,8 @@ import { AgGridModule } from 'ag-grid-angular';
 import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
 import { NgScrollbarModule } from 'ngx-scrollbar';
 import { NgxSpinnerModule } from 'ngx-spinner';
+import { UiSwitchModule } from 'ngx-ui-switch';
+import { SearchablePickerComponent } from '../shared/searchable-picker/searchable-picker.component';
 import { SharedModule } from '../shared/shared.module';
 import { MetricsTreeComponent } from './metrics-tree/metrics-tree.component';
 import { ChartHeaderComponent } from './report/chart-header/chart-header.component';
@@ -18,7 +20,6 @@ import { MetricHeaderComponent } from './report/metric-header/metric-header.comp
 import { MetricRendererComponent } from './report/metric-renderer/metric-renderer.component';
 import { MiniChartHeaderComponent } from './report/mini-chart-header/mini-chart-header.component';
 import { ReportComponent } from './report/report.component';
-import { RowIdHeaderComponent } from './report/row-id-header/row-id-header.component';
 import { RowIdRendererComponent } from './report/row-id-renderer/row-id-renderer.component';
 import { StatusHeaderComponent } from './report/status-header/status-header.component';
 import { StatusRendererComponent } from './report/status-renderer/status-renderer.component';
@@ -48,7 +49,6 @@ ModuleRegistry.registerModules([AllCommunityModule]);
     ChartHeaderComponent,
     ChartRendererComponent,
     MiniChartHeaderComponent,
-    RowIdHeaderComponent,
     RowIdRendererComponent,
     RowFiltersComponent
   ],
@@ -56,11 +56,13 @@ ModuleRegistry.registerModules([AllCommunityModule]);
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
+    SearchablePickerComponent,
     SharedModule,
     RouterModule,
     TreeModule,
     NgSelectModule,
     NgxSpinnerModule,
+    UiSwitchModule,
     TippyDirective,
     AgGridModule,
     NgScrollbarModule

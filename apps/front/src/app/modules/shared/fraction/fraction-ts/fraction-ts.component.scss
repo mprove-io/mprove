@@ -1,3 +1,27 @@
+.fraction-ts-row {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.report-time-controls {
+  align-items: flex-start;
+
+  &,
+  .fraction-ts-row {
+    flex-wrap: wrap;
+    gap: 0.5rem 0;
+  }
+
+  .fraction-ts-row {
+    align-items: center;
+  }
+
+  .fraction-ts-range {
+    min-width: 0;
+    row-gap: 0.5rem;
+  }
+}
+
 vaadin-date-picker {
   --vaadin-field-default-width: 160px;
 }

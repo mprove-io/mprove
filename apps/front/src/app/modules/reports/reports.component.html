@@ -10,7 +10,7 @@
       <div class="flex h-11 flex-row justify-between">
         <div class="flex w-full flex-row items-center">
           <div
-            class="flex h-11 min-w-[var(--left-panel-width)] flex-shrink-0 items-center gap-3 pl-6"
+            class="flex h-11 w-[var(--left-panel-width)] shrink-0 items-center gap-3 pl-6"
           >
             <div
               class="flex shrink-0 items-center gap-1"
@@ -45,14 +45,15 @@
             </div>
 
             <div
-              class="ml-auto flex-shrink-0"
+              class="ml-auto min-w-0"
               [tp]="templateExplorer"
               [tpIsEnabled]="isExplorer === false"
             >
               <button
                 type="button"
                 data-cy="metricsNewReportButton"
-                class="text-m0 h-11 flex-shrink-0 select-none rounded px-5 py-2 text-base font-medium focus:outline-none"
+                class="text-m0 h-11 w-full select-none truncate rounded px-5 py-2 text-base font-medium focus:outline-none"
+                title="New Report"
                 [ngClass]="{
                   'bg-m600': isExplorer === true,
                   'bg-s400 cursor-default': isExplorer === false
@@ -64,10 +65,10 @@
             </div>
           </div>
 
-          <div class="ml-10 flex flex-shrink-0 items-center">
+          <div class="ml-12 flex shrink-0 items-center">
             <button
               type="button"
-              class="text-s500 hover:bg-s200 hover:text-s1 focus-visible:bg-s200 focus-visible:text-s1 flex size-10 flex-shrink-0 items-center justify-center rounded-md"
+              class="text-s500 hover:bg-s200 hover:text-s1 focus-visible:bg-s200 focus-visible:text-s1 flex size-10 shrink-0 items-center justify-center rounded-md"
               aria-label="Toggle reports sidebar"
               [attr.aria-expanded]="isShowLeft"
               (click)="toggleShowLeft()"
@@ -252,7 +253,7 @@
               <button
                 type="button"
                 data-cy="metricsRunButton"
-                class="text-m0 ml-6 mr-9 flex h-12 w-24 select-none items-center justify-center rounded text-base font-medium focus:outline-none"
+                class="text-m0 ml-6 mr-8 flex h-12 w-24 select-none items-center justify-center rounded text-base font-medium focus:outline-none"
                 [ngClass]="{
                   'bg-m600':
                     notEmptySelectQueriesLength > 0 &&
@@ -656,34 +657,34 @@
 
         <div
           *ngIf="lastUrl !== pathReports && lastUrl !== pathReportsList"
-          class="bg-m0 flex min-w-[2px] flex-grow flex-col rounded shadow"
+          class="bg-m0 flex min-w-[2px] flex-grow flex-col rounded px-3 shadow"
         >
           <div class="mr-5 flex min-h-20 shrink-0 items-start py-5">
             <div
               (click)="toggleFiltersPanel()"
-              class="text-s1 flex h-10 shrink-0 select-none items-center px-5 text-xl font-semibold"
+              class="text-s1 flex h-10 shrink-0 select-none items-center pe-5 text-xl font-semibold"
               [ngClass]="{
                 'cursor-pointer': report?.fields.length > 0,
                 'cursor-default': report?.fields.length === 0
               }"
             >
-              <div class="flex flex-row items-center space-x-2">
+              <div
+                class="flex w-5 shrink-0 items-center [&_svg]:size-4"
+                aria-hidden="true"
+              >
                 <m-chevron-right-icon
                   *ngIf="!filtersIsExpanded && report?.fields.length > 0"
                 ></m-chevron-right-icon>
                 <m-chevron-down-icon
                   *ngIf="filtersIsExpanded && report?.fields.length > 0"
                 ></m-chevron-down-icon>
-
-                <div class="h-6 w-6" *ngIf="report?.fields.length === 0"></div>
-
-                <div> Parameters </div>
               </div>
+              <div> Parameters </div>
             </div>
 
-            <div class="ml-3 flex max-h-[270px] w-full flex-col overflow-auto">
+            <div class="flex max-h-[270px] w-full flex-col overflow-auto">
               <div
-                class="mr-5 flex min-h-10 items-center"
+                class="ml-3 mr-5 flex min-h-10 items-center"
                 *ngIf="!filtersIsExpanded && report?.fields.length > 0"
               >
                 <m-bricks
@@ -710,7 +711,7 @@
                 <button
                   type="button"
                   data-cy="metricsAddFilterButton"
-                  class="panel-outline-action"
+                  class="panel-outline-action ml-2"
                   (click)="addFilter()"
                   >Add Filter</button
                 >
@@ -728,85 +729,130 @@
           </div>
 
           <div
-            class="mt-4 flex w-full flex-shrink-0 select-none flex-row flex-wrap items-center gap-y-3"
-            [ngClass]="
-              fractions.length > 0 &&
-              timeRangeFractionTypes.includes(fractions[0].type)
-                ? 'min-h-[100px]'
-                : 'min-h-16'
-            "
+            class="mt-3 flex w-full shrink-0 select-none flex-wrap items-start gap-x-6 gap-y-3 px-5 pb-3"
+            role="group"
+            aria-label="Report controls"
           >
-            <div class="text-s1 ml-[44px] select-none text-xl font-semibold"
-              >Detail</div
+            <div
+              *ngIf="report as activeReport"
+              class="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2"
             >
+              <div [tp]="templateExplorer" [tpIsEnabled]="isExplorer === false">
+                <button
+                  type="button"
+                  data-cy="metricsAddRowButton"
+                  class="panel-outline-action"
+                  (click)="addMetric()"
+                  [disabled]="isExplorer === false"
+                  >Add Metric</button
+                >
+              </div>
 
-            <form class="ml-6" [formGroup]="timeSpecForm">
-              <ng-select
-                #timeSpecSelect
-                [fixNgSelectBottom]="timeSpecSelect"
-                data-cy="timeSpecSelect"
-                class="popup-55 w-[150px]"
-                [items]="timeSpecList"
-                [clearable]="false"
-                [searchable]="false"
-                (change)="timeSpecChange()"
-                (keyup.esc)="
-                  $event.stopImmediatePropagation(); timeSpecSelect.blur()
+              <ng-template #templateEditListeners>
+                <div *ngIf="activeReport.rows.length === 0">No rows</div>
+                <div *ngIf="activeReport.fields.length === 0"
+                  >No parameters</div
+                >
+              </ng-template>
+
+              <div
+                [tp]="templateEditListeners"
+                [tpIsEnabled]="
+                  activeReport.rows.length === 0 ||
+                  activeReport.fields.length === 0
                 "
-                (keyup.enter)="
-                  $event.stopImmediatePropagation(); timeSpecSelect.blur()
-                "
-                appendTo="body"
-                bindLabel="label"
-                bindValue="value"
-                formControlName="timeSpec"
               >
-                <ng-template ng-label-tmp let-item="item">
-                  <div class="ml-1 truncate">{{ item.label }}</div>
-                </ng-template>
+                <button
+                  type="button"
+                  data-cy="reportEditListenButton"
+                  class="panel-outline-action flex items-center gap-2"
+                  (click)="editListeners()"
+                  [disabled]="
+                    activeReport.rows.length === 0 ||
+                    activeReport.fields.length === 0
+                  "
+                >
+                  <m-link-icon aria-hidden="true"></m-link-icon>
+                  <span>Listeners</span>
+                </button>
+              </div>
 
-                <ng-template ng-option-tmp let-item="item">
-                  <div class="ml-1 truncate">{{ item.label }}</div>
-                </ng-template>
-              </ng-select>
-            </form>
-
-            <div class="text-s1 ml-6 select-none text-base">Time</div>
-
-            <div
-              class="flex flex-row items-center justify-start"
-              *ngFor="let fraction of fractions"
-            >
-              <m-fraction-ts
-                class="ml-4 mt-[28px]"
-                [fraction]="fraction"
-                [timeSpec]="timeSpecForm.controls['timeSpec'].value"
-                [isFirst]="true"
-                [isMetrics]="true"
-                [fractionIndex]="0"
-                (fractionUpdate)="fractionUpdate($event)"
-              ></m-fraction-ts>
+              <label
+                class="text-s500 hover:bg-s100 flex h-10 cursor-pointer select-none items-center gap-3 rounded-md px-2.5 text-base"
+              >
+                <ui-switch
+                  class="flex shrink-0 items-center"
+                  ariaLabel="Show Metric Parameters"
+                  color="#64BD63"
+                  [checked]="showMetricsParameters"
+                  (change)="setShowMetricsParameters({ isShown: $event })"
+                ></ui-switch>
+                <span>Show Metric Parameters</span>
+              </label>
             </div>
 
             <div
-              class="text-a500 ml-4 flex h-8 w-8 flex-shrink-0"
-              tp="Exceeded time columns limit ({{
-                report.timeColumnsLimit
-              }}). Change time detail or reduce time filter window."
-              *ngIf="report?.isTimeColumnsLimitExceeded === true"
+              class="ml-auto flex min-w-0 flex-wrap items-start justify-end gap-x-6 gap-y-2 pe-2"
             >
-              <m-exclamation-icon></m-exclamation-icon>
-            </div>
+              <div class="flex h-10 shrink-0 items-center gap-2">
+                <div class="text-s1 text-xl font-semibold">Detail</div>
 
-            <div
-              class="text-r1 ml-4 flex h-8 w-8 flex-shrink-0"
-              tp="The left boundary value of the time range must be less than the right boundary value"
-              *ngIf="
-                report?.timeRangeFraction?.type === 'TsIsBetween' &&
-                report?.rangeStart >= report?.rangeEnd
-              "
-            >
-              <m-exclamation-icon></m-exclamation-icon>
+                <m-searchable-picker
+                  class="light-toolbar-hover shrink-0"
+                  label="Detail"
+                  placeholder="Select detail"
+                  emptyMessage="No detail options found"
+                  testId="timeSpecSelect"
+                  popupWidth="12rem"
+                  align="start"
+                  [options]="timeSpecList"
+                  [value]="timeSpecForm.controls.timeSpec.value"
+                  [isSearchEnabled]="false"
+                  [isResultListScrollable]="false"
+                  [showSelectedInList]="true"
+                  [useToolbarTextStyle]="true"
+                  (valueChange)="timeSpecChange({ timeSpec: $event })"
+                ></m-searchable-picker>
+              </div>
+
+              <div class="flex min-w-0 flex-wrap items-start gap-y-2">
+                <div
+                  class="text-s1 me-2 flex h-10 items-center text-xl font-semibold"
+                  >Time</div
+                >
+
+                <m-fraction-ts
+                  *ngFor="let fraction of fractions"
+                  class="min-w-0"
+                  [fraction]="fraction"
+                  [timeSpec]="timeSpecForm.controls['timeSpec'].value"
+                  [isFirst]="true"
+                  [isMetrics]="true"
+                  [fractionIndex]="0"
+                  (fractionUpdate)="fractionUpdate($event)"
+                ></m-fraction-ts>
+
+                <div
+                  class="text-a500 flex h-10 w-8 shrink-0 items-center"
+                  tp="Exceeded time columns limit ({{
+                    report.timeColumnsLimit
+                  }}). Change time detail or reduce time filter window."
+                  *ngIf="report?.isTimeColumnsLimitExceeded === true"
+                >
+                  <m-exclamation-icon></m-exclamation-icon>
+                </div>
+
+                <div
+                  class="text-r1 flex h-10 w-8 shrink-0 items-center"
+                  tp="The left boundary value of the time range must be less than the right boundary value"
+                  *ngIf="
+                    report?.timeRangeFraction?.type === 'TsIsBetween' &&
+                    report?.rangeStart >= report?.rangeEnd
+                  "
+                >
+                  <m-exclamation-icon></m-exclamation-icon>
+                </div>
+              </div>
             </div>
           </div>
 

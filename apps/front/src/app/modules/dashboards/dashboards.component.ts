@@ -791,12 +791,10 @@ export class DashboardsComponent implements OnInit, OnDestroy {
     });
   }
 
-  toggleShowTileParameters() {
-    this.showTileParameters = !this.showTileParameters;
+  setShowTileParameters(item: { isShown: boolean }): void {
+    let { isShown } = item;
 
-    this.uiQuery.updatePart({
-      showTileParameters: this.showTileParameters
-    });
+    this.uiQuery.updatePart({ showTileParameters: isShown });
   }
 
   changeAutoRun(item: { isAutoRun: boolean; intervalSeconds: number }): void {
