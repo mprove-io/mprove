@@ -335,7 +335,7 @@
 
               <button
                 type="button"
-                class="text-s1 hover:bg-m200 ml-3 flex h-9 w-9 flex-shrink-0 cursor-pointer select-none flex-row items-center justify-center rounded"
+                class="text-s1 hover:bg-s100 ml-3 flex h-9 w-9 flex-shrink-0 cursor-pointer select-none flex-row items-center justify-center rounded"
                 aria-label="Flatten time fields"
                 [attr.aria-pressed]="modelTreeLevels === 'FlatTime'"
                 (click)="toggleModelTreeLevels()"
@@ -1011,6 +1011,35 @@
                       ></m-chart-pie-icon>
                 </ng-container> -->
 
+                <button
+                  *ngIf="mconfig?.select.length > 0"
+                  data-cy="modelShowChartButton"
+                  class="text-s500 hover:bg-s100 ml-5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                  (click)="showChart($event)"
+                >
+                  <m-chart-zoom-icon></m-chart-zoom-icon>
+                </button>
+
+                <m-searchable-picker
+                  *ngIf="mconfig?.select.length > 0"
+                  class="light-toolbar-hover ml-2.5 shrink-0"
+                  label="Chart type"
+                  placeholder="Select chart type"
+                  disabledTooltip="Read-only chart"
+                  emptyMessage="No chart types found"
+                  testId="mainChartTypeSelect"
+                  popupWidth="12rem"
+                  align="start"
+                  [options]="chartTypesList"
+                  [value]="chartTypeForm.controls.chartType.value"
+                  [isSearchEnabled]="false"
+                  [isResultListScrollable]="false"
+                  [showSelectedInList]="true"
+                  [useToolbarTextStyle]="true"
+                  [isDisabled]="chartTypeForm.controls.chartType.disabled"
+                  (valueChange)="chartTypeChange({ chartType: $event })"
+                ></m-searchable-picker>
+
                 <div
                   *ngIf="mconfig?.select.length > 0"
                   class="light-toolbar-hover ml-2 min-w-0"
@@ -1028,34 +1057,6 @@
                     >{{ chartTitle || 'Untitled chart' }}</button
                   >
                 </div>
-
-                <button
-                  *ngIf="mconfig?.select.length > 0"
-                  data-cy="modelShowChartButton"
-                  class="text-s500 hover:bg-s100 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
-                  (click)="showChart($event)"
-                >
-                  <m-chart-zoom-icon></m-chart-zoom-icon>
-                </button>
-
-                <m-searchable-picker
-                  *ngIf="mconfig?.select.length > 0"
-                  class="light-toolbar-hover ml-2.5 shrink-0"
-                  label="Chart type"
-                  placeholder="Select chart type"
-                  disabledTooltip="Read-only chart"
-                  emptyMessage="No chart types found"
-                  testId="mainChartTypeSelect"
-                  popupWidth="12rem"
-                  [options]="chartTypesList"
-                  [value]="chartTypeForm.controls.chartType.value"
-                  [isSearchEnabled]="false"
-                  [isResultListScrollable]="false"
-                  [showSelectedInList]="true"
-                  [useToolbarTextStyle]="true"
-                  [isDisabled]="chartTypeForm.controls.chartType.disabled"
-                  (valueChange)="chartTypeChange({ chartType: $event })"
-                ></m-searchable-picker>
               </div>
 
               <div
@@ -1161,6 +1162,22 @@
                     (toggleEvent)="toggleDataPanel()"
                     [showToggle]="true"
                   ></m-panel-title>
+
+                  <div
+                    class="ml-5 shrink-0"
+                    tp="Read-only chart"
+                    [tpIsEnabled]="canAccessChartModel === false"
+                  >
+                    <button
+                      type="button"
+                      data-cy="chartsAddColumnButton"
+                      class="panel-outline-action"
+                      [disabled]="canAccessChartModel === false"
+                      (click)="addColumn()"
+                    >
+                      Add Column
+                    </button>
+                  </div>
 
                   <div
                     *ngIf="mconfig?.select.length > 0"
@@ -1412,28 +1429,6 @@
                       [mconfigFields]="mconfig.fields"
                       [modelFields]="model.fields"
                     ></m-main-table>
-
-                    <div class="flex h-2 w-2 flex-shrink-0"></div>
-
-                    <div
-                      [ngClass]="{
-                        'ml-8': mconfig?.select.length === 0,
-                        'ml-3': mconfig?.select.length > 0
-                      }"
-                      class="mt-[64px] flex flex-shrink-0"
-                      tp="Read-only chart"
-                      [tpIsEnabled]="canAccessChartModel === false"
-                    >
-                      <button
-                        type="button"
-                        data-cy="chartsAddColumnButton"
-                        class="border-s400 text-s500 hover:bg-s100 disabled:border-s300 disabled:text-s400 flex select-none rounded border px-1 py-1 focus:outline-none disabled:cursor-default disabled:bg-gray-100 disabled:hover:bg-gray-100"
-                        [disabled]="canAccessChartModel === false"
-                        (click)="addColumn()"
-                      >
-                        <m-add-icon></m-add-icon>
-                      </button>
-                    </div>
 
                     <div class="flex h-2 w-[24px] flex-shrink-0"></div>
                   </div>
