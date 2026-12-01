@@ -478,7 +478,7 @@
                   </button>
                 </div>
 
-                <div *ngIf="filteredChartNodes?.length > 0" class="ml-6">
+                <div *ngIf="filteredChartNodes?.length > 0" class="ml-5">
                   <tree-root
                     class="h-2 w-full select-none"
                     #chartsTree
@@ -498,7 +498,7 @@
                           class="hover:bg-s100 relative flex w-full flex-row items-center rounded pl-2"
                           [style.padding-left.px]="(node.level - 1) * 12"
                         >
-                          <div class="ml-3 flex flex-shrink-0">
+                          <div class="ml-4 flex flex-shrink-0">
                             <div
                               class="h-6 w-6"
                               *ngIf="node.hasChildren === false"
@@ -603,10 +603,10 @@
                     [ngClass]="{
                       'bg-m50': itemChartId === selectedChartId,
                       'hover:bg-s100': itemChartId !== selectedChartId,
-                      'ml-6': itemIsDraft === true
+                      'ml-5': itemIsDraft === true
                     }"
                   >
-                    <div class="text-s500 ml-3 h-6 w-6 flex-shrink-0">
+                    <div class="text-s500 ml-4 h-6 w-6 flex-shrink-0">
                       <!-- <img [src]="c.iconPath" /> -->
 
                       <m-chart-table-icon

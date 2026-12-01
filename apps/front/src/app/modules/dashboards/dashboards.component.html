@@ -399,7 +399,7 @@
                             alias !== restrictedUserAlias &&
                             dPart.draft === true
                           "
-                          class="group ml-6 mr-5 flex h-11 flex-row items-center rounded pr-2 hover:cursor-pointer"
+                          class="group ml-5 mr-5 flex h-11 flex-row items-center rounded pr-2 hover:cursor-pointer"
                           (click)="navToDashboard(dPart.dashboardId)"
                           [ngClass]="{
                             'bg-m50':
@@ -409,7 +409,7 @@
                           }"
                         >
                           <m-document-icon
-                            class="text-s500 ml-3 flex-shrink-0"
+                            class="text-s500 ml-4 flex-shrink-0"
                             aria-hidden="true"
                           ></m-document-icon>
 
@@ -497,7 +497,7 @@
 
                       <div
                         *ngIf="filteredDashboardNodes?.length > 0"
-                        class="ml-6"
+                        class="ml-5"
                       >
                         <tree-root
                           class="h-2 w-full select-none"
@@ -515,7 +515,7 @@
                                 class="hover:bg-s100 relative flex w-full flex-row items-center rounded pl-2"
                                 [style.padding-left.px]="(node.level - 1) * 12"
                               >
-                                <div class="ml-3 flex flex-shrink-0">
+                                <div class="ml-4 flex flex-shrink-0">
                                   <div
                                     class="h-6 w-6"
                                     *ngIf="node.hasChildren === false"
@@ -567,7 +567,7 @@
                               }"
                             >
                               <m-document-icon
-                                class="text-s500 ml-3 flex-shrink-0"
+                                class="text-s500 ml-4 flex-shrink-0"
                                 aria-hidden="true"
                               ></m-document-icon>
 
