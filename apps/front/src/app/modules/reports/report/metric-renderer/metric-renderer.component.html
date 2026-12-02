@@ -1,71 +1,84 @@
 <div
-  class="font-ms truncate"
-  *ngIf="params.data.rowType !== 'metric'"
-  [ngClass]="{
-    '': params.data.rowType === 'header'
-  }"
+  class="relative px-2.5"
+  [class.cursor-pointer]="
+    params.data.rowType === 'metric' || params.data.rowType === 'formula'
+  "
+  (click)="showDialog($event)"
 >
   <div
-    class="flex max-w-min truncate"
+    class="font-ms truncate pe-8"
+    *ngIf="params.data.rowType !== 'metric'"
     [ngClass]="{
-      'hover:text-m500 cursor-pointer': params.data.rowType === 'formula'
+      '': params.data.rowType === 'header'
     }"
-    (click)="showDialog($event)"
   >
-    <m-row-metric-label
-      [name]="params.value"
-      [isMetric]="false"
-      [isAddPrefixRowId]="false"
-      [isWrap]="false"
-      [rowId]="params.data.rowId"
-    ></m-row-metric-label>
-  </div>
-</div>
-
-<div *ngIf="params.data.rowType === 'metric'" class="font-ms">
-  <div class="flex flex-col">
-    <div
-      class="hover:text-m500 flex max-w-min cursor-pointer truncate"
-      (click)="showDialog($event)"
-    >
+    <div class="flex max-w-min truncate">
       <m-row-metric-label
         [name]="params.value"
-        [isMetric]="true"
+        [isMetric]="false"
         [isAddPrefixRowId]="false"
         [isWrap]="false"
         [rowId]="params.data.rowId"
-        [showMetricsModelName]="showMetricsModelName"
-        [showMetricsTimeFieldName]="showMetricsTimeFieldName"
-        [partNodeLabel]="params.data.partNodeLabel"
-        [connectionType]="params.data.query.connectionType"
-        [partFieldLabel]="params.data.partFieldLabel"
-        [timeNodeLabel]="params.data.timeNodeLabel"
-        [timeFieldLabel]="params.data.timeFieldLabel"
-        [topLabel]="params.data.topLabel"
-        class="flex"
-      ></m-row-metric-label
-    ></div>
+      ></m-row-metric-label>
+    </div>
+  </div>
 
-    <div
-      class="flex flex-row"
-      *ngIf="
-        params.data.rowType === 'metric' &&
-        metric.type === 'Model' &&
-        showParameters === true
-      "
-    >
-      <div class="truncate">
-        <div class="flex flex-shrink-0">
-          <m-bricks
-            class="flex max-w-max flex-shrink-0 flex-row items-end justify-start overflow-auto"
-            [extendedFilters]="parametersFilters"
-            [isKeepBackgroundColor]="true"
-            [listen]="listen"
-          ></m-bricks>
-        </div>
+  <div *ngIf="params.data.rowType === 'metric'" class="font-ms">
+    <div class="flex flex-col">
+      <div class="flex min-h-[26px] items-center truncate pe-8">
+        <m-row-metric-label
+          [name]="params.value"
+          [isMetric]="true"
+          [isAddPrefixRowId]="false"
+          [isWrap]="false"
+          [rowId]="params.data.rowId"
+          [showMetricsModelName]="showMetricsModelName"
+          [showMetricsTimeFieldName]="showMetricsTimeFieldName"
+          [partNodeLabel]="params.data.partNodeLabel"
+          [connectionType]="params.data.query.connectionType"
+          [partFieldLabel]="params.data.partFieldLabel"
+          [timeNodeLabel]="params.data.timeNodeLabel"
+          [timeFieldLabel]="params.data.timeFieldLabel"
+          [topLabel]="params.data.topLabel"
+          class="flex"
+        ></m-row-metric-label
+      ></div>
+
+      <div
+        class="min-w-0 cursor-default overflow-x-auto pb-1 text-base"
+        *ngIf="
+          metric?.type === 'Model' && params.data.showMetricsParameters === true
+        "
+        (click)="$event.stopPropagation()"
+        (dblclick)="$event.stopPropagation()"
+        (mousedown)="$event.stopPropagation()"
+      >
+        <m-report-filters
+          [report]="report"
+          [row]="params.data"
+        ></m-report-filters>
+
+        <button
+          type="button"
+          data-cy="rowAddParameterButton"
+          class="text-s500 hover:bg-s200 ms-9 flex h-9 cursor-pointer items-center whitespace-nowrap rounded px-1.5"
+          (click)="addParameter()"
+        >
+          <span>Add Filter</span>
+        </button>
       </div>
     </div>
   </div>
+
+  <button
+    type="button"
+    class="text-s500 hover:bg-s200 absolute end-2.5 top-0.5 flex h-[22px] w-8 cursor-pointer items-center justify-center rounded [&_svg]:size-5"
+    [attr.aria-label]="'Row ' + params.data.rowId + ' options'"
+    aria-haspopup="dialog"
+    (click)="openRowDetails({ event: $event })"
+  >
+    <m-dots-vertical-icon aria-hidden="true"></m-dots-vertical-icon>
+  </button>
 </div>
 
 <div *ngIf="uiQuery$ | async"></div>

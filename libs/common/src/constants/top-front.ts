@@ -20,9 +20,9 @@ export const LOCAL_STORAGE_NEW_ORG_OWNER = 'newOrgOwner';
 
 export const LIGHT_PLUS_LANGUAGES = ['malloy', 'malloysql', 'malloynb'];
 
-export const DEFAULT_METRICS_COLUMN_NAME_WIDTH = 530;
-export const DEFAULT_METRICS_TIME_COLUMNS_NARROW_WIDTH = 155;
-export const DEFAULT_METRICS_TIME_COLUMNS_WIDE_WIDTH = 220;
+export const DEFAULT_METRICS_COLUMN_NAME_WIDTH = 300;
+export const DEFAULT_METRICS_TIME_COLUMNS_NARROW_WIDTH = 100;
+export const DEFAULT_METRICS_TIME_COLUMNS_WIDE_WIDTH = 140;
 
 export const DEFAULT_TIME_SPEC: TimeSpec = 'days';
 

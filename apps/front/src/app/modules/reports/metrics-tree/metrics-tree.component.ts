@@ -207,15 +207,9 @@ export class MetricsTreeComponent implements AfterViewInit {
   }
 
   addMetricToRep(node: any) {
-    let reportSelectedNodes = this.uiQuery.getValue().reportSelectedNodes;
-
     let report = this.reportQuery.getValue();
 
     let rowChange: RowChange = {
-      rowId:
-        reportSelectedNodes.length === 1
-          ? reportSelectedNodes[0].data.rowId
-          : undefined,
       rowType: 'metric',
       metricId: node.data.metric.metricId,
       showChart: false

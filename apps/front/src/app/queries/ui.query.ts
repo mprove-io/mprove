@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { createStore, select, withProps } from '@ngneat/elf';
-import { GridApi, IRowNode } from 'ag-grid-community';
+import type { GridApi } from 'ag-grid-community';
 import type { Observable } from 'rxjs';
 import {
   DEFAULT_METRICS_COLUMN_NAME_WIDTH,
@@ -36,7 +36,6 @@ export class UiState {
   gridData: DataRow[];
   repChartData: RepChartData;
   chartPointsData: ChartPointsData;
-  reportSelectedNodes: IRowNode<DataRow>[];
   metricsLoadedTs: number;
   showSchema: boolean;
   searchSchemaWord: string;
@@ -101,7 +100,6 @@ let uiState: UiState = {
     newQueriesLength: undefined,
     runningQueriesLength: undefined
   },
-  reportSelectedNodes: [],
   metricsLoadedTs: 0,
   showSchema: false,
   searchSchemaWord: undefined,
@@ -112,7 +110,7 @@ let uiState: UiState = {
   showTileParameters: false,
   showDashboardsLeftPanel: true,
   showMetricsChart: true,
-  showMiniCharts: true,
+  showMiniCharts: false,
   isAutoRun: true,
   showHours: false,
   showMetricsParameters: false,
@@ -226,10 +224,6 @@ export class UiQuery extends BaseQuery<UiState> {
 
   showMetricsParameters$ = this.store.pipe(
     select(state => state.showMetricsParameters)
-  );
-
-  reportSelectedNodes$ = this.store.pipe(
-    select(state => state.reportSelectedNodes)
   );
 
   repChartData$ = this.store.pipe(select(state => state.repChartData));

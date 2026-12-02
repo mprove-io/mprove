@@ -28,7 +28,6 @@ import { ReportOptionsComponent } from './report-options/report-options.componen
 import { ReportsComponent } from './reports.component';
 import { ReportsListComponent } from './reports-list/reports-list.component';
 import { RowComponent } from './row/row.component';
-import { RowFiltersComponent } from './row-filters/row-filters.component';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -49,8 +48,7 @@ ModuleRegistry.registerModules([AllCommunityModule]);
     ChartHeaderComponent,
     ChartRendererComponent,
     MiniChartHeaderComponent,
-    RowIdRendererComponent,
-    RowFiltersComponent
+    RowIdRendererComponent
   ],
   imports: [
     CommonModule,

@@ -10,7 +10,8 @@ import { SpinnerService } from '#front/app/services/spinner.service';
 @Component({
   standalone: false,
   selector: 'm-status-header',
-  templateUrl: './status-header.component.html'
+  templateUrl: './status-header.component.html',
+  host: { class: 'block w-full' }
 })
 export class StatusHeaderComponent implements IHeaderAngularComp {
   params: IHeaderParams<DataRow>;
@@ -19,7 +20,7 @@ export class StatusHeaderComponent implements IHeaderAngularComp {
 
   isRunning = false;
 
-  showMiniCharts = true;
+  showMiniCharts = false;
   showMiniCharts$ = this.uiQuery.showMiniCharts$.pipe(
     tap(x => {
       this.showMiniCharts = x;

@@ -11,7 +11,7 @@ import {
   Validators
 } from '@angular/forms';
 import { NgSelectComponent } from '@ng-select/ng-select';
-import { IRowNode } from 'ag-grid-community';
+import { DialogRef } from '@ngneat/dialog';
 import { tap } from 'rxjs/operators';
 import {
   EMPTY_FORMAT_NUMBER,
@@ -19,24 +19,17 @@ import {
 } from '#common/constants/top-front';
 
 import { isDefined } from '#common/functions/is-defined/is-defined';
-import type { FilterX } from '#common/types/backend/parts/filter/filter-x';
-import type { MconfigX } from '#common/types/backend/parts/mconfig/mconfig-x';
 import type { ReportX } from '#common/types/backend/parts/report/report-x';
+import type { Row } from '#common/types/blockml/parts/report/row/row';
 import type { RowChange } from '#common/types/blockml/parts/report/row/row-change';
-import type { Extend } from '#common/types/extend';
-import type { DataRow } from '#common/types/front/report/row/data-row';
 import { setValueAndMark } from '#front/app/functions/set-value-and-mark';
-import { NavQuery } from '#front/app/queries/nav.query';
 import { ReportQuery } from '#front/app/queries/report.query';
 import { StructQuery } from '#front/app/queries/struct.query';
-import { UiQuery } from '#front/app/queries/ui.query';
-import { ApiService } from '#front/app/services/api.service';
 import { DataService } from '#front/app/services/data.service';
-import { MyDialogService } from '#front/app/services/my-dialog.service';
 import { ReportService } from '#front/app/services/report.service';
 import { ValidationService } from '#front/app/services/validation.service';
 
-export type FilterX2 = Extend<FilterX, { listen: string }>;
+export type RowDialogData = { reportId: string; rowId: string };
 
 @Component({
   standalone: false,
@@ -91,131 +84,76 @@ export class RowComponent {
 
   isShowFormatOptions = false;
 
-  isValid = false;
-
-  report: ReportX;
+  row?: Row;
   report$ = this.reportQuery.select().pipe(
-    tap(x => {
-      this.report = x;
-      this.cd.detectChanges();
-    })
-  );
-
-  reportSelectedNodes: IRowNode<DataRow>[] = [];
-  reportSelectedNode: IRowNode<DataRow>;
-
-  mconfig: MconfigX;
-  parametersFilters: FilterX2[] = [];
-
-  showMetricsChart: boolean;
-
-  uiQuery$ = this.uiQuery.select().pipe(
-    tap(x => {
-      this.showMetricsChart = x.showMetricsChart;
-
-      this.reportSelectedNodes = x.reportSelectedNodes;
-
-      this.reportSelectedNode =
-        this.reportSelectedNodes.length === 1
-          ? this.reportSelectedNodes[0]
+    tap(report => {
+      let row: Row =
+        report.reportId === this.ref.data.reportId
+          ? report.rows.find(
+              candidate => candidate.rowId === this.ref.data.rowId
+            )
           : undefined;
+
+      if (!isDefined(row)) {
+        this.ref.close();
+
+        return;
+      }
+
+      if (row === this.row) {
+        return;
+      }
+
+      this.row = row;
 
       let struct = this.structQuery.getValue();
 
-      if (isDefined(this.reportSelectedNode)) {
-        this.formatNumberExamples = FORMAT_NUMBER_EXAMPLES.map(example => {
-          example.output =
-            example.id === EMPTY_FORMAT_NUMBER
-              ? 'Empty'
-              : this.dataService.d3FormatValue({
-                  value: example.input,
-                  formatNumber: example.id,
-                  fieldResult: 'number',
-                  currencyPrefix:
-                    this.reportSelectedNode.data.currencyPrefix ??
-                    struct.mproveConfig.currencyPrefix,
-                  currencySuffix:
-                    this.reportSelectedNode.data.currencySuffix ??
-                    struct.mproveConfig.currencySuffix,
-                  thousandsSeparator: struct.mproveConfig.thousandsSeparator
-                });
+      this.formatNumberExamples = FORMAT_NUMBER_EXAMPLES.map(example => ({
+        ...example,
+        output:
+          example.id === EMPTY_FORMAT_NUMBER
+            ? 'Empty'
+            : this.dataService.d3FormatValue({
+                value: example.input,
+                formatNumber: example.id,
+                fieldResult: 'number',
+                currencyPrefix:
+                  row.currencyPrefix ?? struct.mproveConfig.currencyPrefix,
+                currencySuffix:
+                  row.currencySuffix ?? struct.mproveConfig.currencySuffix,
+                thousandsSeparator: struct.mproveConfig.thousandsSeparator
+              })
+      }));
 
-          return example;
+      if (row.rowType === 'formula') {
+        setValueAndMark({
+          control: this.formulaForm.controls['formula'],
+          value: row.formula
         });
       }
 
-      if (
-        isDefined(this.reportSelectedNode) &&
-        this.reportSelectedNode.data.rowType === 'metric'
-      ) {
-        this.mconfig = this.reportSelectedNode.data.mconfig;
-
-        this.parametersFilters =
-          this.reportSelectedNode.data.mconfig.extendedFilters
-            .filter(
-              (
-                filter // TODO: row store parametersFiltersWithExcludedTime
-              ) =>
-                this.reportSelectedNode.data.mconfig.modelType === 'Store'
-                  ? this.reportSelectedNode.data.mconfig.filters
-                      .map(f => f.fieldId)
-                      .indexOf(filter.fieldId) > -1
-                  : this.reportSelectedNode.data.parametersFiltersWithExcludedTime
-                      .map(f => f.fieldId)
-                      .indexOf(filter.fieldId) > -1
-            )
-            .map(filter => {
-              let parameter = this.reportSelectedNode.data.parameters.find(
-                y => y.apply_to === filter.fieldId
-              );
-
-              return Object.assign({}, filter, {
-                listen: parameter?.listen
-              } as FilterX2);
-            });
+      if (row.rowType === 'header' || row.rowType === 'formula') {
+        setValueAndMark({
+          control: this.nameForm.controls['name'],
+          value: row.name
+        });
       }
 
-      if (isDefined(this.reportSelectedNode)) {
-        if (this.reportSelectedNode.data.rowType === 'formula') {
-          setValueAndMark({
-            control: this.formulaForm.controls['formula'],
-            value: this.reportSelectedNode.data.formula
-          });
-        }
+      if (row.rowType === 'formula' || row.rowType === 'metric') {
+        setValueAndMark({
+          control: this.formatNumberForm.controls['formatNumber'],
+          value: row.formatNumber
+        });
 
-        if (
-          this.reportSelectedNode.data.rowType === 'header' ||
-          this.reportSelectedNode.data.rowType === 'formula'
-        ) {
-          setValueAndMark({
-            control: this.nameForm.controls['name'],
-            value: this.reportSelectedNode.data.name
-          });
-        }
+        setValueAndMark({
+          control: this.currencyPrefixForm.controls['currencyPrefix'],
+          value: row.currencyPrefix ?? struct.mproveConfig.currencyPrefix
+        });
 
-        if (
-          this.reportSelectedNode.data.rowType === 'formula' ||
-          this.reportSelectedNode.data.rowType === 'metric'
-        ) {
-          setValueAndMark({
-            control: this.formatNumberForm.controls['formatNumber'],
-            value: this.reportSelectedNode.data.formatNumber
-          });
-
-          setValueAndMark({
-            control: this.currencyPrefixForm.controls['currencyPrefix'],
-            value:
-              this.reportSelectedNode.data.currencyPrefix ??
-              struct.mproveConfig.currencyPrefix
-          });
-
-          setValueAndMark({
-            control: this.currencySuffixForm.controls['currencySuffix'],
-            value:
-              this.reportSelectedNode.data.currencySuffix ??
-              struct.mproveConfig.currencySuffix
-          });
-        }
+        setValueAndMark({
+          control: this.currencySuffixForm.controls['currencySuffix'],
+          value: row.currencySuffix ?? struct.mproveConfig.currencySuffix
+        });
       }
 
       this.cd.detectChanges();
@@ -226,31 +164,25 @@ export class RowComponent {
 
   constructor(
     private cd: ChangeDetectorRef,
-    private uiQuery: UiQuery,
+    private ref: DialogRef<RowDialogData>,
     private structQuery: StructQuery,
     private fb: FormBuilder,
-    private myDialogService: MyDialogService,
     private reportService: ReportService,
     private reportQuery: ReportQuery,
-    private apiService: ApiService,
-    private dataService: DataService,
-    private navQuery: NavQuery
+    private dataService: DataService
   ) {}
 
   formulaBlur() {
     let value = this.formulaForm.controls['formula'].value;
 
-    if (
-      !this.formulaForm.valid ||
-      this.reportSelectedNode.data.formula === value
-    ) {
+    if (!this.formulaForm.valid || this.row.formula === value) {
       return;
     }
 
     let report = this.reportQuery.getValue();
 
     let rowChange: RowChange = {
-      rowId: this.reportSelectedNode.data.rowId,
+      rowId: this.row.rowId,
       formula: value
     };
 
@@ -267,14 +199,14 @@ export class RowComponent {
   nameBlur() {
     let value = this.nameForm.controls['name'].value;
 
-    if (!this.nameForm.valid || this.reportSelectedNode.data.name === value) {
+    if (!this.nameForm.valid || this.row.name === value) {
       return;
     }
 
     let report = this.reportQuery.getValue();
 
     let rowChange: RowChange = {
-      rowId: this.reportSelectedNode.data.rowId,
+      rowId: this.row.rowId,
       name: value
     };
 
@@ -293,17 +225,14 @@ export class RowComponent {
 
     let value = this.formatNumberForm.controls['formatNumber'].value;
 
-    if (
-      !this.formatNumberForm.valid ||
-      this.reportSelectedNode.data.formatNumber === value
-    ) {
+    if (!this.formatNumberForm.valid || this.row.formatNumber === value) {
       return;
     }
 
     let report = this.reportQuery.getValue();
 
     let rowChange: RowChange = {
-      rowId: this.reportSelectedNode.data.rowId,
+      rowId: this.row.rowId,
       formatNumber: value
     };
 
@@ -320,17 +249,14 @@ export class RowComponent {
   currencyPrefixBlur() {
     let value = this.currencyPrefixForm.controls['currencyPrefix'].value;
 
-    if (
-      !this.currencyPrefixForm.valid ||
-      this.reportSelectedNode.data.currencyPrefix === value
-    ) {
+    if (!this.currencyPrefixForm.valid || this.row.currencyPrefix === value) {
       return;
     }
 
     let report = this.reportQuery.getValue();
 
     let rowChange: RowChange = {
-      rowId: this.reportSelectedNode.data.rowId,
+      rowId: this.row.rowId,
       currencyPrefix: value
     };
 
@@ -347,17 +273,14 @@ export class RowComponent {
   currencySuffixBlur() {
     let value = this.currencySuffixForm.controls['currencySuffix'].value;
 
-    if (
-      !this.currencySuffixForm.valid ||
-      this.reportSelectedNode.data.currencySuffix === value
-    ) {
+    if (!this.currencySuffixForm.valid || this.row.currencySuffix === value) {
       return;
     }
 
     let report = this.reportQuery.getValue();
 
     let rowChange: RowChange = {
-      rowId: this.reportSelectedNode.data.rowId,
+      rowId: this.row.rowId,
       currencySuffix: value
     };
 
@@ -371,32 +294,22 @@ export class RowComponent {
     });
   }
 
-  deleteRows() {
-    this.uiQuery.getValue().gridApi.deselectAll();
+  deleteRow(): void {
+    let report: ReportX = this.reportQuery.getValue();
 
     this.reportService.modifyRows({
-      report: this.report,
+      report: report,
       changeType: 'Delete',
       rowChange: undefined,
-      rowIds: this.reportSelectedNodes.map(node => node.data.rowId),
-      reportFields: this.report.fields,
+      rowIds: [this.row.rowId],
+      reportFields: report.fields,
       chart: undefined
     });
-  }
-
-  deselect() {
-    this.uiQuery.getValue().gridApi.deselectAll();
+    this.ref.close();
   }
 
   toggleShowFormatOptions() {
     this.isShowFormatOptions = !this.isShowFormatOptions;
     this.cd.detectChanges();
-  }
-
-  addParameter() {
-    this.myDialogService.showRowAddFilter({
-      apiService: this.apiService,
-      reportSelectedNode: this.reportSelectedNode
-    });
   }
 }

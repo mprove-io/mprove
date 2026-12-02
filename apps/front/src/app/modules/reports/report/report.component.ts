@@ -15,31 +15,18 @@ import {
   GridReadyEvent,
   IRowNode,
   RangeSelectionChangedEvent,
-  RowClickedEvent,
   RowDragEndEvent,
-  RowHeightParams,
-  SelectionChangedEvent,
   themeAlpine
 } from 'ag-grid-community';
 import { combineLatest, tap } from 'rxjs';
 import { debounce } from 'throttle-debounce';
-import { TRIPLE_UNDERSCORE } from '#common/constants/top';
-import {
-  DEFAULT_METRICS_COLUMN_NAME_WIDTH,
-  DEFAULT_METRICS_TIME_COLUMNS_NARROW_WIDTH,
-  DEFAULT_METRICS_TIME_COLUMNS_WIDE_WIDTH
-} from '#common/constants/top-front';
-import { getTimeSpecDetail } from '#common/functions/get-timespec-detail/get-timespec-detail';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isDefinedAndNotEmpty } from '#common/functions/is-defined-and-not-empty/is-defined-and-not-empty';
 import type { ReportX } from '#common/types/backend/parts/report/report-x';
-import type { DetailUnit } from '#common/types/blockml/parts/field/detail-unit';
 import type { Row } from '#common/types/blockml/parts/report/row/row';
 import type { DataRow } from '#common/types/front/report/row/data-row';
 import type { TimeSpec } from '#common/types/shared/time/timespec';
-import { getTimeSpecWord } from '#front/app/functions/get-timespec-word';
 import { ReportQuery } from '#front/app/queries/report.query';
-import { StructQuery } from '#front/app/queries/struct.query';
 import { UiQuery } from '#front/app/queries/ui.query';
 import { ReportService } from '#front/app/services/report.service';
 import { UiService } from '#front/app/services/ui.service';
@@ -65,15 +52,6 @@ const reportGridRowHeight = 28;
   templateUrl: './report.component.html'
 })
 export class ReportComponent {
-  rowSelection: any = {
-    // MultiRowSelectionOptions<DataRow>
-    mode: 'multiRow',
-    enableSelectionWithoutKeys: false,
-    enableClickSelection: true,
-    headerCheckbox: false,
-    checkboxes: false
-  };
-
   gridTheme = themeAlpine.withParams({
     wrapperBorder: '1px solid #99a1af',
     headerRowBorder: '1px solid #99a1af',
@@ -88,8 +66,7 @@ export class ReportComponent {
     dataFontSize: 11.33,
     cellHorizontalPadding: 11,
     rowHeight: reportGridRowHeight,
-    selectedRowBackgroundColor: 'rgb(255, 224, 129)',
-    rowHoverColor: 'rgb(0, 0, 0, 0)',
+    rowHoverColor: 'transparent',
     oddRowBackgroundColor: 'rgb(0, 0, 0, 0)',
     backgroundColor: 'rgb(0, 0, 0, 0)',
     rangeSelectionBorderColor: 'rgb(0, 0, 0, 0)',
@@ -145,26 +122,29 @@ export class ReportComponent {
   columns: ColDef<DataRow>[] = [
     {
       field: 'rowId',
-      rowDrag: true,
       resizable: false,
       pinned: 'left',
-      width: 90,
+      width: 48,
       headerName: '',
+      cellClass: 'report-row-id-cell',
       cellRenderer: RowIdRendererComponent
     },
     {
       field: 'name',
       pinned: 'left',
-      minWidth: DEFAULT_METRICS_COLUMN_NAME_WIDTH,
+      minWidth: 160,
+      autoHeight: true,
       headerComponent: MetricHeaderComponent,
+      cellClass: 'report-metric-cell',
       cellRenderer: MetricRendererComponent
     },
     {
       field: 'chart' as any,
       pinned: 'left',
       resizable: false,
-      width: 70,
+      width: 50,
       headerComponent: ChartHeaderComponent,
+      cellClass: 'report-chart-cell',
       cellRenderer: ChartRendererComponent
     }
   ];
@@ -173,7 +153,8 @@ export class ReportComponent {
     field: 'mini-chart' as any,
     pinned: 'right',
     resizable: false,
-    width: 180,
+    width: 120,
+    autoHeight: true,
     headerComponent: MiniChartHeaderComponent,
     cellRenderer: MiniChartRendererComponent
   };
@@ -236,23 +217,14 @@ export class ReportComponent {
             field: `${column.columnId * 1000}` as any,
             headerName: column.label,
             cellRenderer: DataRendererComponent,
+            cellClass: 'report-data-cell',
             type: 'numericColumn',
             width: subDayTimeSpecs.some(
               candidate => candidate === uiState.timeSpec
             )
-              ? Math.max(
-                  DEFAULT_METRICS_TIME_COLUMNS_WIDE_WIDTH,
-                  timeColumnsWideWidth
-                )
-              : Math.max(
-                  DEFAULT_METRICS_TIME_COLUMNS_NARROW_WIDTH,
-                  timeColumnsNarrowWidth
-                ),
-            minWidth: subDayTimeSpecs.some(
-              candidate => candidate === uiState.timeSpec
-            )
-              ? 220
-              : 155,
+              ? timeColumnsWideWidth
+              : timeColumnsNarrowWidth,
+            minWidth: 80,
             maxWidth: 300,
             resizable: true
           };
@@ -356,35 +328,21 @@ export class ReportComponent {
 
     if (isDefined(this.agGridApi)) {
       this.agGridApi.setGridOption('rowData', newData);
-      this.agGridApi.resetRowHeights();
 
       this.data = newData;
 
       this.scheduleGridFit();
 
-      this.uiQuery.getValue().reportSelectedNodes.forEach(node => {
-        let rowNode = this.agGridApi.getRowNode(node.id);
-        if (isDefined(rowNode)) {
-          rowNode.setSelected(true);
-        }
-      });
-
-      let sNodes = this.uiQuery.getValue().reportSelectedNodes;
-      this.updateRepChartData(sNodes);
+      this.updateRepChartData();
     }
 
     this.cd.detectChanges();
   }
 
-  lastSelectionChangedTs = 0;
-  lastRowClickedTs = 0;
-
   @ViewChild(AgGridAngular, { read: ElementRef, static: true })
   private reportGrid: ElementRef<HTMLElement>;
 
   readonly gridScrollbarSize = 6;
-
-  gridWidth?: number;
 
   gridHeight?: number;
 
@@ -398,7 +356,6 @@ export class ReportComponent {
     private cd: ChangeDetectorRef,
     private reportQuery: ReportQuery,
     private reportService: ReportService,
-    private structQuery: StructQuery,
     private uiQuery: UiQuery,
     private uiService: UiService
   ) {}
@@ -407,33 +364,8 @@ export class ReportComponent {
     return params.data.rowId;
   }
 
-  onRowClicked(event: RowClickedEvent<DataRow>) {
-    this.lastRowClickedTs = Date.now();
-
-    let isSelected = event.node.isSelected();
-
-    setTimeout(() => {
-      let diffClickedToSelection = Date.now() - this.lastSelectionChangedTs;
-      if (isSelected === true && diffClickedToSelection > 250) {
-        event.node.setSelected(false);
-      }
-    }, 0);
-  }
-
-  onSelectionChanged(event: SelectionChangedEvent<DataRow>) {
-    let dateNow = Date.now();
-    let diffSelectionToClicked = dateNow - this.lastRowClickedTs;
-    this.lastSelectionChangedTs = dateNow;
-
-    let sNodes = event.api.getSelectedNodes();
-    this.updateRepChartData(sNodes);
-
-    let nodeIds = sNodes.map(node => node.id);
-  }
-
-  updateRepChartData(sNodes: IRowNode<DataRow>[]) {
+  updateRepChartData(): void {
     this.uiQuery.updatePart({
-      reportSelectedNodes: sNodes,
       gridData: this.data,
       repChartData: {
         rows: this.data,
@@ -477,7 +409,6 @@ export class ReportComponent {
     });
 
     this.uiQuery.updatePart({ gridApi: this.agGridApi });
-    this.agGridApi.deselectAll();
 
     if (isDefined(this.report)) {
       this.checkUpdateData();
@@ -506,24 +437,15 @@ export class ReportComponent {
 
       let grid: HTMLElement = this.reportGrid.nativeElement;
 
-      let centerViewport: HTMLElement = grid.querySelector(
-        '.ag-center-cols-viewport'
-      );
-
       let bodyViewport: HTMLElement = grid.querySelector('.ag-body-viewport');
 
       if (
-        !isDefined(centerViewport) ||
         !isDefined(bodyViewport) ||
         grid.offsetWidth === 0 ||
         grid.offsetHeight === 0
       ) {
         return;
       }
-
-      let contentWidth: number = this.agGridApi
-        .getDisplayedCenterColumns()
-        .reduce((width, column) => width + column.getActualWidth(), 0);
 
       let rowCount: number = this.agGridApi.getDisplayedRowCount();
 
@@ -537,15 +459,11 @@ export class ReportComponent {
           ? lastRow.rowTop + lastRow.rowHeight
           : (rowCount === 0 ? 2 : rowCount) * reportGridRowHeight;
 
-      // Keep room for pinned columns, the header, borders and any scrollbars.
-      let gridWidth: number =
-        contentWidth + grid.offsetWidth - centerViewport.clientWidth;
-
+      // Keep room for the header, borders and horizontal scrollbar.
       let gridHeight: number =
         contentHeight + grid.offsetHeight - bodyViewport.clientHeight;
 
-      if (gridWidth !== this.gridWidth || gridHeight !== this.gridHeight) {
-        this.gridWidth = gridWidth;
+      if (gridHeight !== this.gridHeight) {
         this.gridHeight = gridHeight;
 
         this.cd.markForCheck();
@@ -582,8 +500,6 @@ export class ReportComponent {
 
     let report = this.reportQuery.getValue();
 
-    this.agGridApi.deselectAll();
-
     this.reportService.modifyRows({
       report: report,
       changeType: 'Move',
@@ -592,70 +508,5 @@ export class ReportComponent {
       reportFields: report.fields,
       chart: undefined
     });
-  }
-
-  getRowHeight(params: RowHeightParams<DataRow>): number | undefined | null {
-    let rowHeight = reportGridRowHeight;
-
-    let isShowParameters = params.data.showMetricsParameters === true;
-
-    if (isDefined(params.data.mconfig) && isShowParameters === true) {
-      let struct = this.structQuery.getValue();
-
-      let metric = struct.metrics.find(
-        y => y.metricId === params.data.metricId
-      );
-
-      let timeSpec = this.reportQuery.getValue().timeSpec;
-
-      let timeSpecWord = getTimeSpecWord({ timeSpec: timeSpec });
-
-      let timeSpecDetail = getTimeSpecDetail({
-        timeSpec: timeSpec,
-        weekStart: struct.mproveConfig.weekStart
-      });
-
-      let timeFieldIdSpec =
-        metric.modelType === 'Malloy'
-          ? timeSpecDetail === 'timestamps'
-            ? `${metric.timeFieldId}_ts`
-            : (['weeksSunday', 'weeksMonday'] satisfies DetailUnit[]).some(
-                  candidate => candidate === timeSpecDetail
-                )
-              ? `${metric.timeFieldId}_week`
-              : `${metric.timeFieldId}_${timeSpecDetail.slice(0, -1)}`
-          : `${metric.timeFieldId}${TRIPLE_UNDERSCORE}${timeSpecWord}`;
-
-      let extendedFilters =
-        metric.modelType === 'Store'
-          ? params.data.mconfig.extendedFilters
-          : params.data.mconfig.extendedFilters.filter(
-              filter => filter.fieldId !== timeFieldIdSpec
-            );
-
-      if (extendedFilters.length > 0) {
-        extendedFilters.forEach(x => {
-          if (isDefined(x.fractions)) {
-            x.fractions.forEach(y => {
-              if (isDefined(y.controls)) {
-                y.controls?.forEach(c => {
-                  rowHeight = rowHeight + 25;
-                });
-              } else {
-                rowHeight = rowHeight + 25;
-              }
-            });
-          }
-
-          rowHeight = rowHeight + 8;
-        });
-
-        rowHeight = rowHeight + 9;
-      }
-    }
-
-    params.data.finalRowHeight = rowHeight;
-
-    return rowHeight;
   }
 }

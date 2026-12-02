@@ -1,3 +1,21 @@
+:host ::ng-deep .ag-cell.report-metric-cell {
+  padding-inline: 0;
+}
+
+:host ::ng-deep .ag-root-wrapper:has(.report-row-id-cell:hover) {
+  --ag-row-hover-color: theme('backgroundColor.s100');
+}
+
+:host ::ng-deep .report-metric-cell:hover,
+:host ::ng-deep .report-chart-cell:hover,
+:host ::ng-deep .report-data-cell:hover {
+  @apply bg-s100;
+}
+
+:host ::ng-deep .report-row-id-cell {
+  @apply cursor-grab active:cursor-grabbing;
+}
+
 :host ::ng-deep .ag-header-cell .custom-header {
   font-family: 'Montserrat';
 }

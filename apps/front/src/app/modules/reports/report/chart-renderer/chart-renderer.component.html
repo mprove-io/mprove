@@ -1,13 +1,17 @@
-<div
-  class="flex h-full flex-row justify-center"
+<button
+  type="button"
+  role="checkbox"
+  class="absolute inset-0 flex cursor-pointer items-center justify-center"
   *ngIf="params.data.rowType !== 'empty' && params.data.rowType !== 'header'"
+  aria-label="Show row on chart"
+  [attr.aria-checked]="params.data.showChart === true"
+  (click)="toggleShowChart({ event: $event })"
 >
-  <m-mini-charts-icon
-    class="mt-1 flex h-7 w-7 cursor-pointer"
-    [ngClass]="{
-      'text-m500': params.data.showChart === true,
-      'text-s400': params.data.showChart === false
-    }"
-    (click)="toggleShowChart($event)"
-  ></m-mini-charts-icon>
-</div>
+  <span
+    class="border-s500 text-m0 flex size-5 items-center justify-center rounded border-[1.5px]"
+    [class.bg-s500]="params.data.showChart === true"
+    aria-hidden="true"
+  >
+    <m-check-icon *ngIf="params.data.showChart === true"></m-check-icon>
+  </span>
+</button>

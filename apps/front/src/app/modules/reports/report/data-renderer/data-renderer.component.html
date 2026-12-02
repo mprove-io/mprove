@@ -1,11 +1,10 @@
-<div class="flex flex-row justify-end">
-  <div
-    class="flex truncate pl-5"
-    [ngClass]="{
-      'text-r1': isError === true,
-      'hover:text-m500 cursor-pointer': params.data.rowType === 'metric'
-    }"
-    (click)="clickCellData($event)"
-    >{{ formattedValue }}</div
-  >
-</div>
+<button
+  type="button"
+  class="absolute inset-0 flex justify-end truncate px-2.5 text-end enabled:cursor-pointer"
+  [class.text-r1]="isError === true"
+  [disabled]="params.data.rowType !== 'metric'"
+  [attr.aria-label]="params.colDef.headerName + ': ' + (formattedValue ?? '')"
+  (click)="clickCellData($event)"
+>
+  <span class="truncate">{{ formattedValue }}</span>
+</button>

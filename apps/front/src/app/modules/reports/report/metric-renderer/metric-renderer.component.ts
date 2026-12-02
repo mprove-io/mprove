@@ -1,23 +1,20 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
+import { DialogService } from '@ngneat/dialog';
 import { ICellRendererAngularComp } from 'ag-grid-angular';
 import { ICellRendererParams } from 'ag-grid-community';
 import { tap } from 'rxjs';
-import { TRIPLE_UNDERSCORE } from '#common/constants/top';
-import { getTimeSpecDetail } from '#common/functions/get-timespec-detail/get-timespec-detail';
-import { isDefined } from '#common/functions/is-defined/is-defined';
-import type { FilterX } from '#common/types/backend/parts/filter/filter-x';
 import type { ModelMetricX } from '#common/types/backend/parts/model/model-metric-x';
-import type { DetailUnit } from '#common/types/blockml/parts/field/detail-unit';
+import type { ReportX } from '#common/types/backend/parts/report/report-x';
 import type { RowType } from '#common/types/blockml/parts/report/row/row-type';
 import type { DataRow } from '#common/types/front/report/row/data-row';
 import { getSelectValid } from '#front/app/functions/get-select-valid';
-import { getTimeSpecWord } from '#front/app/functions/get-timespec-word';
 import { ReportQuery } from '#front/app/queries/report.query';
 import { StructQuery } from '#front/app/queries/struct.query';
 import { UiQuery } from '#front/app/queries/ui.query';
 import { ApiService } from '#front/app/services/api.service';
 import { DataService } from '#front/app/services/data.service';
 import { MyDialogService } from '#front/app/services/my-dialog.service';
+import { RowComponent, type RowDialogData } from '../../row/row.component';
 
 @Component({
   standalone: false,
@@ -29,9 +26,7 @@ export class MetricRendererComponent implements ICellRendererAngularComp {
 
   metric: ModelMetricX;
 
-  parametersFilters: FilterX[] = [];
-
-  showParameters = false;
+  report: ReportX;
 
   showMetricsModelName = false;
   showMetricsTimeFieldName = false;
@@ -45,10 +40,9 @@ export class MetricRendererComponent implements ICellRendererAngularComp {
     })
   );
 
-  listen: { [a: string]: string } = {};
-
   constructor(
     private cd: ChangeDetectorRef,
+    private dialogService: DialogService,
     private structQuery: StructQuery,
     private uiQuery: UiQuery,
     private reportQuery: ReportQuery,
@@ -71,54 +65,41 @@ export class MetricRendererComponent implements ICellRendererAngularComp {
 
   update(params: ICellRendererParams<DataRow>) {
     this.params = params;
+
     if (this.params.data.rowType === 'metric') {
       let struct = this.structQuery.getValue();
+
+      this.report = this.reportQuery.getValue();
 
       this.metric = struct.metrics.find(
         y => y.metricId === this.params.data.metricId
       );
-
-      if (this.metric.type === 'Model') {
-        let timeSpec = this.reportQuery.getValue().timeSpec;
-
-        let timeSpecWord = getTimeSpecWord({ timeSpec: timeSpec });
-
-        let timeSpecDetail = getTimeSpecDetail({
-          timeSpec: timeSpec,
-          weekStart: struct.mproveConfig.weekStart
-        });
-
-        let timeFieldIdSpec =
-          this.metric.modelType === 'Malloy'
-            ? timeSpecDetail === 'timestamps'
-              ? `${this.metric.timeFieldId}_ts`
-              : (['weeksSunday', 'weeksMonday'] satisfies DetailUnit[]).some(
-                    candidate => candidate === timeSpecDetail
-                  )
-                ? `${this.metric.timeFieldId}_week`
-                : `${this.metric.timeFieldId}_${timeSpecDetail.slice(0, -1)}`
-            : `${this.metric.timeFieldId}${TRIPLE_UNDERSCORE}${timeSpecWord}`;
-
-        this.parametersFilters =
-          this.metric.modelType === 'Store'
-            ? this.params.data.mconfig.extendedFilters
-            : this.params.data.mconfig.extendedFilters.filter(
-                filter => filter.fieldId !== timeFieldIdSpec
-              );
-
-        let listen: { [a: string]: string } = {};
-
-        this.params.data.parameters.forEach(x => {
-          if (isDefined(x.listen)) {
-            listen[x.apply_to] = x.listen;
-          }
-        });
-
-        this.listen = listen;
-      }
     }
+  }
 
-    this.showParameters = this.uiQuery.getValue().showMetricsParameters;
+  addParameter(): void {
+    this.myDialogService.showRowAddFilter({
+      apiService: this.apiService,
+      reportSelectedNode: this.params.node
+    });
+  }
+
+  openRowDetails(item: { event: MouseEvent }): void {
+    let { event } = item;
+
+    event.stopPropagation();
+
+    let data: RowDialogData = {
+      reportId: this.reportQuery.getValue().reportId,
+      rowId: this.params.data.rowId
+    };
+
+    this.dialogService.open(RowComponent, {
+      data: data,
+      width: 'min(1100px, 95vw)',
+      maxHeight: '90vh',
+      closeButton: true
+    });
   }
 
   showDialog(event?: MouseEvent) {

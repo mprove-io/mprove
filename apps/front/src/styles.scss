@@ -741,9 +741,15 @@ ngneat-dialog {
     @apply relative;
 
     &::before {
-      @apply bg-s300 pointer-events-none absolute -top-1 end-0 start-0 h-px;
+      @apply bg-s300 pointer-events-none absolute -top-1 end-0 start-9 h-px;
       content: '';
     }
+  }
+
+  &:has(.parameter-toolbar-fractions .parameter-chip-action)
+    > m-parameter-chip
+    + m-parameter-chip::before {
+    @apply end-20;
   }
 
   &:has(.fraction-operator:not(.fraction-operator-first)) {

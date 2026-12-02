@@ -25,7 +25,6 @@ import { MemberQuery } from '#front/app/queries/member.query';
 import { ModelsQuery } from '#front/app/queries/models.query';
 import { ReportQuery } from '#front/app/queries/report.query';
 import { StructQuery } from '#front/app/queries/struct.query';
-import { UiQuery } from '#front/app/queries/ui.query';
 import { ApiService } from '#front/app/services/api.service';
 import { ReportService } from '#front/app/services/report.service';
 
@@ -77,7 +76,6 @@ export class ReportAddRowDialogComponent implements OnInit {
     public ref: DialogRef<ReportAddRowDialogData>,
     private fb: FormBuilder,
     private reportService: ReportService,
-    private uiQuery: UiQuery,
     private structQuery: StructQuery,
     private memberQuery: MemberQuery,
     private modelsQuery: ModelsQuery,
@@ -143,39 +141,28 @@ export class ReportAddRowDialogComponent implements OnInit {
       }
     }
 
-    let reportSelectedNodes = this.uiQuery.getValue().reportSelectedNodes;
-
     let report = this.reportQuery.getValue();
-
-    let rowId =
-      reportSelectedNodes.length === 1
-        ? reportSelectedNodes[0].data.rowId
-        : undefined;
 
     let rowChange: RowChange =
       this.rowType === 'metric'
         ? {
-            rowId: rowId,
             metricId: this.newMetricId,
             rowType: 'metric',
             showChart: false
           }
         : this.rowType === 'formula'
           ? {
-              rowId: rowId,
               name: this.newNameForm.controls['name'].value,
               formula: this.newFormulaForm.controls['formula'].value,
               showChart: false
             }
           : this.rowType === 'header'
             ? {
-                rowId: rowId,
                 name: this.newNameForm.controls['name'].value,
                 showChart: false
               }
             : this.rowType === 'empty'
               ? {
-                  rowId: rowId,
                   rowType: 'empty',
                   showChart: false
                 }

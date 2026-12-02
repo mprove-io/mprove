@@ -32,10 +32,11 @@ export class ChartRendererComponent implements ICellRendererAngularComp {
     return true;
   }
 
-  toggleShowChart(event?: MouseEvent) {
+  toggleShowChart(item: { event: MouseEvent }): void {
+    let { event } = item;
+
     event.stopPropagation();
 
-    this.params.api.deselectAll();
     setTimeout(() => {
       let newShowChart = !this.params.data.showChart;
 

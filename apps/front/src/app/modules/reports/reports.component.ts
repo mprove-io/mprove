@@ -12,15 +12,9 @@ import {
   OnInit,
   ViewChild
 } from '@angular/core';
-import {
-  FormBuilder,
-  type FormControl,
-  type FormGroup,
-  Validators
-} from '@angular/forms';
+import { FormBuilder, type FormControl, type FormGroup } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
-import { IRowNode } from 'ag-grid-community';
 import { EChartsInitOpts, EChartsOption } from 'echarts';
 import {
   combineLatest,
@@ -65,11 +59,9 @@ import type { Query } from '#common/types/blockml/parts/query/query';
 import type { RowType } from '#common/types/blockml/parts/report/row/row-type';
 import type { DataPoint } from '#common/types/front/chart/data-point';
 import type { SeriesPart } from '#common/types/front/chart/series-part';
-import type { DataRow } from '#common/types/front/report/row/data-row';
 import type { TimeSpec } from '#common/types/shared/time/timespec';
 import { frontFormatTsUnix } from '#front/app/functions/front-format-ts-unix';
 import { makeQueryParams } from '#front/app/functions/make-query-params';
-import { setValueAndMark } from '#front/app/functions/set-value-and-mark';
 import { spaceUnitToReportUnit } from '#front/app/functions/space/space-unit-to-report-unit';
 import type { SearchNode } from '#front/app/modules/shared/catalog-search/search-node';
 import { FilteredReportsQuery } from '#front/app/queries/filtered-reports.query';
@@ -622,21 +614,6 @@ export class ReportsComponent implements OnInit, OnDestroy {
   showMetricsTimeFieldName = false;
   showMetricsChart = false;
 
-  reportSelectedNodes: any[] = [];
-  reportSelectedNode: IRowNode<DataRow>;
-
-  formulaForm: FormGroup<{
-    formula: FormControl<string>;
-  }> = this.fb.group({
-    formula: this.fb.control<string>(undefined, [Validators.required])
-  });
-
-  nameForm: FormGroup<{
-    name: FormControl<string>;
-  }> = this.fb.group({
-    name: this.fb.control<string>(undefined, [Validators.required])
-  });
-
   uiQuery$ = this.uiQuery.select().pipe(
     tap(x => {
       this.fractions = [x.timeRangeFraction];
@@ -645,31 +622,6 @@ export class ReportsComponent implements OnInit, OnDestroy {
       this.showMetricsModelName = x.showMetricsModelName;
       this.showMetricsTimeFieldName = x.showMetricsTimeFieldName;
       this.showMetricsChart = x.showMetricsChart;
-      this.reportSelectedNodes = x.reportSelectedNodes;
-
-      this.reportSelectedNode =
-        x.reportSelectedNodes.length === 1
-          ? x.reportSelectedNodes[0]
-          : undefined;
-
-      if (isDefined(this.reportSelectedNode)) {
-        if (this.reportSelectedNode.data.rowType === 'formula') {
-          setValueAndMark({
-            control: this.formulaForm.controls['formula'],
-            value: this.reportSelectedNode.data.formula
-          });
-        }
-
-        if (
-          this.reportSelectedNode.data.rowType !== 'empty' &&
-          this.reportSelectedNode.data.rowType !== 'metric'
-        ) {
-          setValueAndMark({
-            control: this.nameForm.controls['name'],
-            value: this.reportSelectedNode.data.name
-          });
-        }
-      }
 
       this.cd.detectChanges();
     })
@@ -1083,11 +1035,6 @@ export class ReportsComponent implements OnInit, OnDestroy {
   async navToReport(item: { reportId: string }): Promise<void> {
     let { reportId } = item;
 
-    if (this.reportSelectedNodes.length > 0) {
-      this.isShow = false;
-      this.uiQuery.getValue().gridApi.deselectAll();
-    }
-
     await this.navigateService.navigateToReport({
       reportId: reportId
     });
@@ -1412,7 +1359,6 @@ export class ReportsComponent implements OnInit, OnDestroy {
 
       this.reportQuery.reset();
       this.uiQuery.updatePart({
-        reportSelectedNodes: [],
         gridApi: null,
         gridData: [],
         chartPointsData: null,
@@ -1549,7 +1495,6 @@ export class ReportsComponent implements OnInit, OnDestroy {
     this.reportQuery.reset();
 
     this.uiQuery.updatePart({
-      reportSelectedNodes: [],
       gridApi: null,
       gridData: [],
       chartPointsData: null,

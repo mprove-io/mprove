@@ -1,98 +1,149 @@
 <div class="parameter-toolbar-filters">
-  <m-parameter-chip
-    *ngFor="let filter of report.fields; let filterIndex = index"
-  >
-    @let label =
-      getParameterLabel({
-        label: filter.label,
-        suggestModelDimension: filter.suggestModelDimension,
-        storeModel: filter.storeModel
-      });
+  @for (filter of fields; track filter.id) {
+    <m-parameter-chip>
+      @let label =
+        getParameterLabel({
+          label: filter.label,
+          suggestModelDimension: filter.suggestModelDimension,
+          storeModel: filter.storeModel
+        });
 
-    <div class="flex items-center">
-      <button
-        type="button"
-        class="parameter-chip-action list-toolbar-action text-s500 flex w-9 shrink-0 cursor-pointer items-center justify-center px-0"
-        aria-label="Remove parameter"
-        (click)="deleteFilter(filter)"
-      >
-        <m-delete-icon aria-hidden="true"></m-delete-icon>
-      </button>
-
-      <div
-        class="text-s500 flex min-h-9 items-center gap-1 whitespace-nowrap px-1.5"
-      >
-        <span *ngIf="label.source" class="text-s500 font-normal">{{
-          label.source | capitalizeWords
-        }}</span>
-        <span class="font-semibold">{{ label.field | capitalizeWords }}</span>
-      </div>
-    </div>
-
-    <div class="parameter-toolbar-fractions">
-      <div
-        class="col-span-4 grid grid-cols-subgrid items-start"
-        *ngFor="
-          let fraction of filter.fractions;
-          let isFirst = first;
-          let fractionIndex = index
-        "
-      >
-        <m-fraction
-          [suggestModelDimension]="filter.suggestModelDimension"
-          [structId]="report.structId"
-          [reportId]="report.reportId"
-          [fieldResult]="
-            !!filter.storeResult ? filter.storeResult : filter.result
-          "
-          [fieldTimeframe]="undefined"
-          [storeContent]="getStoreContent(filter.storeModel)"
-          [metricsStartDateYYYYMMDD]="report?.metricsStartDateYYYYMMDD"
-          [metricsEndDateYYYYMMDD]="
-            getMetricsEndDateYYYYMMDD(filter.storeModel)
-          "
-          [isMetricsPage]="true"
-          [fraction]="fraction"
-          [fractionIndex]="fractionIndex"
-          [isFirst]="isFirst"
-          (fractionUpdate)="fractionUpdate(filter, filterIndex, $event)"
-        >
-        </m-fraction>
+      <div class="flex items-center">
+        @if (filter.listen) {
+          <div class="w-9 shrink-0"></div>
+        } @else {
+          <div
+            tp="A required filter cannot be removed"
+            [tpIsEnabled]="filter.required === true"
+          >
+            <button
+              type="button"
+              class="parameter-chip-action list-toolbar-action text-s500 disabled:text-s400 flex w-9 shrink-0 items-center justify-center px-0 enabled:cursor-pointer"
+              aria-label="Remove parameter"
+              [disabled]="filter.required === true"
+              (click)="deleteFilter({ field: filter })"
+            >
+              <m-delete-icon aria-hidden="true"></m-delete-icon>
+            </button>
+          </div>
+        }
 
         <div
-          tp="Filter max_fractions reached"
-          [tpIsEnabled]="
-            !!filter.maxFractions &&
-            filter.maxFractions === filter.fractions.length
-          "
+          class="text-s500 flex min-h-9 items-center gap-1 whitespace-nowrap px-1.5"
         >
-          <button
-            type="button"
-            class="parameter-chip-action list-toolbar-action text-s500 disabled:text-s400 ml-1 flex items-center justify-center enabled:cursor-pointer"
-            aria-label="Add filter condition"
-            [disabled]="
-              !!filter.maxFractions &&
-              filter.maxFractions === filter.fractions.length
-            "
-            (click)="addFraction(filter, filterIndex)"
+          <span
+            *ngIf="filter.source || label.source"
+            class="text-s500 font-normal"
+            >{{ filter.source || label.source | capitalizeWords }}</span
           >
-            <m-add-icon></m-add-icon>
-          </button>
+          <span class="font-semibold">{{
+            (row ? filter.label : label.field) | capitalizeWords
+          }}</span>
         </div>
+      </div>
 
-        <button
-          type="button"
-          class="parameter-chip-action list-toolbar-action text-s500 ml-1 flex cursor-pointer items-center justify-center"
-          aria-label="Remove filter condition"
-          (click)="
-            filter.fractions.length === 1
-              ? deleteFilter(filter)
-              : deleteFraction(filter, filterIndex, fractionIndex)
+      <div class="parameter-toolbar-fractions">
+        <div
+          class="col-span-4 grid grid-cols-subgrid items-start"
+          *ngFor="
+            let fraction of filter.fractions;
+            let isFirst = first;
+            let fractionIndex = index
           "
         >
-          <m-trash-icon aria-hidden="true"></m-trash-icon>
-        </button>
+          <m-fraction
+            class="!col-[1/span_2] row-start-1"
+            [class.pointer-events-none]="!!filter.listen"
+            [suggestModelDimension]="filter.suggestModelDimension"
+            [structId]="row?.mconfig?.structId ?? report.structId"
+            [reportId]="report.reportId"
+            [rowId]="row?.rowId"
+            [fieldResult]="
+              !!filter.storeResult ? filter.storeResult : filter.result
+            "
+            [fieldTimeframe]="filter.timeframe"
+            [storeContent]="getStoreContent(filter.storeModel)"
+            [metricsStartDateYYYYMMDD]="report?.metricsStartDateYYYYMMDD"
+            [metricsEndDateYYYYMMDD]="
+              getMetricsEndDateYYYYMMDD(filter.storeModel)
+            "
+            [isMetricsPage]="true"
+            [isDisabled]="!!filter.listen"
+            [fraction]="fraction"
+            [fractionIndex]="fractionIndex"
+            [isFirst]="isFirst"
+            (fractionUpdate)="fractionUpdate({ field: filter, event: $event })"
+          >
+          </m-fraction>
+
+          @if (isFirst && row) {
+            @let listenerLabel =
+              filter.listen
+                ? 'Listens to report parameter ' +
+                  (filter.listen.split('_').join(' ') | capitalizeWords)
+                : 'Does not listen to a report parameter';
+            <div
+              class="text-s500 z-10 col-start-1 row-start-1 flex h-9 w-9 items-center justify-center justify-self-end [&_svg]:size-5"
+              role="img"
+              [attr.aria-label]="listenerLabel"
+              [tp]="listenerLabel"
+            >
+              @if (filter.listen) {
+                <m-link-icon aria-hidden="true"></m-link-icon>
+              } @else {
+                <m-link-off-icon aria-hidden="true"></m-link-off-icon>
+              }
+            </div>
+          }
+
+          @if (!filter.listen) {
+            <div
+              tp="Filter max_fractions reached"
+              [tpIsEnabled]="
+                !!filter.maxFractions &&
+                filter.maxFractions === filter.fractions.length
+              "
+            >
+              <button
+                type="button"
+                class="parameter-chip-action list-toolbar-action text-s500 disabled:text-s400 ml-1 flex items-center justify-center enabled:cursor-pointer"
+                aria-label="Add filter condition"
+                [disabled]="
+                  !!filter.maxFractions &&
+                  filter.maxFractions === filter.fractions.length
+                "
+                (click)="addFraction({ field: filter })"
+              >
+                <m-add-icon></m-add-icon>
+              </button>
+            </div>
+
+            <div
+              tp="A required filter cannot be removed"
+              [tpIsEnabled]="
+                filter.required === true && filter.fractions.length === 1
+              "
+            >
+              <button
+                type="button"
+                class="parameter-chip-action list-toolbar-action text-s500 disabled:text-s400 ml-1 flex items-center justify-center enabled:cursor-pointer"
+                aria-label="Remove filter condition"
+                [disabled]="
+                  filter.required === true && filter.fractions.length === 1
+                "
+                (click)="
+                  deleteFraction({
+                    field: filter,
+                    fractionIndex: fractionIndex
+                  })
+                "
+              >
+                <m-trash-icon aria-hidden="true"></m-trash-icon>
+              </button>
+            </div>
+          }
+        </div>
       </div>
-    </div>
-  </m-parameter-chip>
+    </m-parameter-chip>
+  }
 </div>

@@ -820,27 +820,12 @@
           </div>
 
           <div
-            *ngIf="showMetricsChart === true || reportSelectedNodes.length > 0"
-            class="mt-8 flex w-full flex-col"
-            [ngClass]="{
-              'mt-1 h-[40%]':
-                showMetricsChart === true || reportSelectedNodes.length > 0
-            }"
+            *ngIf="showMetricsChart === true"
+            class="mt-1 flex h-[40%] w-full flex-col"
           >
             <div
-              class="flex h-2 w-full flex-grow flex-row rounded"
-              *ngIf="isShow === true && reportSelectedNodes.length > 0"
-            >
-              <m-row class="ml-5 mr-5 flex w-full"></m-row>
-            </div>
-
-            <div
               class="relative h-2 w-full flex-grow flex-row"
-              *ngIf="
-                isShow === true &&
-                showMetricsChart === true &&
-                reportSelectedNodes.length === 0
-              "
+              *ngIf="isShow === true"
             >
               <div class="h-full flex-1 flex-grow flex-col">
                 <div

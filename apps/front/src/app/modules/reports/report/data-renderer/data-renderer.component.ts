@@ -76,6 +76,10 @@ export class DataRendererComponent implements ICellRendererAngularComp {
         x => x.key * 1000 === Number(this.params.colDef.field)
       );
 
+      if (!isDefined(rowDataRecord)) {
+        return;
+      }
+
       let tsMs = rowDataRecord.key * 1000;
 
       let metric = this.structQuery

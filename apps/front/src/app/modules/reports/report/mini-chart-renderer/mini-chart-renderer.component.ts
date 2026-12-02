@@ -54,8 +54,8 @@ export class MiniChartRendererComponent implements ICellRendererAngularComp {
         grid: {
           left: 0,
           right: 0,
-          top: 7,
-          bottom: 7
+          top: 5,
+          bottom: 5
         },
         textStyle: {
           fontFamily: 'sans-serif'

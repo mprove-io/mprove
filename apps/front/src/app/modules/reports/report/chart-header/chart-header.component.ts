@@ -1,15 +1,14 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { IHeaderAngularComp } from 'ag-grid-angular';
-import { IHeaderParams, IRowNode } from 'ag-grid-community';
+import type { IHeaderParams } from 'ag-grid-community';
 import { tap } from 'rxjs';
-import type { DataRow } from '#common/types/front/report/row/data-row';
 import { UiQuery } from '#front/app/queries/ui.query';
-import { UiService } from '#front/app/services/ui.service';
 
 @Component({
   standalone: false,
   selector: 'm-chart-header',
-  templateUrl: './chart-header.component.html'
+  templateUrl: './chart-header.component.html',
+  host: { class: 'block w-full' }
 })
 export class ChartHeaderComponent implements IHeaderAngularComp {
   params: IHeaderParams;
@@ -23,18 +22,9 @@ export class ChartHeaderComponent implements IHeaderAngularComp {
     })
   );
 
-  reportSelectedNodes: IRowNode<DataRow>[] = [];
-  reportSelectedNodes$ = this.uiQuery.reportSelectedNodes$.pipe(
-    tap(x => {
-      this.reportSelectedNodes = x;
-      this.cd.detectChanges();
-    })
-  );
-
   constructor(
     private cd: ChangeDetectorRef,
-    private uiQuery: UiQuery,
-    private uiService: UiService
+    private uiQuery: UiQuery
   ) {}
 
   agInit(params: IHeaderParams) {
@@ -47,10 +37,6 @@ export class ChartHeaderComponent implements IHeaderAngularComp {
   }
 
   toggleShowMetricsChart() {
-    if (this.reportSelectedNodes.length > 0) {
-      return;
-    }
-
     this.uiQuery.updatePart({ showMetricsChart: !this.showMetricsChart });
   }
 }
