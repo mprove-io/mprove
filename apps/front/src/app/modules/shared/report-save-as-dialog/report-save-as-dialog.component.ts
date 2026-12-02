@@ -19,6 +19,7 @@ import { EMPTY_SPACE, EMPTY_SPACE_NAME } from '#common/constants/top-front';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import { makeCopy } from '#common/functions/make-copy/make-copy';
+import { makeId } from '#common/functions/make-id/make-id';
 import type { ReportUnit } from '#common/types/backend/parts/report/report-unit';
 import type { ReportX } from '#common/types/backend/parts/report/report-x';
 import type { Role } from '#common/types/backend/parts/role';
@@ -201,7 +202,8 @@ export class ReportSaveAsDialogComponent implements OnInit {
     });
 
     this.fromReportId = this.ref.data.report.reportId;
-    this.newReportId = this.ref.data.report.reportId;
+    this.newReportId =
+      this.report.draft === true ? this.fromReportId : makeId();
 
     setValueAndMark({
       control: this.titleForm.controls['title'],
@@ -209,7 +211,9 @@ export class ReportSaveAsDialogComponent implements OnInit {
     });
 
     this.selectedAccessRoles = [...(this.report.accessRoles || [])];
-    this.selectedSpace = this.report.space ?? EMPTY_SPACE.space;
+    this.selectedSpace = this.canSpecifyReportSpace
+      ? (this.report.space ?? EMPTY_SPACE.space)
+      : EMPTY_SPACE.space;
     this.updateCombinedAccessRoles();
 
     let userAlias = this.userQuery.getValue().alias;

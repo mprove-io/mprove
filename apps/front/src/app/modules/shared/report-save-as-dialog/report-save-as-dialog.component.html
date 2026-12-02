@@ -2,7 +2,7 @@
   <div
     data-cy="reportSaveAsDialogTitle"
     class="text-s2 mt-5 flex-grow text-left text-base font-semibold"
-    >Draft {{ fromReportId }}</div
+    >{{ report.draft === true ? 'Draft' : 'Report' }} {{ fromReportId }}</div
   >
 
   <div

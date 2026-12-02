@@ -95,11 +95,6 @@
             *ngIf="!!dashboard?.dashboardId"
             class="flex w-full min-w-0 flex-row items-center"
           >
-            <!-- <div class="text-s1 ml-5 text-xl">{{
-              (dashboard.title ? dashboard.title : dashboard.dashboardId)
-                | capitalize
-            }}</div> -->
-
             <div class="flex-grow"></div>
 
             <div class="flex min-w-0 flex-row justify-end">
@@ -117,49 +112,6 @@
               </div>
 
               <div class="flex flex-shrink-0 select-none flex-row items-center">
-                <!-- <ng-template #templateDashboardSaveAs>
-                <div *ngIf="isExplorer === false">Explorer role required</div>
-
-                <div
-                  *ngIf="isExplorer === true && alias === restrictedUserAlias"
-                  >Sign in with your own account to save a copy of this
-                  dashboard</div
-                >
-              </ng-template> -->
-
-                <!-- <div
-                class="ml-5 flex h-12 flex-shrink-0"
-                [tp]="templateDashboardSaveAs"
-                [tpIsEnabled]="
-                  isExplorer === false || alias === restrictedUserAlias
-                "
-              >
-                <button
-                  type="button"
-                  data-cy="dashboardSaveAsButton"
-                  class="h-12 rounded border px-6 text-base font-medium focus:outline-none"
-                  [ngClass]="{
-                    'text-m0': dashboard.draft === true,
-                    'bg-m500':
-                      dashboard.draft === true &&
-                      isExplorer === true &&
-                      alias !== restrictedUserAlias,
-                    'cursor-default bg-s400':
-                      dashboard.draft === true &&
-                      (isExplorer === false || alias === restrictedUserAlias),
-                    ' border-s400 text-s500 hover:bg-m0':
-                      dashboard.draft === false &&
-                      isExplorer === true &&
-                      alias !== restrictedUserAlias
-                  }"
-                  (click)="saveAs()"
-                  [disabled]="
-                    isExplorer === false || alias === restrictedUserAlias
-                  "
-                  >Save As</button
-                >
-              </div> -->
-
                 <m-timezone-picker
                   class="ml-5"
                   testId="metricsTimezoneSelect"
@@ -217,7 +169,45 @@
         </div>
       </div>
 
-      <ng-template #dashboardParameterActions>
+      <ng-template #dashboardToolbar>
+        <div class="flex h-10 min-w-0 items-center gap-7">
+          <span class="text-s1 shrink-0 text-xl font-semibold">DASHBOARD</span>
+          <span
+            class="text-s500 truncate text-lg"
+            [title]="dashboard.title || dashboard.dashboardId"
+          >
+            {{
+              dashboard.title
+                ? (dashboard.title | capitalize)
+                : dashboard.dashboardId
+            }}
+          </span>
+        </div>
+
+        <ng-template #templateDashboardSaveAs>
+          <div *ngIf="isExplorer === false">Explorer role required</div>
+
+          <div *ngIf="isExplorer === true && alias === restrictedUserAlias"
+            >Sign in with your own account to save a copy of this dashboard</div
+          >
+        </ng-template>
+
+        <div
+          [tp]="templateDashboardSaveAs"
+          [tpIsEnabled]="isExplorer === false || alias === restrictedUserAlias"
+        >
+          <button
+            type="button"
+            data-cy="dashboardSaveAsButton"
+            class="panel-outline-action"
+            (click)="dashboardSaveAs($event)"
+            [disabled]="isExplorer === false || alias === restrictedUserAlias"
+            >Save As</button
+          >
+        </div>
+      </ng-template>
+
+      <ng-template #dashboardParameterToolbar>
         <ng-template #templateAddTile>
           <div *ngIf="alias === restrictedUserAlias"
             >Sign in with your own account to add tiles</div
@@ -296,19 +286,6 @@
             <span>Listeners</span>
           </button>
         </div>
-
-        <label
-          class="text-s500 hover:bg-s100 flex h-10 cursor-pointer select-none items-center gap-3 rounded-md px-2.5 text-base"
-        >
-          <ui-switch
-            class="flex shrink-0 items-center"
-            ariaLabel="Show Tile Parameters"
-            color="#64BD63"
-            [checked]="showTileParameters"
-            (change)="setShowTileParameters({ isShown: $event })"
-          ></ui-switch>
-          <span>Show Tile Parameters</span>
-        </label>
       </ng-template>
 
       <div class="mt-6 flex h-2 flex-1 flex-row">
@@ -390,33 +367,6 @@
                           </div>
 
                           <div class="flex flex-grow"></div>
-
-                          <div
-                            tp="Explorer role required"
-                            [tpIsEnabled]="isExplorer === false"
-                          >
-                            <button
-                              *ngIf="
-                                dashboard?.draft === true &&
-                                dPart.dashboardId === dashboard?.dashboardId
-                              "
-                              data-cy="dashboardsSaveDraftButton"
-                              class="ml-3 flex h-11 items-center justify-center rounded focus:outline-none"
-                              (click)="dashboardSaveAs($event)"
-                              [disabled]="isExplorer === false"
-                            >
-                              <div
-                                class="catalog-row-action hover:bg-m200 flex h-9 w-9 flex-shrink-0 flex-row items-center justify-center rounded px-2"
-                              >
-                                <m-save-icon
-                                  [ngClass]="{
-                                    'text-s500': isExplorer === true,
-                                    'text-s400': isExplorer === false
-                                  }"
-                                ></m-save-icon>
-                              </div>
-                            </button>
-                          </div>
 
                           <button
                             *ngIf="
@@ -621,7 +571,10 @@
 
             <div *ngIf="lastUrl !== pathDashboards" class="h-full w-full">
               <router-outlet
-                [routerOutletData]="dashboardParameterActions"
+                [routerOutletData]="{
+                  main: dashboardToolbar,
+                  parameter: dashboardParameterToolbar
+                }"
               ></router-outlet>
             </div>
           </div>
@@ -631,7 +584,6 @@
       <div *ngIf="isAutoRun$ | async"></div>
       <div *ngIf="routerEvents$ | async"></div>
       <div *ngIf="showDashboardsLeftPanel$ | async"></div>
-      <div *ngIf="showTileParameters$ | async"></div>
       <div *ngIf="dashboardUnits$ | async"></div>
       <div *ngIf="dashboard$ | async"></div>
       <div *ngIf="nav$ | async"></div>

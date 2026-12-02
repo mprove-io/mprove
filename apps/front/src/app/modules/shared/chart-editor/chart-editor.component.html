@@ -9,7 +9,6 @@
 >
   <ng-container *ngIf="canAccessModel !== false || isReport === true">
     @let isPivotFieldsAvailable = uiChartTypes.pivotRows.includes(chart.type);
-    @let isFormatAvailable = uiChartTypes.format.includes(chart.type);
     @let isXFieldAvailable = uiChartTypes.xField.includes(chart.type);
     @let isSizeFieldAvailable = uiChartTypes.sizeField.includes(chart.type);
     @let isMultiFieldAvailable = uiChartTypes.multiField.includes(chart.type);
@@ -18,7 +17,6 @@
     @let isChartFieldsAvailable =
       isReport === false &&
       (isPivotFieldsAvailable ||
-        isFormatAvailable ||
         isXFieldAvailable ||
         isSizeFieldAvailable ||
         isMultiFieldAvailable ||
@@ -321,20 +319,6 @@
       </div>
     </div>
 
-    <div
-      *ngIf="isChartFieldsVisible && isFormatAvailable"
-      class="chart-setting-switch chart-setting-group"
-      (click)="toggleFormat()"
-    >
-      <span class="chart-setting-label w-28">Format</span>
-
-      <ui-switch
-        class="mt-1"
-        [checked]="chart.format"
-        color="#64BD63"
-      ></ui-switch>
-    </div>
-
     <!-- <div
     *ngIf="
       isReport === false && uiChartTypes.hideColumns.indexOf(chart.type) > -1
@@ -551,6 +535,8 @@
       }
     </div>
 
+    @let isFormatAvailable =
+      isReport === false && uiChartTypes.format.includes(chart.type);
     @let isPivotOptionsAvailable =
       isReport === false && uiChartTypes.pivot.includes(chart.type);
     @let isSeriesOptionsAvailable =
@@ -563,6 +549,7 @@
     @let isYAxisOptionsAvailable =
       uiChartTypes.yAxis.scale.includes(chart.type) && chart.yAxis.length > 0;
     @let isChartOptionsAvailable =
+      isFormatAvailable ||
       isPivotOptionsAvailable ||
       isSeriesOptionsAvailable ||
       isXAxisOptionsAvailable ||
@@ -590,6 +577,20 @@
       class="text-s500 flex h-11 select-none items-center px-2 font-semibold"
     >
       <div> CHART OPTIONS </div>
+    </div>
+
+    <div
+      *ngIf="chartOptionsIsExpanded === true && isFormatAvailable"
+      class="chart-setting-switch chart-setting-group"
+      (click)="toggleFormat()"
+    >
+      <span class="chart-setting-label w-28">Format</span>
+
+      <ui-switch
+        class="mt-1"
+        [checked]="chart.format"
+        color="#64BD63"
+      ></ui-switch>
     </div>
 
     <div

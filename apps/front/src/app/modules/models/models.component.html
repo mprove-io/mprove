@@ -670,23 +670,6 @@
 
                     <button
                       *ngIf="
-                        chart.draft === true &&
-                        itemChartId === chart.chartId &&
-                        mconfig?.select.length > 0
-                      "
-                      data-cy="chartsSaveDraftButton"
-                      class="ml-3 flex h-11 items-center justify-center rounded focus:outline-none"
-                      (click)="chartSaveAs($event)"
-                    >
-                      <div
-                        class="catalog-row-action hover:bg-m200 flex h-9 w-9 flex-shrink-0 flex-row items-center justify-center rounded px-2"
-                      >
-                        <m-save-icon class="text-s500"></m-save-icon>
-                      </div>
-                    </button>
-
-                    <button
-                      *ngIf="
                         chart.draft === true && itemChartId === chart.chartId
                       "
                       data-cy="chartsDeleteDraftButton"
@@ -768,45 +751,6 @@
             lastUrl !== pathModelsList
           "
         >
-          <div class="bg-m0 w-full flex-shrink-0 rounded shadow">
-            <div
-              class="me-3 max-h-[calc(200px+theme(spacing.10))] overflow-auto"
-            >
-              <div
-                class="light-toolbar-hover flex min-h-20 items-start gap-7 py-5 ps-8"
-              >
-                <div
-                  class="text-s1 sticky top-5 flex h-10 shrink-0 select-none items-center text-xl font-semibold"
-                  >Parameters</div
-                >
-
-                <button
-                  *ngIf="
-                    mconfig?.select.length > 0 && canAccessChartModel !== false
-                  "
-                  type="button"
-                  data-cy="chartsAddParameterButton"
-                  class="panel-outline-action sticky top-5"
-                  (click)="addParameter()"
-                >
-                  Add Filter
-                </button>
-
-                <div
-                  class="min-w-0 flex-1"
-                  *ngIf="
-                    canAccessChartModel !== false &&
-                    mconfig?.extendedFilters.length > 0
-                  "
-                >
-                  <m-model-filters
-                    [storeContent]="model.storeContent"
-                  ></m-model-filters>
-                </div>
-              </div>
-            </div>
-          </div>
-
           <div
             class="bg-m0 min-h-0 w-full rounded shadow"
             [ngClass]="{
@@ -819,13 +763,21 @@
             <div class="flex h-full flex-col">
               <div class="flex min-h-20 shrink-0 items-center py-5 pl-1 pr-5">
                 <m-panel-title
-                  [title]="'Chart'"
+                  [title]="'CHART'"
                   [isExpanded]="chartIsExpanded"
                   (toggleEvent)="toggleChartPanel()"
                   [showToggle]="true"
                 ></m-panel-title>
 
                 @let chartTitle = mconfig?.chart?.title;
+
+                <span
+                  *ngIf="chart?.draft === true"
+                  class="text-s500 ml-2 min-w-0 select-none truncate text-lg"
+                  [title]="chart.title || chart.chartId"
+                >
+                  {{ chart.title || chart.chartId }}
+                </span>
 
                 <ng-template #templateChartSaveAs>
                   <div *ngIf="canAccessChartModel === false"
@@ -879,6 +831,24 @@
                       alias === restrictedUserAlias
                     "
                     >Save As</button
+                  >
+                </div>
+
+                <div
+                  *ngIf="mconfig?.select.length > 0"
+                  class="light-toolbar-hover ml-2 min-w-0"
+                  tp="Read-only chart"
+                  [tpIsEnabled]="canAccessChartModel === false"
+                >
+                  <button
+                    type="button"
+                    data-cy="modelChartTitleButton"
+                    class="list-toolbar-action text-s500 max-w-full truncate text-lg font-semibold enabled:cursor-pointer disabled:cursor-default"
+                    aria-label="Edit chart title"
+                    [title]="chartTitle"
+                    [disabled]="canAccessChartModel === false"
+                    (click)="editChartValue({ kind: 'title' })"
+                    >{{ chartTitle || 'Untitled chart' }}</button
                   >
                 </div>
 
@@ -946,53 +916,6 @@
                         (click)="chartTypeChange({ chartType: 'pie' })"
                       ></m-chart-pie-icon>
                 </ng-container> -->
-
-                <button
-                  *ngIf="mconfig?.select.length > 0"
-                  data-cy="modelShowChartButton"
-                  class="text-s500 hover:bg-s100 ml-5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
-                  (click)="showChart($event)"
-                >
-                  <m-chart-zoom-icon></m-chart-zoom-icon>
-                </button>
-
-                <m-searchable-picker
-                  *ngIf="mconfig?.select.length > 0"
-                  class="light-toolbar-hover ml-2.5 shrink-0"
-                  label="Chart type"
-                  placeholder="Select chart type"
-                  disabledTooltip="Read-only chart"
-                  emptyMessage="No chart types found"
-                  testId="mainChartTypeSelect"
-                  popupWidth="12rem"
-                  align="start"
-                  [options]="chartTypesList"
-                  [value]="chartTypeForm.controls.chartType.value"
-                  [isSearchEnabled]="false"
-                  [isResultListScrollable]="false"
-                  [showSelectedInList]="true"
-                  [useToolbarTextStyle]="true"
-                  [isDisabled]="chartTypeForm.controls.chartType.disabled"
-                  (valueChange)="chartTypeChange({ chartType: $event })"
-                ></m-searchable-picker>
-
-                <div
-                  *ngIf="mconfig?.select.length > 0"
-                  class="light-toolbar-hover ml-2 min-w-0"
-                  tp="Read-only chart"
-                  [tpIsEnabled]="canAccessChartModel === false"
-                >
-                  <button
-                    type="button"
-                    data-cy="modelChartTitleButton"
-                    class="list-toolbar-action text-s500 max-w-full truncate text-lg font-semibold enabled:cursor-pointer disabled:cursor-default"
-                    aria-label="Edit chart title"
-                    [title]="chartTitle"
-                    [disabled]="canAccessChartModel === false"
-                    (click)="editChartValue({ kind: 'title' })"
-                    >{{ chartTitle || 'Untitled chart' }}</button
-                  >
-                </div>
               </div>
 
               <div
@@ -1050,20 +973,56 @@
                   </div>
 
                   <div
-                    class="flex h-full w-1/3 flex-shrink-0 flex-col overflow-y-auto border-l"
+                    class="flex h-full w-1/3 flex-shrink-0 flex-col border-l"
                     [ngClass]="{
                       'border-s300': mconfig.chart.isValid === true,
                       'border-r600': mconfig.chart.isValid === false
                     }"
                   >
                     <div
+                      class="light-toolbar-hover flex shrink-0 flex-wrap items-center gap-2 px-3 pb-2"
+                    >
+                      <button
+                        type="button"
+                        data-cy="modelShowChartButton"
+                        class="text-s500 hover:bg-s100 flex h-9 w-10 shrink-0 items-center justify-center rounded focus:outline-none"
+                        aria-label="Maximize chart"
+                        (click)="showChart($event)"
+                      >
+                        <m-chart-zoom-icon
+                          class="translate-x-1"
+                        ></m-chart-zoom-icon>
+                      </button>
+
+                      <m-searchable-picker
+                        class="shrink-0"
+                        label="Chart type"
+                        placeholder="Select chart type"
+                        disabledTooltip="Read-only chart"
+                        emptyMessage="No chart types found"
+                        testId="mainChartTypeSelect"
+                        popupWidth="12rem"
+                        align="start"
+                        [options]="chartTypesList"
+                        [value]="chartTypeForm.controls.chartType.value"
+                        [isSearchEnabled]="false"
+                        [isResultListScrollable]="false"
+                        [showSelectedInList]="true"
+                        [useToolbarTextStyle]="true"
+                        [isDisabled]="chartTypeForm.controls.chartType.disabled"
+                        (valueChange)="chartTypeChange({ chartType: $event })"
+                      ></m-searchable-picker>
+                    </div>
+
+                    <div
                       *ngIf="canAccessChartModel === false"
-                      class="text-s500 text-ui-17 flex h-full select-none items-center justify-center text-center"
+                      class="text-s500 text-ui-17 flex flex-1 select-none items-center justify-center text-center"
                       >Read-only chart</div
                     >
 
                     <ng-scrollbar
                       *ngIf="canAccessChartModel === true"
+                      class="min-h-0 flex-1"
                       [orientation]="'vertical'"
                       [visibility]="'hover'"
                       [appearance]="'compact'"
@@ -1077,6 +1036,45 @@
                       ></m-chart-editor>
                     </ng-scrollbar>
                   </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-m0 w-full flex-shrink-0 rounded shadow">
+            <div
+              class="me-3 max-h-[calc(200px+theme(spacing.10))] overflow-auto"
+            >
+              <div
+                class="light-toolbar-hover flex min-h-20 items-start gap-7 py-5 ps-8"
+              >
+                <div
+                  class="text-s1 sticky top-5 flex h-10 shrink-0 select-none items-center text-xl font-semibold"
+                  >Parameters</div
+                >
+
+                <button
+                  *ngIf="
+                    mconfig?.select.length > 0 && canAccessChartModel !== false
+                  "
+                  type="button"
+                  data-cy="chartsAddParameterButton"
+                  class="panel-outline-action sticky top-5"
+                  (click)="addParameter()"
+                >
+                  Add Filter
+                </button>
+
+                <div
+                  class="min-w-0 flex-1"
+                  *ngIf="
+                    canAccessChartModel !== false &&
+                    mconfig?.extendedFilters.length > 0
+                  "
+                >
+                  <m-model-filters
+                    [storeContent]="model.storeContent"
+                  ></m-model-filters>
                 </div>
               </div>
             </div>

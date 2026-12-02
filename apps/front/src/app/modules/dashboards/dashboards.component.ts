@@ -92,13 +92,6 @@ export class DashboardsComponent implements OnInit, OnDestroy {
     })
   );
 
-  showTileParameters = false;
-  showTileParameters$ = this.uiQuery.showTileParameters$.pipe(
-    tap(x => {
-      this.showTileParameters = x;
-    })
-  );
-
   timezoneForm: FormGroup<{
     timezone: FormControl<string>;
   }> = this.fb.group({
@@ -789,12 +782,6 @@ export class DashboardsComponent implements OnInit, OnDestroy {
     this.uiQuery.updatePart({
       showDashboardsLeftPanel: this.showDashboardsLeftPanel
     });
-  }
-
-  setShowTileParameters(item: { isShown: boolean }): void {
-    let { isShown } = item;
-
-    this.uiQuery.updatePart({ showTileParameters: isShown });
   }
 
   changeAutoRun(item: { isAutoRun: boolean; intervalSeconds: number }): void {

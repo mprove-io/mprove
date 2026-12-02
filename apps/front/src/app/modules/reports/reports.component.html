@@ -377,33 +377,6 @@
 
                           <div class="flex flex-grow"></div>
 
-                          <div
-                            tp="Explorer role required"
-                            [tpIsEnabled]="isExplorer === false"
-                          >
-                            <button
-                              *ngIf="
-                                report.draft === true &&
-                                r.reportId === report.reportId
-                              "
-                              data-cy="reportsSaveDraftButton"
-                              class="ml-3 flex h-11 items-center justify-center rounded focus:outline-none"
-                              (click)="reportSaveAs($event)"
-                              [disabled]="isExplorer === false"
-                            >
-                              <div
-                                class="catalog-row-action hover:bg-m200 flex h-9 w-9 flex-shrink-0 flex-row items-center justify-center rounded px-2"
-                              >
-                                <m-save-icon
-                                  [ngClass]="{
-                                    'text-s500': isExplorer === true,
-                                    'text-s400': isExplorer === false
-                                  }"
-                                ></m-save-icon>
-                              </div>
-                            </button>
-                          </div>
-
                           <button
                             *ngIf="
                               report.draft === true &&
@@ -660,35 +633,7 @@
           class="bg-m0 flex min-w-[2px] flex-grow flex-col rounded px-3 shadow"
         >
           <div
-            class="max-h-[calc(200px+theme(spacing.5))] shrink-0 overflow-auto"
-          >
-            <div class="light-toolbar-hover flex items-start gap-7 pl-5 pt-5">
-              <div
-                class="text-s1 sticky top-5 flex h-10 shrink-0 select-none items-center text-xl font-semibold"
-                >Parameters</div
-              >
-
-              <ng-container *ngIf="report as activeReport">
-                <button
-                  type="button"
-                  data-cy="metricsAddFilterButton"
-                  class="panel-outline-action sticky top-5"
-                  (click)="addFilter()"
-                  >Add Filter</button
-                >
-
-                <div
-                  class="min-w-0 flex-1"
-                  *ngIf="activeReport.fields.length > 0"
-                >
-                  <m-report-filters [report]="activeReport"></m-report-filters>
-                </div>
-              </ng-container>
-            </div>
-          </div>
-
-          <div
-            class="mt-8 flex w-full shrink-0 select-none flex-wrap items-start gap-x-6 gap-y-3 px-5 pb-3"
+            class="flex w-full shrink-0 select-none flex-wrap items-start gap-x-6 gap-y-3 px-5 pt-5"
             role="group"
             aria-label="Report controls"
           >
@@ -696,58 +641,47 @@
               *ngIf="report as activeReport"
               class="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2"
             >
-              <div [tp]="templateExplorer" [tpIsEnabled]="isExplorer === false">
-                <button
-                  type="button"
-                  data-cy="metricsAddRowButton"
-                  class="panel-outline-action"
-                  (click)="addMetric()"
-                  [disabled]="isExplorer === false"
-                  >Add Metric</button
+              <div class="flex h-10 min-w-0 items-center gap-7">
+                <span class="text-s1 shrink-0 text-xl font-semibold"
+                  >REPORT</span
                 >
+                <span
+                  class="text-s500 truncate text-lg"
+                  [title]="activeReport.title || activeReport.reportId"
+                >
+                  {{
+                    activeReport.title
+                      ? (activeReport.title | capitalize)
+                      : activeReport.reportId
+                  }}
+                </span>
               </div>
 
-              <ng-template #templateEditListeners>
-                <div *ngIf="activeReport.rows.length === 0">No rows</div>
-                <div *ngIf="activeReport.fields.length === 0"
-                  >No parameters</div
+              <ng-template #templateReportSaveAs>
+                <div *ngIf="isExplorer === false">Explorer role required</div>
+                <div *ngIf="alias === restrictedUserAlias"
+                  >Sign in with your own account to save a report</div
                 >
               </ng-template>
 
               <div
-                [tp]="templateEditListeners"
+                *ngIf="activeReport.reportId !== emptyReportId"
+                [tp]="templateReportSaveAs"
                 [tpIsEnabled]="
-                  activeReport.rows.length === 0 ||
-                  activeReport.fields.length === 0
+                  isExplorer === false || alias === restrictedUserAlias
                 "
               >
                 <button
                   type="button"
-                  data-cy="reportEditListenButton"
-                  class="panel-outline-action flex items-center gap-2"
-                  (click)="editListeners()"
+                  data-cy="reportsSaveAsButton"
+                  class="panel-outline-action"
+                  (click)="reportSaveAs($event)"
                   [disabled]="
-                    activeReport.rows.length === 0 ||
-                    activeReport.fields.length === 0
+                    isExplorer === false || alias === restrictedUserAlias
                   "
+                  >Save As</button
                 >
-                  <m-link-icon aria-hidden="true"></m-link-icon>
-                  <span>Listeners</span>
-                </button>
               </div>
-
-              <label
-                class="text-s500 hover:bg-s100 flex h-10 cursor-pointer select-none items-center gap-3 rounded-md px-2.5 text-base"
-              >
-                <ui-switch
-                  class="flex shrink-0 items-center"
-                  ariaLabel="Show Metric Parameters"
-                  color="#64BD63"
-                  [checked]="showMetricsParameters"
-                  (change)="setShowMetricsParameters({ isShown: $event })"
-                ></ui-switch>
-                <span>Show Metric Parameters</span>
-              </label>
             </div>
 
             <div
@@ -812,6 +746,105 @@
                   <m-exclamation-icon></m-exclamation-icon>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <hr class="border-s300 mx-5 mt-4 shrink-0 border-t" />
+
+          <div
+            class="light-toolbar-hover flex shrink-0 items-start gap-7 px-5 pb-4 pt-9"
+          >
+            <div
+              class="flex min-w-0 flex-1 flex-wrap items-start gap-x-7 gap-y-2"
+            >
+              <div
+                class="text-s1 flex h-10 shrink-0 select-none items-center text-xl font-semibold"
+                >Parameters</div
+              >
+
+              <ng-container *ngIf="report as activeReport">
+                <button
+                  type="button"
+                  data-cy="metricsAddFilterButton"
+                  class="panel-outline-action"
+                  (click)="addFilter()"
+                  >Add Filter</button
+                >
+
+                <div
+                  class="min-w-0 flex-[1_1_12rem] pt-0.5"
+                  *ngIf="activeReport.fields.length > 0"
+                >
+                  <div
+                    class="max-h-[200px] w-fit max-w-full overflow-auto pe-2 [scrollbar-gutter:stable]"
+                  >
+                    <m-report-filters
+                      [report]="activeReport"
+                    ></m-report-filters>
+                  </div>
+                </div>
+              </ng-container>
+            </div>
+
+            <div
+              *ngIf="report as activeReport"
+              class="flex min-w-0 max-w-[55%] shrink-0 flex-wrap items-center justify-end gap-x-5 gap-y-2"
+              role="group"
+              aria-label="Metric controls"
+            >
+              <div [tp]="templateExplorer" [tpIsEnabled]="isExplorer === false">
+                <button
+                  type="button"
+                  data-cy="metricsAddRowButton"
+                  class="panel-outline-action"
+                  (click)="addMetric()"
+                  [disabled]="isExplorer === false"
+                  >Add Metric</button
+                >
+              </div>
+
+              <ng-template #templateEditListeners>
+                <div *ngIf="activeReport.rows.length === 0">No rows</div>
+                <div *ngIf="activeReport.fields.length === 0"
+                  >No parameters</div
+                >
+              </ng-template>
+
+              <div
+                [tp]="templateEditListeners"
+                [tpIsEnabled]="
+                  activeReport.rows.length === 0 ||
+                  activeReport.fields.length === 0
+                "
+              >
+                <button
+                  type="button"
+                  data-cy="reportEditListenButton"
+                  class="panel-outline-action flex items-center gap-2"
+                  (click)="editListeners()"
+                  [disabled]="
+                    activeReport.rows.length === 0 ||
+                    activeReport.fields.length === 0
+                  "
+                >
+                  <m-link-icon aria-hidden="true"></m-link-icon>
+                  <span>Listeners</span>
+                </button>
+              </div>
+
+              <label
+                class="text-s500 hover:bg-s100 flex h-10 cursor-pointer select-none items-center gap-3 rounded-md px-2.5 text-lg"
+              >
+                <span>Show Metric Parameters</span>
+
+                <ui-switch
+                  class="flex shrink-0 items-center"
+                  ariaLabel="Show Metric Parameters"
+                  color="#64BD63"
+                  [checked]="showMetricsParameters"
+                  (change)="setShowMetricsParameters({ isShown: $event })"
+                ></ui-switch>
+              </label>
             </div>
           </div>
 

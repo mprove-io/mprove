@@ -2,7 +2,8 @@
   <div
     data-cy="dashboardSaveAsDialogTitle"
     class="text-s2 mt-5 flex-grow text-left text-base font-semibold"
-    >Draft {{ dashboard.dashboardId }}</div
+    >{{ dashboard.draft === true ? 'Draft' : 'Dashboard' }}
+    {{ dashboard.dashboardId }}</div
   >
 
   <div

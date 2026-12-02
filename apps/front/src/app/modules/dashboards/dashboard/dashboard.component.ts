@@ -42,6 +42,11 @@ import { MyDialogService } from '#front/app/services/my-dialog.service';
 import { NavigateService } from '#front/app/services/navigate.service';
 import { DashboardTileChartComponent } from '../../shared/dashboard-tile-chart/dashboard-tile-chart.component';
 
+type DashboardToolbar = {
+  main: TemplateRef<unknown>;
+  parameter: TemplateRef<unknown>;
+};
+
 class LayoutItem {
   id: string;
   w: number;
@@ -79,8 +84,8 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   scrollSpeed = 8;
 
-  readonly parameterActions: Signal<TemplateRef<unknown>> =
-    inject<Signal<TemplateRef<unknown>>>(ROUTER_OUTLET_DATA);
+  readonly dashboardToolbar: Signal<DashboardToolbar> =
+    inject<Signal<DashboardToolbar>>(ROUTER_OUTLET_DATA);
 
   isShow = false;
 
@@ -293,6 +298,12 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         tile => tile.mconfig.mconfigId
       )
     });
+  }
+
+  setShowTileParameters(item: { isShown: boolean }): void {
+    let { isShown } = item;
+
+    this.uiQuery.updatePart({ showTileParameters: isShown });
   }
 
   addFilter() {

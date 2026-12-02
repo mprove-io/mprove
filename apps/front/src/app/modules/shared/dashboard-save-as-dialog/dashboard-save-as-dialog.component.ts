@@ -228,7 +228,9 @@ export class DashboardSaveAsDialogComponent implements OnInit {
         : undefined;
 
     this.selectedAccessRoles = [...(this.dashboard.accessRoles || [])];
-    this.selectedSpace = this.dashboard.space ?? EMPTY_SPACE.space;
+    this.selectedSpace = this.canSpecifyReportSpace
+      ? (this.dashboard.space ?? EMPTY_SPACE.space)
+      : EMPTY_SPACE.space;
     this.updateCombinedAccessRoles();
 
     let nav: NavState;
