@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { TRIPLE_UNDERSCORE } from '#common/constants/top';
+import { MALLOY_FILTER_ANY, TRIPLE_UNDERSCORE } from '#common/constants/top';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import { makeId } from '#common/functions/make-id/make-id';
@@ -183,8 +183,8 @@ export class DashboardFiltersComponent {
       };
     } else {
       newFraction = {
-        brick: 'any',
-        parentBrick: 'any',
+        brick: MALLOY_FILTER_ANY,
+        parentBrick: MALLOY_FILTER_ANY,
         operator: 'Or',
         type: getFractionTypeForAny({ result: dashboardField.result })
       };

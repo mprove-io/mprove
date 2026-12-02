@@ -7,15 +7,15 @@ import {
 
 export type Parameter = {
   apply_to: string;
-  listen: string;
-  fractions: Fraction[];
+  listen?: string;
+  fractions?: Fraction[];
 };
 
 export let zParameter = z
   .object({
     apply_to: z.string(),
-    listen: z.string(),
-    fractions: z.array(zFraction)
+    listen: z.string().nullish(),
+    fractions: z.array(zFraction).nullish()
   })
   .meta({ id: 'Parameter' });
 
