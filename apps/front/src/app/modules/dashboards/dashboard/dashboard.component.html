@@ -63,16 +63,12 @@
     </div>
   </div>
 
-  <div
-    *ngIf="!!dashboard"
-    aria-hidden="true"
-    class="border-s200 relative z-10 w-full flex-shrink-0 border-t shadow-md"
-  ></div>
+  <hr *ngIf="!!dashboard" class="border-s300 mx-5 shrink-0 border-t" />
 
   <div class="flex h-2 flex-1 flex-row overflow-y-auto">
     <div class="flex min-w-[2px] flex-grow flex-col" *ngIf="!!dashboard">
       <div
-        class="overflow-overlay flex h-full min-w-[2px] flex-grow flex-col pl-5"
+        class="overflow-overlay ml-3 flex h-full min-w-[2px] flex-grow flex-col pl-5"
       >
         <div #scrollable class="mt-1 flex w-full flex-grow flex-col">
           <ng-scrollbar
