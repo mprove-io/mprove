@@ -126,7 +126,6 @@ export class ReportsComponent implements OnInit, OnDestroy {
   isShowLeft = true;
 
   showMetrics = false;
-  filtersIsExpanded = false;
 
   emptyReportId = EMPTY_REPORT_ID;
 
@@ -1053,13 +1052,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
     });
   }
 
-  toggleFiltersPanel() {
-    this.filtersIsExpanded = !this.filtersIsExpanded;
-  }
-
   addFilter() {
-    this.filtersIsExpanded = true;
-
     this.myDialogService.showReportAddFilter({
       reportService: this.reportService,
       report: this.report,

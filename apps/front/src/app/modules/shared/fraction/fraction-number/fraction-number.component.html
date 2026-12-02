@@ -60,19 +60,13 @@
       [tpIsEnabled]="isDisabled === true"
     >
       <fieldset [disabled]="isDisabled === true">
-        <input
-          autocomplete="off"
-          spellcheck="false"
-          data-cy="fractionNumberValuesInput"
-          class="rows form-input border-s3 focus:border-m600 h-[36px] w-[250px] resize-none rounded"
-          [ngClass]="{
-            'border-r600':
-              numberValuesForm.controls['numberValues'].invalid &&
-              numberValuesForm.controls['numberValues'].touched
-          }"
-          formControlName="numberValues"
-          (blur)="numberValuesBlur()"
-        />
+        <m-fraction-value-input
+          label="Number values"
+          testId="fractionNumberValuesInput"
+          inputClass="rows h-[36px] w-[250px] resize-none"
+          [control]="numberValuesForm.controls.numberValues"
+          (valueCommit)="numberValuesBlur()"
+        ></m-fraction-value-input>
         <m-validation
           [control]="numberValuesForm.controls['numberValues']"
         ></m-validation>
@@ -98,19 +92,13 @@
       [tpIsEnabled]="isDisabled === true"
     >
       <fieldset [disabled]="isDisabled === true">
-        <input
-          autocomplete="off"
-          spellcheck="false"
-          data-cy="fractionNumberSingleValueInput"
-          class="form-input border-s3 focus:border-m600 h-[36px] w-48 rounded"
-          [ngClass]="{
-            'border-r600':
-              numberSingleValueForm.controls['numberValue1'].invalid &&
-              numberSingleValueForm.controls['numberValue1'].touched
-          }"
-          formControlName="numberValue1"
-          (blur)="numberSingleValueBlur()"
-        />
+        <m-fraction-value-input
+          label="Number value"
+          testId="fractionNumberSingleValueInput"
+          inputClass="h-[36px] w-48"
+          [control]="numberSingleValueForm.controls.numberValue1"
+          (valueCommit)="numberSingleValueBlur()"
+        ></m-fraction-value-input>
 
         <m-validation
           [control]="numberSingleValueForm.controls['numberValue1']"
@@ -175,19 +163,13 @@
         [tpIsEnabled]="isDisabled === true"
       >
         <fieldset [disabled]="isDisabled === true">
-          <input
-            autocomplete="off"
-            spellcheck="false"
-            data-cy="fractionNumberBetweenFirstValueInput"
-            class="form-input border-s3 focus:border-m600 h-[36px] w-48 rounded"
-            [ngClass]="{
-              'border-r600':
-                numberBetweenForm.controls['numberBetweenFirstValue'].invalid &&
-                numberBetweenForm.controls['numberBetweenFirstValue'].touched
-            }"
-            formControlName="numberBetweenFirstValue"
-            (blur)="numberBetweenFirstValueBlur()"
-          />
+          <m-fraction-value-input
+            label="First number"
+            testId="fractionNumberBetweenFirstValueInput"
+            inputClass="h-[36px] w-48"
+            [control]="numberBetweenForm.controls.numberBetweenFirstValue"
+            (valueCommit)="numberBetweenFirstValueBlur()"
+          ></m-fraction-value-input>
         </fieldset>
       </div>
 
@@ -202,20 +184,13 @@
         [tpIsEnabled]="isDisabled === true"
       >
         <fieldset [disabled]="isDisabled === true">
-          <input
-            autocomplete="off"
-            spellcheck="false"
-            data-cy="fractionNumberBetweenSecondValueInput"
-            class="form-input border-s3 focus:border-m600 h-[36px] w-48 rounded"
-            [ngClass]="{
-              'border-r600':
-                numberBetweenForm.controls['numberBetweenSecondValue']
-                  .invalid &&
-                numberBetweenForm.controls['numberBetweenSecondValue'].touched
-            }"
-            formControlName="numberBetweenSecondValue"
-            (blur)="numberBetweenSecondValueBlur()"
-          />
+          <m-fraction-value-input
+            label="Second number"
+            testId="fractionNumberBetweenSecondValueInput"
+            inputClass="h-[36px] w-48"
+            [control]="numberBetweenForm.controls.numberBetweenSecondValue"
+            (valueCommit)="numberBetweenSecondValueBlur()"
+          ></m-fraction-value-input>
         </fieldset>
       </div>
 

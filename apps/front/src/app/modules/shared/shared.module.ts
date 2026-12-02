@@ -1,5 +1,6 @@
 import { A11yModule } from '@angular/cdk/a11y';
 import { DragDropModule } from '@angular/cdk/drag-drop';
+import { OverlayModule } from '@angular/cdk/overlay';
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -48,6 +49,7 @@ import { FractionNumberComponent } from './fraction/fraction-number/fraction-num
 import { FractionQuarterOfYearComponent } from './fraction/fraction-quarter-of-year/fraction-quarter-of-year.component';
 import { FractionStringComponent } from './fraction/fraction-string/fraction-string.component';
 import { FractionTsComponent } from './fraction/fraction-ts/fraction-ts.component';
+import { FractionValueInputComponent } from './fraction/fraction-value-input/fraction-value-input.component';
 import { FractionYesnoComponent } from './fraction/fraction-yesno/fraction-yesno.component';
 import { StoreFractionDatePickerComponent } from './fraction/store-fraction-date-picker/store-fraction-date-picker.component';
 import { StoreFractionInputComponent } from './fraction/store-fraction-input/store-fraction-input.component';
@@ -145,6 +147,7 @@ import { WrenchIconComponent } from './icons/wrench-icon/wrench-icon.component';
 import { LogoComponent } from './logo/logo.component';
 import { MainTableComponent } from './main-table/main-table.component';
 import { MetricFieldLabelComponent } from './metric-field-label/metric-field-label.component';
+import { ParameterChipComponent } from './parameter-chip/parameter-chip.component';
 import { CapitalizePipe } from './pipes/capitalize.pipe';
 import { CapitalizeDowPipe } from './pipes/capitalize-dow.pipe';
 import { CapitalizeWordsPipe } from './pipes/capitalize-words.pipe';
@@ -185,6 +188,7 @@ let sharedComponents = [
   ValidationComponent,
   AvatarComponent,
   BricksComponent,
+  ParameterChipComponent,
   MainTableComponent,
   FieldOptionsComponent,
   //
@@ -242,6 +246,7 @@ let sharedComponents = [
   FractionQuarterOfYearComponent,
   FractionDayOfWeekIndexComponent,
   FractionTsComponent,
+  FractionValueInputComponent,
   ChartTableComponent,
   ChartSingleComponent,
   ChartPivotTableComponent,
@@ -337,6 +342,7 @@ let sharedComponents = [
     ReactiveFormsModule,
     FormsModule,
     DragDropModule,
+    OverlayModule,
     NgSelectModule,
     ColorSketchModule,
     NgxSpinnerModule,

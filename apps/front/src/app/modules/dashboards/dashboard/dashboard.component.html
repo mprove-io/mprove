@@ -4,75 +4,30 @@
     *ngIf="!!dashboard"
   >
     <div class="w-full">
-      <div class="flex flex-col">
-        <div class="mr-5 flex min-h-20 shrink-0 items-start py-5">
+      <div class="max-h-[calc(200px+theme(spacing.5))] overflow-auto">
+        <div class="light-toolbar-hover flex items-start gap-7 pl-5 pt-5">
           <div
-            (click)="toggleFiltersPanel()"
-            class="text-s1 flex h-10 shrink-0 select-none items-center pe-5 text-xl font-semibold"
-            [ngClass]="{
-              'cursor-pointer': dashboard.fields.length > 0,
-              'cursor-default': dashboard.fields.length === 0
-            }"
+            class="text-s1 sticky top-5 flex h-10 shrink-0 select-none items-center text-xl font-semibold"
+            >Parameters</div
           >
-            <div
-              class="flex w-5 shrink-0 items-center [&_svg]:size-4"
-              aria-hidden="true"
-            >
-              <m-chevron-right-icon
-                *ngIf="!filtersIsExpanded && dashboard.fields.length > 0"
-              ></m-chevron-right-icon>
-              <m-chevron-down-icon
-                *ngIf="filtersIsExpanded && dashboard.fields.length > 0"
-              ></m-chevron-down-icon>
-            </div>
-            <div> Parameters </div>
-          </div>
 
-          <div class="flex max-h-[270px] w-full flex-col overflow-auto">
-            <div
-              class="ml-3 mr-5 flex min-h-10 items-center"
-              *ngIf="!filtersIsExpanded && dashboard.fields.length > 0"
-            >
-              <m-bricks
-                class="flex max-h-[150px] max-w-max cursor-pointer overflow-auto"
-                [extendedFilters]="dashboard.extendedFilters"
-                [isKeepBackgroundColor]="false"
-                (click)="toggleFiltersPanel()"
-              ></m-bricks>
-            </div>
+          <button
+            type="button"
+            data-cy="dashboardAddFilterButton"
+            class="panel-outline-action sticky top-5"
+            (click)="addFilter()"
+            >Add Filter</button
+          >
 
-            <div
-              class="flex w-full flex-row"
-              *ngIf="
-                filtersIsExpanded === true || dashboard?.fields.length === 0
-              "
-            >
-              <button
-                type="button"
-                data-cy="dashboardAddFilterButton"
-                class="panel-outline-action ml-2"
-                (click)="addFilter()"
-                >Add Filter</button
-              >
-
-              <div
-                class="ml-7 max-h-96 w-2 flex-1 overflow-auto"
-                *ngIf="
-                  filtersIsExpanded === true && dashboard.fields.length > 0
-                "
-              >
-                <m-dashboard-filters
-                  [dashboard]="dashboard"
-                ></m-dashboard-filters>
-              </div>
-            </div>
+          <div class="min-w-0 flex-1" *ngIf="dashboard.fields.length > 0">
+            <m-dashboard-filters [dashboard]="dashboard"></m-dashboard-filters>
           </div>
         </div>
       </div>
     </div>
 
     <div
-      class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 px-5"
+      class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 px-5"
       role="group"
       aria-label="Dashboard controls"
     >

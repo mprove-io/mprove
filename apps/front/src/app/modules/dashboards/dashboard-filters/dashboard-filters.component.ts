@@ -11,17 +11,22 @@ import type { FractionLogic } from '#common/types/blockml/parts/fraction/fractio
 import type { FractionSubTypeOption } from '#common/types/blockml/parts/fraction/fraction-sub-type-option';
 import type { EventFractionUpdate } from '#common/types/front/fraction/event-fraction-update';
 import { getFractionTypeForAny } from '#front/app/functions/get-fraction-type-for-any';
+import { getParameterLabel } from '#front/app/functions/get-parameter-label';
 import { UiQuery } from '#front/app/queries/ui.query';
 import { DashboardService } from '#front/app/services/dashboard.service';
+import { PARAMETER_VALUE_DIALOG } from '../../shared/fraction/fraction-value-input/fraction-value-input.component';
 
 @Component({
   standalone: false,
   selector: 'm-dashboard-filters',
-  templateUrl: './dashboard-filters.component.html'
+  templateUrl: './dashboard-filters.component.html',
+  providers: [{ provide: PARAMETER_VALUE_DIALOG, useValue: true }]
 })
 export class DashboardFiltersComponent {
   @Input()
   dashboard: DashboardX;
+
+  readonly getParameterLabel = getParameterLabel;
 
   constructor(
     private dashboardService: DashboardService,

@@ -74,12 +74,13 @@
       [tpIsEnabled]="isDisabled === true"
     >
       <fieldset [disabled]="isDisabled === true">
+        @let isSuggestedValue =
+          !!suggestModelDimension &&
+          (fraction.type === 'StringIsEqualTo' ||
+            fraction.type === 'StringIsNotEqualTo');
+
         <ng-select
-          *ngIf="
-            !!suggestModelDimension &&
-            (fraction.type === 'StringIsEqualTo' ||
-              fraction.type === 'StringIsNotEqualTo')
-          "
+          *ngIf="isSuggestedValue && !isValueDialogEnabled"
           #stringValueSelect
           [fixNgSelectBottom]="stringValueSelect"
           data-cy="stringValueSelect"
@@ -117,24 +118,22 @@
           </ng-template>
         </ng-select>
 
-        <input
-          *ngIf="
-            !suggestModelDimension ||
-            (fraction.type !== 'StringIsEqualTo' &&
-              fraction.type !== 'StringIsNotEqualTo')
+        <m-fraction-value-input
+          *ngIf="!isSuggestedValue || isValueDialogEnabled"
+          label="Text value"
+          testId="fractionStringValueInput"
+          inputClass="h-[36px] w-[250px]"
+          [control]="fractionForm.controls.stringValue"
+          [isSuggestionsEnabled]="isSuggestedValue"
+          [isSuggestionsLoading]="loading"
+          [suggestions]="items"
+          (suggestionsOpen)="searchInput$.next(''); onOpenSelect()"
+          (suggestionsSearch)="
+            stringValueSearch({ term: $event }); searchInput$.next($event)
           "
-          autocomplete="off"
-          spellcheck="false"
-          data-cy="fractionStringValueInput"
-          class="form-input border-s3 focus:border-m600 h-[36px] w-[250px] rounded"
-          [ngClass]="{
-            'border-r600':
-              fractionForm.controls['stringValue'].invalid &&
-              fractionForm.controls['stringValue'].touched
-          }"
-          formControlName="stringValue"
-          (blur)="stringValueBlur()"
-        />
+          (suggestionsClose)="onCloseSelect()"
+          (valueCommit)="stringValueBlur()"
+        ></m-fraction-value-input>
       </fieldset>
     </div>
 

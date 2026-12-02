@@ -1,29 +1,37 @@
-<div class="divide-s300 flex select-none flex-col divide-y">
-  <div
+<div class="parameter-toolbar-filters">
+  <m-parameter-chip
     *ngFor="let filter of dashboard.fields; let filterIndex = index"
-    class="flex flex-row items-start justify-start"
-    [ngClass]="{
-      'pt-6': filterIndex !== 0
-    }"
   >
-    <div class="flex flex-row items-start justify-center">
+    @let label =
+      getParameterLabel({
+        label: filter.label,
+        suggestModelDimension: filter.suggestModelDimension,
+        storeModel: filter.storeModel
+      });
+
+    <div class="flex items-center">
       <button
-        class="hover:bg-m200 text-s500 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+        type="button"
+        class="parameter-chip-action list-toolbar-action text-s500 flex w-9 shrink-0 cursor-pointer items-center justify-center px-0"
+        aria-label="Remove parameter"
         (click)="deleteFilter(filter)"
       >
-        <m-trash-icon></m-trash-icon>
+        <m-delete-icon aria-hidden="true"></m-delete-icon>
       </button>
 
-      <div class="mb-5 ml-5 mt-2 flex flex-col items-start justify-start">
-        <div class="text-left font-semibold">{{
-          filter.label | capitalizeWords
-        }}</div>
+      <div
+        class="text-s500 flex min-h-9 items-center gap-1 whitespace-nowrap px-1.5"
+      >
+        <span *ngIf="label.source" class="text-s500 font-normal">{{
+          label.source | capitalizeWords
+        }}</span>
+        <span class="font-semibold">{{ label.field | capitalizeWords }}</span>
       </div>
     </div>
 
-    <div>
+    <div class="parameter-toolbar-fractions">
       <div
-        class="flex flex-row items-start justify-start"
+        class="col-span-4 grid grid-cols-subgrid items-start"
         *ngFor="
           let fraction of filter.fractions;
           let isFirst = first;
@@ -54,15 +62,9 @@
           "
         >
           <button
-            class="ml-3 flex h-9 w-9 items-center justify-center rounded focus:outline-none"
-            [ngClass]="{
-              'hover:bg-m200 text-s500':
-                !filter.maxFractions ||
-                filter.maxFractions !== filter.fractions.length,
-              'text-s400 cursor-default':
-                !!filter.maxFractions &&
-                filter.maxFractions === filter.fractions.length
-            }"
+            type="button"
+            class="parameter-chip-action list-toolbar-action text-s500 disabled:text-s400 ml-1 flex items-center justify-center enabled:cursor-pointer"
+            aria-label="Add filter condition"
             [disabled]="
               !!filter.maxFractions &&
               filter.maxFractions === filter.fractions.length
@@ -74,12 +76,18 @@
         </div>
 
         <button
-          class="hover:bg-m200 text-s500 ml-3 flex h-9 w-9 items-center justify-center rounded focus:outline-none"
-          (click)="deleteFraction(filter, filterIndex, fractionIndex)"
+          type="button"
+          class="parameter-chip-action list-toolbar-action text-s500 ml-1 flex cursor-pointer items-center justify-center"
+          aria-label="Remove filter condition"
+          (click)="
+            filter.fractions.length === 1
+              ? deleteFilter(filter)
+              : deleteFraction(filter, filterIndex, fractionIndex)
+          "
         >
-          <m-trash-icon></m-trash-icon>
+          <m-trash-icon aria-hidden="true"></m-trash-icon>
         </button>
       </div>
     </div>
-  </div>
+  </m-parameter-chip>
 </div>

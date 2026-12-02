@@ -19,11 +19,13 @@ import { ChartQuery } from '#front/app/queries/chart.query';
 import { ChartService } from '#front/app/services/chart.service';
 import { MconfigService } from '#front/app/services/mconfig.service';
 import { StructService } from '#front/app/services/struct.service';
+import { PARAMETER_VALUE_DIALOG } from '../../shared/fraction/fraction-value-input/fraction-value-input.component';
 
 @Component({
   standalone: false,
   selector: 'm-model-filters',
-  templateUrl: './model-filters.component.html'
+  templateUrl: './model-filters.component.html',
+  providers: [{ provide: PARAMETER_VALUE_DIALOG, useValue: true }]
 })
 export class ModelFiltersComponent {
   @Input() storeContent: FileStore;

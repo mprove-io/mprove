@@ -56,20 +56,13 @@
       [tpIsEnabled]="isDisabled === true"
     >
       <fieldset [disabled]="isDisabled === true">
-        <input
-          autocomplete="off"
-          spellcheck="false"
-          data-cy="fractionDayOfWeekIndexValuesInput"
-          class="rows form-input border-s3 focus:border-m600 h-[36px] w-[250px] resize-none rounded"
-          [ngClass]="{
-            'border-r600':
-              dayOfWeekIndexValuesForm.controls['dayOfWeekIndexValues']
-                .invalid &&
-              dayOfWeekIndexValuesForm.controls['dayOfWeekIndexValues'].touched
-          }"
-          formControlName="dayOfWeekIndexValues"
-          (blur)="dayOfWeekIndexValuesBlur()"
-        />
+        <m-fraction-value-input
+          label="Day of week values"
+          testId="fractionDayOfWeekIndexValuesInput"
+          inputClass="rows h-[36px] w-[250px] resize-none"
+          [control]="dayOfWeekIndexValuesForm.controls.dayOfWeekIndexValues"
+          (valueCommit)="dayOfWeekIndexValuesBlur()"
+        ></m-fraction-value-input>
       </fieldset>
     </div>
 

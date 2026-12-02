@@ -729,6 +729,185 @@ ngneat-dialog {
   @apply h-10;
 }
 
+.parameter-toolbar-filters {
+  @apply grid w-fit select-none grid-cols-[repeat(2,max-content)] gap-y-2;
+
+  > m-parameter-chip,
+  .parameter-toolbar-chip {
+    @apply col-span-2 grid grid-cols-subgrid;
+  }
+
+  > m-parameter-chip + m-parameter-chip {
+    @apply relative;
+
+    &::before {
+      @apply bg-s300 pointer-events-none absolute -top-1 end-0 start-0 h-px;
+      content: '';
+    }
+  }
+
+  &:has(.fraction-operator:not(.fraction-operator-first)) {
+    --parameter-operator-width: theme('spacing.14');
+  }
+}
+
+.parameter-toolbar-chip {
+  @apply flex shrink-0 items-start rounded text-base;
+
+  @media (hover: hover) {
+    &:not(:hover):not(:focus-within) .parameter-chip-action {
+      @apply pointer-events-none opacity-0;
+    }
+  }
+
+  .parameter-chip-action svg {
+    @apply size-5;
+  }
+
+  .list-toolbar-action {
+    @apply h-9;
+
+    &:enabled:hover {
+      @apply bg-s200;
+    }
+  }
+}
+
+.parameter-toolbar-fractions {
+  @apply grid;
+  grid-template-columns: var(--parameter-operator-width, max-content) repeat(
+      3,
+      max-content
+    );
+
+  .parameter-chip-action {
+    @apply w-9 px-0;
+  }
+}
+
+.parameter-toolbar-filters m-fraction {
+  @apply col-span-2 grid grid-cols-subgrid;
+
+  > div {
+    @apply col-span-2 grid grid-cols-subgrid;
+
+    > .fraction-operator {
+      @apply text-s500 col-start-1 h-9 w-auto px-1.5;
+    }
+
+    > div:not(.fraction-operator) {
+      @apply col-start-2;
+    }
+  }
+
+  .fraction-operator-first {
+    @apply hidden;
+  }
+
+  :is([class~='ml-2'], [class~='ml-5']) {
+    @apply ml-0;
+  }
+
+  [class~='space-x-5'] > :not([hidden]) ~ :not([hidden]) {
+    @apply ml-1 mr-0;
+  }
+
+  [class~='mr-5'] {
+    @apply mr-1;
+  }
+
+  :is([class~='h-16'], [class~='h-32']) {
+    @apply h-auto min-h-9;
+  }
+
+  div[class~='h-9'][class~='items-center'] {
+    @apply text-s500 px-1.5 text-base;
+  }
+
+  vaadin-date-picker,
+  vaadin-time-picker {
+    @apply py-0;
+    --lumo-text-field-size: theme('spacing.9');
+  }
+
+  m-store-fraction-switch [class~='mb-5'] {
+    @apply mb-0 min-h-9;
+  }
+
+  m-validation {
+    @apply block;
+
+    > div {
+      @apply h-auto;
+    }
+  }
+
+  .fraction-ts-row {
+    @apply gap-1;
+  }
+
+  .fraction-type-select[class~='mt-[32px]'] {
+    @apply mt-0;
+  }
+
+  .ng-select {
+    width: max-content;
+    max-width: min(24rem, 55vw);
+
+    &.ng-select-searchable {
+      min-width: 7rem;
+    }
+
+    .ng-value-container,
+    .ng-value-container .ng-input {
+      @apply px-1.5;
+    }
+
+    .ng-value-container [class~='ml-1'] {
+      @apply ml-0;
+    }
+
+    .ng-arrow-wrapper {
+      @apply hidden;
+    }
+  }
+
+  .ng-select > .ng-select-container {
+    @apply text-s500 min-h-9 rounded-md border-transparent bg-transparent text-base;
+  }
+
+  .ng-select:not(.ng-select-disabled):hover > .ng-select-container {
+    @apply bg-s200;
+  }
+
+  .ng-select.ng-select-focused:not(.ng-select-opened) > .ng-select-container {
+    @apply border-m600;
+  }
+
+  .ng-select.ng-select-opened > .ng-select-container {
+    @apply text-m600;
+  }
+
+  .ng-select.ng-select-disabled > .ng-select-container {
+    @apply text-s400;
+  }
+}
+
+.ng-dropdown-panel.rail-picker-select.parameter-toolbar-popup {
+  width: max-content !important;
+  max-width: min(24rem, calc(100vw - 1rem));
+  padding: var(--search-popup-padding);
+
+  .ng-dropdown-panel-items {
+    max-height: 18rem;
+
+    .ng-option {
+      min-height: 32px;
+      white-space: normal;
+    }
+  }
+}
+
 //
 //
 //

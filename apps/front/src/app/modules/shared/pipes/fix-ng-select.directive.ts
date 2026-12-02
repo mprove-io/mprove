@@ -1,4 +1,11 @@
-import { Directive, ElementRef, Input, Renderer2 } from '@angular/core';
+import {
+  afterNextRender,
+  Directive,
+  ElementRef,
+  Injector,
+  Input,
+  Renderer2
+} from '@angular/core';
 import { NgSelectComponent } from '@ng-select/ng-select';
 
 @Directive({
@@ -10,7 +17,8 @@ export class FixNgSelectDirective {
 
   constructor(
     private renderer: Renderer2,
-    private elementRef: ElementRef
+    private elementRef: ElementRef<HTMLElement>,
+    private injector: Injector
   ) {}
 
   ngAfterViewInit() {
@@ -31,5 +39,25 @@ export class FixNgSelectDirective {
     this.renderer.listen(overlay, 'click', (event: MouseEvent) => {
       event.stopPropagation();
     });
+
+    let element: HTMLElement = this.elementRef.nativeElement;
+
+    if (element.closest('.parameter-toolbar-filters') !== null) {
+      this.fixNgSelectBottom.openEvent.subscribe(() => {
+        afterNextRender(
+          () => {
+            let panel: HTMLElement = element.ownerDocument.getElementById(
+              this.fixNgSelectBottom.dropdownId
+            );
+
+            if (panel !== null) {
+              this.renderer.addClass(panel, 'rail-picker-select');
+              this.renderer.addClass(panel, 'parameter-toolbar-popup');
+            }
+          },
+          { injector: this.injector }
+        );
+      });
+    }
   }
 }

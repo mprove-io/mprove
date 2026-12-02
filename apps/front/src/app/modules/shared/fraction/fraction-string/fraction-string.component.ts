@@ -5,6 +5,7 @@ import {
   EventEmitter,
   HostListener,
   Input,
+  inject,
   OnDestroy,
   OnInit,
   Output,
@@ -42,6 +43,10 @@ import { NavQuery, type NavState } from '#front/app/queries/nav.query';
 import { ApiService } from '#front/app/services/api.service';
 import type { ApiResponseForRoute } from '#front/app/types/api-response-for-route';
 import { FractionTypeItem } from '../fraction.component';
+import {
+  type FractionValueSuggestion,
+  PARAMETER_VALUE_DIALOG
+} from '../fraction-value-input/fraction-value-input.component';
 
 @Component({
   standalone: false,
@@ -51,6 +56,9 @@ import { FractionTypeItem } from '../fraction.component';
 })
 export class FractionStringComponent implements OnInit, OnDestroy {
   readonly fractionOperatorAnd: FractionOperator = 'And';
+
+  readonly isValueDialogEnabled =
+    inject(PARAMETER_VALUE_DIALOG, { optional: true }) === true;
 
   @ViewChild('fractionStringTypeSelect', { static: false })
   fractionStringTypeSelectElement: NgSelectComponent;
@@ -163,7 +171,7 @@ export class FractionStringComponent implements OnInit, OnDestroy {
   ];
 
   loading = false;
-  items: any[] = [];
+  items: FractionValueSuggestion[] = [];
   searchInput$ = new BehaviorSubject<string>('');
 
   searchValue: string;

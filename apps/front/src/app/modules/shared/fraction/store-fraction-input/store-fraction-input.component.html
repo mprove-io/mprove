@@ -20,7 +20,7 @@
           "
         >
           <ng-select
-            *ngIf="!!suggestModelDimension"
+            *ngIf="!!suggestModelDimension && !isValueDialogEnabled"
             #inputValueSelect
             [fixNgSelectBottom]="inputValueSelect"
             data-cy="inputValueSelect"
@@ -59,20 +59,27 @@
             </ng-template>
           </ng-select>
 
-          <input
-            *ngIf="!suggestModelDimension"
-            autocomplete="off"
-            spellcheck="false"
-            data-cy="fractionInputValueInput"
-            class="form-input border-s3 focus:border-m600 h-[36px] w-[150px] rounded"
-            [ngClass]="{
-              'border-r600':
-                fractionForm.controls['inputValue'].invalid &&
-                fractionForm.controls['inputValue'].touched
-            }"
-            formControlName="inputValue"
-            (blur)="inputValueBlur()"
-          />
+          <m-fraction-value-input
+            *ngIf="!suggestModelDimension || isValueDialogEnabled"
+            [label]="fractionControl.label || 'Text value'"
+            testId="fractionInputValueInput"
+            inputClass="h-[36px] w-[150px]"
+            [control]="fractionForm.controls.inputValue"
+            [isSuggestionsEnabled]="
+              isStoreSuggestEnabled === true &&
+              !!suggestModelDimension &&
+              (fraction.type === 'StringIsEqualTo' ||
+                fraction.type === 'StringIsNotEqualTo')
+            "
+            [isSuggestionsLoading]="loading"
+            [suggestions]="items"
+            (suggestionsOpen)="searchInput$.next(''); onOpenSelect()"
+            (suggestionsSearch)="
+              inputValueSearch({ term: $event }); searchInput$.next($event)
+            "
+            (suggestionsClose)="onCloseSelect()"
+            (valueCommit)="inputValueBlur()"
+          ></m-fraction-value-input>
         </fieldset>
       </div>
     </div>

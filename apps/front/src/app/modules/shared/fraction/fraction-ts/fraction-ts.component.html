@@ -286,19 +286,13 @@
         [tpIsEnabled]="isDisabled === true"
       >
         <fieldset [disabled]="isDisabled === true">
-          <input
-            autocomplete="off"
-            spellcheck="false"
-            data-cy="fractionTsTimestampValueInput"
-            class="form-input border-s3 focus:border-m600 h-9 w-64 rounded"
-            [ngClass]="{
-              'border-r600':
-                tsTimestampValueForm.controls['tsTimestampValue'].invalid &&
-                tsTimestampValueForm.controls['tsTimestampValue'].touched
-            }"
-            formControlName="tsTimestampValue"
-            (blur)="timestampValueBlur()"
-          />
+          <m-fraction-value-input
+            label="timestamp"
+            testId="fractionTsTimestampValueInput"
+            inputClass="h-9 w-64"
+            [control]="tsTimestampValueForm.controls.tsTimestampValue"
+            (valueCommit)="timestampValueBlur()"
+          ></m-fraction-value-input>
         </fieldset>
       </div>
 
@@ -422,23 +416,16 @@
         [tpIsEnabled]="isDisabled === true"
       >
         <fieldset [disabled]="isDisabled === true">
-          <input
-            autocomplete="off"
-            spellcheck="false"
-            data-cy="fractionTsMomentAgoFromNowQuantityInput"
-            class="form-input border-s3 focus:border-m600 h-9 w-16 rounded"
-            [ngClass]="{
-              'border-r600':
-                tsMomentAgoFromNowQuantityForm.controls[
-                  'tsMomentAgoFromNowQuantity'
-                ].invalid &&
-                tsMomentAgoFromNowQuantityForm.controls[
-                  'tsMomentAgoFromNowQuantity'
-                ].touched
-            }"
-            formControlName="tsMomentAgoFromNowQuantity"
-            (blur)="agoFromNowQuantityBlur()"
-          />
+          <m-fraction-value-input
+            label="time offset"
+            testId="fractionTsMomentAgoFromNowQuantityInput"
+            inputClass="h-9 w-16"
+            inputMode="numeric"
+            [control]="
+              tsMomentAgoFromNowQuantityForm.controls.tsMomentAgoFromNowQuantity
+            "
+            (valueCommit)="agoFromNowQuantityBlur()"
+          ></m-fraction-value-input>
         </fieldset>
       </div>
 
@@ -784,21 +771,15 @@
             [tpIsEnabled]="isDisabled === true"
           >
             <fieldset [disabled]="isDisabled === true">
-              <input
-                autocomplete="off"
-                spellcheck="false"
-                data-cy="fractionTsFromTimestampValueInput"
-                class="form-input border-s3 focus:border-m600 h-9 w-64 rounded"
-                [ngClass]="{
-                  'border-r600':
-                    tsFromTimestampValueForm.controls['tsFromTimestampValue']
-                      .invalid &&
-                    tsFromTimestampValueForm.controls['tsFromTimestampValue']
-                      .touched
-                }"
-                formControlName="tsFromTimestampValue"
-                (blur)="betweenFromTimestampValueBlur()"
-              />
+              <m-fraction-value-input
+                label="start timestamp"
+                testId="fractionTsFromTimestampValueInput"
+                inputClass="h-9 w-64"
+                [control]="
+                  tsFromTimestampValueForm.controls.tsFromTimestampValue
+                "
+                (valueCommit)="betweenFromTimestampValueBlur()"
+              ></m-fraction-value-input>
             </fieldset>
           </div>
 
@@ -835,23 +816,17 @@
             [tpIsEnabled]="isDisabled === true"
           >
             <fieldset [disabled]="isDisabled === true">
-              <input
-                autocomplete="off"
-                spellcheck="false"
-                data-cy="fractionTsFromMomentAgoFromNowQuantityInput"
-                class="form-input border-s3 focus:border-m600 h-9 w-16 rounded"
-                [ngClass]="{
-                  'border-r600':
-                    tsFromMomentAgoFromNowQuantityForm.controls[
-                      'tsFromMomentAgoFromNowQuantity'
-                    ].invalid &&
-                    tsFromMomentAgoFromNowQuantityForm.controls[
-                      'tsFromMomentAgoFromNowQuantity'
-                    ].touched
-                }"
-                formControlName="tsFromMomentAgoFromNowQuantity"
-                (blur)="betweenFromMomentAgoFromNowQuantityBlur()"
-              />
+              <m-fraction-value-input
+                label="start time offset"
+                testId="fractionTsFromMomentAgoFromNowQuantityInput"
+                inputClass="h-9 w-16"
+                inputMode="numeric"
+                [control]="
+                  tsFromMomentAgoFromNowQuantityForm.controls
+                    .tsFromMomentAgoFromNowQuantity
+                "
+                (valueCommit)="betweenFromMomentAgoFromNowQuantityBlur()"
+              ></m-fraction-value-input>
             </fieldset>
           </div>
 
@@ -1120,21 +1095,13 @@
             [tpIsEnabled]="isDisabled === true"
           >
             <fieldset [disabled]="isDisabled === true">
-              <input
-                autocomplete="off"
-                spellcheck="false"
-                data-cy="fractionTsToTimestampValueInput"
-                class="form-input border-s3 focus:border-m600 h-9 w-64 rounded"
-                [ngClass]="{
-                  'border-r600':
-                    tsToTimestampValueForm.controls['tsToTimestampValue']
-                      .invalid &&
-                    tsToTimestampValueForm.controls['tsToTimestampValue']
-                      .touched
-                }"
-                formControlName="tsToTimestampValue"
-                (blur)="betweenToTimestampValueBlur()"
-              />
+              <m-fraction-value-input
+                label="end timestamp"
+                testId="fractionTsToTimestampValueInput"
+                inputClass="h-9 w-64"
+                [control]="tsToTimestampValueForm.controls.tsToTimestampValue"
+                (valueCommit)="betweenToTimestampValueBlur()"
+              ></m-fraction-value-input>
             </fieldset>
           </div>
 
@@ -1169,23 +1136,17 @@
             [tpIsEnabled]="isDisabled === true"
           >
             <fieldset [disabled]="isDisabled === true">
-              <input
-                autocomplete="off"
-                spellcheck="false"
-                data-cy="fractionTsToMomentAgoFromNowQuantityInput"
-                class="form-input border-s3 focus:border-m600 h-9 w-16 rounded"
-                [ngClass]="{
-                  'border-r600':
-                    tsToMomentAgoFromNowQuantityForm.controls[
-                      'tsToMomentAgoFromNowQuantity'
-                    ].invalid &&
-                    tsToMomentAgoFromNowQuantityForm.controls[
-                      'tsToMomentAgoFromNowQuantity'
-                    ].touched
-                }"
-                formControlName="tsToMomentAgoFromNowQuantity"
-                (blur)="betweenToMomentAgoFromNowQuantityBlur()"
-              />
+              <m-fraction-value-input
+                label="end time offset"
+                testId="fractionTsToMomentAgoFromNowQuantityInput"
+                inputClass="h-9 w-16"
+                inputMode="numeric"
+                [control]="
+                  tsToMomentAgoFromNowQuantityForm.controls
+                    .tsToMomentAgoFromNowQuantity
+                "
+                (valueCommit)="betweenToMomentAgoFromNowQuantityBlur()"
+              ></m-fraction-value-input>
             </fieldset>
           </div>
 
@@ -1609,19 +1570,14 @@
         [tpIsEnabled]="isDisabled === true"
       >
         <fieldset [disabled]="isDisabled === true">
-          <input
-            autocomplete="off"
-            spellcheck="false"
-            data-cy="fractionTsForValueInput"
-            class="form-input border-s3 focus:border-m600 h-9 w-16 rounded"
-            [ngClass]="{
-              'border-r600':
-                tsForValueForm.controls['tsForValue'].invalid &&
-                tsForValueForm.controls['tsForValue'].touched
-            }"
-            formControlName="tsForValue"
-            (blur)="forValueBlur()"
-          />
+          <m-fraction-value-input
+            label="duration"
+            testId="fractionTsForValueInput"
+            inputClass="h-9 w-16"
+            inputMode="numeric"
+            [control]="tsForValueForm.controls.tsForValue"
+            (valueCommit)="forValueBlur()"
+          ></m-fraction-value-input>
         </fieldset>
       </div>
 
@@ -1714,19 +1670,14 @@
         [tpIsEnabled]="isDisabled === true"
       >
         <fieldset [disabled]="isDisabled === true">
-          <input
-            autocomplete="off"
-            spellcheck="false"
-            data-cy="fractionTsLastValueInput"
-            class="form-input border-s3 focus:border-m600 h-9 w-[calc(100px*2/3)] rounded"
-            [ngClass]="{
-              'border-r600':
-                tsLastValueForm.controls['tsLastValue'].invalid &&
-                tsLastValueForm.controls['tsLastValue'].touched
-            }"
-            formControlName="tsLastValue"
-            (blur)="lastValueBlur()"
-          />
+          <m-fraction-value-input
+            label="past period length"
+            testId="fractionTsLastValueInput"
+            inputClass="h-9 w-[calc(100px*2/3)]"
+            inputMode="numeric"
+            [control]="tsLastValueForm.controls.tsLastValue"
+            (valueCommit)="lastValueBlur()"
+          ></m-fraction-value-input>
         </fieldset>
       </div>
 
@@ -1867,19 +1818,14 @@
         [tpIsEnabled]="isDisabled === true"
       >
         <fieldset [disabled]="isDisabled === true">
-          <input
-            autocomplete="off"
-            spellcheck="false"
-            data-cy="fractionTsNextValueInput"
-            class="form-input border-s3 focus:border-m600 h-9 w-[calc(100px*2/3)] rounded"
-            [ngClass]="{
-              'border-r600':
-                tsNextValueForm.controls['tsNextValue'].invalid &&
-                tsNextValueForm.controls['tsNextValue'].touched
-            }"
-            formControlName="tsNextValue"
-            (blur)="nextValueBlur()"
-          />
+          <m-fraction-value-input
+            label="future period length"
+            testId="fractionTsNextValueInput"
+            inputClass="h-9 w-[calc(100px*2/3)]"
+            inputMode="numeric"
+            [control]="tsNextValueForm.controls.tsNextValue"
+            (valueCommit)="nextValueBlur()"
+          ></m-fraction-value-input>
         </fieldset>
       </div>
 

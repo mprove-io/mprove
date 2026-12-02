@@ -79,8 +79,6 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   scrollSpeed = 8;
 
-  filtersIsExpanded = false;
-
   readonly parameterActions: Signal<TemplateRef<unknown>> =
     inject<Signal<TemplateRef<unknown>>>(ROUTER_OUTLET_DATA);
 
@@ -225,10 +223,6 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  toggleFiltersPanel() {
-    this.filtersIsExpanded = !this.filtersIsExpanded;
-  }
-
   goToFile() {
     this.uiQuery.updatePart({ secondFileNodeId: undefined });
 
@@ -302,8 +296,6 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   addFilter() {
-    this.filtersIsExpanded = true;
-
     this.myDialogService.showDashboardAddFilter({
       dashboardService: this.dashboardService,
       dashboard: this.dashboard,

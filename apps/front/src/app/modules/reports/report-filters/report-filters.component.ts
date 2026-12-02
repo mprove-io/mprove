@@ -10,17 +10,22 @@ import type { FractionSubTypeOption } from '#common/types/blockml/parts/fraction
 import type { ReportField } from '#common/types/blockml/parts/report/report-field';
 import type { EventFractionUpdate } from '#common/types/front/fraction/event-fraction-update';
 import { getFractionTypeForAny } from '#front/app/functions/get-fraction-type-for-any';
+import { getParameterLabel } from '#front/app/functions/get-parameter-label';
 import { ModelsQuery } from '#front/app/queries/models.query';
 import { ReportService } from '#front/app/services/report.service';
+import { PARAMETER_VALUE_DIALOG } from '../../shared/fraction/fraction-value-input/fraction-value-input.component';
 
 @Component({
   standalone: false,
   selector: 'm-report-filters',
-  templateUrl: './report-filters.component.html'
+  templateUrl: './report-filters.component.html',
+  providers: [{ provide: PARAMETER_VALUE_DIALOG, useValue: true }]
 })
 export class ReportFiltersComponent {
   @Input()
   report: ReportX;
+
+  readonly getParameterLabel = getParameterLabel;
 
   constructor(
     private reportService: ReportService,

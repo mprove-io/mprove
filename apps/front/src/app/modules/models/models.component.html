@@ -359,7 +359,6 @@
             <m-model-tree
               *ngIf="model?.hasAccess !== false"
               class="flex flex-1"
-              (expandFilters)="expandFiltersPanel()"
             ></m-model-tree>
           </div>
 
@@ -770,99 +769,39 @@
           "
         >
           <div class="bg-m0 w-full flex-shrink-0 rounded shadow">
-            <div class="flex flex-col">
-              <div class="mr-5 flex flex-shrink-0 flex-grow flex-row">
-                <div class="flex min-h-20 flex-1 items-start py-5">
-                  <div
-                    (click)="toggleFiltersPanel()"
-                    class="text-s1 ml-6 flex h-10 shrink-0 select-none items-center pl-1.5 pr-5 text-xl font-semibold"
-                    [ngClass]="{
-                      'cursor-pointer':
-                        canAccessChartModel !== false &&
-                        mconfig?.extendedFilters.length > 0,
-                      'cursor-default':
-                        canAccessChartModel === false ||
-                        mconfig?.extendedFilters.length === 0
-                    }"
-                  >
-                    <div class="flex flex-row items-center space-x-2">
-                      <m-chevron-right-icon
-                        *ngIf="
-                          !filtersIsExpanded &&
-                          canAccessChartModel !== false &&
-                          mconfig?.extendedFilters.length > 0
-                        "
-                      ></m-chevron-right-icon>
+            <div
+              class="me-3 max-h-[calc(200px+theme(spacing.10))] overflow-auto"
+            >
+              <div
+                class="light-toolbar-hover flex min-h-20 items-start gap-7 py-5 ps-8"
+              >
+                <div
+                  class="text-s1 sticky top-5 flex h-10 shrink-0 select-none items-center text-xl font-semibold"
+                  >Parameters</div
+                >
 
-                      <m-chevron-down-icon
-                        *ngIf="
-                          filtersIsExpanded &&
-                          canAccessChartModel !== false &&
-                          mconfig?.extendedFilters.length > 0
-                        "
-                      ></m-chevron-down-icon>
+                <button
+                  *ngIf="
+                    mconfig?.select.length > 0 && canAccessChartModel !== false
+                  "
+                  type="button"
+                  data-cy="chartsAddParameterButton"
+                  class="panel-outline-action sticky top-5"
+                  (click)="addParameter()"
+                >
+                  Add Filter
+                </button>
 
-                      <div
-                        class="h-6 w-6"
-                        *ngIf="mconfig?.extendedFilters.length === 0"
-                      ></div>
-
-                      <div> Parameters </div>
-                    </div>
-                  </div>
-
-                  <div class="flex w-full flex-col">
-                    <div class="flex w-full flex-row">
-                      <button
-                        *ngIf="
-                          mconfig?.select.length > 0 &&
-                          canAccessChartModel !== false &&
-                          (filtersIsExpanded === true ||
-                            mconfig?.extendedFilters.length === 0)
-                        "
-                        type="button"
-                        data-cy="chartsAddParameterButton"
-                        class="panel-outline-action ml-2"
-                        (click)="addParameter()"
-                      >
-                        Add Filter
-                      </button>
-
-                      <div
-                        class="w-2 flex-1"
-                        [ngClass]="{
-                          'ml-7': filtersIsExpanded === true
-                        }"
-                      >
-                        <div
-                          class="flex min-h-10 items-center"
-                          *ngIf="
-                            !filtersIsExpanded &&
-                            canAccessChartModel !== false &&
-                            mconfig?.extendedFilters.length > 0
-                          "
-                        >
-                          <m-bricks
-                            class="ml-3 mr-5 flex max-h-[150px] max-w-max cursor-pointer overflow-auto"
-                            [extendedFilters]="mconfig.extendedFilters"
-                            [isKeepBackgroundColor]="false"
-                            (click)="toggleFiltersPanel()"
-                          ></m-bricks>
-                        </div>
-
-                        <div
-                          class="max-h-[260px] w-full overflow-auto"
-                          *ngIf="
-                            filtersIsExpanded && canAccessChartModel !== false
-                          "
-                        >
-                          <m-model-filters
-                            [storeContent]="model.storeContent"
-                          ></m-model-filters>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                <div
+                  class="min-w-0 flex-1"
+                  *ngIf="
+                    canAccessChartModel !== false &&
+                    mconfig?.extendedFilters.length > 0
+                  "
+                >
+                  <m-model-filters
+                    [storeContent]="model.storeContent"
+                  ></m-model-filters>
                 </div>
               </div>
             </div>

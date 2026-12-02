@@ -470,7 +470,6 @@ export class ModelsComponent implements OnInit, OnDestroy {
   );
 
   chartIsExpanded = true;
-  filtersIsExpanded = false;
   dataIsExpanded = true;
 
   mconfig: MconfigX;
@@ -1004,22 +1003,6 @@ export class ModelsComponent implements OnInit, OnDestroy {
     this.isFormat = !this.isFormat;
   }
 
-  expandFiltersPanel() {
-    if (this.filtersIsExpanded === false) {
-      this.filtersIsExpanded = true;
-    }
-  }
-
-  toggleFiltersPanel() {
-    if (this.canAccessChartModel === false) {
-      return;
-    }
-
-    if (this.mconfig.extendedFilters.length > 0) {
-      this.filtersIsExpanded = !this.filtersIsExpanded;
-    }
-  }
-
   toggleChartPanel() {
     this.chartIsExpanded = !this.chartIsExpanded;
   }
@@ -1530,11 +1513,7 @@ export class ModelsComponent implements OnInit, OnDestroy {
       apiService: this.apiService,
       chart: this.chart,
       model: this.model,
-      mconfig: this.mconfig,
-      parameterAddedFn: () => {
-        this.filtersIsExpanded = true;
-        this.cd.detectChanges();
-      }
+      mconfig: this.mconfig
     });
   }
 

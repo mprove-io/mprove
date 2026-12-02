@@ -7,8 +7,6 @@ import {
   AfterViewInit,
   ChangeDetectorRef,
   Component,
-  EventEmitter,
-  Output,
   ViewChild
 } from '@angular/core';
 import uFuzzy from '@leeoniya/ufuzzy';
@@ -78,9 +76,6 @@ export class ModelTreeComponent implements AfterViewInit {
   readonly fieldResultString: FieldResult = 'string';
 
   nodesExtra: ModelNodeExtra[] = [];
-
-  @Output()
-  expandFilters = new EventEmitter();
 
   chart: ChartX;
   chart$ = this.chartQuery.select().pipe(
@@ -450,8 +445,6 @@ export class ModelTreeComponent implements AfterViewInit {
       newMconfig.filters = [...newMconfig.filters, newFilter].sort((a, b) =>
         a.fieldId > b.fieldId ? 1 : b.fieldId > a.fieldId ? -1 : 0
       );
-
-      this.expandFilters.emit();
     }
 
     this.chartService.editChart({

@@ -1,6 +1,7 @@
 <div class="flex flex-row items-start justify-start">
   <div
-    class="ml-5 flex h-[36px] w-10 items-center justify-start"
+    class="fraction-operator ml-5 flex h-[36px] w-10 items-center justify-start"
+    [class.fraction-operator-first]="isFirst"
     *ngIf="fraction.type !== 'StoreFraction' || !!fieldResult"
   >
     {{

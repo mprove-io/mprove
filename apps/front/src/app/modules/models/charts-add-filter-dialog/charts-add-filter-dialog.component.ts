@@ -42,7 +42,6 @@ export type ChartsAddFilterDialogData = {
   chart: ChartX;
   model: Model;
   mconfig: MconfigX;
-  parameterAddedFn: () => void;
 };
 
 @Component({
@@ -284,8 +283,6 @@ export class ChartsAddFilterDialogComponent implements OnInit {
         chartId: this.chart.chartId
       });
     }
-
-    this.ref.data.parameterAddedFn();
 
     this.ref.close();
   }
