@@ -1,5 +1,5 @@
 <div class="bg-m0 flex h-full cursor-default flex-col rounded px-3 shadow">
-  <div class="flex min-w-[2px] flex-shrink-0 flex-col pb-3" *ngIf="!!dashboard">
+  <div class="flex min-w-[2px] flex-shrink-0 flex-col" *ngIf="!!dashboard">
     <div
       class="flex flex-wrap items-center gap-x-5 gap-y-2 px-5 pt-7"
       role="group"
@@ -34,30 +34,28 @@
 
     <hr class="border-s300 mx-5 mt-6 shrink-0 border-t" />
 
-    <div class="light-toolbar-hover flex items-start gap-7 px-5 pt-4">
-      <div class="flex min-w-0 flex-1 flex-wrap items-start gap-x-7 gap-y-2">
-        <div
-          class="text-s1 flex h-10 shrink-0 select-none items-center text-xl font-semibold"
-          >Parameters</div
-        >
+    <div class="panel-toolbar-section light-toolbar-hover gap-x-7 pb-5">
+      <div
+        class="text-s1 flex h-10 shrink-0 select-none items-center text-xl font-semibold"
+        >Parameters</div
+      >
 
-        <button
-          type="button"
-          data-cy="dashboardAddFilterButton"
-          class="panel-outline-action"
-          (click)="addFilter()"
-          >Add Filter</button
-        >
+      <button
+        type="button"
+        data-cy="dashboardAddFilterButton"
+        class="panel-outline-action"
+        (click)="addFilter()"
+        >Add Filter</button
+      >
 
+      <div
+        class="min-w-0 flex-[1_1_12rem] pt-0.5"
+        *ngIf="dashboard.fields.length > 0"
+      >
         <div
-          class="min-w-0 flex-[1_1_12rem] pt-0.5"
-          *ngIf="dashboard.fields.length > 0"
+          class="max-h-[200px] w-fit max-w-full overflow-auto pe-2 [scrollbar-gutter:stable]"
         >
-          <div
-            class="max-h-[200px] w-fit max-w-full overflow-auto pe-2 [scrollbar-gutter:stable]"
-          >
-            <m-dashboard-filters [dashboard]="dashboard"></m-dashboard-filters>
-          </div>
+          <m-dashboard-filters [dashboard]="dashboard"></m-dashboard-filters>
         </div>
       </div>
     </div>

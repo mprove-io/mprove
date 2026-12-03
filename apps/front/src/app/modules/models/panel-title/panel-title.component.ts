@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, Input } from '@angular/core';
 
 @Component({
   standalone: false,
@@ -8,21 +8,4 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 export class PanelTitleComponent {
   @Input()
   title: string;
-
-  @Input()
-  isExpanded: boolean;
-
-  @Input()
-  showToggle: boolean;
-
-  @Output()
-  toggleEvent = new EventEmitter();
-
-  constructor() {}
-
-  toggle() {
-    if (this.showToggle === true) {
-      this.toggleEvent.emit();
-    }
-  }
 }

@@ -469,9 +469,6 @@ export class ModelsComponent implements OnInit, OnDestroy {
     })
   );
 
-  chartIsExpanded = true;
-  dataIsExpanded = true;
-
   mconfig: MconfigX;
   query: Query;
   qData: QDataRow[];
@@ -1001,14 +998,6 @@ export class ModelsComponent implements OnInit, OnDestroy {
 
   toggleFormat() {
     this.isFormat = !this.isFormat;
-  }
-
-  toggleChartPanel() {
-    this.chartIsExpanded = !this.chartIsExpanded;
-  }
-
-  toggleDataPanel() {
-    this.dataIsExpanded = !this.dataIsExpanded;
   }
 
   goToEditFile() {

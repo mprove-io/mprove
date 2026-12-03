@@ -135,6 +135,10 @@ body {
     @apply border-s400 text-s500 disabled:border-s300 disabled:text-s400 h-10 shrink-0 select-none rounded border px-4 text-base font-normal enabled:cursor-pointer enabled:hover:bg-[var(--rail-hover)] disabled:cursor-default;
   }
 
+  .panel-toolbar-section {
+    @apply flex shrink-0 flex-wrap items-start gap-y-2 px-5 pt-5;
+  }
+
   .chart-setting-group {
     --chart-setting-group-indent: 0.75rem;
   }
