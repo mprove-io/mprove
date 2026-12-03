@@ -6,8 +6,9 @@
     [isFilled]="showMiniCharts === true"
   ></m-right-panel-icon>
 
-  <div *ngIf="isRunning === true" class="relative w-9">
+  <div *ngIf="isRunning === true" class="relative h-9 w-9">
     <ngx-spinner
+      class="static"
       [name]="spinnerNameReportStatusHeader"
       color="#0084d1"
       bdColor="#00000000"

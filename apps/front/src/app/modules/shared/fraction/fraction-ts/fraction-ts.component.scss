@@ -10,6 +10,13 @@
   align-items: flex-start;
 }
 
+:host ::ng-deep .fraction-ts-field-controls {
+  .list-toolbar-action,
+  .fraction-ts-duration-connector {
+    @apply text-base;
+  }
+}
+
 .fraction-ts-range {
   min-width: 0;
   row-gap: 0.5rem;

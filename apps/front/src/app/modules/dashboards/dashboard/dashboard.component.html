@@ -1,16 +1,40 @@
 <div class="bg-m0 flex h-full cursor-default flex-col rounded px-3 shadow">
-  <div class="flex min-w-[2px] flex-shrink-0 flex-col pb-9" *ngIf="!!dashboard">
+  <div class="flex min-w-[2px] flex-shrink-0 flex-col pb-3" *ngIf="!!dashboard">
     <div
-      class="flex flex-wrap items-center gap-x-5 gap-y-2 px-5 pt-5"
+      class="flex flex-wrap items-center gap-x-5 gap-y-2 px-5 pt-7"
       role="group"
       aria-label="Dashboard controls"
     >
       <ng-container *ngTemplateOutlet="dashboardToolbar().main"></ng-container>
+
+      <div
+        class="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-5 gap-y-2"
+        role="group"
+        aria-label="Tile controls"
+      >
+        <ng-container
+          *ngTemplateOutlet="dashboardToolbar().parameter"
+        ></ng-container>
+
+        <label
+          class="text-s500 hover:bg-s100 flex h-10 cursor-pointer select-none items-center gap-3 rounded-md px-2.5 text-lg"
+        >
+          <span>Show Tile Parameters</span>
+
+          <ui-switch
+            class="flex shrink-0 items-center"
+            ariaLabel="Show Tile Parameters"
+            color="#64BD63"
+            [checked]="showTileParameters"
+            (change)="setShowTileParameters({ isShown: $event })"
+          ></ui-switch>
+        </label>
+      </div>
     </div>
 
-    <hr class="border-s300 mx-5 mt-4 shrink-0 border-t" />
+    <hr class="border-s300 mx-5 mt-6 shrink-0 border-t" />
 
-    <div class="light-toolbar-hover flex items-start gap-7 px-5 pt-9">
+    <div class="light-toolbar-hover flex items-start gap-7 px-5 pt-4">
       <div class="flex min-w-0 flex-1 flex-wrap items-start gap-x-7 gap-y-2">
         <div
           class="text-s1 flex h-10 shrink-0 select-none items-center text-xl font-semibold"
@@ -35,30 +59,6 @@
             <m-dashboard-filters [dashboard]="dashboard"></m-dashboard-filters>
           </div>
         </div>
-      </div>
-
-      <div
-        class="flex min-w-0 max-w-[55%] shrink-0 flex-wrap items-center justify-end gap-x-5 gap-y-2"
-        role="group"
-        aria-label="Tile controls"
-      >
-        <ng-container
-          *ngTemplateOutlet="dashboardToolbar().parameter"
-        ></ng-container>
-
-        <label
-          class="text-s500 hover:bg-s100 flex h-10 cursor-pointer select-none items-center gap-3 rounded-md px-2.5 text-lg"
-        >
-          <span>Show Tile Parameters</span>
-
-          <ui-switch
-            class="flex shrink-0 items-center"
-            ariaLabel="Show Tile Parameters"
-            color="#64BD63"
-            [checked]="showTileParameters"
-            (change)="setShowTileParameters({ isShown: $event })"
-          ></ui-switch>
-        </label>
       </div>
     </div>
   </div>

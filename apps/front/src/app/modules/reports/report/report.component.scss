@@ -20,6 +20,20 @@
   font-family: 'Montserrat';
 }
 
+// Draw the divider without shifting the pinned header cells.
+:host ::ng-deep .ag-pinned-right-header {
+  border-left: none;
+
+  &::before {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 1;
+    border-left: var(--ag-pinned-column-border);
+    content: '';
+    pointer-events: none;
+  }
+}
+
 :host ::ng-deep ::-webkit-scrollbar {
   width: var(--report-grid-scrollbar-size);
   height: var(--report-grid-scrollbar-size);
