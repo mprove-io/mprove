@@ -644,15 +644,11 @@
       tp="Turn off formula to activate control"
       [tpIsEnabled]="isDisabled === true"
     >
-      <vaadin-time-picker
-        #timePickerOnHour
-        class="py-0"
-        required
+      <m-fraction-time-picker
         [value]="timeStr"
-        (value-changed)="hourTimeValueChanged($event)"
-        (opened-changed)="hourTimeOpenedChanged($event)"
-        [disabled]="isDisabled === true"
-      ></vaadin-time-picker>
+        [isDisabled]="isDisabled === true"
+        (valueChange)="timeValueChanged({ value: $event })"
+      ></m-fraction-time-picker>
     </div>
   </div>
 
@@ -683,15 +679,12 @@
       tp="Turn off formula to activate control"
       [tpIsEnabled]="isDisabled === true"
     >
-      <vaadin-time-picker
-        #timePickerOnMinute
-        class="py-0"
-        required
+      <m-fraction-time-picker
         [value]="timeStr"
-        (value-changed)="minuteTimeValueChanged($event)"
-        (opened-changed)="minuteTimeOpenedChanged($event)"
-        [disabled]="isDisabled === true"
-      ></vaadin-time-picker>
+        [isMinute]="true"
+        [isDisabled]="isDisabled === true"
+        (valueChange)="timeValueChanged({ value: $event })"
+      ></m-fraction-time-picker>
     </div>
   </div>
 
@@ -1010,15 +1003,13 @@
         tp="Turn off formula to activate control"
         [tpIsEnabled]="isDisabled === true"
       >
-        <vaadin-time-picker
-          #timePickerBetweenFrom
-          class="py-0"
-          required
+        <m-fraction-time-picker
+          label="Start time"
           [value]="timeStr"
-          (value-changed)="betweenFromTimeValueChanged($event)"
-          (opened-changed)="betweenFromTimeOpenedChanged($event)"
-          [disabled]="isDisabled === true"
-        ></vaadin-time-picker>
+          [isMinute]="fraction.tsFromMomentUnit === 'minute'"
+          [isDisabled]="isDisabled === true"
+          (valueChange)="timeValueChanged({ value: $event })"
+        ></m-fraction-time-picker>
       </div>
     </div>
 
@@ -1330,15 +1321,13 @@
         tp="Turn off formula to activate control"
         [tpIsEnabled]="isDisabled === true"
       >
-        <vaadin-time-picker
-          #timePickerBetweenTo
-          class="py-0"
-          required
+        <m-fraction-time-picker
+          label="End time"
           [value]="timeToStr"
-          (value-changed)="betweenToTimeValueChanged($event)"
-          (opened-changed)="betweenToTimeOpenedChanged($event)"
-          [disabled]="isDisabled === true"
-        ></vaadin-time-picker>
+          [isMinute]="fraction.tsToMomentUnit === 'minute'"
+          [isDisabled]="isDisabled === true"
+          (valueChange)="timeValueChanged({ value: $event, isEnd: true })"
+        ></m-fraction-time-picker>
       </div>
     </div>
   </div>
@@ -1373,15 +1362,12 @@
       tp="Turn off formula to activate control"
       [tpIsEnabled]="isDisabled === true"
     >
-      <vaadin-time-picker
-        #timePickerBefore
-        class="py-0"
-        required
+      <m-fraction-time-picker
         [value]="timeStr"
-        (value-changed)="beforeTimeValueChanged($event)"
-        (opened-changed)="beforeTimeOpenedChanged($event)"
-        [disabled]="isDisabled === true"
-      ></vaadin-time-picker>
+        [isMinute]="fraction.tsMomentUnit === 'minute'"
+        [isDisabled]="isDisabled === true"
+        (valueChange)="timeValueChanged({ value: $event })"
+      ></m-fraction-time-picker>
     </div>
   </div>
 
@@ -1415,15 +1401,12 @@
       tp="Turn off formula to activate control"
       [tpIsEnabled]="isDisabled === true"
     >
-      <vaadin-time-picker
-        #timePickerThrough
-        class="py-0"
-        required
+      <m-fraction-time-picker
         [value]="timeStr"
-        (value-changed)="throughTimeValueChanged($event)"
-        (opened-changed)="throughTimeOpenedChanged($event)"
-        [disabled]="isDisabled === true"
-      ></vaadin-time-picker>
+        [isMinute]="fraction.tsMomentUnit === 'minute'"
+        [isDisabled]="isDisabled === true"
+        (valueChange)="timeValueChanged({ value: $event })"
+      ></m-fraction-time-picker>
     </div>
   </div>
 
@@ -1455,15 +1438,12 @@
       tp="Turn off formula to activate control"
       [tpIsEnabled]="isDisabled === true"
     >
-      <vaadin-time-picker
-        #timePickerAfter
-        class="py-0"
-        required
+      <m-fraction-time-picker
         [value]="timeStr"
-        (value-changed)="afterTimeValueChanged($event)"
-        (opened-changed)="afterTimeOpenedChanged($event)"
-        [disabled]="isDisabled === true"
-      ></vaadin-time-picker>
+        [isMinute]="fraction.tsMomentUnit === 'minute'"
+        [isDisabled]="isDisabled === true"
+        (valueChange)="timeValueChanged({ value: $event })"
+      ></m-fraction-time-picker>
     </div>
   </div>
 
@@ -1497,15 +1477,12 @@
       tp="Turn off formula to activate control"
       [tpIsEnabled]="isDisabled === true"
     >
-      <vaadin-time-picker
-        #timePickerStarting
-        class="py-0"
-        required
+      <m-fraction-time-picker
         [value]="timeStr"
-        (value-changed)="startingTimeValueChanged($event)"
-        (opened-changed)="startingTimeOpenedChanged($event)"
-        [disabled]="isDisabled === true"
-      ></vaadin-time-picker>
+        [isMinute]="fraction.tsMomentUnit === 'minute'"
+        [isDisabled]="isDisabled === true"
+        (valueChange)="timeValueChanged({ value: $event })"
+      ></m-fraction-time-picker>
     </div>
   </div>
 
@@ -1541,15 +1518,12 @@
       tp="Turn off formula to activate control"
       [tpIsEnabled]="isDisabled === true"
     >
-      <vaadin-time-picker
-        #timePickerBeginFor
-        class="py-0"
-        required
+      <m-fraction-time-picker
         [value]="timeStr"
-        (value-changed)="beginForTimeValueChanged($event)"
-        (opened-changed)="beginForTimeOpenedChanged($event)"
-        [disabled]="isDisabled === true"
-      ></vaadin-time-picker>
+        [isMinute]="fraction.tsMomentUnit === 'minute'"
+        [isDisabled]="isDisabled === true"
+        (valueChange)="timeValueChanged({ value: $event })"
+      ></m-fraction-time-picker>
     </div>
 
     <div class="flex h-9 items-center">for</div>

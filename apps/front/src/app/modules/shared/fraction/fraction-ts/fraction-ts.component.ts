@@ -29,8 +29,6 @@ import {
   DatePickerDate,
   DatePickerI18n
 } from '@vaadin/date-picker';
-import '@vaadin/time-picker';
-import { TimePicker } from '@vaadin/time-picker';
 import { COMMON_I18N } from '#common/constants/top-front';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isDefinedAndNotEmpty } from '#common/functions/is-defined-and-not-empty/is-defined-and-not-empty';
@@ -309,33 +307,23 @@ export class FractionTsComponent implements OnInit, OnChanges {
   @ViewChild('datePickerOnDay') datePickerOnDay: ElementRef<DatePicker>;
 
   @ViewChild('datePickerOnHour') datePickerOnHour: ElementRef<DatePicker>;
-  @ViewChild('timePickerOnHour') timePickerOnHour: ElementRef<TimePicker>;
 
   @ViewChild('datePickerOnMinute') datePickerOnMinute: ElementRef<DatePicker>;
-  @ViewChild('timePickerOnMinute') timePickerOnMinute: ElementRef<TimePicker>;
 
   @ViewChild('datePickerBefore') datePickerBefore: ElementRef<DatePicker>;
-  @ViewChild('timePickerBefore') timePickerBefore: ElementRef<TimePicker>;
 
-  @ViewChild('timePickerThrough') timePickerThrough: ElementRef<TimePicker>;
   @ViewChild('datePickerThrough') datePickerThrough: ElementRef<DatePicker>;
 
   @ViewChild('datePickerAfter') datePickerAfter: ElementRef<DatePicker>;
-  @ViewChild('timePickerAfter') timePickerAfter: ElementRef<TimePicker>;
 
-  @ViewChild('timePickerStarting') timePickerStarting: ElementRef<TimePicker>;
   @ViewChild('datePickerStarting') datePickerStarting: ElementRef<DatePicker>;
 
-  @ViewChild('timePickerBeginFor') timePickerBeginFor: ElementRef<TimePicker>;
   @ViewChild('datePickerBeginFor') datePickerBeginFor: ElementRef<DatePicker>;
 
   @ViewChild('datePickerBetweenFrom')
   datePickerBetweenFrom: ElementRef<DatePicker>;
-  @ViewChild('timePickerBetweenFrom')
-  timePickerBetweenFrom: ElementRef<TimePicker>;
 
   @ViewChild('datePickerBetweenTo') datePickerBetweenTo: ElementRef<DatePicker>;
-  @ViewChild('timePickerBetweenTo') timePickerBetweenTo: ElementRef<TimePicker>;
 
   @ViewChild('reportTimeValueDialog')
   private reportTimeValueDialog: TemplateRef<{
@@ -1866,35 +1854,24 @@ export class FractionTsComponent implements OnInit, OnChanges {
     }
   }
 
-  hourTimeValueChanged(x: any) {
-    let timePickerOnHour = this.timePickerOnHour?.nativeElement;
+  timeValueChanged(item: { value: string; isEnd?: boolean }): void {
+    let { value, isEnd } = item;
 
-    if (isDefinedAndNotEmpty(timePickerOnHour?.value)) {
-      this.timeStr = timePickerOnHour.value;
-
-      this.fraction = this.timeService.buildFraction({
-        fraction: this.fraction,
-        dateStr: this.dateStr,
-        timeStr: this.timeStr,
-        dateToStr: this.dateToStr,
-        timeToStr: this.timeToStr
-      });
-
-      this.emitFractionUpdate();
-
-      setTimeout(() => {
-        timePickerOnHour.blur();
-      }, 1);
+    if (isEnd === true) {
+      this.timeToStr = value;
+    } else {
+      this.timeStr = value;
     }
-  }
 
-  hourTimeOpenedChanged(x: any) {
-    setTimeout(() => {
-      let timePickerOnHour = this.timePickerOnHour?.nativeElement;
-      if (isDefined(timePickerOnHour) && timePickerOnHour.opened === false) {
-        timePickerOnHour.blur();
-      }
-    }, 1);
+    this.fraction = this.timeService.buildFraction({
+      fraction: this.fraction,
+      dateStr: this.dateStr,
+      timeStr: this.timeStr,
+      dateToStr: this.dateToStr,
+      timeToStr: this.timeToStr
+    });
+
+    this.emitFractionUpdate();
   }
 
   minuteDateValueChanged(x: any) {
@@ -1916,40 +1893,6 @@ export class FractionTsComponent implements OnInit, OnChanges {
         datePickerOnMinute.blur();
       }, 1);
     }
-  }
-
-  minuteTimeValueChanged(x: any) {
-    let timePickerOnMinute = this.timePickerOnMinute?.nativeElement;
-
-    if (isDefinedAndNotEmpty(timePickerOnMinute?.value)) {
-      this.timeStr = timePickerOnMinute.value;
-
-      this.fraction = this.timeService.buildFraction({
-        fraction: this.fraction,
-        dateStr: this.dateStr,
-        timeStr: this.timeStr,
-        dateToStr: this.dateToStr,
-        timeToStr: this.timeToStr
-      });
-
-      this.emitFractionUpdate();
-
-      setTimeout(() => {
-        timePickerOnMinute.blur();
-      }, 1);
-    }
-  }
-
-  minuteTimeOpenedChanged(x: any) {
-    setTimeout(() => {
-      let timePickerOnMinute = this.timePickerOnMinute?.nativeElement;
-      if (
-        isDefined(timePickerOnMinute) &&
-        timePickerOnMinute.opened === false
-      ) {
-        timePickerOnMinute.blur();
-      }
-    }, 1);
   }
 
   betweenFromDateValueChanged(x: any) {
@@ -1977,43 +1920,6 @@ export class FractionTsComponent implements OnInit, OnChanges {
     }
   }
 
-  betweenFromTimeValueChanged(x: any) {
-    let timePickerBetweenFrom = this.timePickerBetweenFrom?.nativeElement;
-    if (isDefined(timePickerBetweenFrom)) {
-      let value = timePickerBetweenFrom.value;
-
-      if (isDefinedAndNotEmpty(value)) {
-        this.timeStr = value;
-
-        this.fraction = this.timeService.buildFraction({
-          fraction: this.fraction,
-          dateStr: this.dateStr,
-          timeStr: this.timeStr,
-          dateToStr: this.dateToStr,
-          timeToStr: this.timeToStr
-        });
-
-        this.emitFractionUpdate();
-
-        setTimeout(() => {
-          timePickerBetweenFrom.blur();
-        }, 1);
-      }
-    }
-  }
-
-  betweenFromTimeOpenedChanged(x: any) {
-    setTimeout(() => {
-      let timePickerBetweenFrom = this.timePickerBetweenFrom?.nativeElement;
-      if (
-        isDefined(timePickerBetweenFrom) &&
-        timePickerBetweenFrom.opened === false
-      ) {
-        timePickerBetweenFrom.blur();
-      }
-    }, 1);
-  }
-
   betweenToDateValueChanged(x: any) {
     let datePickerBetweenTo = this.datePickerBetweenTo?.nativeElement;
     if (isDefined(datePickerBetweenTo)) {
@@ -2037,43 +1943,6 @@ export class FractionTsComponent implements OnInit, OnChanges {
         }, 1);
       }
     }
-  }
-
-  betweenToTimeValueChanged(x: any) {
-    let timePickerBetweenTo = this.timePickerBetweenTo?.nativeElement;
-    if (isDefined(timePickerBetweenTo)) {
-      let value = timePickerBetweenTo.value;
-
-      if (isDefinedAndNotEmpty(value)) {
-        this.timeToStr = value;
-
-        this.fraction = this.timeService.buildFraction({
-          fraction: this.fraction,
-          dateStr: this.dateStr,
-          timeStr: this.timeStr,
-          dateToStr: this.dateToStr,
-          timeToStr: this.timeToStr
-        });
-
-        this.emitFractionUpdate();
-
-        setTimeout(() => {
-          timePickerBetweenTo.blur();
-        }, 1);
-      }
-    }
-  }
-
-  betweenToTimeOpenedChanged(x: any) {
-    setTimeout(() => {
-      let timePickerBetweenTo = this.timePickerBetweenTo?.nativeElement;
-      if (
-        isDefined(timePickerBetweenTo) &&
-        timePickerBetweenTo.opened === false
-      ) {
-        timePickerBetweenTo.blur();
-      }
-    }, 1);
   }
 
   beforeValueChanged(x: any) {
@@ -2101,40 +1970,6 @@ export class FractionTsComponent implements OnInit, OnChanges {
     }
   }
 
-  beforeTimeValueChanged(x: any) {
-    let timePickerBefore = this.timePickerBefore?.nativeElement;
-    if (isDefined(timePickerBefore)) {
-      let value = timePickerBefore.value;
-
-      if (isDefinedAndNotEmpty(value)) {
-        this.timeStr = value;
-
-        this.fraction = this.timeService.buildFraction({
-          fraction: this.fraction,
-          dateStr: this.dateStr,
-          timeStr: this.timeStr,
-          dateToStr: this.dateToStr,
-          timeToStr: this.timeToStr
-        });
-
-        this.emitFractionUpdate();
-
-        setTimeout(() => {
-          timePickerBefore.blur();
-        }, 1);
-      }
-    }
-  }
-
-  beforeTimeOpenedChanged(x: any) {
-    setTimeout(() => {
-      let timePickerBefore = this.timePickerBefore?.nativeElement;
-      if (isDefined(timePickerBefore) && timePickerBefore.opened === false) {
-        timePickerBefore.blur();
-      }
-    }, 1);
-  }
-
   throughDateValueChanged(x: any) {
     let datePickerThrough = this.datePickerThrough?.nativeElement;
     if (isDefined(datePickerThrough)) {
@@ -2158,40 +1993,6 @@ export class FractionTsComponent implements OnInit, OnChanges {
         }, 1);
       }
     }
-  }
-
-  throughTimeValueChanged(x: any) {
-    let timePickerThrough = this.timePickerThrough?.nativeElement;
-    if (isDefined(timePickerThrough)) {
-      let value = timePickerThrough.value;
-
-      if (isDefinedAndNotEmpty(value)) {
-        this.timeStr = value;
-
-        this.fraction = this.timeService.buildFraction({
-          fraction: this.fraction,
-          dateStr: this.dateStr,
-          timeStr: this.timeStr,
-          dateToStr: this.dateToStr,
-          timeToStr: this.timeToStr
-        });
-
-        this.emitFractionUpdate();
-
-        setTimeout(() => {
-          timePickerThrough.blur();
-        }, 1);
-      }
-    }
-  }
-
-  throughTimeOpenedChanged(x: any) {
-    setTimeout(() => {
-      let timePickerThrough = this.timePickerThrough?.nativeElement;
-      if (isDefined(timePickerThrough) && timePickerThrough.opened === false) {
-        timePickerThrough.blur();
-      }
-    }, 1);
   }
 
   afterValueChanged(x: any) {
@@ -2219,40 +2020,6 @@ export class FractionTsComponent implements OnInit, OnChanges {
     }
   }
 
-  afterTimeValueChanged(x: any) {
-    let timePickerAfter = this.timePickerAfter?.nativeElement;
-    if (isDefined(timePickerAfter)) {
-      let value = timePickerAfter.value;
-
-      if (isDefinedAndNotEmpty(value)) {
-        this.timeStr = value;
-
-        this.fraction = this.timeService.buildFraction({
-          fraction: this.fraction,
-          dateStr: this.dateStr,
-          timeStr: this.timeStr,
-          dateToStr: this.dateToStr,
-          timeToStr: this.timeToStr
-        });
-
-        this.emitFractionUpdate();
-
-        setTimeout(() => {
-          timePickerAfter.blur();
-        }, 1);
-      }
-    }
-  }
-
-  afterTimeOpenedChanged(x: any) {
-    setTimeout(() => {
-      let timePickerAfter = this.timePickerAfter?.nativeElement;
-      if (isDefined(timePickerAfter) && timePickerAfter.opened === false) {
-        timePickerAfter.blur();
-      }
-    }, 1);
-  }
-
   startingDateValueChanged(x: any) {
     let datePickerStarting = this.datePickerStarting?.nativeElement;
     if (isDefined(datePickerStarting)) {
@@ -2278,43 +2045,6 @@ export class FractionTsComponent implements OnInit, OnChanges {
     }
   }
 
-  startingTimeValueChanged(x: any) {
-    let timePickerStarting = this.timePickerStarting?.nativeElement;
-    if (isDefined(timePickerStarting)) {
-      let value = timePickerStarting.value;
-
-      if (isDefinedAndNotEmpty(value)) {
-        this.timeStr = value;
-
-        this.fraction = this.timeService.buildFraction({
-          fraction: this.fraction,
-          dateStr: this.dateStr,
-          timeStr: this.timeStr,
-          dateToStr: this.dateToStr,
-          timeToStr: this.timeToStr
-        });
-
-        this.emitFractionUpdate();
-
-        setTimeout(() => {
-          timePickerStarting.blur();
-        }, 1);
-      }
-    }
-  }
-
-  startingTimeOpenedChanged(x: any) {
-    setTimeout(() => {
-      let timePickerStarting = this.timePickerStarting?.nativeElement;
-      if (
-        isDefined(timePickerStarting) &&
-        timePickerStarting.opened === false
-      ) {
-        timePickerStarting.blur();
-      }
-    }, 1);
-  }
-
   beginForDateValueChanged(x: any) {
     let datePickerBeginFor = this.datePickerBeginFor?.nativeElement;
     if (isDefined(datePickerBeginFor)) {
@@ -2338,43 +2068,6 @@ export class FractionTsComponent implements OnInit, OnChanges {
         }, 1);
       }
     }
-  }
-
-  beginForTimeValueChanged(x: any) {
-    let timePickerBeginFor = this.timePickerBeginFor?.nativeElement;
-    if (isDefined(timePickerBeginFor)) {
-      let value = timePickerBeginFor.value;
-
-      if (isDefinedAndNotEmpty(value)) {
-        this.timeStr = value;
-
-        this.fraction = this.timeService.buildFraction({
-          fraction: this.fraction,
-          dateStr: this.dateStr,
-          timeStr: this.timeStr,
-          dateToStr: this.dateToStr,
-          timeToStr: this.timeToStr
-        });
-
-        this.emitFractionUpdate();
-
-        setTimeout(() => {
-          timePickerBeginFor.blur();
-        }, 1);
-      }
-    }
-  }
-
-  beginForTimeOpenedChanged(x: any) {
-    setTimeout(() => {
-      let timePickerBeginFor = this.timePickerBeginFor?.nativeElement;
-      if (
-        isDefined(timePickerBeginFor) &&
-        timePickerBeginFor.opened === false
-      ) {
-        timePickerBeginFor.blur();
-      }
-    }, 1);
   }
 
   lastValueBlur() {

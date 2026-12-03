@@ -1,0 +1,57 @@
+<m-searchable-picker
+  #picker
+  class="light-toolbar-hover shrink-0 [&_.list-toolbar-action]:px-1.5"
+  [label]="label()"
+  [value]="displayValue()"
+  [options]="hours"
+  [headerTemplate]="isMinute() ? timeInputHeader : undefined"
+  [isDisabled]="isDisabled()"
+  [isSearchEnabled]="false"
+  [showSelectedInList]="true"
+  [useToolbarTextStyle]="true"
+  align="start"
+  [popupWidth]="isMinute() ? '16rem' : '12rem'"
+  placeholder="Set time"
+  emptyMessage="No times found"
+  testId="fractionTimePicker"
+  (valueChange)="valueChange.emit($event)"
+></m-searchable-picker>
+
+<ng-template #timeInputHeader>
+  <form
+    #timeForm="ngForm"
+    class="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1"
+    (ngSubmit)="
+      timeField.valid && selectTime({ value: timeInput.value, picker: picker })
+    "
+  >
+    <input
+      #timeInput
+      #timeField="ngModel"
+      cdkFocusInitial
+      name="time"
+      type="text"
+      autocomplete="off"
+      spellcheck="false"
+      required
+      pattern="(?:[01]?[0-9]|2[0-3]):[0-5][0-9]"
+      class="search-popup-input form-input min-w-0 tabular-nums"
+      placeholder="HH:mm"
+      [attr.aria-label]="label() + ' (HH:mm)'"
+      [attr.aria-invalid]="timeForm.submitted && timeField.invalid"
+      [class.border-r600]="timeForm.submitted && timeField.invalid"
+      [ngModel]="displayValue() ?? ''"
+      (focus)="timeInput.select()"
+    />
+    <button
+      type="submit"
+      class="bg-m600 text-m0 h-10 cursor-pointer rounded px-4 text-sm"
+      >Set</button
+    >
+    @if (timeForm.submitted && timeField.invalid) {
+      <div class="text-r600 col-start-1 pl-3 text-sm font-medium" role="alert">
+        Time from 00:00 to 23:59
+      </div>
+    }
+  </form>
+</ng-template>

@@ -48,6 +48,7 @@ import { FractionMonthNameComponent } from './fraction/fraction-month-name/fract
 import { FractionNumberComponent } from './fraction/fraction-number/fraction-number.component';
 import { FractionQuarterOfYearComponent } from './fraction/fraction-quarter-of-year/fraction-quarter-of-year.component';
 import { FractionStringComponent } from './fraction/fraction-string/fraction-string.component';
+import { FractionTimePickerComponent } from './fraction/fraction-time-picker/fraction-time-picker.component';
 import { FractionTsComponent } from './fraction/fraction-ts/fraction-ts.component';
 import { FractionValueInputComponent } from './fraction/fraction-value-input/fraction-value-input.component';
 import { FractionYesnoComponent } from './fraction/fraction-yesno/fraction-yesno.component';
@@ -351,6 +352,7 @@ let sharedComponents = [
     UiSwitchModule,
     NgScrollbarModule,
     AutoRunPickerComponent,
+    FractionTimePickerComponent,
     SearchablePickerComponent,
     TimezonePickerComponent,
     NgxEchartsModule.forRoot({

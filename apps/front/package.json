@@ -61,7 +61,6 @@
     "@toolbox-web/grid-angular": "catalog:",
     "@tweenjs/tween.js": "catalog:",
     "@vaadin/date-picker": "catalog:",
-    "@vaadin/time-picker": "catalog:",
     "@vizdom/vizdom-ts-web": "catalog:",
     "ag-grid-angular": "catalog:",
     "ag-grid-community": "catalog:",

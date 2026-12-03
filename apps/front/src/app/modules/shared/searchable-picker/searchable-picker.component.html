@@ -60,8 +60,11 @@
     [attr.aria-label]="label()"
     [attr.aria-modal]="isTriggerToggleEnabled() ? null : 'true'"
     cdkTrapFocus
+    [cdkTrapFocusAutoCapture]="!!headerTemplate()"
     (keydown)="moveFocus({ event: $event, resultList: searchResults })"
   >
+    <ng-container *ngTemplateOutlet="headerTemplate()"></ng-container>
+
     @if (isSearchEnabled()) {
       <input
         #searchInput

@@ -375,9 +375,6 @@ catalogs:
     '@vaadin/date-picker':
       specifier: 23.5.3
       version: 23.5.3
-    '@vaadin/time-picker':
-      specifier: 23.5.3
-      version: 23.5.3
     '@vizdom/vizdom-ts-web':
       specifier: 0.1.19
       version: 0.1.19
@@ -1686,9 +1683,6 @@ importers:
         specifier: 'catalog:'
         version: 18.6.4
       '@vaadin/date-picker':
-        specifier: 'catalog:'
-        version: 23.5.3
-      '@vaadin/time-picker':
         specifier: 'catalog:'
         version: 23.5.3
       '@vizdom/vizdom-ts-web':
@@ -7264,9 +7258,6 @@ packages:
   '@vaadin/button@23.5.13':
     resolution: {integrity: sha512-9sWHgjSXm9GApYy/85SMZ9kCiRuckBSJaDUA/QMFfONGO0a2KWD10JMs8uD6N8kOXN0rD84F7TiTtUBmwozTPQ==}
 
-  '@vaadin/combo-box@23.5.13':
-    resolution: {integrity: sha512-BwFnmYso+/krfwGH6KLKHrN42jGQZs7JuAMw+/Gfl3Vu7l2kHwbjq9eXmfwTtk7fND5faMVd5IcI0UtWFbKMLQ==}
-
   '@vaadin/component-base@23.5.13':
     resolution: {integrity: sha512-m2NUYwu6zaoHK/1r2UuhM1Qy3BGdP+2P9f1ZXGT6gp435silYZuISSRrlSgyVvquYt/Ejsi8jfWPa7Hr9GJ2ZQ==}
 
@@ -7282,17 +7273,8 @@ packages:
   '@vaadin/input-container@23.5.13':
     resolution: {integrity: sha512-8XuwQf2lW4pUb2zZuxXp/z3doU13fhI7BJCx7SUf+HIASmGu08/po1ZAms3vPVO/iUH4sd8vIX2xAV9f5SvY9g==}
 
-  '@vaadin/item@23.5.13':
-    resolution: {integrity: sha512-8EUcKvxiSbBvGHjd37Sp/8h2r5fx6pvsytqLniiADdePPV9OYfNgYRYdvPn+UVZ/F2U1YVBcp0mdBuCXq35YAg==}
-
-  '@vaadin/lit-renderer@23.5.13':
-    resolution: {integrity: sha512-3HTelLCMbPpRA7bWVGpW1R6MPi5Dn+eNZtD5Wc2RQoQ8s+aWZSOJ3KP/Nb2l3SYj5ZbnSJVl/tkNSw9BRaA+6Q==}
-
   '@vaadin/overlay@23.5.13':
     resolution: {integrity: sha512-Ny1g7nsW/eFZjQca2UxM1zimVDn/DFkMs89M6GP/GDwbm3LkpBmqWbmLmiCRWx1srXI4Glc/t/nQJfgMFQV3ew==}
-
-  '@vaadin/time-picker@23.5.3':
-    resolution: {integrity: sha512-GdcWLHUdeXgMgvQwh+ET/CqJkBAHuA1h3gLmXB+75nHacuNeMHjPWwWNz/KYzFfmzIT9Jhd2OCR1aZEPnyQkEA==}
 
   '@vaadin/vaadin-development-mode-detector@2.0.7':
     resolution: {integrity: sha512-9FhVhr0ynSR3X2ao+vaIEttcNU5XfzCbxtmYOV8uIRnUCtNgbvMOIcyGBvntsX9I5kvIP2dV3cFAOG9SILJzEA==}
@@ -19813,20 +19795,6 @@ snapshots:
       '@vaadin/vaadin-material-styles': 23.5.13
       '@vaadin/vaadin-themable-mixin': 23.5.13
 
-  '@vaadin/combo-box@23.5.13':
-    dependencies:
-      '@open-wc/dedupe-mixin': 1.4.0
-      '@polymer/polymer': 3.5.2
-      '@vaadin/component-base': 23.5.13
-      '@vaadin/field-base': 23.5.13
-      '@vaadin/input-container': 23.5.13
-      '@vaadin/item': 23.5.13
-      '@vaadin/lit-renderer': 23.5.13
-      '@vaadin/overlay': 23.5.13
-      '@vaadin/vaadin-lumo-styles': 23.5.13
-      '@vaadin/vaadin-material-styles': 23.5.13
-      '@vaadin/vaadin-themable-mixin': 23.5.13
-
   '@vaadin/component-base@23.5.13':
     dependencies:
       '@open-wc/dedupe-mixin': 1.4.0
@@ -19871,35 +19839,11 @@ snapshots:
       '@vaadin/vaadin-material-styles': 23.5.13
       '@vaadin/vaadin-themable-mixin': 23.5.13
 
-  '@vaadin/item@23.5.13':
-    dependencies:
-      '@open-wc/dedupe-mixin': 1.4.0
-      '@polymer/polymer': 3.5.2
-      '@vaadin/component-base': 23.5.13
-      '@vaadin/vaadin-lumo-styles': 23.5.13
-      '@vaadin/vaadin-material-styles': 23.5.13
-      '@vaadin/vaadin-themable-mixin': 23.5.13
-
-  '@vaadin/lit-renderer@23.5.13':
-    dependencies:
-      lit: 2.8.0
-
   '@vaadin/overlay@23.5.13':
     dependencies:
       '@open-wc/dedupe-mixin': 1.4.0
       '@polymer/polymer': 3.5.2
       '@vaadin/component-base': 23.5.13
-      '@vaadin/vaadin-lumo-styles': 23.5.13
-      '@vaadin/vaadin-material-styles': 23.5.13
-      '@vaadin/vaadin-themable-mixin': 23.5.13
-
-  '@vaadin/time-picker@23.5.3':
-    dependencies:
-      '@polymer/polymer': 3.5.2
-      '@vaadin/combo-box': 23.5.13
-      '@vaadin/component-base': 23.5.13
-      '@vaadin/field-base': 23.5.13
-      '@vaadin/input-container': 23.5.13
       '@vaadin/vaadin-lumo-styles': 23.5.13
       '@vaadin/vaadin-material-styles': 23.5.13
       '@vaadin/vaadin-themable-mixin': 23.5.13

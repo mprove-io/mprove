@@ -43,6 +43,7 @@ export class SearchablePickerComponent {
         $implicit: SearchablePickerOption;
       }>
     >();
+  readonly headerTemplate = input<TemplateRef<unknown>>();
   readonly value = input<string>();
   readonly label = input.required<string>();
   readonly placeholder = input('');
@@ -131,7 +132,7 @@ export class SearchablePickerComponent {
     afterRenderEffect(() => {
       if (this.isSearchEnabled()) {
         this.searchInput()?.nativeElement.focus();
-      } else {
+      } else if (isUndefined(this.headerTemplate())) {
         this.searchResults()?.nativeElement.querySelector('button')?.focus();
       }
     });

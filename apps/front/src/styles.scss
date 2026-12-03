@@ -791,6 +791,17 @@ ngneat-dialog {
   }
 }
 
+:where(.parameter-toolbar-filters m-fraction, .report-time-controls)
+  vaadin-date-picker {
+  // Keep the inline baseline from adding space below the picker.
+  @apply flex w-fit py-0;
+  --lumo-text-field-size: theme('spacing.9');
+}
+
+.report-time-controls vaadin-date-picker {
+  --lumo-text-field-size: theme('spacing.10');
+}
+
 .parameter-toolbar-filters m-fraction {
   @apply col-span-2 grid grid-cols-subgrid;
 
@@ -828,12 +839,6 @@ ngneat-dialog {
 
   div[class~='h-9'][class~='items-center'] {
     @apply text-s500 px-1.5 text-base;
-  }
-
-  vaadin-date-picker,
-  vaadin-time-picker {
-    @apply py-0;
-    --lumo-text-field-size: theme('spacing.9');
   }
 
   m-store-fraction-switch [class~='mb-5'] {
