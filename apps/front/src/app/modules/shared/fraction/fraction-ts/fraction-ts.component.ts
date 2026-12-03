@@ -4,7 +4,6 @@ import {
   Component,
   DestroyRef,
   EventEmitter,
-  HostListener,
   Input,
   OnChanges,
   OnInit,
@@ -20,7 +19,6 @@ import {
   type FormGroup,
   Validators
 } from '@angular/forms';
-import { NgSelectComponent } from '@ng-select/ng-select';
 import { type DialogRef, DialogService } from '@ngneat/dialog';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
@@ -108,8 +106,6 @@ const betweenRangeFractionTypes = [
   'TsIsNotBetween'
 ] satisfies FractionType[];
 
-type FractionTsTypeItem = FractionTypeItem & { unitLabel?: string };
-
 type MomentReferenceOption = {
   label: string;
   name?: string;
@@ -120,15 +116,21 @@ type MomentReferenceOption = {
     | typeof nextWeekdayMomentReference;
 };
 
-type ReportTimeMatchOption = {
+type TimeMatchOption = {
   kind: 'match';
   value: MomentReferenceOption['value'];
   isDayOnly?: boolean;
+  timeframeLevel?: number;
 } & SearchablePickerOption;
 
-type ReportTimeFilterOption =
-  | ReportTimeMatchOption
-  | ({ kind: 'operator'; value: FractionType } & SearchablePickerOption);
+type TimeFilterOption =
+  | TimeMatchOption
+  | ({
+      kind: 'operator';
+      value: FractionType;
+      operator?: FractionOperator;
+      timeframeLevel?: number;
+    } & SearchablePickerOption);
 
 const matchTimeGroup = 'Match a time';
 
@@ -136,7 +138,17 @@ const boundaryGroup = 'Set a boundary';
 
 const rangeGroup = 'Set a range';
 
-const reportTimeFilterOptions: ReportTimeFilterOption[] = [
+const excludeTimeGroup = 'Exclude a time';
+
+const checkValueGroup = 'Check a value';
+
+const relativeMomentOption = {
+  value: offsetMomentReference,
+  label: 'relative ... ago / from now',
+  name: 'relative'
+} satisfies MomentReferenceOption;
+
+const commonTimeFilterOptions: TimeFilterOption[] = [
   {
     kind: 'operator',
     value: 'TsIsInLast',
@@ -196,21 +208,24 @@ const reportTimeFilterOptions: ReportTimeFilterOption[] = [
     value: 'Today',
     label: 'today',
     group: matchTimeGroup,
-    isDayOnly: true
+    isDayOnly: true,
+    timeframeLevel: 5
   },
   {
     kind: 'match',
     value: 'Yesterday',
     label: 'yesterday',
     group: matchTimeGroup,
-    isDayOnly: true
+    isDayOnly: true,
+    timeframeLevel: 5
   },
   {
     kind: 'match',
     value: 'Tomorrow',
     label: 'tomorrow',
     group: matchTimeGroup,
-    isDayOnly: true
+    isDayOnly: true,
+    timeframeLevel: 5
   },
   { kind: 'match', value: 'This', label: 'this', group: matchTimeGroup },
   { kind: 'match', value: 'Last', label: 'last', group: matchTimeGroup },
@@ -219,7 +234,8 @@ const reportTimeFilterOptions: ReportTimeFilterOption[] = [
     value: lastWeekdayMomentReference,
     label: 'last day of week',
     group: matchTimeGroup,
-    isDayOnly: true
+    isDayOnly: true,
+    timeframeLevel: 5
   },
   { kind: 'match', value: 'Next', label: 'next', group: matchTimeGroup },
   {
@@ -227,14 +243,85 @@ const reportTimeFilterOptions: ReportTimeFilterOption[] = [
     value: nextWeekdayMomentReference,
     label: 'next day of week',
     group: matchTimeGroup,
-    isDayOnly: true
+    isDayOnly: true,
+    timeframeLevel: 5
   },
   {
     kind: 'match',
-    value: offsetMomentReference,
-    label: 'relative ... ago / from now',
-    name: 'relative',
+    ...relativeMomentOption,
     group: matchTimeGroup
+  }
+];
+
+const fieldTimeFilterOptions: TimeFilterOption[] = [
+  ...commonTimeFilterOptions,
+  {
+    kind: 'operator',
+    value: 'TsIsOnTimestamp',
+    label: 'exact time',
+    group: matchTimeGroup,
+    timeframeLevel: 1
+  },
+  {
+    kind: 'operator',
+    value: 'TsIsAnyValue',
+    label: 'any value',
+    group: checkValueGroup
+  },
+  {
+    kind: 'operator',
+    value: 'TsIsNull',
+    label: 'null',
+    group: checkValueGroup
+  },
+  {
+    kind: 'operator',
+    value: 'TsIsNotNull',
+    label: 'not null',
+    operator: 'And',
+    group: checkValueGroup
+  },
+  {
+    kind: 'operator',
+    value: 'TsIsNotOnDay',
+    label: 'is not',
+    operator: 'And',
+    group: excludeTimeGroup
+  },
+  {
+    kind: 'operator',
+    value: 'TsIsNotOnTimestamp',
+    label: 'not exact time',
+    operator: 'And',
+    group: excludeTimeGroup
+  },
+  {
+    kind: 'operator',
+    value: 'TsIsNotInLast',
+    label: 'not in last',
+    operator: 'And',
+    group: excludeTimeGroup
+  },
+  {
+    kind: 'operator',
+    value: 'TsIsNotInNext',
+    label: 'not in next',
+    operator: 'And',
+    group: excludeTimeGroup
+  },
+  {
+    kind: 'operator',
+    value: 'TsIsNotBetween',
+    label: 'not between',
+    operator: 'And',
+    group: excludeTimeGroup
+  },
+  {
+    kind: 'operator',
+    value: 'TsIsNotBeginFor',
+    label: 'not beginning at',
+    operator: 'And',
+    group: excludeTimeGroup
   }
 ];
 
@@ -246,7 +333,7 @@ const momentUnitFieldByTypeField = {
 
 type MomentTypeField = keyof typeof momentUnitFieldByTypeField;
 
-type ReportTimeField = keyof Pick<
+type TimeOptionField = keyof Pick<
   Fraction,
   | 'type'
   | 'tsMomentType'
@@ -259,7 +346,7 @@ type ReportTimeField = keyof Pick<
   | 'tsNextUnit'
 >;
 
-type ReportTimeValueField = keyof Pick<
+type TimeValueField = keyof Pick<
   Fraction,
   | 'tsTimestampValue'
   | 'tsFromTimestampValue'
@@ -272,7 +359,7 @@ type ReportTimeValueField = keyof Pick<
   | 'tsNextValue'
 >;
 
-type ReportTimeValueDialogData = {
+type TimeValueDialogData = {
   label: string;
   testId: string;
   isNumeric: boolean;
@@ -287,9 +374,7 @@ type ReportTimeValueDialogData = {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class FractionTsComponent implements OnInit, OnChanges {
-  readonly reportTimeFilterOptions = reportTimeFilterOptions;
-
-  readonly reportMatchTimeGroup = matchTimeGroup;
+  readonly matchTimeGroup = matchTimeGroup;
 
   readonly betweenRangeFractionTypes: FractionType[] =
     betweenRangeFractionTypes;
@@ -399,63 +484,11 @@ export class FractionTsComponent implements OnInit, OnChanges {
 
   readonly futureRangeFractionTypes: FractionType[] = futureRangeFractionTypes;
 
-  @ViewChild('fractionTsTypeSelect', { static: false })
-  fractionTsTypeSelectElement: NgSelectComponent;
-
-  @ViewChild('fractionTsEqualityUnitSelect', { static: false })
-  fractionTsEqualityUnitSelectElement: NgSelectComponent;
-
-  @ViewChild('fractionTsMomentTypeSelect', { static: false })
-  fractionTsMomentTypeSelectElement: NgSelectComponent;
-
-  @ViewChild('tsMomentOnUnitSelect', { static: false })
-  tsMomentOnUnitSelectElement: NgSelectComponent;
-
-  @ViewChild('tsMomentAgoFromNowUnitSelect', { static: false })
-  tsMomentAgoFromNowUnitSelectElement: NgSelectComponent;
-
-  @ViewChild('tsMomentOffsetDirectionSelect', { static: false })
-  tsMomentOffsetDirectionSelectElement: NgSelectComponent;
-
-  @ViewChild('fractionTsFromMomentTypeSelect', { static: false })
-  fractionTsFromMomentTypeSelectElement: NgSelectComponent;
-
-  @ViewChild('fractionTsToMomentTypeSelect', { static: false })
-  fractionTsToMomentTypeSelectElement: NgSelectComponent;
-
-  @ViewChild('tsForUnitsSelect', { static: false })
-  tsForUnitsSelectElement: NgSelectComponent;
-
-  @ViewChild('tsLastUnitsSelect', { static: false })
-  tsLastUnitsSelectElement: NgSelectComponent;
-
-  @ViewChild('tsLastCompleteOptionsSelect', { static: false })
-  tsLastCompleteOptionsSelectElement: NgSelectComponent;
-
-  @ViewChild('tsNextUnitsSelect', { static: false })
-  tsNextUnitsSelectElement: NgSelectComponent;
-
-  @HostListener('window:keyup.esc')
-  onEscKeyUp() {
-    this.fractionTsTypeSelectElement?.close();
-    this.fractionTsEqualityUnitSelectElement?.close();
-    this.fractionTsMomentTypeSelectElement?.close();
-    this.tsMomentOnUnitSelectElement?.close();
-    this.tsMomentAgoFromNowUnitSelectElement?.close();
-    this.tsMomentOffsetDirectionSelectElement?.close();
-    this.fractionTsFromMomentTypeSelectElement?.close();
-    this.fractionTsToMomentTypeSelectElement?.close();
-    this.tsForUnitsSelectElement?.close();
-    this.tsLastUnitsSelectElement?.close();
-    this.tsLastCompleteOptionsSelectElement?.close();
-    this.tsNextUnitsSelectElement?.close();
-  }
-
   @Input() isDisabled: boolean;
   @Input() fraction: Fraction;
   @Input() fractionIndex: number;
   @Input() isFirst: boolean;
-  @Input() isMetrics: boolean;
+  @Input() isReportTimeWindow = false;
   @Input() timeSpec?: TimeSpec;
   @Input() fieldTimeframe?: string;
 
@@ -463,9 +496,9 @@ export class FractionTsComponent implements OnInit, OnChanges {
 
   @Output() fractionUpdate = new EventEmitter<EventFractionUpdate>();
 
-  @ViewChild('reportTimeValueDialog')
-  private reportTimeValueDialog: TemplateRef<{
-    $implicit: DialogRef<ReportTimeValueDialogData, string>;
+  @ViewChild('timeValueDialog')
+  private timeValueDialog: TemplateRef<{
+    $implicit: DialogRef<TimeValueDialogData, string>;
   }>;
 
   tsForValueForm: FormGroup<{
@@ -498,238 +531,95 @@ export class FractionTsComponent implements OnInit, OnChanges {
     tsToMomentAgoFromNowQuantity: FormControl<string | number>;
   }>;
 
-  readonly fractionTsTypesList: FractionTypeItem[] = [];
   private readonly fractionTsOnUnitOptions: FractionTypeItem[] = [];
   private readonly fractionTsNotOnUnitOptions: FractionTypeItem[] = [];
   private readonly offsetOnUnitOptions: FractionTypeItem[] = [];
   private readonly offsetNotOnUnitOptions: FractionTypeItem[] = [];
 
-  fractionTsTypesFullList: FractionTsTypeItem[] = [
+  private readonly calendarEqualityUnits: FractionTypeItem[] = [
     {
-      label: 'is any value',
-      value: 'TsIsAnyValue',
-      operator: 'Or',
-      timeframeLevel: 0
-    },
-    {
-      label: 'is in last',
-      value: 'TsIsInLast',
-      operator: 'Or',
-      timeframeLevel: 0
-    },
-    {
-      label: 'is',
-      unitLabel: 'Day',
+      label: 'Day',
       value: 'TsIsOnDay',
       operator: 'Or',
       timeframeLevel: 5
     },
     {
-      label: 'is',
-      unitLabel: 'Week',
+      label: 'Week',
       value: 'TsIsOnWeek',
       operator: 'Or',
       timeframeLevel: 6
     },
     {
-      label: 'is',
-      unitLabel: 'Month',
+      label: 'Month',
       value: 'TsIsOnMonth',
       operator: 'Or',
       timeframeLevel: 7
     },
     {
-      label: 'is',
-      unitLabel: 'Quarter',
+      label: 'Quarter',
       value: 'TsIsOnQuarter',
       operator: 'Or',
       timeframeLevel: 8
     },
     {
-      label: 'is',
-      unitLabel: 'Year',
+      label: 'Year',
       value: 'TsIsOnYear',
       operator: 'Or',
       timeframeLevel: 9
     },
     {
-      label: 'is',
-      unitLabel: 'Hour',
+      label: 'Hour',
       value: 'TsIsOnHour',
       operator: 'Or',
       timeframeLevel: 4
     },
     {
-      label: 'is',
-      unitLabel: 'Minute',
+      label: 'Minute',
       value: 'TsIsOnMinute',
       operator: 'Or',
       timeframeLevel: 3
     },
     {
-      label: 'is',
-      unitLabel: 'Timestamp',
-      value: 'TsIsOnTimestamp',
-      operator: 'Or',
-      timeframeLevel: 1
-    },
-    {
-      label: 'is between',
-      value: 'TsIsBetween',
-      operator: 'Or',
-      timeframeLevel: 0
-    },
-    {
-      label: 'is in next',
-      value: 'TsIsInNext',
-      operator: 'Or',
-      timeframeLevel: 0
-    },
-    {
-      label: 'is after',
-      value: 'TsIsAfter',
-      operator: 'Or',
-      timeframeLevel: 0
-    },
-    {
-      label: 'is starting at',
-      value: 'TsIsStarting',
-      operator: 'Or',
-      timeframeLevel: 0
-    },
-    {
-      label: 'is beginning at',
-      value: 'TsIsBeginFor',
-      operator: 'Or',
-      timeframeLevel: 0
-    },
-    {
-      label: 'is before',
-      value: 'TsIsBefore',
-      operator: 'Or',
-      timeframeLevel: 0
-    },
-    {
-      label: 'is through',
-      value: 'TsIsThrough',
-      operator: 'Or',
-      timeframeLevel: 0
-    },
-    {
-      label: 'is null',
-      value: 'TsIsNull',
-      operator: 'Or',
-      timeframeLevel: 0
-    },
-    {
-      label: 'is not in last',
-      value: 'TsIsNotInLast',
-      operator: 'And',
-      timeframeLevel: 0
-    },
-    {
-      label: 'is not',
-      unitLabel: 'Day',
+      label: 'Day',
       value: 'TsIsNotOnDay',
       operator: 'And',
       timeframeLevel: 5
     },
     {
-      label: 'is not',
-      unitLabel: 'Week',
+      label: 'Week',
       value: 'TsIsNotOnWeek',
       operator: 'And',
       timeframeLevel: 6
     },
     {
-      label: 'is not',
-      unitLabel: 'Month',
+      label: 'Month',
       value: 'TsIsNotOnMonth',
       operator: 'And',
       timeframeLevel: 7
     },
     {
-      label: 'is not',
-      unitLabel: 'Quarter',
+      label: 'Quarter',
       value: 'TsIsNotOnQuarter',
       operator: 'And',
       timeframeLevel: 8
     },
     {
-      label: 'is not',
-      unitLabel: 'Year',
+      label: 'Year',
       value: 'TsIsNotOnYear',
       operator: 'And',
       timeframeLevel: 9
     },
     {
-      label: 'is not',
-      unitLabel: 'Hour',
+      label: 'Hour',
       value: 'TsIsNotOnHour',
       operator: 'And',
       timeframeLevel: 4
     },
     {
-      label: 'is not',
-      unitLabel: 'Minute',
+      label: 'Minute',
       value: 'TsIsNotOnMinute',
       operator: 'And',
       timeframeLevel: 3
-    },
-    {
-      label: 'is not',
-      unitLabel: 'Timestamp',
-      value: 'TsIsNotOnTimestamp',
-      operator: 'And',
-      timeframeLevel: 1
-    },
-    {
-      label: 'is not between',
-      value: 'TsIsNotBetween',
-      operator: 'And',
-      timeframeLevel: 0
-    },
-    {
-      label: 'is not in next',
-      value: 'TsIsNotInNext',
-      operator: 'And',
-      timeframeLevel: 0
-    },
-    // {
-    //   label: 'is not after',
-    //   value: 'TsIsNotAfter', // is through
-    //   operator: 'And',
-    //   level: 0
-    // },
-    // {
-    //   label: 'is not starting at',
-    //   value: 'TsIsNotStarting', // is before
-    //   operator: 'And',
-    //   level: 0
-    // },
-    {
-      label: 'is not beginning at',
-      value: 'TsIsNotBeginFor',
-      operator: 'And',
-      timeframeLevel: 0
-    },
-    // {
-    //   label: 'is not before',
-    //   value: 'TsIsNotBefore', // is starting
-    //   operator: 'And',
-    //   level: 0
-    // },
-    // {
-    //   label: 'is not through',
-    //   value: 'TsIsNotThrough', // is after
-    //   operator: 'And',
-    //   level: 0
-    // },
-    {
-      label: 'is not null',
-      value: 'TsIsNotNull',
-      operator: 'And',
-      timeframeLevel: 0
     }
   ];
 
@@ -789,9 +679,7 @@ export class FractionTsComponent implements OnInit, OnChanges {
       this.offsetMomentTypes.includes(option.value)
     );
 
-  fractionTsAgoFromNowUnitsList: FractionTsMixUnitItem[] = [];
-
-  reportOffsetUnitOptions: FractionTsMixUnitItem[] = [];
+  offsetUnitOptions: FractionTsMixUnitItem[] = [];
   weekdayOptions: FractionTsMixUnitItem[] = [];
   fractionTsLiteralUnitsList: FractionTsMixUnitItem[] = [];
 
@@ -986,42 +874,23 @@ export class FractionTsComponent implements OnInit, OnChanges {
   ) {}
 
   ngOnInit() {
-    let availableTypes: FractionTsTypeItem[] =
-      this.isMetrics === false
-        ? this.fractionTsTypesFullList
-        : this.fractionTsTypesFullList.filter(
-            x =>
-              x.operator !== this.fractionOperatorAnd &&
-              this.calendarEqualityFractionTypes.includes(x.value)
-          );
+    this.calendarEqualityUnits.forEach(option => {
+      let isNegated: boolean = option.operator === this.fractionOperatorAnd;
 
-    availableTypes.forEach(option => {
-      if (isUndefined(option.unitLabel)) {
-        this.fractionTsTypesList.push(option);
-      } else {
-        let unitOptions: FractionTypeItem[] =
-          option.operator === this.fractionOperatorAnd
-            ? this.fractionTsNotOnUnitOptions
-            : this.fractionTsOnUnitOptions;
+      let unitOptions: FractionTypeItem[] = isNegated
+        ? this.fractionTsNotOnUnitOptions
+        : this.fractionTsOnUnitOptions;
 
-        if (unitOptions.length === 0) {
-          this.fractionTsTypesList.push({ ...option, timeframeLevel: 0 });
-        }
+      let offsetUnitOptions: FractionTypeItem[] = isNegated
+        ? this.offsetNotOnUnitOptions
+        : this.offsetOnUnitOptions;
 
-        unitOptions.push({ ...option, label: option.unitLabel });
+      unitOptions.push(option);
 
-        if (this.calendarEqualityFractionTypes.includes(option.value)) {
-          let offsetUnitOptions: FractionTypeItem[] =
-            option.operator === this.fractionOperatorAnd
-              ? this.offsetNotOnUnitOptions
-              : this.offsetOnUnitOptions;
-
-          offsetUnitOptions.push({
-            ...option,
-            label: `${option.unitLabel.toLowerCase()}s`
-          });
-        }
-      }
+      offsetUnitOptions.push({
+        ...option,
+        label: `${option.label.toLowerCase()}s`
+      });
     });
 
     let structState = this.structQuery.getValue();
@@ -1035,14 +904,10 @@ export class FractionTsComponent implements OnInit, OnChanges {
       ...this.fractionTsMixUnitsTempList.filter(x => x.value !== 'second')
     ];
 
-    this.fractionTsAgoFromNowUnitsList = this.fractionTsMixUnitsTempList;
-
-    this.reportOffsetUnitOptions = this.fractionTsAgoFromNowUnitsList.map(
-      option => ({
-        ...option,
-        label: `${option.label}s`
-      })
-    );
+    this.offsetUnitOptions = this.fractionTsMixUnitsTempList.map(option => ({
+      ...option,
+      label: `${option.label}s`
+    }));
 
     this.fractionTsLastNextUnitsList = this.fractionTsUnitsFullList;
     this.fractionTsForUnitsList = this.fractionTsUnitsFullList;
@@ -1387,7 +1252,7 @@ export class FractionTsComponent implements OnInit, OnChanges {
     this.timeToStr = `${pad(hour)}:${pad(minute)}:${pad(second)}`;
   }
 
-  reportTimeValue(item: { field: ReportTimeField }): string {
+  timeValue(item: { field: TimeOptionField }): string {
     let { field } = item;
 
     let value: string = this.fraction[field];
@@ -1415,15 +1280,16 @@ export class FractionTsComponent implements OnInit, OnChanges {
     return undefined;
   }
 
-  get timeOperatorValue(): FractionType {
-    let value: FractionType =
-      this.equalityUnitOptions?.[0]?.value ?? this.fraction.type;
+  get timeFilterOptions(): TimeFilterOption[] {
+    let options: TimeFilterOption[] = this.isReportTimeWindow
+      ? commonTimeFilterOptions
+      : fieldTimeFilterOptions;
 
-    return value;
+    return options;
   }
 
-  get reportTimeMatchOption(): ReportTimeMatchOption {
-    if (this.isMetrics !== true || isUndefined(this.equalityUnitOptions)) {
+  get timeMatchOption(): TimeMatchOption {
+    if (this.equalityUnitOptions !== this.fractionTsOnUnitOptions) {
       return undefined;
     }
 
@@ -1431,25 +1297,27 @@ export class FractionTsComponent implements OnInit, OnChanges {
       field: 'tsMomentType'
     });
 
-    let option: ReportTimeMatchOption = this.reportTimeFilterOptions.find(
-      (candidate): candidate is ReportTimeMatchOption =>
+    let option: TimeMatchOption = this.timeFilterOptions.find(
+      (candidate): candidate is TimeMatchOption =>
         candidate.kind === 'match' && candidate.value === value
     );
 
     return option;
   }
 
-  get reportTimeFilterValue(): ReportTimeFilterOption['value'] {
-    let value: ReportTimeFilterOption['value'] =
-      this.reportTimeMatchOption?.value ?? this.fraction.type;
+  get timeFilterValue(): TimeFilterOption['value'] {
+    let value: TimeFilterOption['value'] =
+      this.equalityUnitOptions === this.fractionTsNotOnUnitOptions
+        ? 'TsIsNotOnDay'
+        : (this.timeMatchOption?.value ?? this.fraction.type);
 
     return value;
   }
 
-  selectReportTimeFilter(item: { value: string }): void {
+  selectTimeFilter(item: { value: string }): void {
     let { value } = item;
 
-    let option: ReportTimeFilterOption = this.reportTimeFilterOptions.find(
+    let option: TimeFilterOption = this.timeFilterOptions.find(
       candidate => candidate.value === value
     );
 
@@ -1457,16 +1325,31 @@ export class FractionTsComponent implements OnInit, OnChanges {
       return;
     }
 
-    if (option.kind === 'operator') {
-      this.typeChange({ value: option.value });
-    } else {
-      let fractionType: FractionType =
-        option.isDayOnly === true || isUndefined(this.reportTimeMatchOption)
-          ? 'TsIsOnDay'
-          : this.fraction.type;
+    let currentUnit: FractionTypeItem = this.equalityUnitOptions?.find(
+      candidate => candidate.value === this.fraction.type
+    );
 
-      this.typeChange({ value: fractionType, momentReference: option.value });
+    if (option.kind === 'operator') {
+      let negatedUnit: FractionTypeItem =
+        option.value === 'TsIsNotOnDay'
+          ? this.fractionTsNotOnUnitOptions.find(
+              candidate => candidate.label === currentUnit?.label
+            )
+          : undefined;
+
+      this.typeChange({ value: negatedUnit?.value ?? option.value });
+
+      return;
     }
+
+    let unit: FractionTypeItem = this.fractionTsOnUnitOptions.find(
+      candidate => candidate.label === currentUnit?.label
+    );
+
+    let fractionType: FractionType =
+      option.isDayOnly === true ? 'TsIsOnDay' : (unit?.value ?? 'TsIsOnDay');
+
+    this.typeChange({ value: fractionType, momentReference: option.value });
   }
 
   get offsetEqualityUnitOptions(): FractionTypeItem[] {
@@ -1493,8 +1376,6 @@ export class FractionTsComponent implements OnInit, OnChanges {
 
     let isWeekdaySupported = isRange || isDayEquality || isTimeBoundary;
 
-    const offsetLabel = 'relative';
-
     let options: MomentReferenceOption[] =
       this.fractionTsMomentTypesList.flatMap(
         (option): MomentReferenceOption[] => {
@@ -1503,13 +1384,7 @@ export class FractionTsComponent implements OnInit, OnChanges {
           }
 
           if (!isRange && option.value === 'Ago') {
-            return [
-              {
-                label: `${offsetLabel} ... ago / from now`,
-                name: offsetLabel,
-                value: offsetMomentReference
-              }
-            ];
+            return [relativeMomentOption];
           }
 
           if (isWeekdaySupported && option.value === 'Last') {
@@ -1649,45 +1524,18 @@ export class FractionTsComponent implements OnInit, OnChanges {
     }
   }
 
-  selectTimeOperator(item: { value: string }): void {
-    let { value } = item;
-
-    let option: FractionTypeItem = this.fractionTsTypesList.find(
-      candidate => candidate.value === value
-    );
-
-    if (isUndefined(option)) {
-      return;
-    }
-
-    let unit: FractionTypeItem = this.equalityUnitOptions?.find(
-      candidate => candidate.value === this.fraction.type
-    );
-
-    let nextUnitOptions: FractionTypeItem[] =
-      option.operator === this.fractionOperatorAnd
-        ? this.fractionTsNotOnUnitOptions
-        : this.fractionTsOnUnitOptions;
-
-    let nextUnit: FractionTypeItem =
-      nextUnitOptions[0]?.value === option.value && isDefined(unit)
-        ? nextUnitOptions.find(candidate => candidate.label === unit.label)
-        : undefined;
-
-    this.typeChange({ value: nextUnit?.value ?? option.value });
-  }
-
-  editReportTimeValue(item: {
+  editTimeValue(item: {
     control: FormControl<string> | FormControl<string | number>;
-    field: ReportTimeValueField;
+    field: TimeValueField;
     label: string;
     testId: string;
+    trigger: HTMLButtonElement;
   }): void {
-    let { control, field, label, testId } = item;
+    let { control, field, label, testId, trigger } = item;
 
     let fraction: Fraction = this.fraction;
 
-    let data: ReportTimeValueDialogData = {
+    let data: TimeValueDialogData = {
       label: label,
       testId: testId,
       isNumeric:
@@ -1700,8 +1548,10 @@ export class FractionTsComponent implements OnInit, OnChanges {
       })
     };
 
-    let dialog: DialogRef<ReportTimeValueDialogData, string> =
-      this.dialogService.open(this.reportTimeValueDialog, {
+    trigger.blur();
+
+    let dialog: DialogRef<TimeValueDialogData, string> =
+      this.dialogService.open(this.timeValueDialog, {
         enableClose: { escape: true, backdrop: false },
         closeButton: false,
         width: 'min(100%, 480px)',
@@ -1711,19 +1561,23 @@ export class FractionTsComponent implements OnInit, OnChanges {
     dialog.afterClosed$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(value => {
-        if (isUndefined(value) || this.fraction !== fraction) {
+        if (
+          isUndefined(value) ||
+          this.isDisabled === true ||
+          this.fraction !== fraction
+        ) {
           return;
         }
 
         control.setValue(value);
 
-        this.commitReportTimeValue({ field: field });
+        this.commitTimeValue({ field: field });
         this.cd.markForCheck();
       });
   }
 
-  saveReportTimeValue(item: {
-    dialog: DialogRef<ReportTimeValueDialogData, string>;
+  saveTimeValue(item: {
+    dialog: DialogRef<TimeValueDialogData, string>;
   }): void {
     let { dialog } = item;
 
@@ -1739,7 +1593,7 @@ export class FractionTsComponent implements OnInit, OnChanges {
     }
   }
 
-  private commitReportTimeValue(item: { field: ReportTimeValueField }): void {
+  private commitTimeValue(item: { field: TimeValueField }): void {
     let { field } = item;
 
     switch (field) {
@@ -1773,7 +1627,7 @@ export class FractionTsComponent implements OnInit, OnChanges {
     }
   }
 
-  selectReportTimeOption<Field extends ReportTimeField>(item: {
+  selectTimeOption<Field extends TimeOptionField>(item: {
     field: Field;
     value: string;
     options: { value: Fraction[Field] }[];
@@ -1862,8 +1716,11 @@ export class FractionTsComponent implements OnInit, OnChanges {
     let isCompatibleMomentType: boolean =
       nextEqualityMomentTypes?.includes(previousMomentType) === true;
 
+    let previousEqualityMomentTypes: FractionTsMomentType[] =
+      this.getEqualityMomentTypes({ fractionType: this.fraction.type });
+
     let isPreservingMoment: boolean =
-      isDefined(this.equalityUnitOptions) && isCompatibleMomentType;
+      isDefined(previousEqualityMomentTypes) && isCompatibleMomentType;
 
     this.fraction.type = fractionType;
 

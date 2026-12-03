@@ -49,6 +49,13 @@ export class CalendarSelectorComponent {
     return this.structQuery.getValue().mproveConfig?.weekStart === 'Monday';
   }
 
+  open(item: { trigger: HTMLButtonElement }): void {
+    let { trigger } = item;
+
+    trigger.blur();
+    this.isOpen.set(true);
+  }
+
   select(item: { value: string }): void {
     let { value } = item;
 

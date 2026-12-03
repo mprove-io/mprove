@@ -1,23 +1,16 @@
 .fraction-ts-row {
   display: flex;
-  gap: 1.25rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0;
+  min-width: 0;
 }
 
-.report-time-controls {
+.fraction-ts-controls {
   align-items: flex-start;
+}
 
-  &,
-  .fraction-ts-row {
-    flex-wrap: wrap;
-    gap: 0.5rem 0;
-  }
-
-  .fraction-ts-row {
-    align-items: center;
-  }
-
-  .fraction-ts-range {
-    min-width: 0;
-    row-gap: 0.5rem;
-  }
+.fraction-ts-range {
+  min-width: 0;
+  row-gap: 0.5rem;
 }

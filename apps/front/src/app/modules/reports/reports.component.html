@@ -708,7 +708,7 @@
                   [fraction]="fraction"
                   [timeSpec]="timeSpecForm.controls['timeSpec'].value"
                   [isFirst]="true"
-                  [isMetrics]="true"
+                  [isReportTimeWindow]="true"
                   [fractionIndex]="0"
                   (fractionUpdate)="fractionUpdate($event)"
                 ></m-fraction-ts>
@@ -748,6 +748,7 @@
                   align="start"
                   [options]="timeSpecList"
                   [value]="timeSpecForm.controls.timeSpec.value"
+                  [restoreTriggerFocus]="false"
                   [isSearchEnabled]="false"
                   [isResultListScrollable]="false"
                   [showSelectedInList]="true"

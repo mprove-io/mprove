@@ -48,6 +48,7 @@ export class SearchablePickerComponent {
     input<
       TemplateRef<{
         $implicit: SearchablePickerOption;
+        isTrigger: boolean;
       }>
     >();
   readonly headerTemplate = input<TemplateRef<unknown>>();
@@ -55,6 +56,7 @@ export class SearchablePickerComponent {
   readonly label = input.required<string>();
   readonly placeholder = input('');
   readonly popupWidth = input<string>();
+  readonly isCompact = input(false);
   readonly rightColumnGroup = input<string>();
   readonly useToolbarTextStyle = input(false);
   readonly isDisabled = input(false);
@@ -66,25 +68,54 @@ export class SearchablePickerComponent {
   readonly isTriggerToggleEnabled = input(false);
   readonly testId = input.required<string>();
   readonly align = input<'start' | 'end'>('end');
+  readonly isSidePlacementPreferred = input(false);
+  readonly restoreTriggerFocus = input(true);
   readonly valueChange = output<string>();
   readonly isTriggerFocusRestored = signal(false);
 
-  readonly positions = computed<ConnectedPosition[]>(() => [
-    {
-      originX: this.align(),
-      originY: 'bottom',
-      overlayX: this.align(),
-      overlayY: 'top',
-      offsetY: 8
-    },
-    {
-      originX: this.align(),
-      originY: 'top',
-      overlayX: this.align(),
-      overlayY: 'bottom',
-      offsetY: -8
+  readonly positions = computed<ConnectedPosition[]>(() => {
+    let verticalPositions: ConnectedPosition[] = [
+      {
+        originX: this.align(),
+        originY: 'bottom',
+        overlayX: this.align(),
+        overlayY: 'top',
+        offsetY: 8
+      },
+      {
+        originX: this.align(),
+        originY: 'top',
+        overlayX: this.align(),
+        overlayY: 'bottom',
+        offsetY: -8
+      }
+    ];
+
+    if (!this.isSidePlacementPreferred()) {
+      return verticalPositions;
     }
-  ]);
+
+    let sidePositions: ConnectedPosition[] = (
+      ['end', 'start'] satisfies ConnectedPosition['originX'][]
+    ).flatMap(side =>
+      (
+        ['top', 'center', 'bottom'] satisfies ConnectedPosition['originY'][]
+      ).map(alignment => ({
+        originX: side,
+        originY: alignment,
+        overlayX: side === 'end' ? 'start' : 'end',
+        overlayY: alignment,
+        offsetX: side === 'end' ? 8 : -8
+      }))
+    );
+
+    let positions: ConnectedPosition[] = [
+      ...sidePositions,
+      ...verticalPositions
+    ];
+
+    return positions;
+  });
 
   private readonly fuzzy = new uFuzzy({});
   private readonly term = signal('');
@@ -184,6 +215,10 @@ export class SearchablePickerComponent {
   }
 
   open(): void {
+    if (!this.restoreTriggerFocus()) {
+      this.trigger()?.nativeElement.blur();
+    }
+
     this.term.set('');
     this.activeIndex = 0;
     this.isOpen = true;
@@ -220,7 +255,11 @@ export class SearchablePickerComponent {
 
     let modality: InputModality = this.inputModalityDetector.mostRecentModality;
 
-    if (modality === 'mouse' || modality === 'touch') {
+    if (
+      !this.restoreTriggerFocus() ||
+      modality === 'mouse' ||
+      modality === 'touch'
+    ) {
       this.trigger()?.nativeElement.blur();
     } else {
       this.isTriggerFocusRestored.set(true);

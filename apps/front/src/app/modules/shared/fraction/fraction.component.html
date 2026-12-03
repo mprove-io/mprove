@@ -17,6 +17,7 @@
     *ngIf="fraction.type !== 'StoreFraction'"
     [ngSwitch]="fieldResult"
     class="ml-5 flex flex-row items-start justify-start"
+    [class.min-w-0]="fieldResult === fieldResultTs"
   >
     <m-fraction-number
       *ngSwitchCase="fieldResultNumber"
@@ -80,9 +81,9 @@
 
     <m-fraction-ts
       *ngSwitchCase="fieldResultTs"
+      class="min-w-0"
       [fraction]="fraction"
       [fieldTimeframe]="fieldTimeframe"
-      [isMetrics]="false"
       [isFirst]="isFirst"
       [fractionIndex]="fractionIndex"
       [isDisabled]="isDisabled"

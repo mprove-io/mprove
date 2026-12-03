@@ -2,13 +2,14 @@
   type="button"
   cdkOverlayOrigin
   #origin="cdkOverlayOrigin"
+  #trigger
   class="list-toolbar-action calendar-trigger"
   [attr.aria-label]="label() + ': ' + displayValue()"
   aria-haspopup="dialog"
   [attr.aria-expanded]="isOpen() && !isDisabled()"
   [disabled]="isDisabled()"
-  (click)="isOpen.set(true)"
-  (keydown.arrowdown)="$event.preventDefault(); isOpen.set(true)"
+  (click)="open({ trigger: trigger })"
+  (keydown.arrowdown)="$event.preventDefault(); open({ trigger: trigger })"
 >
   <span class="truncate">{{ displayValue() }}</span>
 </button>

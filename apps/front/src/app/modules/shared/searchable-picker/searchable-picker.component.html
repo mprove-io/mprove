@@ -25,7 +25,10 @@
   >
     @if (optionTemplate() && selectedOption(); as selected) {
       <ng-container
-        *ngTemplateOutlet="optionTemplate(); context: { $implicit: selected }"
+        *ngTemplateOutlet="
+          optionTemplate();
+          context: { $implicit: selected, isTrigger: true }
+        "
       ></ng-container>
     } @else {
       @if (selectedOption()?.iconPath; as iconPath) {
@@ -56,6 +59,8 @@
   <div
     class="rail-popup searchable-picker-popup"
     [style.--searchable-picker-width]="popupWidth()"
+    [style.--rail-item-min-height]="isCompact() ? '26px' : null"
+    [style.padding-block]="isCompact() ? '6px' : null"
     role="dialog"
     [attr.aria-label]="label()"
     [attr.aria-modal]="isTriggerToggleEnabled() ? null : 'true'"
@@ -92,25 +97,36 @@
       <hr class="my-2 border-[var(--rail-line)]" />
     }
 
+    @let isTwoColumnLayout = !!rightColumnGroup() && visibleGroups().length > 1;
     <div
       #searchResults
-      class="text-sm"
+      class="relative text-sm"
       style="
         --picker-option-row-height: calc(var(--rail-item-min-height) + 2px);
+      "
+      [style.--picker-group-gap]="
+        isCompact() ? '14px' : 'var(--picker-option-row-height)'
       "
       [class.grid]="visibleGroups().length > 1"
       [class.gap-x-6]="visibleGroups().length > 1"
       [style.row-gap]="
-        visibleGroups().length > 1 ? 'var(--picker-option-row-height)' : null
+        visibleGroups().length > 1 ? 'var(--picker-group-gap)' : null
       "
       [class]="
-        rightColumnGroup() && visibleGroups().length > 1
+        isTwoColumnLayout
           ? 'sm:grid-cols-[1fr_1.3fr] sm:grid-rows-[auto_1fr]'
           : ''
       "
       [class.max-h-72]="isResultListScrollable()"
       [class.overflow-y-auto]="isResultListScrollable()"
     >
+      @if (isTwoColumnLayout) {
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-y-0 -start-3 hidden border-s border-[var(--rail-line)] sm:col-start-2 sm:row-start-1 sm:block"
+        ></div>
+      }
+
       @for (
         group of visibleGroups();
         track group.label;
@@ -123,7 +139,7 @@
           [class]="
             !rightColumnGroup()
               ? '[&>.rail-item:last-child]:mb-0'
-              : isRightColumn && visibleGroups().length > 1
+              : isRightColumn && isTwoColumnLayout
                 ? 'sm:col-start-2 sm:row-span-2 sm:row-start-1'
                 : ''
           "
@@ -133,18 +149,15 @@
           @if (groupIndex > 0) {
             <div
               aria-hidden="true"
-              class="pointer-events-none absolute inset-x-0 top-[calc(var(--picker-option-row-height)/-2)] border-t border-[var(--rail-line)]"
-              [class]="
-                isRightColumn
-                  ? 'sm:inset-y-0 sm:-start-3 sm:end-auto sm:border-s sm:border-t-0'
-                  : ''
-              "
+              class="pointer-events-none absolute inset-x-0 top-[calc(var(--picker-group-gap)/-2)] border-t border-[var(--rail-line)]"
+              [class]="isRightColumn ? 'sm:hidden' : ''"
             ></div>
           }
 
           @if (group.label) {
             <div
               class="text-s1 flex min-h-[var(--picker-option-row-height)] items-center px-2 text-sm font-semibold"
+              [class.cursor-default]="isCompact()"
             >
               {{ group.label }}
             </div>
@@ -168,6 +181,7 @@
         <button
           type="button"
           class="rail-item"
+          [style.margin-bottom]="isCompact() ? '0' : null"
           [attr.aria-current]="isSelected ? 'true' : null"
           [attr.aria-disabled]="isSelected ? 'true' : null"
           [attr.tabindex]="i === activeIndex ? 0 : -1"
@@ -176,7 +190,10 @@
         >
           @if (optionTemplate(); as template) {
             <ng-container
-              *ngTemplateOutlet="template; context: { $implicit: option }"
+              *ngTemplateOutlet="
+                template;
+                context: { $implicit: option, isTrigger: false }
+              "
             ></ng-container>
           } @else {
             @if (option.iconPath) {

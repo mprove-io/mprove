@@ -1,5 +1,5 @@
 <ng-template
-  #reportTimeSelect
+  #timeSelect
   let-field="field"
   let-label="label"
   let-options="options"
@@ -14,8 +14,10 @@
     popupWidth="14rem"
     align="start"
     [options]="options"
-    [value]="momentReference ?? reportTimeValue({ field: field })"
+    [optionTemplate]="isReportTimeWindow ? undefined : timeOptionLabel"
+    [value]="momentReference ?? timeValue({ field: field })"
     [isDisabled]="isDisabled === true"
+    [restoreTriggerFocus]="false"
     [isSearchEnabled]="false"
     [isResultListScrollable]="false"
     [showSelectedInList]="true"
@@ -23,7 +25,7 @@
     (valueChange)="
       momentReference !== undefined
         ? selectMomentReference({ field: field, value: $event })
-        : selectReportTimeOption({
+        : selectTimeOption({
             field: field,
             value: $event,
             options: options
@@ -33,24 +35,30 @@
 </ng-template>
 
 <ng-template
-  #reportTimeValueEdit
+  #timeValueEdit
   let-control="control"
   let-field="field"
   let-label="label"
   let-testId="testId"
 >
-  <div class="light-toolbar-hover shrink-0">
+  <div
+    class="light-toolbar-hover min-w-0"
+    tp="Turn off formula to activate control"
+    [tpIsEnabled]="isDisabled === true"
+  >
     <button
+      #valueTrigger
       type="button"
-      class="list-toolbar-action text-s500 px-1.5 text-lg enabled:cursor-pointer disabled:cursor-default"
+      class="list-toolbar-action text-s500 max-w-full truncate px-1.5 text-lg enabled:cursor-pointer disabled:cursor-default"
       [attr.aria-label]="label + ': ' + (control.value ?? '')"
       [disabled]="isDisabled === true"
       (click)="
-        editReportTimeValue({
+        editTimeValue({
           control: control,
           field: field,
           label: label,
-          testId: testId
+          testId: testId,
+          trigger: valueTrigger
         })
       "
       >{{
@@ -60,7 +68,7 @@
   </div>
 </ng-template>
 
-<ng-template #reportTimeValueDialog let-dialog>
+<ng-template #timeValueDialog let-dialog>
   <div
     class="bg-m0 flex select-none flex-col p-9"
     cdkTrapFocus
@@ -70,10 +78,7 @@
       Edit {{ dialog.data.label }}
     </h2>
 
-    <form
-      class="flex flex-col"
-      (ngSubmit)="saveReportTimeValue({ dialog: dialog })"
-    >
+    <form class="flex flex-col" (ngSubmit)="saveTimeValue({ dialog: dialog })">
       <input
         cdkFocusInitial
         autocomplete="off"
@@ -107,17 +112,38 @@
   </div>
 </ng-template>
 
+<ng-template #timeOptionLabel let-option let-isTrigger="isTrigger">
+  <span
+    class="truncate"
+    [class.text-yellow-700]="option.operator === fractionOperatorAnd"
+    [class.text-s400]="
+      option.operator !== fractionOperatorAnd &&
+      option.timeframeLevel > 0 &&
+      option.timeframeLevel < fieldTimeframeLevel
+    "
+    >{{ isTrigger ? (option.name ?? option.label) : option.label }}</span
+  >
+</ng-template>
+
+<ng-template #timeFilterLabel let-option let-isTrigger="isTrigger">
+  @if (!isTrigger) {
+    <span
+      class="shrink-0"
+      [class.text-yellow-700]="option.operator === fractionOperatorAnd"
+      >{{ option.operator === fractionOperatorAnd ? 'AND' : 'OR' }}</span
+    >
+  }
+  <ng-container
+    *ngTemplateOutlet="
+      timeOptionLabel;
+      context: { $implicit: option, isTrigger: isTrigger }
+    "
+  ></ng-container>
+</ng-template>
+
 <div
-  class="fraction-ts-row"
-  [class.report-time-controls]="isMetrics === true"
-  [ngClass]="{
-    'ml-2': isMetrics !== true,
-    'h-16':
-      isMetrics !== true &&
-      betweenRangeFractionTypes.indexOf(fraction.type) < 0,
-    'h-32':
-      isMetrics !== true && betweenRangeFractionTypes.includes(fraction.type)
-  }"
+  class="fraction-ts-controls fraction-ts-row"
+  [class.fraction-ts-field-controls]="!isReportTimeWindow"
 >
   @let isSingleWeekdayReference = isWeekdayReference({ field: 'tsMomentType' });
 
@@ -125,114 +151,34 @@
     tp="Turn off formula to activate control"
     [tpIsEnabled]="isDisabled === true"
   >
-    <ng-container *ngTemplateOutlet="tSelect"></ng-container>
-
-    <ng-template #tSelect>
-      <m-searchable-picker
-        *ngIf="isMetrics === true"
-        class="light-toolbar-hover shrink-0 [&_.list-toolbar-action]:px-1.5"
-        label="Time filter"
-        testId="fractionTsTypeSelect"
-        emptyMessage="No time options found"
-        popupWidth="28rem"
-        [rightColumnGroup]="reportMatchTimeGroup"
-        align="start"
-        [options]="reportTimeFilterOptions"
-        [value]="reportTimeFilterValue"
-        [isDisabled]="isDisabled === true"
-        [isSearchEnabled]="false"
-        [isResultListScrollable]="false"
-        [showSelectedInList]="true"
-        [useToolbarTextStyle]="true"
-        (valueChange)="selectReportTimeFilter({ value: $event })"
-      ></m-searchable-picker>
-
-      <ng-select
-        *ngIf="isMetrics !== true"
-        #fractionTsTypeSelect
-        [fixNgSelectBottom]="fractionTsTypeSelect"
-        data-cy="fractionTsTypeSelect"
-        class="fraction-type-select"
-        [class.w-[280px]]="!equalityUnitOptions"
-        [class.w-[156px]]="!!equalityUnitOptions"
-        [class.mt-[32px]]="betweenRangeFractionTypes.includes(fraction.type)"
-        [items]="fractionTsTypesList"
-        [clearable]="false"
-        [searchable]="false"
-        [disabled]="isDisabled === true"
-        [ngModel]="timeOperatorValue"
-        (ngModelChange)="selectTimeOperator({ value: $event })"
-        (keyup.esc)="
-          $event.stopImmediatePropagation(); fractionTsTypeSelect.blur()
-        "
-        (keyup.enter)="
-          $event.stopImmediatePropagation(); fractionTsTypeSelect.blur()
-        "
-        appendTo="body"
-        bindLabel="label"
-        bindValue="value"
-      >
-        <ng-template ng-label-tmp let-item="item">
-          <div
-            class="flex flex-row"
-            [ngClass]="{
-              'text-yellow-700': item.operator === fractionOperatorAnd,
-              'text-s400':
-                item.operator !== fractionOperatorAnd &&
-                item.timeframeLevel !== 0 &&
-                item.timeframeLevel < fieldTimeframeLevel
-            }"
-          >
-            <div class="ml-1 truncate">{{ item.label }}</div>
-          </div>
-        </ng-template>
-
-        <ng-template ng-option-tmp let-item="item">
-          <div
-            class="flex flex-row"
-            [ngClass]="{
-              'text-yellow-700': item.operator === fractionOperatorAnd,
-              'text-s400':
-                item.operator !== fractionOperatorAnd &&
-                item.timeframeLevel !== 0 &&
-                item.timeframeLevel < fieldTimeframeLevel
-            }"
-          >
-            <div class="ml-1" *ngIf="isMetrics === false"
-              >{{ item.operator | uppercase }} -</div
-            >
-            <div class="ml-1 truncate">{{ item.label }}</div>
-          </div>
-        </ng-template>
-      </ng-select>
-    </ng-template>
+    <m-searchable-picker
+      class="light-toolbar-hover shrink-0 [&_.list-toolbar-action]:px-1.5"
+      label="Time filter"
+      testId="fractionTsTypeSelect"
+      emptyMessage="No time options found"
+      [popupWidth]="isReportTimeWindow ? '24rem' : '28rem'"
+      [isCompact]="true"
+      [rightColumnGroup]="matchTimeGroup"
+      [isSidePlacementPreferred]="!isReportTimeWindow"
+      align="start"
+      [options]="timeFilterOptions"
+      [optionTemplate]="isReportTimeWindow ? undefined : timeFilterLabel"
+      [value]="timeFilterValue"
+      [isDisabled]="isDisabled === true"
+      [restoreTriggerFocus]="false"
+      [isSearchEnabled]="false"
+      [isResultListScrollable]="false"
+      [showSelectedInList]="true"
+      [useToolbarTextStyle]="true"
+      (valueChange)="selectTimeFilter({ value: $event })"
+    ></m-searchable-picker>
   </div>
 
   <div
     *ngIf="
-      !reportTimeMatchOption &&
-      (fraction.type === 'TsIsOnYear' ||
-        fraction.type === 'TsIsOnQuarter' ||
-        fraction.type === 'TsIsOnMonth' ||
-        fraction.type === 'TsIsOnWeek' ||
-        fraction.type === 'TsIsOnDay' ||
-        fraction.type === 'TsIsOnHour' ||
-        fraction.type === 'TsIsOnMinute' ||
-        fraction.type === 'TsIsOnTimestamp' ||
-        fraction.type === 'TsIsBefore' ||
-        fraction.type === 'TsIsThrough' ||
-        fraction.type === 'TsIsAfter' ||
-        fraction.type === 'TsIsStarting' ||
-        fraction.type === 'TsIsBeginFor' ||
-        fraction.type === 'TsIsNotOnYear' ||
-        fraction.type === 'TsIsNotOnQuarter' ||
-        fraction.type === 'TsIsNotOnMonth' ||
-        fraction.type === 'TsIsNotOnWeek' ||
-        fraction.type === 'TsIsNotOnDay' ||
-        fraction.type === 'TsIsNotOnHour' ||
-        fraction.type === 'TsIsNotOnMinute' ||
-        fraction.type === 'TsIsNotOnTimestamp' ||
-        fraction.type === 'TsIsNotBeginFor')
+      !timeMatchOption &&
+      (calendarEqualityFractionTypes.includes(fraction.type) ||
+        singleBoundaryFractionTypes.includes(fraction.type))
     "
   >
     <div
@@ -240,7 +186,7 @@
       [tpIsEnabled]="isDisabled === true"
     >
       <ng-container
-        [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+        [ngTemplateOutlet]="timeSelect"
         [ngTemplateOutletContext]="{
           field: 'tsMomentType',
           label: 'Time reference',
@@ -249,46 +195,15 @@
           momentReference: momentReferenceValue({ field: 'tsMomentType' })
         }"
       ></ng-container>
-
-      <ng-select
-        *ngIf="isMetrics !== true"
-        #fractionTsMomentTypeSelect
-        [fixNgSelectBottom]="fractionTsMomentTypeSelect"
-        data-cy="fractionTsMomentTypeSelect"
-        class="fraction-ts-moment-select w-[140px]"
-        [items]="momentReferenceOptions"
-        [clearable]="false"
-        [searchable]="false"
-        [disabled]="isDisabled === true"
-        [ngModel]="momentReferenceValue({ field: 'tsMomentType' })"
-        (ngModelChange)="
-          selectMomentReference({ field: 'tsMomentType', value: $event })
-        "
-        (keyup.esc)="
-          $event.stopImmediatePropagation(); fractionTsMomentTypeSelect.blur()
-        "
-        (keyup.enter)="
-          $event.stopImmediatePropagation(); fractionTsMomentTypeSelect.blur()
-        "
-        appendTo="body"
-        bindLabel="label"
-        bindValue="value"
-      >
-        <ng-template ng-label-tmp let-item="item">
-          <div class="ml-1 truncate">{{ item.name ?? item.label }}</div>
-        </ng-template>
-
-        <ng-template ng-option-tmp let-item="item">
-          <div class="ml-1 truncate">{{ item.label }}</div>
-        </ng-template>
-      </ng-select>
     </div>
   </div>
 
   <ng-container
     *ngIf="
       equalityUnitOptions &&
-      !reportTimeMatchOption?.isDayOnly &&
+      fraction.tsMomentType !== 'Today' &&
+      fraction.tsMomentType !== 'Yesterday' &&
+      fraction.tsMomentType !== 'Tomorrow' &&
       !isSingleWeekdayReference &&
       !offsetMomentTypes.includes(fraction.tsMomentType)
     "
@@ -302,7 +217,7 @@
       [tpIsEnabled]="isDisabled === true"
     >
       <ng-container
-        [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+        [ngTemplateOutlet]="timeSelect"
         [ngTemplateOutletContext]="{
           field: 'type',
           label: 'Time filter unit',
@@ -310,55 +225,6 @@
           testId: 'fractionTsEqualityUnitSelect'
         }"
       ></ng-container>
-
-      <ng-select
-        *ngIf="isMetrics !== true"
-        #fractionTsEqualityUnitSelect
-        [fixNgSelectBottom]="fractionTsEqualityUnitSelect"
-        data-cy="fractionTsEqualityUnitSelect"
-        aria-label="Time filter unit"
-        class="fraction-type-select w-[120px]"
-        [items]="unitOptions"
-        [clearable]="false"
-        [searchable]="false"
-        [disabled]="isDisabled === true"
-        [ngModel]="fraction.type"
-        (change)="typeChange($event)"
-        (keyup.esc)="
-          $event.stopImmediatePropagation(); fractionTsEqualityUnitSelect.blur()
-        "
-        (keyup.enter)="
-          $event.stopImmediatePropagation(); fractionTsEqualityUnitSelect.blur()
-        "
-        appendTo="body"
-        bindLabel="label"
-        bindValue="value"
-      >
-        <ng-template ng-label-tmp let-item="item">
-          <ng-container
-            *ngTemplateOutlet="equalityUnitLabel; context: { $implicit: item }"
-          ></ng-container>
-        </ng-template>
-
-        <ng-template ng-option-tmp let-item="item">
-          <ng-container
-            *ngTemplateOutlet="equalityUnitLabel; context: { $implicit: item }"
-          ></ng-container>
-        </ng-template>
-      </ng-select>
-
-      <ng-template #equalityUnitLabel let-item>
-        <div
-          class="ml-1 truncate"
-          [ngClass]="{
-            'text-yellow-700': item.operator === fractionOperatorAnd,
-            'text-s400':
-              item.operator !== fractionOperatorAnd &&
-              item.timeframeLevel < fieldTimeframeLevel
-          }"
-          >{{ item.label }}</div
-        >
-      </ng-template>
     </div>
   </ng-template>
 
@@ -372,7 +238,7 @@
     <div class="flex h-9 items-center">UTC</div>
 
     <ng-container
-      [ngTemplateOutlet]="isMetrics === true ? reportTimeValueEdit : null"
+      [ngTemplateOutlet]="timeValueEdit"
       [ngTemplateOutletContext]="{
         control: tsTimestampValueForm.controls.tsTimestampValue,
         field: 'tsTimestampValue',
@@ -380,27 +246,6 @@
         testId: 'fractionTsTimestampValueInput'
       }"
     ></ng-container>
-
-    <form *ngIf="isMetrics !== true" [formGroup]="tsTimestampValueForm">
-      <div
-        tp="Turn off formula to activate control"
-        [tpIsEnabled]="isDisabled === true"
-      >
-        <fieldset [disabled]="isDisabled === true">
-          <m-fraction-value-input
-            label="timestamp"
-            testId="fractionTsTimestampValueInput"
-            inputClass="h-9 w-64"
-            [control]="tsTimestampValueForm.controls.tsTimestampValue"
-            (valueCommit)="timestampValueBlur()"
-          ></m-fraction-value-input>
-        </fieldset>
-      </div>
-
-      <m-validation
-        [control]="tsTimestampValueForm.controls['tsTimestampValue']"
-      ></m-validation>
-    </form>
   </div>
 
   <div
@@ -421,7 +266,7 @@
           : fractionTsMixUnitsTempList;
 
     <ng-container
-      [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+      [ngTemplateOutlet]="timeSelect"
       [ngTemplateOutletContext]="{
         field: 'tsMomentUnit',
         label: isSingleWeekdayReference ? 'Day of week' : 'Time unit',
@@ -431,65 +276,6 @@
           : 'tsMomentOnUnitSelect'
       }"
     ></ng-container>
-
-    <ng-select
-      *ngIf="isMetrics !== true"
-      #tsMomentOnUnitSelect
-      [fixNgSelectBottom]="tsMomentOnUnitSelect"
-      [attr.data-cy]="
-        isSingleWeekdayReference
-          ? 'tsMomentDayOfWeekSelect'
-          : 'tsMomentOnUnitSelect'
-      "
-      class="fraction-mix-unit-select"
-      [class.w-[110px]]="
-        fraction.tsMomentType === 'Literal' || fraction.tsMomentType === 'This'
-      "
-      [class.w-[150px]]="
-        fraction.tsMomentType !== 'Literal' && fraction.tsMomentType !== 'This'
-      "
-      [items]="onUnitOptions"
-      [clearable]="false"
-      [searchable]="false"
-      [disabled]="isDisabled === true"
-      [(ngModel)]="fraction.tsMomentUnit"
-      (change)="onUnitChange()"
-      (keyup.esc)="
-        $event.stopImmediatePropagation(); tsMomentOnUnitSelect.blur()
-      "
-      (keyup.enter)="
-        $event.stopImmediatePropagation(); tsMomentOnUnitSelect.blur()
-      "
-      appendTo="body"
-      bindLabel="label"
-      bindValue="value"
-    >
-      <ng-template ng-label-tmp let-item="item">
-        <div
-          class="flex flex-row"
-          [ngClass]="{
-            'text-s400':
-              item.timeframeLevel !== 0 &&
-              item.timeframeLevel < fieldTimeframeLevel
-          }"
-        >
-          <div class="ml-1 truncate">{{ item.label }}</div>
-        </div>
-      </ng-template>
-
-      <ng-template ng-option-tmp let-item="item">
-        <div
-          class="flex flex-row"
-          [ngClass]="{
-            'text-s400':
-              item.timeframeLevel !== 0 &&
-              item.timeframeLevel < fieldTimeframeLevel
-          }"
-        >
-          <div class="ml-1 truncate">{{ item.label }}</div>
-        </div>
-      </ng-template>
-    </ng-select>
   </div>
 
   <div
@@ -500,7 +286,7 @@
     class="fraction-ts-row"
   >
     <ng-container
-      [ngTemplateOutlet]="isMetrics === true ? reportTimeValueEdit : null"
+      [ngTemplateOutlet]="timeValueEdit"
       [ngTemplateOutletContext]="{
         control:
           tsMomentAgoFromNowQuantityForm.controls.tsMomentAgoFromNowQuantity,
@@ -509,35 +295,6 @@
         testId: 'fractionTsMomentAgoFromNowQuantityInput'
       }"
     ></ng-container>
-
-    <form
-      *ngIf="isMetrics !== true"
-      [formGroup]="tsMomentAgoFromNowQuantityForm"
-    >
-      <div
-        tp="Turn off formula to activate control"
-        [tpIsEnabled]="isDisabled === true"
-      >
-        <fieldset [disabled]="isDisabled === true">
-          <m-fraction-value-input
-            label="time offset"
-            testId="fractionTsMomentAgoFromNowQuantityInput"
-            inputClass="h-9 w-16"
-            inputMode="numeric"
-            [control]="
-              tsMomentAgoFromNowQuantityForm.controls.tsMomentAgoFromNowQuantity
-            "
-            (valueCommit)="agoFromNowQuantityBlur()"
-          ></m-fraction-value-input>
-        </fieldset>
-      </div>
-
-      <m-validation
-        [control]="
-          tsMomentAgoFromNowQuantityForm.controls['tsMomentAgoFromNowQuantity']
-        "
-      ></m-validation>
-    </form>
   </div>
 
   <div
@@ -551,63 +308,14 @@
       [tpIsEnabled]="isDisabled === true"
     >
       <ng-container
-        [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+        [ngTemplateOutlet]="timeSelect"
         [ngTemplateOutletContext]="{
           field: 'tsMomentUnit',
           label: 'Time offset unit',
-          options: reportOffsetUnitOptions,
+          options: offsetUnitOptions,
           testId: 'tsMomentAgoFromNowUnitSelect'
         }"
       ></ng-container>
-
-      <ng-select
-        *ngIf="isMetrics !== true"
-        #tsMomentAgoFromNowUnitSelect
-        [fixNgSelectBottom]="tsMomentAgoFromNowUnitSelect"
-        data-cy="tsMomentAgoFromNowUnitSelect"
-        class="popup-55 w-32"
-        [items]="fractionTsAgoFromNowUnitsList"
-        [clearable]="false"
-        [searchable]="false"
-        [disabled]="isDisabled === true"
-        [(ngModel)]="fraction.tsMomentUnit"
-        (change)="offsetChange()"
-        (keyup.esc)="
-          $event.stopImmediatePropagation(); tsMomentAgoFromNowUnitSelect.blur()
-        "
-        (keyup.enter)="
-          $event.stopImmediatePropagation(); tsMomentAgoFromNowUnitSelect.blur()
-        "
-        appendTo="body"
-        bindLabel="label"
-        bindValue="value"
-      >
-        <ng-template ng-label-tmp let-item="item">
-          <div
-            class="flex flex-row"
-            [ngClass]="{
-              'text-s400':
-                item.timeframeLevel !== 0 &&
-                item.timeframeLevel < fieldTimeframeLevel
-            }"
-          >
-            <div class="ml-1 truncate">{{ item.label + 's' }}</div>
-          </div>
-        </ng-template>
-
-        <ng-template ng-option-tmp let-item="item">
-          <div
-            class="flex flex-row"
-            [ngClass]="{
-              'text-s400':
-                item.timeframeLevel !== 0 &&
-                item.timeframeLevel < fieldTimeframeLevel
-            }"
-          >
-            <div class="ml-1 truncate">{{ item.label + 's' }}</div>
-          </div>
-        </ng-template>
-      </ng-select>
     </div>
   </div>
 
@@ -629,7 +337,7 @@
     [tpIsEnabled]="isDisabled === true"
   >
     <ng-container
-      [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+      [ngTemplateOutlet]="timeSelect"
       [ngTemplateOutletContext]="{
         field: 'tsMomentType',
         label: 'Time offset direction',
@@ -637,30 +345,6 @@
         testId: 'tsMomentOffsetDirectionSelect'
       }"
     ></ng-container>
-
-    <ng-select
-      *ngIf="isMetrics !== true"
-      #tsMomentOffsetDirectionSelect
-      [fixNgSelectBottom]="tsMomentOffsetDirectionSelect"
-      data-cy="tsMomentOffsetDirectionSelect"
-      aria-label="Time offset direction"
-      class="fraction-ts-moment-select w-[120px]"
-      [items]="offsetDirectionOptions"
-      [clearable]="false"
-      [searchable]="false"
-      [disabled]="isDisabled === true"
-      [(ngModel)]="fraction.tsMomentType"
-      (change)="offsetChange()"
-      (keyup.esc)="
-        $event.stopImmediatePropagation(); tsMomentOffsetDirectionSelect.blur()
-      "
-      (keyup.enter)="
-        $event.stopImmediatePropagation(); tsMomentOffsetDirectionSelect.blur()
-      "
-      appendTo="body"
-      bindLabel="label"
-      bindValue="value"
-    ></ng-select>
   </div>
 
   <!-- on year -->
@@ -818,13 +502,13 @@
     *ngIf="betweenRangeFractionTypes.includes(fraction.type)"
     class="fraction-ts-range flex flex-col"
   >
-    <div class="fraction-ts-row" [class.h-16]="isMetrics !== true">
+    <div class="fraction-ts-row">
       <div
         tp="Turn off formula to activate control"
         [tpIsEnabled]="isDisabled === true"
       >
         <ng-container
-          [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+          [ngTemplateOutlet]="timeSelect"
           [ngTemplateOutletContext]="{
             field: 'tsFromMomentType',
             label: 'Start time reference',
@@ -833,41 +517,6 @@
             momentReference: momentReferenceValue({ field: 'tsFromMomentType' })
           }"
         ></ng-container>
-
-        <ng-select
-          *ngIf="isMetrics !== true"
-          #fractionTsFromMomentTypeSelect
-          [fixNgSelectBottom]="fractionTsFromMomentTypeSelect"
-          data-cy="fractionTsFromMomentTypeSelect"
-          class="fraction-ts-moment-select w-[140px]"
-          [items]="rangeMomentReferenceOptions"
-          [clearable]="false"
-          [searchable]="false"
-          [disabled]="isDisabled === true"
-          [ngModel]="momentReferenceValue({ field: 'tsFromMomentType' })"
-          (ngModelChange)="
-            selectMomentReference({ field: 'tsFromMomentType', value: $event })
-          "
-          (keyup.esc)="
-            $event.stopImmediatePropagation();
-            fractionTsFromMomentTypeSelect.blur()
-          "
-          (keyup.enter)="
-            $event.stopImmediatePropagation();
-            fractionTsFromMomentTypeSelect.blur()
-          "
-          appendTo="body"
-          bindLabel="label"
-          bindValue="value"
-        >
-          <ng-template ng-label-tmp let-item="item">
-            <div class="ml-1 truncate">{{ item.label }}</div>
-          </ng-template>
-
-          <ng-template ng-option-tmp let-item="item">
-            <div class="ml-1 truncate">{{ item.label }}</div>
-          </ng-template>
-        </ng-select>
       </div>
 
       <div
@@ -877,7 +526,7 @@
         <div class="flex h-9 items-center">UTC</div>
 
         <ng-container
-          [ngTemplateOutlet]="isMetrics === true ? reportTimeValueEdit : null"
+          [ngTemplateOutlet]="timeValueEdit"
           [ngTemplateOutletContext]="{
             control: tsFromTimestampValueForm.controls.tsFromTimestampValue,
             field: 'tsFromTimestampValue',
@@ -885,31 +534,6 @@
             testId: 'fractionTsFromTimestampValueInput'
           }"
         ></ng-container>
-
-        <form *ngIf="isMetrics !== true" [formGroup]="tsFromTimestampValueForm">
-          <div
-            tp="Turn off formula to activate control"
-            [tpIsEnabled]="isDisabled === true"
-          >
-            <fieldset [disabled]="isDisabled === true">
-              <m-fraction-value-input
-                label="start timestamp"
-                testId="fractionTsFromTimestampValueInput"
-                inputClass="h-9 w-64"
-                [control]="
-                  tsFromTimestampValueForm.controls.tsFromTimestampValue
-                "
-                (valueCommit)="betweenFromTimestampValueBlur()"
-              ></m-fraction-value-input>
-            </fieldset>
-          </div>
-
-          <m-validation
-            [control]="
-              tsFromTimestampValueForm.controls['tsFromTimestampValue']
-            "
-          ></m-validation>
-        </form>
       </div>
 
       <div
@@ -917,7 +541,7 @@
         class="fraction-ts-row"
       >
         <ng-container
-          [ngTemplateOutlet]="isMetrics === true ? reportTimeValueEdit : null"
+          [ngTemplateOutlet]="timeValueEdit"
           [ngTemplateOutletContext]="{
             control:
               tsFromMomentAgoFromNowQuantityForm.controls
@@ -928,102 +552,19 @@
           }"
         ></ng-container>
 
-        <form
-          *ngIf="isMetrics !== true"
-          [formGroup]="tsFromMomentAgoFromNowQuantityForm"
-        >
-          <div
-            tp="Turn off formula to activate control"
-            [tpIsEnabled]="isDisabled === true"
-          >
-            <fieldset [disabled]="isDisabled === true">
-              <m-fraction-value-input
-                label="start time offset"
-                testId="fractionTsFromMomentAgoFromNowQuantityInput"
-                inputClass="h-9 w-16"
-                inputMode="numeric"
-                [control]="
-                  tsFromMomentAgoFromNowQuantityForm.controls
-                    .tsFromMomentAgoFromNowQuantity
-                "
-                (valueCommit)="betweenFromMomentAgoFromNowQuantityBlur()"
-              ></m-fraction-value-input>
-            </fieldset>
-          </div>
-
-          <m-validation
-            [control]="
-              tsFromMomentAgoFromNowQuantityForm.controls[
-                'tsFromMomentAgoFromNowQuantity'
-              ]
-            "
-          ></m-validation>
-        </form>
-
         <div
           tp="Turn off formula to activate control"
           [tpIsEnabled]="isDisabled === true"
         >
           <ng-container
-            [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+            [ngTemplateOutlet]="timeSelect"
             [ngTemplateOutletContext]="{
               field: 'tsFromMomentUnit',
               label: 'Start time offset unit',
-              options: reportOffsetUnitOptions,
+              options: offsetUnitOptions,
               testId: 'tsFromMomentAgoFromNowUnitSelect'
             }"
           ></ng-container>
-
-          <ng-select
-            *ngIf="isMetrics !== true"
-            #tsFromMomentAgoFromNowUnitSelect
-            [fixNgSelectBottom]="tsFromMomentAgoFromNowUnitSelect"
-            data-cy="tsFromMomentAgoFromNowUnitSelect"
-            class="popup-55 w-32"
-            [items]="fractionTsAgoFromNowUnitsList"
-            [clearable]="false"
-            [searchable]="false"
-            [disabled]="isDisabled === true"
-            [(ngModel)]="fraction.tsFromMomentUnit"
-            (change)="betweenFromMomentAgoFromNowUnitChange()"
-            (keyup.esc)="
-              $event.stopImmediatePropagation();
-              tsFromMomentAgoFromNowUnitSelect.blur()
-            "
-            (keyup.enter)="
-              $event.stopImmediatePropagation();
-              tsFromMomentAgoFromNowUnitSelect.blur()
-            "
-            appendTo="body"
-            bindLabel="label"
-            bindValue="value"
-          >
-            <ng-template ng-label-tmp let-item="item">
-              <div
-                class="flex flex-row"
-                [ngClass]="{
-                  'text-s400':
-                    item.timeframeLevel !== 0 &&
-                    item.timeframeLevel < fieldTimeframeLevel
-                }"
-              >
-                <div class="ml-1 truncate">{{ item.label + 's' }}</div>
-              </div>
-            </ng-template>
-
-            <ng-template ng-option-tmp let-item="item">
-              <div
-                class="flex flex-row"
-                [ngClass]="{
-                  'text-s400':
-                    item.timeframeLevel !== 0 &&
-                    item.timeframeLevel < fieldTimeframeLevel
-                }"
-              >
-                <div class="ml-1 truncate">{{ item.label + 's' }}</div>
-              </div>
-            </ng-template>
-          </ng-select>
         </div>
       </div>
 
@@ -1045,7 +586,7 @@
               : fractionTsMixUnitsTempList;
 
         <ng-container
-          [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+          [ngTemplateOutlet]="timeSelect"
           [ngTemplateOutletContext]="{
             field: 'tsFromMomentUnit',
             label: isFromWeekdayReference
@@ -1055,57 +596,6 @@
             testId: 'tsFromMomentOnUnitSelect'
           }"
         ></ng-container>
-
-        <ng-select
-          *ngIf="isMetrics !== true"
-          #tsFromMomentOnUnitSelect
-          [fixNgSelectBottom]="tsFromMomentOnUnitSelect"
-          data-cy="tsFromMomentOnUnitSelect"
-          class="fraction-mix-unit-select"
-          [class.w-[110px]]="fraction.tsFromMomentType === 'Literal'"
-          [class.w-[150px]]="fraction.tsFromMomentType !== 'Literal'"
-          [items]="fromUnitOptions"
-          [clearable]="false"
-          [searchable]="false"
-          [disabled]="isDisabled === true"
-          [(ngModel)]="fraction.tsFromMomentUnit"
-          (change)="betweenFromUnitChange()"
-          (keyup.esc)="
-            $event.stopImmediatePropagation(); tsFromMomentOnUnitSelect.blur()
-          "
-          (keyup.enter)="
-            $event.stopImmediatePropagation(); tsFromMomentOnUnitSelect.blur()
-          "
-          appendTo="body"
-          bindLabel="label"
-          bindValue="value"
-        >
-          <ng-template ng-label-tmp let-item="item">
-            <div
-              class="flex flex-row"
-              [ngClass]="{
-                'text-s400':
-                  item.timeframeLevel !== 0 &&
-                  item.timeframeLevel < fieldTimeframeLevel
-              }"
-            >
-              <div class="ml-1 truncate">{{ item.label }}</div>
-            </div>
-          </ng-template>
-
-          <ng-template ng-option-tmp let-item="item">
-            <div
-              class="flex flex-row"
-              [ngClass]="{
-                'text-s400':
-                  item.timeframeLevel !== 0 &&
-                  item.timeframeLevel < fieldTimeframeLevel
-              }"
-            >
-              <div class="ml-1 truncate">{{ item.label }}</div>
-            </div>
-          </ng-template>
-        </ng-select>
       </div>
 
       <div
@@ -1140,7 +630,7 @@
       </div>
     </div>
 
-    <div class="fraction-ts-row" [class.h-16]="isMetrics !== true">
+    <div class="fraction-ts-row">
       <!-- <div class="flex h-[36px] items-center justify-center">to</div> -->
 
       <div
@@ -1148,7 +638,7 @@
         [tpIsEnabled]="isDisabled === true"
       >
         <ng-container
-          [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+          [ngTemplateOutlet]="timeSelect"
           [ngTemplateOutletContext]="{
             field: 'tsToMomentType',
             label: 'End time reference',
@@ -1157,41 +647,6 @@
             momentReference: momentReferenceValue({ field: 'tsToMomentType' })
           }"
         ></ng-container>
-
-        <ng-select
-          *ngIf="isMetrics !== true"
-          #fractionTsToMomentTypeSelect
-          [fixNgSelectBottom]="fractionTsToMomentTypeSelect"
-          data-cy="fractionTsToMomentTypeSelect"
-          class="fraction-ts-moment-select w-[140px]"
-          [items]="rangeMomentReferenceOptions"
-          [clearable]="false"
-          [searchable]="false"
-          [disabled]="isDisabled === true"
-          [ngModel]="momentReferenceValue({ field: 'tsToMomentType' })"
-          (ngModelChange)="
-            selectMomentReference({ field: 'tsToMomentType', value: $event })
-          "
-          (keyup.esc)="
-            $event.stopImmediatePropagation();
-            fractionTsToMomentTypeSelect.blur()
-          "
-          (keyup.enter)="
-            $event.stopImmediatePropagation();
-            fractionTsToMomentTypeSelect.blur()
-          "
-          appendTo="body"
-          bindLabel="label"
-          bindValue="value"
-        >
-          <ng-template ng-label-tmp let-item="item">
-            <div class="ml-1 truncate">{{ item.label }}</div>
-          </ng-template>
-
-          <ng-template ng-option-tmp let-item="item">
-            <div class="ml-1 truncate">{{ item.label }}</div>
-          </ng-template>
-        </ng-select>
       </div>
 
       <div
@@ -1201,7 +656,7 @@
         <div class="flex h-9 items-center">UTC</div>
 
         <ng-container
-          [ngTemplateOutlet]="isMetrics === true ? reportTimeValueEdit : null"
+          [ngTemplateOutlet]="timeValueEdit"
           [ngTemplateOutletContext]="{
             control: tsToTimestampValueForm.controls.tsToTimestampValue,
             field: 'tsToTimestampValue',
@@ -1209,27 +664,6 @@
             testId: 'fractionTsToTimestampValueInput'
           }"
         ></ng-container>
-
-        <form *ngIf="isMetrics !== true" [formGroup]="tsToTimestampValueForm">
-          <div
-            tp="Turn off formula to activate control"
-            [tpIsEnabled]="isDisabled === true"
-          >
-            <fieldset [disabled]="isDisabled === true">
-              <m-fraction-value-input
-                label="end timestamp"
-                testId="fractionTsToTimestampValueInput"
-                inputClass="h-9 w-64"
-                [control]="tsToTimestampValueForm.controls.tsToTimestampValue"
-                (valueCommit)="betweenToTimestampValueBlur()"
-              ></m-fraction-value-input>
-            </fieldset>
-          </div>
-
-          <m-validation
-            [control]="tsToTimestampValueForm.controls['tsToTimestampValue']"
-          ></m-validation>
-        </form>
       </div>
 
       <div
@@ -1237,7 +671,7 @@
         class="fraction-ts-row"
       >
         <ng-container
-          [ngTemplateOutlet]="isMetrics === true ? reportTimeValueEdit : null"
+          [ngTemplateOutlet]="timeValueEdit"
           [ngTemplateOutletContext]="{
             control:
               tsToMomentAgoFromNowQuantityForm.controls
@@ -1248,102 +682,19 @@
           }"
         ></ng-container>
 
-        <form
-          *ngIf="isMetrics !== true"
-          [formGroup]="tsToMomentAgoFromNowQuantityForm"
-        >
-          <div
-            tp="Turn off formula to activate control"
-            [tpIsEnabled]="isDisabled === true"
-          >
-            <fieldset [disabled]="isDisabled === true">
-              <m-fraction-value-input
-                label="end time offset"
-                testId="fractionTsToMomentAgoFromNowQuantityInput"
-                inputClass="h-9 w-16"
-                inputMode="numeric"
-                [control]="
-                  tsToMomentAgoFromNowQuantityForm.controls
-                    .tsToMomentAgoFromNowQuantity
-                "
-                (valueCommit)="betweenToMomentAgoFromNowQuantityBlur()"
-              ></m-fraction-value-input>
-            </fieldset>
-          </div>
-
-          <m-validation
-            [control]="
-              tsToMomentAgoFromNowQuantityForm.controls[
-                'tsToMomentAgoFromNowQuantity'
-              ]
-            "
-          ></m-validation>
-        </form>
-
         <div
           tp="Turn off formula to activate control"
           [tpIsEnabled]="isDisabled === true"
         >
           <ng-container
-            [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+            [ngTemplateOutlet]="timeSelect"
             [ngTemplateOutletContext]="{
               field: 'tsToMomentUnit',
               label: 'End time offset unit',
-              options: reportOffsetUnitOptions,
+              options: offsetUnitOptions,
               testId: 'tsToMomentAgoFromNowUnitSelect'
             }"
           ></ng-container>
-
-          <ng-select
-            *ngIf="isMetrics !== true"
-            #tsToMomentAgoFromNowUnitSelect
-            [fixNgSelectBottom]="tsToMomentAgoFromNowUnitSelect"
-            data-cy="tsToMomentAgoFromNowUnitSelect"
-            class="popup-55 w-32"
-            [items]="fractionTsAgoFromNowUnitsList"
-            [clearable]="false"
-            [searchable]="false"
-            [disabled]="isDisabled === true"
-            [(ngModel)]="fraction.tsToMomentUnit"
-            (change)="betweenToMomentAgoFromNowUnitChange()"
-            (keyup.esc)="
-              $event.stopImmediatePropagation();
-              tsToMomentAgoFromNowUnitSelect.blur()
-            "
-            (keyup.enter)="
-              $event.stopImmediatePropagation();
-              tsToMomentAgoFromNowUnitSelect.blur()
-            "
-            appendTo="body"
-            bindLabel="label"
-            bindValue="value"
-          >
-            <ng-template ng-label-tmp let-item="item">
-              <div
-                class="flex flex-row"
-                [ngClass]="{
-                  'text-s400':
-                    item.timeframeLevel !== 0 &&
-                    item.timeframeLevel < fieldTimeframeLevel
-                }"
-              >
-                <div class="ml-1 truncate">{{ item.label + 's' }}</div>
-              </div>
-            </ng-template>
-
-            <ng-template ng-option-tmp let-item="item">
-              <div
-                class="flex flex-row"
-                [ngClass]="{
-                  'text-s400':
-                    item.timeframeLevel !== 0 &&
-                    item.timeframeLevel < fieldTimeframeLevel
-                }"
-              >
-                <div class="ml-1 truncate">{{ item.label + 's' }}</div>
-              </div>
-            </ng-template>
-          </ng-select>
         </div>
       </div>
 
@@ -1365,7 +716,7 @@
               : fractionTsMixUnitsTempList;
 
         <ng-container
-          [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+          [ngTemplateOutlet]="timeSelect"
           [ngTemplateOutletContext]="{
             field: 'tsToMomentUnit',
             label: isToWeekdayReference ? 'End day of week' : 'End time unit',
@@ -1373,57 +724,6 @@
             testId: 'tsToMomentOnUnitSelect'
           }"
         ></ng-container>
-
-        <ng-select
-          *ngIf="isMetrics !== true"
-          #tsToMomentOnUnitSelect
-          [fixNgSelectBottom]="tsToMomentOnUnitSelect"
-          data-cy="tsToMomentOnUnitSelect"
-          class="fraction-mix-unit-select"
-          [class.w-[110px]]="fraction.tsToMomentType === 'Literal'"
-          [class.w-[150px]]="fraction.tsToMomentType !== 'Literal'"
-          [items]="toUnitOptions"
-          [clearable]="false"
-          [searchable]="false"
-          [disabled]="isDisabled === true"
-          [(ngModel)]="fraction.tsToMomentUnit"
-          (change)="betweenToUnitChange()"
-          (keyup.esc)="
-            $event.stopImmediatePropagation(); tsToMomentOnUnitSelect.blur()
-          "
-          (keyup.enter)="
-            $event.stopImmediatePropagation(); tsToMomentOnUnitSelect.blur()
-          "
-          appendTo="body"
-          bindLabel="label"
-          bindValue="value"
-        >
-          <ng-template ng-label-tmp let-item="item">
-            <div
-              class="flex flex-row"
-              [ngClass]="{
-                'text-s400':
-                  item.timeframeLevel !== 0 &&
-                  item.timeframeLevel < fieldTimeframeLevel
-              }"
-            >
-              <div class="ml-1 truncate">{{ item.label }}</div>
-            </div>
-          </ng-template>
-
-          <ng-template ng-option-tmp let-item="item">
-            <div
-              class="flex flex-row"
-              [ngClass]="{
-                'text-s400':
-                  item.timeframeLevel !== 0 &&
-                  item.timeframeLevel < fieldTimeframeLevel
-              }"
-            >
-              <div class="ml-1 truncate">{{ item.label }}</div>
-            </div>
-          </ng-template>
-        </ng-select>
       </div>
 
       <div
@@ -1626,7 +926,7 @@
     <div class="flex h-9 items-center">for</div>
 
     <ng-container
-      [ngTemplateOutlet]="isMetrics === true ? reportTimeValueEdit : null"
+      [ngTemplateOutlet]="timeValueEdit"
       [ngTemplateOutletContext]="{
         control: tsForValueForm.controls.tsForValue,
         field: 'tsForValue',
@@ -1635,34 +935,12 @@
       }"
     ></ng-container>
 
-    <form *ngIf="isMetrics !== true" [formGroup]="tsForValueForm">
-      <div
-        tp="Turn off formula to activate control"
-        [tpIsEnabled]="isDisabled === true"
-      >
-        <fieldset [disabled]="isDisabled === true">
-          <m-fraction-value-input
-            label="duration"
-            testId="fractionTsForValueInput"
-            inputClass="h-9 w-16"
-            inputMode="numeric"
-            [control]="tsForValueForm.controls.tsForValue"
-            (valueCommit)="forValueBlur()"
-          ></m-fraction-value-input>
-        </fieldset>
-      </div>
-
-      <m-validation
-        [control]="tsForValueForm.controls['tsForValue']"
-      ></m-validation>
-    </form>
-
     <div
       tp="Turn off formula to activate control"
       [tpIsEnabled]="isDisabled === true"
     >
       <ng-container
-        [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+        [ngTemplateOutlet]="timeSelect"
         [ngTemplateOutletContext]="{
           field: 'tsForUnit',
           label: 'Duration unit',
@@ -1670,53 +948,6 @@
           testId: 'tsForUnitsSelect'
         }"
       ></ng-container>
-
-      <ng-select
-        *ngIf="isMetrics !== true"
-        #tsForUnitsSelect
-        [fixNgSelectBottom]="tsForUnitsSelect"
-        data-cy="tsForUnitsSelect"
-        class="popup-55 w-32"
-        [items]="fractionTsForUnitsList"
-        [clearable]="false"
-        [searchable]="false"
-        [disabled]="isDisabled === true"
-        [(ngModel)]="fraction.tsForUnit"
-        (change)="tsForUnitChange()"
-        (keyup.esc)="$event.stopImmediatePropagation(); tsForUnitsSelect.blur()"
-        (keyup.enter)="
-          $event.stopImmediatePropagation(); tsForUnitsSelect.blur()
-        "
-        appendTo="body"
-        bindLabel="label"
-        bindValue="value"
-      >
-        <ng-template ng-label-tmp let-item="item">
-          <div
-            class="flex flex-row"
-            [ngClass]="{
-              'text-s400':
-                item.timeframeLevel !== 0 &&
-                item.timeframeLevel < fieldTimeframeLevel
-            }"
-          >
-            <div class="ml-1 truncate">{{ item.label }}</div>
-          </div>
-        </ng-template>
-
-        <ng-template ng-option-tmp let-item="item">
-          <div
-            class="flex flex-row"
-            [ngClass]="{
-              'text-s400':
-                item.timeframeLevel !== 0 &&
-                item.timeframeLevel < fieldTimeframeLevel
-            }"
-          >
-            <div class="ml-1 truncate">{{ item.label }}</div>
-          </div>
-        </ng-template>
-      </ng-select>
     </div>
   </div>
 
@@ -1726,7 +957,7 @@
     class="fraction-ts-row"
   >
     <ng-container
-      [ngTemplateOutlet]="isMetrics === true ? reportTimeValueEdit : null"
+      [ngTemplateOutlet]="timeValueEdit"
       [ngTemplateOutletContext]="{
         control: tsLastValueForm.controls.tsLastValue,
         field: 'tsLastValue',
@@ -1735,34 +966,12 @@
       }"
     ></ng-container>
 
-    <form *ngIf="isMetrics !== true" [formGroup]="tsLastValueForm">
-      <div
-        tp="Turn off formula to activate control"
-        [tpIsEnabled]="isDisabled === true"
-      >
-        <fieldset [disabled]="isDisabled === true">
-          <m-fraction-value-input
-            label="past period length"
-            testId="fractionTsLastValueInput"
-            inputClass="h-9 w-[calc(100px*2/3)]"
-            inputMode="numeric"
-            [control]="tsLastValueForm.controls.tsLastValue"
-            (valueCommit)="lastValueBlur()"
-          ></m-fraction-value-input>
-        </fieldset>
-      </div>
-
-      <m-validation
-        [control]="tsLastValueForm.controls['tsLastValue']"
-      ></m-validation>
-    </form>
-
     <div
       tp="Turn off formula to activate control"
       [tpIsEnabled]="isDisabled === true"
     >
       <ng-container
-        [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+        [ngTemplateOutlet]="timeSelect"
         [ngTemplateOutletContext]="{
           field: 'tsLastUnit',
           label: 'Past period unit',
@@ -1770,55 +979,6 @@
           testId: 'tsLastUnitsSelect'
         }"
       ></ng-container>
-
-      <ng-select
-        *ngIf="isMetrics !== true"
-        #tsLastUnitsSelect
-        [fixNgSelectBottom]="tsLastUnitsSelect"
-        data-cy="tsLastUnitsSelect"
-        class="popup-55 w-32"
-        [items]="fractionTsLastNextUnitsList"
-        [clearable]="false"
-        [searchable]="false"
-        [disabled]="isDisabled === true"
-        [(ngModel)]="fraction.tsLastUnit"
-        (change)="lastUnitChange()"
-        (keyup.esc)="
-          $event.stopImmediatePropagation(); tsLastUnitsSelect.blur()
-        "
-        (keyup.enter)="
-          $event.stopImmediatePropagation(); tsLastUnitsSelect.blur()
-        "
-        appendTo="body"
-        bindLabel="label"
-        bindValue="value"
-      >
-        <ng-template ng-label-tmp let-item="item">
-          <div
-            class="flex flex-row"
-            [ngClass]="{
-              'text-s400':
-                item.timeframeLevel !== 0 &&
-                item.timeframeLevel < fieldTimeframeLevel
-            }"
-          >
-            <div class="ml-1 truncate">{{ item.label }}</div>
-          </div>
-        </ng-template>
-
-        <ng-template ng-option-tmp let-item="item">
-          <div
-            class="flex flex-row"
-            [ngClass]="{
-              'text-s400':
-                item.timeframeLevel !== 0 &&
-                item.timeframeLevel < fieldTimeframeLevel
-            }"
-          >
-            <div class="ml-1 truncate">{{ item.label }}</div>
-          </div>
-        </ng-template>
-      </ng-select>
     </div>
 
     <div
@@ -1826,7 +986,7 @@
       [tpIsEnabled]="isDisabled === true"
     >
       <ng-container
-        [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+        [ngTemplateOutlet]="timeSelect"
         [ngTemplateOutletContext]="{
           field: 'tsLastCompleteOption',
           label: 'Period completion',
@@ -1834,37 +994,6 @@
           testId: 'tsLastCompleteOptionsSelect'
         }"
       ></ng-container>
-
-      <ng-select
-        *ngIf="isMetrics !== true"
-        #tsLastCompleteOptionsSelect
-        [fixNgSelectBottom]="tsLastCompleteOptionsSelect"
-        data-cy="tsLastCompleteOptionsSelect"
-        class="popup-55 w-[250px]"
-        [items]="fractionTsLastCompleteOptionsList"
-        [clearable]="false"
-        [searchable]="false"
-        [disabled]="isDisabled === true"
-        [(ngModel)]="fraction.tsLastCompleteOption"
-        (change)="lastCompleteOptionChange()"
-        (keyup.esc)="
-          $event.stopImmediatePropagation(); tsLastCompleteOptionsSelect.blur()
-        "
-        (keyup.enter)="
-          $event.stopImmediatePropagation(); tsLastCompleteOptionsSelect.blur()
-        "
-        appendTo="body"
-        bindLabel="label"
-        bindValue="value"
-      >
-        <ng-template ng-label-tmp let-item="item">
-          <div class="ml-1 truncate">{{ item.label }}</div>
-        </ng-template>
-
-        <ng-template ng-option-tmp let-item="item">
-          <div class="ml-1 truncate">{{ item.label }}</div>
-        </ng-template>
-      </ng-select>
     </div>
   </div>
 
@@ -1874,7 +1003,7 @@
     class="fraction-ts-row"
   >
     <ng-container
-      [ngTemplateOutlet]="isMetrics === true ? reportTimeValueEdit : null"
+      [ngTemplateOutlet]="timeValueEdit"
       [ngTemplateOutletContext]="{
         control: tsNextValueForm.controls.tsNextValue,
         field: 'tsNextValue',
@@ -1883,34 +1012,12 @@
       }"
     ></ng-container>
 
-    <form *ngIf="isMetrics !== true" [formGroup]="tsNextValueForm">
-      <div
-        tp="Turn off formula to activate control"
-        [tpIsEnabled]="isDisabled === true"
-      >
-        <fieldset [disabled]="isDisabled === true">
-          <m-fraction-value-input
-            label="future period length"
-            testId="fractionTsNextValueInput"
-            inputClass="h-9 w-[calc(100px*2/3)]"
-            inputMode="numeric"
-            [control]="tsNextValueForm.controls.tsNextValue"
-            (valueCommit)="nextValueBlur()"
-          ></m-fraction-value-input>
-        </fieldset>
-      </div>
-
-      <m-validation
-        [control]="tsNextValueForm.controls['tsNextValue']"
-      ></m-validation>
-    </form>
-
     <div
       tp="Turn off formula to activate control"
       [tpIsEnabled]="isDisabled === true"
     >
       <ng-container
-        [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+        [ngTemplateOutlet]="timeSelect"
         [ngTemplateOutletContext]="{
           field: 'tsNextUnit',
           label: 'Future period unit',
@@ -1918,55 +1025,6 @@
           testId: 'tsNextUnitsSelect'
         }"
       ></ng-container>
-
-      <ng-select
-        *ngIf="isMetrics !== true"
-        #tsNextUnitsSelect
-        [fixNgSelectBottom]="tsNextUnitsSelect"
-        data-cy="tsNextUnitsSelect"
-        class="popup-55 w-32"
-        [items]="fractionTsLastNextUnitsList"
-        [clearable]="false"
-        [searchable]="false"
-        [disabled]="isDisabled === true"
-        [(ngModel)]="fraction.tsNextUnit"
-        (change)="nextUnitChange()"
-        (keyup.esc)="
-          $event.stopImmediatePropagation(); tsNextUnitsSelect.blur()
-        "
-        (keyup.enter)="
-          $event.stopImmediatePropagation(); tsNextUnitsSelect.blur()
-        "
-        appendTo="body"
-        bindLabel="label"
-        bindValue="value"
-      >
-        <ng-template ng-label-tmp let-item="item">
-          <div
-            class="flex flex-row"
-            [ngClass]="{
-              'text-s400':
-                item.timeframeLevel !== 0 &&
-                item.timeframeLevel < fieldTimeframeLevel
-            }"
-          >
-            <div class="ml-1 truncate">{{ item.label }}</div>
-          </div>
-        </ng-template>
-
-        <ng-template ng-option-tmp let-item="item">
-          <div
-            class="flex flex-row"
-            [ngClass]="{
-              'text-s400':
-                item.timeframeLevel !== 0 &&
-                item.timeframeLevel < fieldTimeframeLevel
-            }"
-          >
-            <div class="ml-1 truncate">{{ item.label }}</div>
-          </div>
-        </ng-template>
-      </ng-select>
     </div>
   </div>
 </div>
