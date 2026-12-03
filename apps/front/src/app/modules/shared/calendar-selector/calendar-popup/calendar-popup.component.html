@@ -1,0 +1,143 @@
+<div
+  class="rail-popup calendar-popup"
+  [class.calendar-popup-quarter]="unit() === 'quarter'"
+>
+  <div class="calendar-header">
+    <button type="button" class="calendar-today" (click)="selectToday()">
+      Today
+    </button>
+    <output class="calendar-selection" aria-label="Selected date">
+      {{ displayValue() }}
+    </output>
+    <button
+      type="button"
+      class="bg-m600 calendar-set"
+      [disabled]="!valueToSet()"
+      (click)="setDate()"
+    >
+      Set
+    </button>
+  </div>
+
+  <div
+    class="calendar-columns"
+    [class.calendar-columns-compact]="!isDayGridVisible()"
+  >
+    @if (unit() !== 'year') {
+      <div class="calendar-period-column">
+        @if (unit() === 'quarter') {
+          <div
+            class="calendar-periods calendar-quarters"
+            role="group"
+            aria-label="Quarters"
+          >
+            @for (entry of quarters; track entry) {
+              <button
+                type="button"
+                [attr.aria-label]="'Quarter ' + entry"
+                [attr.aria-pressed]="quarter() === entry"
+                (click)="selectMonth({ month: (entry - 1) * 3 + 1 })"
+              >
+                Q{{ entry }}
+              </button>
+            }
+          </div>
+        } @else {
+          <div
+            class="calendar-periods calendar-months"
+            role="group"
+            aria-label="Months"
+          >
+            @for (name of monthNames; track name; let index = $index) {
+              <button
+                type="button"
+                [attr.aria-label]="name"
+                [attr.aria-pressed]="month() === index + 1"
+                (click)="selectMonth({ month: index + 1 })"
+              >
+                {{ name.slice(0, 3) }}
+              </button>
+            }
+          </div>
+        }
+
+        @if (isDayGridVisible()) {
+          <div class="calendar-title" aria-live="polite">{{ title() }}</div>
+          <div
+            class="calendar-days"
+            role="group"
+            [attr.aria-label]="unit() === 'week' ? 'Weeks' : 'Days'"
+          >
+            @for (weekday of weekdays(); track weekday) {
+              <span class="calendar-weekday" aria-hidden="true">{{
+                weekday
+              }}</span>
+            }
+            @if (unit() === 'week') {
+              @for (week of weeks(); track week.startDate) {
+                <button
+                  type="button"
+                  class="calendar-week"
+                  [attr.aria-label]="'Week of ' + week.startDate"
+                  [attr.aria-pressed]="selectedWeekStart() === week.startDate"
+                  (click)="
+                    selectDate({
+                      year: year(),
+                      month: month(),
+                      day: week.firstDay
+                    })
+                  "
+                >
+                  @for (day of week.days; track $index) {
+                    <span aria-hidden="true">{{ day || '' }}</span>
+                  }
+                </button>
+              }
+            } @else {
+              @for (day of days(); track $index) {
+                @if (day > 0) {
+                  <button
+                    type="button"
+                    [attr.aria-label]="title() + ', day ' + day"
+                    [attr.aria-pressed]="
+                      selectedParts()?.year === year() &&
+                      selectedParts()?.month === month() &&
+                      selectedParts()?.day === day
+                    "
+                    (click)="
+                      selectDate({ year: year(), month: month(), day: day })
+                    "
+                  >
+                    {{ day }}
+                  </button>
+                } @else {
+                  <span aria-hidden="true"></span>
+                }
+              }
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <div class="calendar-years">
+      <cdk-virtual-scroll-viewport
+        role="group"
+        aria-label="Years"
+        tabindex="0"
+        cdkFocusInitial
+        [itemSize]="yearHeight"
+        [style.--calendar-year-height.px]="yearHeight"
+      >
+        <button
+          *cdkVirtualFor="let entry of years"
+          type="button"
+          [attr.aria-pressed]="year() === entry"
+          (click)="selectYear({ year: entry })"
+        >
+          {{ entry }}
+        </button>
+      </cdk-virtual-scroll-viewport>
+    </div>
+  </div>
+</div>

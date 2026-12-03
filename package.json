@@ -202,9 +202,6 @@
       "prettier --write --config .prettierrc.js"
     ]
   },
-  "vaadin": {
-    "disableUsageStatistics": true
-  },
   "overrides": {
     "rxjs": "catalog:"
   }

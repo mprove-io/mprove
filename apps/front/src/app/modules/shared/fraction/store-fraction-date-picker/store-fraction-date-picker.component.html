@@ -13,10 +13,8 @@
       tp="The value can be set using the metrics time filter (at the top of this page)"
       [tpIsEnabled]="fractionControl.isMetricsDate === true"
     >
-      <vaadin-date-picker
-        #vDatePicker
-        class="py-0"
-        required
+      <m-calendar-selector
+        [label]="fractionControl.label || 'Date'"
         [value]="
           fractionControl.value.split('$METRICS_DATE_FROM').length > 1
             ? metricsStartDateYYYYMMDD
@@ -24,13 +22,12 @@
               ? metricsEndDateYYYYMMDD
               : fractionControl.value
         "
-        [i18n]="dateI18n"
-        (value-changed)="dateValueChanged($event)"
-        [disabled]="
+        (valueChange)="dateValueChanged({ value: $event })"
+        [isDisabled]="
           isDisabled === true ||
           (isMetricsPage === true && fractionControl.isMetricsDate === true)
         "
-      ></vaadin-date-picker>
+      ></m-calendar-selector>
     </div>
   </div>
 </div>

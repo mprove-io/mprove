@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { DatePickerDate } from '@vaadin/date-picker';
 import { MALLOY_FILTER_ANY } from '#common/constants/top';
 import type { Fraction } from '#common/types/blockml/parts/fraction/fraction';
 import type { FractionOperator } from '#common/types/blockml/parts/fraction/fraction-operator';
@@ -102,6 +101,28 @@ export class TimeService {
     let date = item.dateValue.split('-').join(item.dateSeparator);
 
     return `${date}`;
+  }
+
+  formatCalendarDate(item: {
+    dateValue: string;
+    unit: FractionTsMixUnit;
+  }): string {
+    let { dateValue, unit } = item;
+
+    let formatInput = { dateValue: dateValue, dateSeparator: '-' };
+
+    let displayValue: string =
+      unit === 'year'
+        ? this.getYearStr({ dateValue: dateValue })
+        : unit === 'quarter'
+          ? this.getQuarterStr(formatInput)
+          : unit === 'month'
+            ? this.getMonthStr(formatInput)
+            : unit === 'week'
+              ? this.getWeekStr(formatInput)
+              : dateValue;
+
+    return displayValue;
   }
 
   getHourStr(item: {
@@ -1102,52 +1123,5 @@ export class TimeService {
     };
 
     return newFraction;
-  }
-
-  momentFormatDate(item: { d: DatePickerDate; momentUnit: FractionTsMixUnit }) {
-    let { momentUnit, d } = item;
-
-    if (momentUnit === 'year') {
-      return `${d.year}`;
-    } else if (momentUnit === 'quarter') {
-      let monthIndex = d.month + 1;
-      let month =
-        monthIndex.toString().length === 1 ? `0${monthIndex}` : `${monthIndex}`;
-
-      let quarter =
-        [1, 2, 3].indexOf(Number(month)) > -1
-          ? '1'
-          : [4, 5, 6].indexOf(Number(month)) > -1
-            ? '2'
-            : [7, 8, 9].indexOf(Number(month)) > -1
-              ? '3'
-              : [10, 11, 12].indexOf(Number(month)) > -1
-                ? '4'
-                : undefined;
-
-      return `${d.year}-Q${quarter}`;
-    } else if (momentUnit === 'month') {
-      let monthIndex = d.month + 1;
-      let month =
-        monthIndex.toString().length === 1 ? `0${monthIndex}` : `${monthIndex}`;
-
-      return `${d.year}-${month}`;
-    } else if (momentUnit === 'week') {
-      let monthIndex = d.month + 1;
-      let month =
-        monthIndex.toString().length === 1 ? `0${monthIndex}` : `${monthIndex}`;
-
-      let day = d.day.toString().length === 1 ? `0${d.day}` : `${d.day}`;
-
-      return `${d.year}-${month}-${day}-WK`;
-    } else {
-      let monthIndex = d.month + 1;
-      let month =
-        monthIndex.toString().length === 1 ? `0${monthIndex}` : `${monthIndex}`;
-
-      let day = d.day.toString().length === 1 ? `0${d.day}` : `${d.day}`;
-
-      return `${d.year}-${month}-${day}`;
-    }
   }
 }

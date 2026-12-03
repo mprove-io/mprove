@@ -526,15 +526,12 @@
     tp="Turn off formula to activate control"
     [tpIsEnabled]="isDisabled === true"
   >
-    <vaadin-date-picker
-      #datePickerOnYear
-      class="py-0"
-      required
+    <m-calendar-selector
       [value]="dateStr"
-      [i18n]="onYearDateI18n"
-      (value-changed)="yearDateValueChanged($event)"
-      [disabled]="isDisabled === true"
-    ></vaadin-date-picker>
+      [unit]="'year'"
+      [isDisabled]="isDisabled === true"
+      (valueChange)="dateValueChanged({ value: $event })"
+    ></m-calendar-selector>
   </div>
 
   <!-- on quarter -->
@@ -546,15 +543,12 @@
     tp="Turn off formula to activate control"
     [tpIsEnabled]="isDisabled === true"
   >
-    <vaadin-date-picker
-      #datePickerOnQuarter
-      class="py-0"
-      required
+    <m-calendar-selector
       [value]="dateStr"
-      [i18n]="onQuarterDateI18n"
-      (value-changed)="quarterDateValueChanged($event)"
-      [disabled]="isDisabled === true"
-    ></vaadin-date-picker>
+      [unit]="'quarter'"
+      [isDisabled]="isDisabled === true"
+      (valueChange)="dateValueChanged({ value: $event })"
+    ></m-calendar-selector>
   </div>
 
   <!-- on month -->
@@ -566,15 +560,12 @@
     tp="Turn off formula to activate control"
     [tpIsEnabled]="isDisabled === true"
   >
-    <vaadin-date-picker
-      #datePickerOnMonth
-      class="py-0"
-      required
+    <m-calendar-selector
       [value]="dateStr"
-      [i18n]="onMonthDateI18n"
-      (value-changed)="monthDateValueChanged($event)"
-      [disabled]="isDisabled === true"
-    ></vaadin-date-picker>
+      [unit]="'month'"
+      [isDisabled]="isDisabled === true"
+      (valueChange)="dateValueChanged({ value: $event })"
+    ></m-calendar-selector>
   </div>
 
   <!-- on week -->
@@ -586,15 +577,12 @@
     tp="Turn off formula to activate control"
     [tpIsEnabled]="isDisabled === true"
   >
-    <vaadin-date-picker
-      #datePickerOnWeek
-      class="week-width py-0"
-      required
+    <m-calendar-selector
       [value]="dateStr"
-      [i18n]="onWeekDateI18n"
-      (value-changed)="weekDateValueChanged($event)"
-      [disabled]="isDisabled === true"
-    ></vaadin-date-picker>
+      [unit]="'week'"
+      [isDisabled]="isDisabled === true"
+      (valueChange)="dateValueChanged({ value: $event })"
+    ></m-calendar-selector>
   </div>
 
   <!-- on day -->
@@ -606,15 +594,12 @@
     tp="Turn off formula to activate control"
     [tpIsEnabled]="isDisabled === true"
   >
-    <vaadin-date-picker
-      #datePickerOnDay
-      class="py-0"
-      required
+    <m-calendar-selector
       [value]="dateStr"
-      [i18n]="onDayDateI18n"
-      (value-changed)="dayDateValueChanged($event)"
-      [disabled]="isDisabled === true"
-    ></vaadin-date-picker>
+      [unit]="'day'"
+      [isDisabled]="isDisabled === true"
+      (valueChange)="dateValueChanged({ value: $event })"
+    ></m-calendar-selector>
   </div>
 
   <!-- on hour -->
@@ -629,15 +614,12 @@
       tp="Turn off formula to activate control"
       [tpIsEnabled]="isDisabled === true"
     >
-      <vaadin-date-picker
-        #datePickerOnHour
-        class="py-0"
-        required
+      <m-calendar-selector
         [value]="dateStr"
-        [i18n]="onHourDateI18n"
-        (value-changed)="hourDateValueChanged($event)"
-        [disabled]="isDisabled === true"
-      ></vaadin-date-picker>
+        [unit]="'hour'"
+        [isDisabled]="isDisabled === true"
+        (valueChange)="dateValueChanged({ value: $event })"
+      ></m-calendar-selector>
     </div>
 
     <div
@@ -664,15 +646,12 @@
       tp="Turn off formula to activate control"
       [tpIsEnabled]="isDisabled === true"
     >
-      <vaadin-date-picker
-        #datePickerOnMinute
-        class="py-0"
-        required
+      <m-calendar-selector
         [value]="dateStr"
-        [i18n]="onMinuteDateI18n"
-        (value-changed)="minuteDateValueChanged($event)"
-        [disabled]="isDisabled === true"
-      ></vaadin-date-picker>
+        [unit]="'minute'"
+        [isDisabled]="isDisabled === true"
+        (valueChange)="dateValueChanged({ value: $event })"
+      ></m-calendar-selector>
     </div>
 
     <div
@@ -981,18 +960,13 @@
         tp="Turn off formula to activate control"
         [tpIsEnabled]="isDisabled === true"
       >
-        <vaadin-date-picker
-          #datePickerBetweenFrom
-          class="py-0"
-          [ngClass]="{
-            'week-width': fraction.tsFromMomentUnit === 'week'
-          }"
-          required
+        <m-calendar-selector
           [value]="dateStr"
-          [i18n]="betweenFromDateI18n"
-          (value-changed)="betweenFromDateValueChanged($event)"
-          [disabled]="isDisabled === true"
-        ></vaadin-date-picker>
+          [unit]="fraction.tsFromMomentUnit"
+          label="Start date"
+          [isDisabled]="isDisabled === true"
+          (valueChange)="dateValueChanged({ value: $event })"
+        ></m-calendar-selector>
       </div>
 
       <div
@@ -1299,18 +1273,13 @@
         tp="Turn off formula to activate control"
         [tpIsEnabled]="isDisabled === true"
       >
-        <vaadin-date-picker
-          #datePickerBetweenTo
-          class="py-0"
-          [ngClass]="{
-            'week-width': fraction.tsToMomentUnit === 'week'
-          }"
-          required
+        <m-calendar-selector
           [value]="dateToStr"
-          [i18n]="betweenToDateI18n"
-          (value-changed)="betweenToDateValueChanged($event)"
-          [disabled]="isDisabled === true"
-        ></vaadin-date-picker>
+          [unit]="fraction.tsToMomentUnit"
+          label="End date"
+          [isDisabled]="isDisabled === true"
+          (valueChange)="dateValueChanged({ value: $event, isEnd: true })"
+        ></m-calendar-selector>
       </div>
 
       <div
@@ -1343,18 +1312,12 @@
       tp="Turn off formula to activate control"
       [tpIsEnabled]="isDisabled === true"
     >
-      <vaadin-date-picker
-        #datePickerBefore
-        class="py-0"
-        [ngClass]="{
-          'week-width': fraction.tsMomentUnit === 'week'
-        }"
-        required
+      <m-calendar-selector
         [value]="dateStr"
-        [i18n]="beforeI18n"
-        (value-changed)="beforeValueChanged($event)"
-        [disabled]="isDisabled === true"
-      ></vaadin-date-picker>
+        [unit]="fraction.tsMomentUnit"
+        [isDisabled]="isDisabled === true"
+        (valueChange)="dateValueChanged({ value: $event })"
+      ></m-calendar-selector>
     </div>
 
     <div
@@ -1382,18 +1345,12 @@
       tp="Turn off formula to activate control"
       [tpIsEnabled]="isDisabled === true"
     >
-      <vaadin-date-picker
-        #datePickerThrough
-        class="py-0"
-        [ngClass]="{
-          'week-width': fraction.tsMomentUnit === 'week'
-        }"
-        required
+      <m-calendar-selector
         [value]="dateStr"
-        [i18n]="throughI18n"
-        (value-changed)="throughDateValueChanged($event)"
-        [disabled]="isDisabled === true"
-      ></vaadin-date-picker>
+        [unit]="fraction.tsMomentUnit"
+        [isDisabled]="isDisabled === true"
+        (valueChange)="dateValueChanged({ value: $event })"
+      ></m-calendar-selector>
     </div>
 
     <div
@@ -1419,18 +1376,12 @@
       tp="Turn off formula to activate control"
       [tpIsEnabled]="isDisabled === true"
     >
-      <vaadin-date-picker
-        #datePickerAfter
-        class="py-0"
-        [ngClass]="{
-          'week-width': fraction.tsMomentUnit === 'week'
-        }"
-        required
+      <m-calendar-selector
         [value]="dateStr"
-        [i18n]="afterI18n"
-        (value-changed)="afterValueChanged($event)"
-        [disabled]="isDisabled === true"
-      ></vaadin-date-picker>
+        [unit]="fraction.tsMomentUnit"
+        [isDisabled]="isDisabled === true"
+        (valueChange)="dateValueChanged({ value: $event })"
+      ></m-calendar-selector>
     </div>
 
     <div
@@ -1458,18 +1409,12 @@
       tp="Turn off formula to activate control"
       [tpIsEnabled]="isDisabled === true"
     >
-      <vaadin-date-picker
-        #datePickerStarting
-        class="py-0"
-        [ngClass]="{
-          'week-width': fraction.tsMomentUnit === 'week'
-        }"
-        required
+      <m-calendar-selector
         [value]="dateStr"
-        [i18n]="startingI18n"
-        (value-changed)="startingDateValueChanged($event)"
-        [disabled]="isDisabled === true"
-      ></vaadin-date-picker>
+        [unit]="fraction.tsMomentUnit"
+        [isDisabled]="isDisabled === true"
+        (valueChange)="dateValueChanged({ value: $event })"
+      ></m-calendar-selector>
     </div>
 
     <div
@@ -1496,18 +1441,12 @@
       tp="Turn off formula to activate control"
       [tpIsEnabled]="isDisabled === true"
     >
-      <vaadin-date-picker
-        #datePickerBeginFor
-        class="py-0"
-        [ngClass]="{
-          'week-width': fraction.tsMomentUnit === 'week'
-        }"
-        required
+      <m-calendar-selector
         [value]="dateStr"
-        [i18n]="beginForI18n"
-        (value-changed)="beginForDateValueChanged($event)"
-        [disabled]="isDisabled === true"
-      ></vaadin-date-picker>
+        [unit]="fraction.tsMomentUnit"
+        [isDisabled]="isDisabled === true"
+        (valueChange)="dateValueChanged({ value: $event })"
+      ></m-calendar-selector>
     </div>
 
     <div

@@ -57,7 +57,6 @@
     "@praha/byethrow": "catalog:",
     "@praha/error-factory": "catalog:",
     "@replit/codemirror-indentation-markers": "catalog:",
-    "@vaadin/date-picker": "catalog:",
     "bcrypt": "catalog:",
     "d3-format": "catalog:",
     "date-fns": "catalog:",

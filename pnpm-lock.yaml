@@ -372,9 +372,6 @@ catalogs:
     '@types/walk':
       specifier: 2.3.4
       version: 2.3.4
-    '@vaadin/date-picker':
-      specifier: 23.5.3
-      version: 23.5.3
     '@vizdom/vizdom-ts-web':
       specifier: 0.1.19
       version: 0.1.19
@@ -908,9 +905,6 @@ importers:
       '@replit/codemirror-indentation-markers':
         specifier: 'catalog:'
         version: 6.5.3(@codemirror/language@6.11.3)(@codemirror/state@6.5.2)(@codemirror/view@6.36.7)
-      '@vaadin/date-picker':
-        specifier: 'catalog:'
-        version: 23.5.3
       ai:
         specifier: 'catalog:'
         version: 6.0.168(zod@4.3.6)
@@ -1233,9 +1227,6 @@ importers:
       '@replit/codemirror-indentation-markers':
         specifier: 'catalog:'
         version: 6.5.3(@codemirror/language@6.11.3)(@codemirror/state@6.5.2)(@codemirror/view@6.36.7)
-      '@vaadin/date-picker':
-        specifier: 'catalog:'
-        version: 23.5.3
       bcrypt:
         specifier: 'catalog:'
         version: 5.1.1(encoding@0.1.13)
@@ -1447,9 +1438,6 @@ importers:
       '@replit/codemirror-indentation-markers':
         specifier: 'catalog:'
         version: 6.5.3(@codemirror/language@6.11.3)(@codemirror/state@6.5.2)(@codemirror/view@6.36.7)
-      '@vaadin/date-picker':
-        specifier: 'catalog:'
-        version: 23.5.3
       bcrypt:
         specifier: 'catalog:'
         version: 5.1.1(encoding@0.1.13)
@@ -1682,9 +1670,6 @@ importers:
       '@tweenjs/tween.js':
         specifier: 'catalog:'
         version: 18.6.4
-      '@vaadin/date-picker':
-        specifier: 'catalog:'
-        version: 23.5.3
       '@vizdom/vizdom-ts-web':
         specifier: 'catalog:'
         version: 0.1.19
@@ -1884,9 +1869,6 @@ importers:
       '@replit/codemirror-indentation-markers':
         specifier: 6.5.3
         version: 6.5.3(@codemirror/language@6.11.3)(@codemirror/state@6.5.2)(@codemirror/view@6.36.7)
-      '@vaadin/date-picker':
-        specifier: 23.5.3
-        version: 23.5.3
       js-yaml:
         specifier: 4.1.1
         version: 4.1.1
@@ -4753,12 +4735,6 @@ packages:
       '@inquirer/prompts': '>= 3 < 8'
       listr2: 9.0.5
 
-  '@lit-labs/ssr-dom-shim@1.4.0':
-    resolution: {integrity: sha512-ficsEARKnmmW5njugNYKipTm4SFnbik7CXtoencDZzmzo/dQ+2Q0bgkzJuoJP20Aj0F+izzJjOqsnkd6F/o1bw==}
-
-  '@lit/reactive-element@1.6.3':
-    resolution: {integrity: sha512-QuTgnG52Poic7uM1AN5yJ09QMe0O28e10XzSvWDz02TJiiKee4stsiownEIadWm8nYzyDAyT+gKzUoZmiWQtsQ==}
-
   '@lmdb/lmdb-darwin-arm64@3.5.1':
     resolution: {integrity: sha512-tpfN4kKrrMpQ+If1l8bhmoNkECJi0iOu6AEdrTJvWVC+32sLxTARX5Rsu579mPImRP9YFWfWgeRQ5oav7zApQQ==}
     cpu: [arm64]
@@ -5304,9 +5280,6 @@ packages:
     resolution: {integrity: sha512-ER2N6itRkzWbbtVmZ9WKaWxVlKlOeBFF1/7xx+KA5J1xKa4JjUwBdb6tDpk0v1qA+d+VDwHI9qmLcXSWcmi+Rw==}
     engines: {node: ^20.17.0 || >=22.9.0}
 
-  '@open-wc/dedupe-mixin@1.4.0':
-    resolution: {integrity: sha512-Sj7gKl1TLcDbF7B6KUhtvr+1UCxdhMbNY5KxdU5IfMFWqL8oy1ZeAcCANjoB1TL0AJTcPmcCFsCbHf8X2jGDUA==}
-
   '@opencode-ai/models@0.0.50':
     resolution: {integrity: sha512-LNkxbXYY+MqRh8QrD9Qv1e5XG6DP1uLG2Jytjqg25UtHLtDfl5C578BWzDbwV7xDB/Au3AJFz81ZP0CDg0ZB2Q==}
     engines: {node: '>=18'}
@@ -5734,6 +5707,7 @@ packages:
   '@opentelemetry/propagator-jaeger@2.2.0':
     resolution: {integrity: sha512-FfeOHOrdhiNzecoB1jZKp2fybqmqMPJUXe2ZOydP7QzmTPYcfPeuaclTLYVhK3HyJf71kt8sTl92nV4YIaLaKA==}
     engines: {node: ^18.19.0 || >=20.6.0}
+    deprecated: Package no longer supported. See https://github.com/open-telemetry/opentelemetry-js/pull/7077
     peerDependencies:
       '@opentelemetry/api': '>=1.0.0 <1.10.0'
 
@@ -5798,18 +5772,21 @@ packages:
   '@opentelemetry/sdk-trace-base@2.2.0':
     resolution: {integrity: sha512-xWQgL0Bmctsalg6PaXExmzdedSp3gyKV8mQBwK/j9VGdCDu2fmXIb2gAehBKbkXCpJ4HPkgv3QfoJWRT4dHWbw==}
     engines: {node: ^18.19.0 || >=20.6.0}
+    deprecated: Use @opentelemetry/sdk-trace package
     peerDependencies:
       '@opentelemetry/api': '>=1.3.0 <1.10.0'
 
   '@opentelemetry/sdk-trace-node@2.2.0':
     resolution: {integrity: sha512-+OaRja3f0IqGG2kptVeYsrZQK9nKRSpfFrKtRBq4uh6nIB8bTBgaGvYQrQoRrQWQMA5dK5yLhDMDc0dvYvCOIQ==}
     engines: {node: ^18.19.0 || >=20.6.0}
+    deprecated: Use @opentelemetry/sdk-trace package
     peerDependencies:
       '@opentelemetry/api': '>=1.0.0 <1.10.0'
 
   '@opentelemetry/sdk-trace-web@2.2.0':
     resolution: {integrity: sha512-x/LHsDBO3kfqaFx5qSzBljJ5QHsRXrvS4MybBDy1k7Svidb8ZyIPudWVzj3s5LpPkYZIgi9e+7tdsNCnptoelw==}
     engines: {node: ^18.19.0 || >=20.6.0}
+    deprecated: Use @opentelemetry/sdk-trace package
     peerDependencies:
       '@opentelemetry/api': '>=1.0.0 <1.10.0'
 
@@ -6062,21 +6039,6 @@ packages:
   '@pkgjs/parseargs@0.11.0':
     resolution: {integrity: sha512-+1VkjdD0QBLPodGrJUeqarH8VAIvQODIbwh9XpP5Syisf7YoQgsJKPNFoqqLQlu+VQ/tVSshMR6loPMn8U+dPg==}
     engines: {node: '>=14'}
-
-  '@polymer/iron-flex-layout@3.0.1':
-    resolution: {integrity: sha512-7gB869czArF+HZcPTVSgvA7tXYFze9EKckvM95NB7SqYF+NnsQyhoXgKnpFwGyo95lUjUW9TFDLUwDXnCYFtkw==}
-
-  '@polymer/iron-icon@3.0.1':
-    resolution: {integrity: sha512-QLPwirk+UPZNaLnMew9VludXA4CWUCenRewgEcGYwdzVgDPCDbXxy6vRJjmweZobMQv/oVLppT2JZtJFnPxX6g==}
-
-  '@polymer/iron-iconset-svg@3.0.1':
-    resolution: {integrity: sha512-XNwURbNHRw6u2fJe05O5fMYye6GSgDlDqCO+q6K1zAnKIrpgZwf2vTkBd5uCcZwsN0FyCB3mvNZx4jkh85dRDw==}
-
-  '@polymer/iron-meta@3.0.1':
-    resolution: {integrity: sha512-pWguPugiLYmWFV9UWxLWzZ6gm4wBwQdDy4VULKwdHCqR7OP7u98h+XDdGZsSlDPv6qoryV/e3tGHlTIT0mbzJA==}
-
-  '@polymer/polymer@3.5.2':
-    resolution: {integrity: sha512-fWwImY/UH4bb2534DVSaX+Azs2yKg8slkMBHOyGeU2kKx7Xmxp6Lee0jP8p6B3d7c1gFUPB2Z976dTUtX81pQA==}
 
   '@popperjs/core@2.11.8':
     resolution: {integrity: sha512-P1st0aksCrn9sGZhp8GMYwBnQsbvAWsZAX44oXNNvLHGqAOcoVxmjZiohstwQ7SqKnbR47akdNi+uleWD8+g6A==}
@@ -6623,10 +6585,16 @@ packages:
   '@smithy/smithy-client@4.10.2':
     resolution: {integrity: sha512-D5z79xQWpgrGpAHb054Fn2CCTQZpog7JELbVQ6XAvXs5MNKWf28U9gzSBlJkOyMl9LA1TZEjRtwvGXfP0Sl90g==}
     engines: {node: '>=18.0.0'}
+    deprecated: |-
+      Deprecated due to a bug in custom logger data redaction. Upgrade to the latest version. If you used a custom logger with
+        this version, review your logs and rotate any credentials or other secrets. See https://github.com/aws/aws-sdk-js-v3/issues/8393.
 
   '@smithy/smithy-client@4.11.1':
     resolution: {integrity: sha512-SERgNg5Z1U+jfR6/2xPYjSEHY1t3pyTHC/Ma3YQl6qWtmiL42bvNId3W/oMUWIwu7ekL2FMPdqAmwbQegM7HeQ==}
     engines: {node: '>=18.0.0'}
+    deprecated: |-
+      Deprecated due to a bug in custom logger data redaction. Upgrade to the latest version. If you used a custom logger with
+        this version, review your logs and rotate any credentials or other secrets. See https://github.com/aws/aws-sdk-js-v3/issues/8393.
 
   '@smithy/types@4.11.0':
     resolution: {integrity: sha512-mlrmL0DRDVe3mNrjTcVcZEgkFmufITfUAPBEA+AHYiIeYyJebso/He1qLbP3PssRe22KUzLRpQSdBPbXdgZ2VA==}
@@ -7213,9 +7181,6 @@ packages:
   '@types/triple-beam@1.3.5':
     resolution: {integrity: sha512-6WaYesThRMCl19iryMYP7/x2OVgCtbIVflDGFpWnb9irXI3UjYE4AzmYuiUKY1AJstGijoY+MgUszMgRxIYTYw==}
 
-  '@types/trusted-types@2.0.7':
-    resolution: {integrity: sha512-ScaPdn1dQczgbl0QFTeTOmVHFULt394XJgOQNoyVhZ6r2vLnMLJfBPd53SB52T/3G36VI1/g2MZaX0cwDuXsfw==}
-
   '@types/unist@3.0.3':
     resolution: {integrity: sha512-ko/gIFJRv177XgZsZcBwnqJN5x/Gien8qNOn0D5bQU/zAzVf9Zt3BlcUiLqhV9y4ARk0GbT3tnUiPNgnTXzc/Q==}
 
@@ -7254,43 +7219,6 @@ packages:
   '@typespec/ts-http-runtime@0.3.2':
     resolution: {integrity: sha512-IlqQ/Gv22xUC1r/WQm4StLkYQmaaTsXAhUVsNE0+xiyf0yRFiH5++q78U3bw6bLKDCTmh0uqKB9eG9+Bt75Dkg==}
     engines: {node: '>=20.0.0'}
-
-  '@vaadin/button@23.5.13':
-    resolution: {integrity: sha512-9sWHgjSXm9GApYy/85SMZ9kCiRuckBSJaDUA/QMFfONGO0a2KWD10JMs8uD6N8kOXN0rD84F7TiTtUBmwozTPQ==}
-
-  '@vaadin/component-base@23.5.13':
-    resolution: {integrity: sha512-m2NUYwu6zaoHK/1r2UuhM1Qy3BGdP+2P9f1ZXGT6gp435silYZuISSRrlSgyVvquYt/Ejsi8jfWPa7Hr9GJ2ZQ==}
-
-  '@vaadin/date-picker@23.5.3':
-    resolution: {integrity: sha512-/bsw2Cr10P0M93rmLw8VZNOYcIKel527imVa9SRxCH0UZYBmZDRi7yqRBK219IHdqz3fciU665yXDMfjAYPItg==}
-
-  '@vaadin/field-base@23.5.13':
-    resolution: {integrity: sha512-Nfz9OcIpT3pAlF35wor/cOKBsjz5VGvP6NmtvpMLZOjkUQPFKA0fXOpNsS8blFSnWPxT62YXArEUDXkN0eQrJQ==}
-
-  '@vaadin/icon@23.5.13':
-    resolution: {integrity: sha512-CacxDkPJ3vEV+ezXY/GT1KeEai3kpZDVy6ynQYpk2NbI5hnN12ucB3LkyuSHWiQ5RmMjn6Z4EUBTbvz9vhsQzA==}
-
-  '@vaadin/input-container@23.5.13':
-    resolution: {integrity: sha512-8XuwQf2lW4pUb2zZuxXp/z3doU13fhI7BJCx7SUf+HIASmGu08/po1ZAms3vPVO/iUH4sd8vIX2xAV9f5SvY9g==}
-
-  '@vaadin/overlay@23.5.13':
-    resolution: {integrity: sha512-Ny1g7nsW/eFZjQca2UxM1zimVDn/DFkMs89M6GP/GDwbm3LkpBmqWbmLmiCRWx1srXI4Glc/t/nQJfgMFQV3ew==}
-
-  '@vaadin/vaadin-development-mode-detector@2.0.7':
-    resolution: {integrity: sha512-9FhVhr0ynSR3X2ao+vaIEttcNU5XfzCbxtmYOV8uIRnUCtNgbvMOIcyGBvntsX9I5kvIP2dV3cFAOG9SILJzEA==}
-
-  '@vaadin/vaadin-lumo-styles@23.5.13':
-    resolution: {integrity: sha512-/b3+h0rxBBmT7h+hLcCwtTegnKf2Qevsd2NLw/LqzJYz5O6T/gjbMk57evUGdsTqxqsc6zkSOPHI2HAtihC05A==}
-
-  '@vaadin/vaadin-material-styles@23.5.13':
-    resolution: {integrity: sha512-k75Yia12MpcIEa18lESrkxXJrHk1KkmTU06shSSdgOizmZagzUMig8etGA9RkTcsNZJNxIswEUpiAoDCZIU1RA==}
-
-  '@vaadin/vaadin-themable-mixin@23.5.13':
-    resolution: {integrity: sha512-UaNDLgAwXSglvYbivWsSG7BqiXNKxRlm3ODwU80ONut7CAWS+bVcew1MZMYk6Z4Sf4vk8WFp5o2yfkvodrXV2A==}
-
-  '@vaadin/vaadin-usage-statistics@2.1.3':
-    resolution: {integrity: sha512-8r4TNknD7OJQADe3VygeofFR7UNAXZ2/jjBFP5dgI8+2uMfnuGYgbuHivasKr9WSQ64sPej6m8rDoM1uSllXjQ==}
-    engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
 
   '@vercel/nft@1.5.0':
     resolution: {integrity: sha512-IWTDeIoWhQ7ZtRO/JRKH+jhmeQvZYhtGPmzw/QGDY+wDCQqfm25P9yIdoAFagu4fWsK4IwZXDFIjrmp5rRm/sA==}
@@ -7369,9 +7297,6 @@ packages:
 
   '@webassemblyjs/wast-printer@1.14.1':
     resolution: {integrity: sha512-kPSSXE6De1XOR820C90RIo2ogvZG+c3KiHzqUoO/F34Y2shGzesfqv7o57xrxovZJH/MetF5UjroJ/R/3isoiw==}
-
-  '@webcomponents/shadycss@1.11.2':
-    resolution: {integrity: sha512-vRq+GniJAYSBmTRnhCYPAPq6THYqovJ/gzGThWbgEZUQaBccndGTi1hdiUP15HzEco0I6t4RCtXyX0rsSmwgPw==}
 
   '@xhmikosr/archive-type@7.1.0':
     resolution: {integrity: sha512-xZEpnGplg1sNPyEgFh0zbHxqlw5dtYg6viplmWSxUj12+QjU9SKu3U/2G73a15pEjLaOqTefNSZ1fOPUOT4Xgg==}
@@ -9646,6 +9571,7 @@ packages:
   image-size@0.5.5:
     resolution: {integrity: sha512-6TDAlDPZxUFCv+fuOkIoXT/V/f3Qbq8e37p+YOiYrUv3v9cc3/6x78VdfPgFVaB9dZYeLUfKgHRebpkm/oP2VQ==}
     engines: {node: '>=0.10.0'}
+    deprecated: Please migrate to image-size@2.x
     hasBin: true
 
   immutable@5.1.4:
@@ -10092,15 +10018,6 @@ packages:
   listr2@9.0.5:
     resolution: {integrity: sha512-ME4Fb83LgEgwNw96RKNvKV4VTLuXfoKudAmm2lP8Kk87KaMK0/Xrx/aAkMWmT8mDb+3MlFDspfbCs7adjRxA2g==}
     engines: {node: '>=20.0.0'}
-
-  lit-element@3.3.3:
-    resolution: {integrity: sha512-XbeRxmTHubXENkV4h8RIPyr8lXc+Ff28rkcQzw3G6up2xg5E8Zu1IgOWIwBLEQsu3cOVFqdYwiVi0hv0SlpqUA==}
-
-  lit-html@2.8.0:
-    resolution: {integrity: sha512-o9t+MQM3P4y7M7yNzqAyjp7z+mQGa4NS4CxiyLqFPyFWyc4O+nodLrkrxSaCTrla6M5YOLaT3RpbbqjszB5g3Q==}
-
-  lit@2.8.0:
-    resolution: {integrity: sha512-4Sc3OFX9QHOJaHbmTMk28SYgVxLN3ePDjg7hofEft2zWlehFL3LiAuapWc4U/kYwMYJSh2hTCPZ6/LIC7ii0MA==}
 
   lmdb@3.5.1:
     resolution: {integrity: sha512-NYHA0MRPjvNX+vSw8Xxg6FLKxzAG+e7Pt8RqAQA/EehzHVXq9SxDqJIN3JL1hK0dweb884y8kIh6rkWvPyg9Wg==}
@@ -16797,12 +16714,6 @@ snapshots:
     transitivePeerDependencies:
       - '@types/node'
 
-  '@lit-labs/ssr-dom-shim@1.4.0': {}
-
-  '@lit/reactive-element@1.6.3':
-    dependencies:
-      '@lit-labs/ssr-dom-shim': 1.4.0
-
   '@lmdb/lmdb-darwin-arm64@3.5.1':
     optional: true
 
@@ -17044,7 +16955,6 @@ snapshots:
       '@opencode-ai/sdk': 1.18.21
       '@praha/byethrow': 0.12.0(typescript@5.9.2)
       '@replit/codemirror-indentation-markers': 6.5.3(@codemirror/language@6.11.3)(@codemirror/state@6.5.2)(@codemirror/view@6.36.7)
-      '@vaadin/date-picker': 23.5.3
       js-yaml: 4.1.1
       nanoid: 3.3.10
       reflect-metadata: 0.2.2
@@ -17439,8 +17349,6 @@ snapshots:
       which: 6.0.0
     transitivePeerDependencies:
       - supports-color
-
-  '@open-wc/dedupe-mixin@1.4.0': {}
 
   '@opencode-ai/models@0.0.50': {}
 
@@ -18407,29 +18315,6 @@ snapshots:
 
   '@pkgjs/parseargs@0.11.0':
     optional: true
-
-  '@polymer/iron-flex-layout@3.0.1':
-    dependencies:
-      '@polymer/polymer': 3.5.2
-
-  '@polymer/iron-icon@3.0.1':
-    dependencies:
-      '@polymer/iron-flex-layout': 3.0.1
-      '@polymer/iron-meta': 3.0.1
-      '@polymer/polymer': 3.5.2
-
-  '@polymer/iron-iconset-svg@3.0.1':
-    dependencies:
-      '@polymer/iron-meta': 3.0.1
-      '@polymer/polymer': 3.5.2
-
-  '@polymer/iron-meta@3.0.1':
-    dependencies:
-      '@polymer/polymer': 3.5.2
-
-  '@polymer/polymer@3.5.2':
-    dependencies:
-      '@webcomponents/shadycss': 1.11.2
 
   '@popperjs/core@2.11.8': {}
 
@@ -19731,8 +19616,6 @@ snapshots:
 
   '@types/triple-beam@1.3.5': {}
 
-  '@types/trusted-types@2.0.7': {}
-
   '@types/unist@3.0.3': {}
 
   '@types/walk@2.3.4':
@@ -19785,92 +19668,6 @@ snapshots:
       tslib: 2.7.0
     transitivePeerDependencies:
       - supports-color
-
-  '@vaadin/button@23.5.13':
-    dependencies:
-      '@open-wc/dedupe-mixin': 1.4.0
-      '@polymer/polymer': 3.5.2
-      '@vaadin/component-base': 23.5.13
-      '@vaadin/vaadin-lumo-styles': 23.5.13
-      '@vaadin/vaadin-material-styles': 23.5.13
-      '@vaadin/vaadin-themable-mixin': 23.5.13
-
-  '@vaadin/component-base@23.5.13':
-    dependencies:
-      '@open-wc/dedupe-mixin': 1.4.0
-      '@polymer/polymer': 3.5.2
-      '@vaadin/vaadin-development-mode-detector': 2.0.7
-      '@vaadin/vaadin-usage-statistics': 2.1.3
-      lit: 2.8.0
-
-  '@vaadin/date-picker@23.5.3':
-    dependencies:
-      '@open-wc/dedupe-mixin': 1.4.0
-      '@polymer/polymer': 3.5.2
-      '@vaadin/button': 23.5.13
-      '@vaadin/component-base': 23.5.13
-      '@vaadin/field-base': 23.5.13
-      '@vaadin/input-container': 23.5.13
-      '@vaadin/overlay': 23.5.13
-      '@vaadin/vaadin-lumo-styles': 23.5.13
-      '@vaadin/vaadin-material-styles': 23.5.13
-      '@vaadin/vaadin-themable-mixin': 23.5.13
-
-  '@vaadin/field-base@23.5.13':
-    dependencies:
-      '@open-wc/dedupe-mixin': 1.4.0
-      '@polymer/polymer': 3.5.2
-      '@vaadin/component-base': 23.5.13
-      lit: 2.8.0
-
-  '@vaadin/icon@23.5.13':
-    dependencies:
-      '@polymer/polymer': 3.5.2
-      '@vaadin/component-base': 23.5.13
-      '@vaadin/vaadin-lumo-styles': 23.5.13
-      '@vaadin/vaadin-themable-mixin': 23.5.13
-      lit: 2.8.0
-
-  '@vaadin/input-container@23.5.13':
-    dependencies:
-      '@polymer/polymer': 3.5.2
-      '@vaadin/component-base': 23.5.13
-      '@vaadin/vaadin-lumo-styles': 23.5.13
-      '@vaadin/vaadin-material-styles': 23.5.13
-      '@vaadin/vaadin-themable-mixin': 23.5.13
-
-  '@vaadin/overlay@23.5.13':
-    dependencies:
-      '@open-wc/dedupe-mixin': 1.4.0
-      '@polymer/polymer': 3.5.2
-      '@vaadin/component-base': 23.5.13
-      '@vaadin/vaadin-lumo-styles': 23.5.13
-      '@vaadin/vaadin-material-styles': 23.5.13
-      '@vaadin/vaadin-themable-mixin': 23.5.13
-
-  '@vaadin/vaadin-development-mode-detector@2.0.7': {}
-
-  '@vaadin/vaadin-lumo-styles@23.5.13':
-    dependencies:
-      '@polymer/iron-icon': 3.0.1
-      '@polymer/iron-iconset-svg': 3.0.1
-      '@polymer/polymer': 3.5.2
-      '@vaadin/icon': 23.5.13
-      '@vaadin/vaadin-themable-mixin': 23.5.13
-
-  '@vaadin/vaadin-material-styles@23.5.13':
-    dependencies:
-      '@polymer/polymer': 3.5.2
-      '@vaadin/vaadin-themable-mixin': 23.5.13
-
-  '@vaadin/vaadin-themable-mixin@23.5.13':
-    dependencies:
-      '@open-wc/dedupe-mixin': 1.4.0
-      lit: 2.8.0
-
-  '@vaadin/vaadin-usage-statistics@2.1.3':
-    dependencies:
-      '@vaadin/vaadin-development-mode-detector': 2.0.7
 
   '@vercel/nft@1.5.0(encoding@0.1.13)(rollup@4.54.0)':
     dependencies:
@@ -20006,8 +19803,6 @@ snapshots:
     dependencies:
       '@webassemblyjs/ast': 1.14.1
       '@xtuc/long': 4.2.2
-
-  '@webcomponents/shadycss@1.11.2': {}
 
   '@xhmikosr/archive-type@7.1.0':
     dependencies:
@@ -23025,22 +22820,6 @@ snapshots:
       log-update: 6.1.0
       rfdc: 1.4.1
       wrap-ansi: 9.0.2
-
-  lit-element@3.3.3:
-    dependencies:
-      '@lit-labs/ssr-dom-shim': 1.4.0
-      '@lit/reactive-element': 1.6.3
-      lit-html: 2.8.0
-
-  lit-html@2.8.0:
-    dependencies:
-      '@types/trusted-types': 2.0.7
-
-  lit@2.8.0:
-    dependencies:
-      '@lit/reactive-element': 1.6.3
-      lit-element: 3.3.3
-      lit-html: 2.8.0
 
   lmdb@3.5.1:
     dependencies:

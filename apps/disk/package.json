@@ -56,7 +56,6 @@
     "@opentelemetry/semantic-conventions": "catalog:",
     "@praha/byethrow": "catalog:",
     "@replit/codemirror-indentation-markers": "catalog:",
-    "@vaadin/date-picker": "catalog:",
     "bcrypt": "catalog:",
     "date-fns": "catalog:",
     "date-fns-tz": "catalog:",

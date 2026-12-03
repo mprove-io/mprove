@@ -22,6 +22,7 @@ import { SpaceOptionsComponent } from '../reports/space-options/space-options.co
 import { AutoRunPickerComponent } from './auto-run-picker/auto-run-picker.component';
 import { AvatarComponent } from './avatar/avatar.component';
 import { BricksComponent } from './bricks/bricks.component';
+import { CalendarSelectorComponent } from './calendar-selector/calendar-selector.component';
 import { CatalogSearchComponent } from './catalog-search/catalog-search.component';
 import { CatalogSearchDialogComponent } from './catalog-search/catalog-search-dialog.component';
 import { ChartBoxComponent } from './chart-box/chart-box.component';
@@ -352,6 +353,7 @@ let sharedComponents = [
     UiSwitchModule,
     NgScrollbarModule,
     AutoRunPickerComponent,
+    CalendarSelectorComponent,
     FractionTimePickerComponent,
     SearchablePickerComponent,
     TimezonePickerComponent,

@@ -3,7 +3,6 @@ import {
   ChangeDetectorRef,
   Component,
   DestroyRef,
-  ElementRef,
   EventEmitter,
   HostListener,
   Input,
@@ -23,15 +22,7 @@ import {
 } from '@angular/forms';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { type DialogRef, DialogService } from '@ngneat/dialog';
-import '@vaadin/date-picker';
-import {
-  DatePicker,
-  DatePickerDate,
-  DatePickerI18n
-} from '@vaadin/date-picker';
-import { COMMON_I18N } from '#common/constants/top-front';
 import { isDefined } from '#common/functions/is-defined/is-defined';
-import { isDefinedAndNotEmpty } from '#common/functions/is-defined-and-not-empty/is-defined-and-not-empty';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import type { Fraction } from '#common/types/blockml/parts/fraction/fraction';
 import type { FractionOperator } from '#common/types/blockml/parts/fraction/fraction-operator';
@@ -299,31 +290,6 @@ export class FractionTsComponent implements OnInit, OnChanges {
   fieldTimeframeLevel: number = 0;
 
   @Output() fractionUpdate = new EventEmitter<EventFractionUpdate>();
-
-  @ViewChild('datePickerOnYear') datePickerOnYear: ElementRef<DatePicker>;
-  @ViewChild('datePickerOnQuarter') datePickerOnQuarter: ElementRef<DatePicker>;
-  @ViewChild('datePickerOnMonth') datePickerOnMonth: ElementRef<DatePicker>;
-  @ViewChild('datePickerOnWeek') datePickerOnWeek: ElementRef<DatePicker>;
-  @ViewChild('datePickerOnDay') datePickerOnDay: ElementRef<DatePicker>;
-
-  @ViewChild('datePickerOnHour') datePickerOnHour: ElementRef<DatePicker>;
-
-  @ViewChild('datePickerOnMinute') datePickerOnMinute: ElementRef<DatePicker>;
-
-  @ViewChild('datePickerBefore') datePickerBefore: ElementRef<DatePicker>;
-
-  @ViewChild('datePickerThrough') datePickerThrough: ElementRef<DatePicker>;
-
-  @ViewChild('datePickerAfter') datePickerAfter: ElementRef<DatePicker>;
-
-  @ViewChild('datePickerStarting') datePickerStarting: ElementRef<DatePicker>;
-
-  @ViewChild('datePickerBeginFor') datePickerBeginFor: ElementRef<DatePicker>;
-
-  @ViewChild('datePickerBetweenFrom')
-  datePickerBetweenFrom: ElementRef<DatePicker>;
-
-  @ViewChild('datePickerBetweenTo') datePickerBetweenTo: ElementRef<DatePicker>;
 
   @ViewChild('reportTimeValueDialog')
   private reportTimeValueDialog: TemplateRef<{
@@ -804,104 +770,6 @@ export class FractionTsComponent implements OnInit, OnChanges {
     }
   ];
 
-  commonI18n: DatePickerI18n = COMMON_I18N;
-
-  onYearDateI18n = Object.assign({}, this.commonI18n, {
-    formatDate: (d: DatePickerDate) => `${d.year}`
-  });
-  onQuarterDateI18n = Object.assign({}, this.commonI18n, {
-    formatDate: (d: DatePickerDate) => {
-      let monthIndex = d.month + 1;
-      let month =
-        monthIndex.toString().length === 1 ? `0${monthIndex}` : `${monthIndex}`;
-
-      let quarter =
-        [1, 2, 3].indexOf(Number(month)) > -1
-          ? '1'
-          : [4, 5, 6].indexOf(Number(month)) > -1
-            ? '2'
-            : [7, 8, 9].indexOf(Number(month)) > -1
-              ? '3'
-              : [10, 11, 12].indexOf(Number(month)) > -1
-                ? '4'
-                : undefined;
-
-      return `${d.year}-Q${quarter}`;
-    }
-  });
-  onMonthDateI18n = Object.assign({}, this.commonI18n, {
-    formatDate: (d: DatePickerDate) => {
-      let monthIndex = d.month + 1;
-      let month =
-        monthIndex.toString().length === 1 ? `0${monthIndex}` : `${monthIndex}`;
-
-      return `${d.year}-${month}`;
-    }
-  });
-  onWeekDateI18n = Object.assign({}, this.commonI18n, {
-    formatDate: (d: DatePickerDate) => {
-      let monthIndex = d.month + 1;
-      let month =
-        monthIndex.toString().length === 1 ? `0${monthIndex}` : `${monthIndex}`;
-
-      let day = d.day.toString().length === 1 ? `0${d.day}` : `${d.day}`;
-
-      return `${d.year}-${month}-${day}-WK`;
-    }
-  });
-  onDayDateI18n = Object.assign({}, this.commonI18n);
-  onHourDateI18n = Object.assign({}, this.commonI18n);
-  onMinuteDateI18n = Object.assign({}, this.commonI18n);
-  beforeI18n = Object.assign({}, this.commonI18n, {
-    formatDate: (d: DatePickerDate) =>
-      this.timeService.momentFormatDate({
-        d: d,
-        momentUnit: this.fraction.tsMomentUnit
-      })
-  });
-  throughI18n = Object.assign({}, this.commonI18n, {
-    formatDate: (d: DatePickerDate) =>
-      this.timeService.momentFormatDate({
-        d: d,
-        momentUnit: this.fraction.tsMomentUnit
-      })
-  });
-  afterI18n = Object.assign({}, this.commonI18n, {
-    formatDate: (d: DatePickerDate) =>
-      this.timeService.momentFormatDate({
-        d: d,
-        momentUnit: this.fraction.tsMomentUnit
-      })
-  });
-  startingI18n = Object.assign({}, this.commonI18n, {
-    formatDate: (d: DatePickerDate) =>
-      this.timeService.momentFormatDate({
-        d: d,
-        momentUnit: this.fraction.tsMomentUnit
-      })
-  });
-  beginForI18n = Object.assign({}, this.commonI18n, {
-    formatDate: (d: DatePickerDate) =>
-      this.timeService.momentFormatDate({
-        d: d,
-        momentUnit: this.fraction.tsMomentUnit
-      })
-  });
-  betweenFromDateI18n = Object.assign({}, this.commonI18n, {
-    formatDate: (d: DatePickerDate) =>
-      this.timeService.momentFormatDate({
-        d: d,
-        momentUnit: this.fraction.tsFromMomentUnit
-      })
-  });
-  betweenToDateI18n = Object.assign({}, this.commonI18n, {
-    formatDate: (d: DatePickerDate) =>
-      this.timeService.momentFormatDate({
-        d: d,
-        momentUnit: this.fraction.tsToMomentUnit
-      })
-  });
-
   dateStr: string;
   dateToStr: string;
 
@@ -989,21 +857,6 @@ export class FractionTsComponent implements OnInit, OnChanges {
     this.buildMomentAgoFromNowQuantityForm();
     this.buildFromMomentAgoFromNowQuantityForm();
     this.buildToMomentAgoFromNowQuantityForm();
-
-    let firstDayOfWeek =
-      structState.mproveConfig.weekStart === 'Monday' ? 1 : 0;
-
-    this.onYearDateI18n.firstDayOfWeek = firstDayOfWeek;
-    this.onQuarterDateI18n.firstDayOfWeek = firstDayOfWeek;
-    this.onMonthDateI18n.firstDayOfWeek = firstDayOfWeek;
-    this.onWeekDateI18n.firstDayOfWeek = firstDayOfWeek;
-    this.onDayDateI18n.firstDayOfWeek = firstDayOfWeek;
-    this.onHourDateI18n.firstDayOfWeek = firstDayOfWeek;
-    this.onMinuteDateI18n.firstDayOfWeek = firstDayOfWeek;
-    this.beforeI18n.firstDayOfWeek = firstDayOfWeek;
-    this.afterI18n.firstDayOfWeek = firstDayOfWeek;
-    this.betweenFromDateI18n.firstDayOfWeek = firstDayOfWeek;
-    this.betweenToDateI18n.firstDayOfWeek = firstDayOfWeek;
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -1718,140 +1571,24 @@ export class FractionTsComponent implements OnInit, OnChanges {
     this.emitFractionUpdate();
   }
 
-  yearDateValueChanged(x: any) {
-    let datePickerOnYear = this.datePickerOnYear?.nativeElement;
+  dateValueChanged(item: { value: string; isEnd?: boolean }): void {
+    let { value, isEnd } = item;
 
-    if (isDefinedAndNotEmpty(datePickerOnYear?.value)) {
-      this.dateStr = datePickerOnYear.value;
-
-      this.fraction = this.timeService.buildFraction({
-        fraction: this.fraction,
-        dateStr: this.dateStr,
-        timeStr: this.timeStr,
-        dateToStr: this.dateToStr,
-        timeToStr: this.timeToStr
-      });
-
-      this.emitFractionUpdate();
-
-      setTimeout(() => {
-        datePickerOnYear.blur();
-      }, 1);
+    if (isEnd) {
+      this.dateToStr = value;
+    } else {
+      this.dateStr = value;
     }
-  }
 
-  quarterDateValueChanged(x: any) {
-    let datePickerOnQuarter = this.datePickerOnQuarter?.nativeElement;
+    this.fraction = this.timeService.buildFraction({
+      fraction: this.fraction,
+      dateStr: this.dateStr,
+      timeStr: this.timeStr,
+      dateToStr: this.dateToStr,
+      timeToStr: this.timeToStr
+    });
 
-    if (isDefinedAndNotEmpty(datePickerOnQuarter?.value)) {
-      this.dateStr = this.timeService.getQuarterStartDate({
-        dateValue: datePickerOnQuarter.value
-      });
-
-      this.fraction = this.timeService.buildFraction({
-        fraction: this.fraction,
-        dateStr: this.dateStr,
-        timeStr: this.timeStr,
-        dateToStr: this.dateToStr,
-        timeToStr: this.timeToStr
-      });
-
-      this.emitFractionUpdate();
-
-      setTimeout(() => {
-        datePickerOnQuarter.blur();
-      }, 1);
-    }
-  }
-
-  monthDateValueChanged(x: any) {
-    let datePickerOnMonth = this.datePickerOnMonth?.nativeElement;
-
-    if (isDefinedAndNotEmpty(datePickerOnMonth?.value)) {
-      this.dateStr = datePickerOnMonth.value;
-
-      this.fraction = this.timeService.buildFraction({
-        fraction: this.fraction,
-        dateStr: this.dateStr,
-        timeStr: this.timeStr,
-        dateToStr: this.dateToStr,
-        timeToStr: this.timeToStr
-      });
-
-      this.emitFractionUpdate();
-
-      setTimeout(() => {
-        datePickerOnMonth.blur();
-      }, 1);
-    }
-  }
-
-  weekDateValueChanged(x: any) {
-    let datePickerOnWeek = this.datePickerOnWeek?.nativeElement;
-
-    if (isDefinedAndNotEmpty(datePickerOnWeek?.value)) {
-      this.dateStr = this.timeService.getWeekStartDate({
-        dateValue: datePickerOnWeek.value
-      });
-
-      this.fraction = this.timeService.buildFraction({
-        fraction: this.fraction,
-        dateStr: this.dateStr,
-        timeStr: this.timeStr,
-        dateToStr: this.dateToStr,
-        timeToStr: this.timeToStr
-      });
-
-      this.emitFractionUpdate();
-
-      setTimeout(() => {
-        datePickerOnWeek.blur();
-      }, 1);
-    }
-  }
-
-  dayDateValueChanged(x: any) {
-    let datePickerOnDay = this.datePickerOnDay?.nativeElement;
-
-    if (isDefinedAndNotEmpty(datePickerOnDay?.value)) {
-      this.dateStr = datePickerOnDay.value;
-
-      this.fraction = this.timeService.buildFraction({
-        fraction: this.fraction,
-        dateStr: this.dateStr,
-        timeStr: this.timeStr,
-        dateToStr: this.dateToStr,
-        timeToStr: this.timeToStr
-      });
-
-      this.emitFractionUpdate();
-
-      setTimeout(() => {
-        datePickerOnDay.blur();
-      }, 1);
-    }
-  }
-
-  hourDateValueChanged(x: any) {
-    let datePickerOnHour = this.datePickerOnHour?.nativeElement;
-
-    if (isDefinedAndNotEmpty(datePickerOnHour?.value)) {
-      this.dateStr = datePickerOnHour.value;
-
-      this.fraction = this.timeService.buildFraction({
-        fraction: this.fraction,
-        dateStr: this.dateStr,
-        timeStr: this.timeStr,
-        dateToStr: this.dateToStr,
-        timeToStr: this.timeToStr
-      });
-
-      this.emitFractionUpdate();
-
-      setTimeout(() => {
-        datePickerOnHour.blur();
-      }, 1);
-    }
+    this.emitFractionUpdate();
   }
 
   timeValueChanged(item: { value: string; isEnd?: boolean }): void {
@@ -1872,202 +1609,6 @@ export class FractionTsComponent implements OnInit, OnChanges {
     });
 
     this.emitFractionUpdate();
-  }
-
-  minuteDateValueChanged(x: any) {
-    let datePickerOnMinute = this.datePickerOnMinute?.nativeElement;
-    if (isDefinedAndNotEmpty(datePickerOnMinute?.value)) {
-      this.dateStr = datePickerOnMinute.value;
-
-      this.fraction = this.timeService.buildFraction({
-        fraction: this.fraction,
-        dateStr: this.dateStr,
-        timeStr: this.timeStr,
-        dateToStr: this.dateToStr,
-        timeToStr: this.timeToStr
-      });
-
-      this.emitFractionUpdate();
-
-      setTimeout(() => {
-        datePickerOnMinute.blur();
-      }, 1);
-    }
-  }
-
-  betweenFromDateValueChanged(x: any) {
-    let datePickerBetweenFrom = this.datePickerBetweenFrom?.nativeElement;
-    if (isDefined(datePickerBetweenFrom)) {
-      let value = datePickerBetweenFrom.value;
-
-      if (isDefinedAndNotEmpty(value)) {
-        this.dateStr = value;
-
-        this.fraction = this.timeService.buildFraction({
-          fraction: this.fraction,
-          dateStr: this.dateStr,
-          timeStr: this.timeStr,
-          dateToStr: this.dateToStr,
-          timeToStr: this.timeToStr
-        });
-
-        this.emitFractionUpdate();
-
-        setTimeout(() => {
-          datePickerBetweenFrom.blur();
-        }, 1);
-      }
-    }
-  }
-
-  betweenToDateValueChanged(x: any) {
-    let datePickerBetweenTo = this.datePickerBetweenTo?.nativeElement;
-    if (isDefined(datePickerBetweenTo)) {
-      let value = datePickerBetweenTo.value;
-
-      if (isDefinedAndNotEmpty(value)) {
-        this.dateToStr = value;
-
-        this.fraction = this.timeService.buildFraction({
-          fraction: this.fraction,
-          dateStr: this.dateStr,
-          timeStr: this.timeStr,
-          dateToStr: this.dateToStr,
-          timeToStr: this.timeToStr
-        });
-
-        this.emitFractionUpdate();
-
-        setTimeout(() => {
-          datePickerBetweenTo.blur();
-        }, 1);
-      }
-    }
-  }
-
-  beforeValueChanged(x: any) {
-    let datePickerBefore = this.datePickerBefore?.nativeElement;
-    if (isDefined(datePickerBefore)) {
-      let value = datePickerBefore.value;
-
-      if (isDefinedAndNotEmpty(value)) {
-        this.dateStr = value;
-
-        this.fraction = this.timeService.buildFraction({
-          fraction: this.fraction,
-          dateStr: this.dateStr,
-          timeStr: this.timeStr,
-          dateToStr: this.dateToStr,
-          timeToStr: this.timeToStr
-        });
-
-        this.emitFractionUpdate();
-
-        setTimeout(() => {
-          datePickerBefore.blur();
-        }, 1);
-      }
-    }
-  }
-
-  throughDateValueChanged(x: any) {
-    let datePickerThrough = this.datePickerThrough?.nativeElement;
-    if (isDefined(datePickerThrough)) {
-      let value = datePickerThrough.value;
-
-      if (isDefinedAndNotEmpty(value)) {
-        this.dateStr = value;
-
-        this.fraction = this.timeService.buildFraction({
-          fraction: this.fraction,
-          dateStr: this.dateStr,
-          timeStr: this.timeStr,
-          dateToStr: this.dateToStr,
-          timeToStr: this.timeToStr
-        });
-
-        this.emitFractionUpdate();
-
-        setTimeout(() => {
-          datePickerThrough.blur();
-        }, 1);
-      }
-    }
-  }
-
-  afterValueChanged(x: any) {
-    let datePickerAfter = this.datePickerAfter?.nativeElement;
-    if (isDefined(datePickerAfter)) {
-      let value = datePickerAfter.value;
-
-      if (isDefinedAndNotEmpty(value)) {
-        this.dateStr = value;
-
-        this.fraction = this.timeService.buildFraction({
-          fraction: this.fraction,
-          dateStr: this.dateStr,
-          timeStr: this.timeStr,
-          dateToStr: this.dateToStr,
-          timeToStr: this.timeToStr
-        });
-
-        this.emitFractionUpdate();
-
-        setTimeout(() => {
-          datePickerAfter.blur();
-        }, 1);
-      }
-    }
-  }
-
-  startingDateValueChanged(x: any) {
-    let datePickerStarting = this.datePickerStarting?.nativeElement;
-    if (isDefined(datePickerStarting)) {
-      let value = datePickerStarting.value;
-
-      if (isDefinedAndNotEmpty(value)) {
-        this.dateStr = value;
-
-        this.fraction = this.timeService.buildFraction({
-          fraction: this.fraction,
-          dateStr: this.dateStr,
-          timeStr: this.timeStr,
-          dateToStr: this.dateToStr,
-          timeToStr: this.timeToStr
-        });
-
-        this.emitFractionUpdate();
-
-        setTimeout(() => {
-          datePickerStarting.blur();
-        }, 1);
-      }
-    }
-  }
-
-  beginForDateValueChanged(x: any) {
-    let datePickerBeginFor = this.datePickerBeginFor?.nativeElement;
-    if (isDefined(datePickerBeginFor)) {
-      let value = datePickerBeginFor.value;
-
-      if (isDefinedAndNotEmpty(value)) {
-        this.dateStr = value;
-
-        this.fraction = this.timeService.buildFraction({
-          fraction: this.fraction,
-          dateStr: this.dateStr,
-          timeStr: this.timeStr,
-          dateToStr: this.dateToStr,
-          timeToStr: this.timeToStr
-        });
-
-        this.emitFractionUpdate();
-
-        setTimeout(() => {
-          datePickerBeginFor.blur();
-        }, 1);
-      }
-    }
   }
 
   lastValueBlur() {

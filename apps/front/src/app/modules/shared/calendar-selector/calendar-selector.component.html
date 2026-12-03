@@ -1,0 +1,42 @@
+<button
+  type="button"
+  cdkOverlayOrigin
+  #origin="cdkOverlayOrigin"
+  class="list-toolbar-action calendar-trigger"
+  [attr.aria-label]="label() + ': ' + displayValue()"
+  aria-haspopup="dialog"
+  [attr.aria-expanded]="isOpen() && !isDisabled()"
+  [disabled]="isDisabled()"
+  (click)="isOpen.set(true)"
+  (keydown.arrowdown)="$event.preventDefault(); isOpen.set(true)"
+>
+  <span class="truncate">{{ displayValue() }}</span>
+</button>
+
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="origin"
+  [cdkConnectedOverlayOpen]="isOpen() && !isDisabled()"
+  [cdkConnectedOverlayViewportMargin]="8"
+  [cdkConnectedOverlayPush]="true"
+  [cdkConnectedOverlayHasBackdrop]="true"
+  cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+  (backdropClick)="isOpen.set(false)"
+  (detach)="isOpen.set(false)"
+  (overlayKeydown)="$event.key === 'Escape' && isOpen.set(false)"
+>
+  <div
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="'Choose ' + label().toLowerCase()"
+    cdkTrapFocus
+    [cdkTrapFocusAutoCapture]="true"
+  >
+    <m-calendar-popup
+      [value]="value()"
+      [unit]="unit()"
+      [isMondayStart]="isMondayStart"
+      (dateSelect)="select({ value: $event })"
+    ></m-calendar-popup>
+  </div>
+</ng-template>

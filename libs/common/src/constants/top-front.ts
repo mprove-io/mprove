@@ -1,4 +1,3 @@
-import { DatePickerDate, DatePickerI18n } from '@vaadin/date-picker';
 import type { MconfigField } from '#common/types/backend/parts/mconfig/mconfig-field';
 import type { FieldResult } from '#common/types/blockml/parts/field/field-result';
 import type { FileExtension } from '#common/types/blockml/parts/file/file-extension';
@@ -169,50 +168,6 @@ export const EMPTY_SPACE: Space & { label: string } = {
   accessRoles: [],
   accessRolesCombined: [],
   label: 'Empty'
-};
-
-export const COMMON_I18N: DatePickerI18n = {
-  monthNames: [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December'
-  ],
-  weekdays: [
-    'Sunday',
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday'
-  ],
-  weekdaysShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-  firstDayOfWeek: 0, // adjusted in ngOnInit of fraction-ts
-  week: 'Week',
-  calendar: 'Calendar',
-  today: 'Today',
-  cancel: 'Cancel',
-  referenceDate: '',
-  formatDate: (d: DatePickerDate) => {
-    let monthIndex = d.month + 1;
-    let month =
-      monthIndex.toString().length === 1 ? `0${monthIndex}` : `${monthIndex}`;
-
-    let day = d.day.toString().length === 1 ? `0${d.day}` : `${d.day}`;
-
-    return `${d.year}-${month}-${day}`;
-  },
-  parseDate: null,
-  formatTitle: (monthName: any, fullYear: any) => monthName + '  ' + fullYear
 };
 
 export const REFRESH_LIST: RefreshItem[] = [

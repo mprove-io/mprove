@@ -202,6 +202,15 @@ body {
   }
 }
 
+:where(
+    button,
+    a[href],
+    input:is([type='button'], [type='submit'], [type='reset']),
+    [role='button']
+  ).bg-m600:not(:disabled, [aria-disabled='true']):hover {
+  @apply bg-sky-700;
+}
+
 @media (forced-colors: none) {
   :is(.form-input, .form-textarea):focus {
     border-width: 1.5px;
@@ -789,17 +798,6 @@ ngneat-dialog {
   .parameter-chip-action {
     @apply w-9 px-0;
   }
-}
-
-:where(.parameter-toolbar-filters m-fraction, .report-time-controls)
-  vaadin-date-picker {
-  // Keep the inline baseline from adding space below the picker.
-  @apply flex w-fit py-0;
-  --lumo-text-field-size: theme('spacing.9');
-}
-
-.report-time-controls vaadin-date-picker {
-  --lumo-text-field-size: theme('spacing.10');
 }
 
 .parameter-toolbar-filters m-fraction {

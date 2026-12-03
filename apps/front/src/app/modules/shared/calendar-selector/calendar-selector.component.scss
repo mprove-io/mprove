@@ -1,0 +1,7 @@
+:host {
+  @apply inline-flex shrink-0;
+}
+
+.calendar-trigger {
+  @apply text-s500 enabled:hover:bg-s100 flex items-center rounded-md px-1.5 text-lg enabled:cursor-pointer disabled:cursor-default disabled:opacity-50 aria-expanded:shadow-none;
+}

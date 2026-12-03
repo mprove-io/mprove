@@ -1,17 +1,11 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   EventEmitter,
   Input,
-  Output,
-  ViewChild
+  Output
 } from '@angular/core';
-import { FormBuilder } from '@angular/forms';
-import { DatePicker } from '@vaadin/date-picker';
-import { COMMON_I18N } from '#common/constants/top-front';
 import { isDefined } from '#common/functions/is-defined/is-defined';
-import { isDefinedAndNotEmpty } from '#common/functions/is-defined-and-not-empty/is-defined-and-not-empty';
 import { makeCopy } from '#common/functions/make-copy/make-copy';
 import type { Fraction } from '#common/types/blockml/parts/fraction/fraction';
 import type { FractionControl } from '#common/types/blockml/parts/fraction/fraction-control';
@@ -21,7 +15,6 @@ import type { EventFractionUpdate } from '#common/types/front/fraction/event-fra
   standalone: false,
   selector: 'm-store-fraction-date-picker',
   templateUrl: 'store-fraction-date-picker.component.html',
-  styleUrls: ['store-fraction-date-picker.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class StoreFractionDatePickerComponent {
@@ -36,12 +29,6 @@ export class StoreFractionDatePickerComponent {
 
   @Output() fractionUpdate = new EventEmitter<EventFractionUpdate>();
 
-  @ViewChild('vDatePicker') vDatePicker: ElementRef<DatePicker>;
-
-  dateI18n = Object.assign({}, COMMON_I18N);
-
-  constructor(private fb: FormBuilder) {}
-
   emitFractionUpdate() {
     this.fractionUpdate.emit({
       fraction: this.fraction,
@@ -49,16 +36,10 @@ export class StoreFractionDatePickerComponent {
     });
   }
 
-  dateValueChanged(x: any) {
-    let vDatePicker = this.vDatePicker?.nativeElement;
+  dateValueChanged(item: { value: string }): void {
+    let { value } = item;
 
-    if (
-      isDefinedAndNotEmpty(vDatePicker?.value) &&
-      isDefined(this.fractionControl) &&
-      isDefined(this.fraction)
-    ) {
-      let value = vDatePicker.value;
-
+    if (isDefined(this.fractionControl) && isDefined(this.fraction)) {
       let newControl = makeCopy(this.fractionControl);
 
       newControl.value = value;

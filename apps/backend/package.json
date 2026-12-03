@@ -83,7 +83,6 @@
     "@prestodb/presto-js-client": "catalog:",
     "@rekog/mcp-nest": "catalog:",
     "@replit/codemirror-indentation-markers": "catalog:",
-    "@vaadin/date-picker": "catalog:",
     "ai": "catalog:",
     "async-retry": "catalog:",
     "axios": "catalog:",

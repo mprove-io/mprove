@@ -152,7 +152,6 @@ catalog:
   'ngx-remark': 0.2.2
   'remark': 15.0.1
   '@types/walk': 2.3.4
-  '@vaadin/date-picker': 23.5.3
   '@vizdom/vizdom-ts-web': 0.1.19
   e2b: 2.12.0
   ag-grid-angular: 33.3.0
@@ -262,7 +261,6 @@ allowBuilds:
   lmdb: true
   msgpackr-extract: true
   protobufjs: true
-  '@vaadin/vaadin-usage-statistics': false
   '@scarf/scarf': true
   lz4: true
   opencode-ai: true
