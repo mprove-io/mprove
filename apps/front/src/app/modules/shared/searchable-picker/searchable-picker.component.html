@@ -94,11 +94,76 @@
 
     <div
       #searchResults
-      class="text-sm [&>.rail-item:last-child]:mb-0"
+      class="text-sm"
+      style="
+        --picker-option-row-height: calc(var(--rail-item-min-height) + 2px);
+      "
+      [class.grid]="visibleGroups().length > 1"
+      [class.gap-x-6]="visibleGroups().length > 1"
+      [style.row-gap]="
+        visibleGroups().length > 1 ? 'var(--picker-option-row-height)' : null
+      "
+      [class]="
+        rightColumnGroup() && visibleGroups().length > 1
+          ? 'sm:grid-cols-[1fr_1.3fr] sm:grid-rows-[auto_1fr]'
+          : ''
+      "
       [class.max-h-72]="isResultListScrollable()"
       [class.overflow-y-auto]="isResultListScrollable()"
     >
-      @for (option of visibleOptions(); track option.value; let i = $index) {
+      @for (
+        group of visibleGroups();
+        track group.label;
+        let groupIndex = $index
+      ) {
+        @let isRightColumn =
+          rightColumnGroup() && group.label === rightColumnGroup();
+        <div
+          class="relative min-w-0"
+          [class]="
+            !rightColumnGroup()
+              ? '[&>.rail-item:last-child]:mb-0'
+              : isRightColumn && visibleGroups().length > 1
+                ? 'sm:col-start-2 sm:row-span-2 sm:row-start-1'
+                : ''
+          "
+          [attr.role]="group.label ? 'group' : null"
+          [attr.aria-label]="group.label"
+        >
+          @if (groupIndex > 0) {
+            <div
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-x-0 top-[calc(var(--picker-option-row-height)/-2)] border-t border-[var(--rail-line)]"
+              [class]="
+                isRightColumn
+                  ? 'sm:inset-y-0 sm:-start-3 sm:end-auto sm:border-s sm:border-t-0'
+                  : ''
+              "
+            ></div>
+          }
+
+          @if (group.label) {
+            <div
+              class="text-s1 flex min-h-[var(--picker-option-row-height)] items-center px-2 text-sm font-semibold"
+            >
+              {{ group.label }}
+            </div>
+          }
+
+          @for (option of group.options; track option.value; let i = $index) {
+            <ng-container
+              *ngTemplateOutlet="
+                optionRow;
+                context: { option: option, index: group.startIndex + i }
+              "
+            ></ng-container>
+          }
+        </div>
+      } @empty {
+        <div class="px-2 py-1 text-sm">{{ emptyMessage() }}</div>
+      }
+
+      <ng-template #optionRow let-option="option" let-i="index">
         @let isSelected = option.value === value();
         <button
           type="button"
@@ -129,9 +194,7 @@
             <span class="truncate">{{ option.label }}</span>
           }
         </button>
-      } @empty {
-        <div class="px-2 py-1 text-sm">{{ emptyMessage() }}</div>
-      }
+      </ng-template>
     </div>
   </div>
 </ng-template>

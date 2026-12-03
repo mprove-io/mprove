@@ -4,6 +4,7 @@
   let-label="label"
   let-options="options"
   let-testId="testId"
+  let-momentReference="momentReference"
 >
   <m-searchable-picker
     class="light-toolbar-hover shrink-0 [&_.list-toolbar-action]:px-1.5"
@@ -13,13 +14,20 @@
     popupWidth="14rem"
     align="start"
     [options]="options"
-    [value]="reportTimeValue({ field: field })"
+    [value]="momentReference ?? reportTimeValue({ field: field })"
     [isDisabled]="isDisabled === true"
     [isSearchEnabled]="false"
+    [isResultListScrollable]="false"
     [showSelectedInList]="true"
     [useToolbarTextStyle]="true"
     (valueChange)="
-      selectReportTimeOption({ field: field, value: $event, options: options })
+      momentReference !== undefined
+        ? selectMomentReference({ field: field, value: $event })
+        : selectReportTimeOption({
+            field: field,
+            value: $event,
+            options: options
+          })
     "
   ></m-searchable-picker>
 </ng-template>
@@ -111,6 +119,8 @@
       isMetrics !== true && betweenRangeFractionTypes.includes(fraction.type)
   }"
 >
+  @let isSingleWeekdayReference = isWeekdayReference({ field: 'tsMomentType' });
+
   <div
     tp="Turn off formula to activate control"
     [tpIsEnabled]="isDisabled === true"
@@ -118,15 +128,24 @@
     <ng-container *ngTemplateOutlet="tSelect"></ng-container>
 
     <ng-template #tSelect>
-      <ng-container
-        [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
-        [ngTemplateOutletContext]="{
-          field: 'type',
-          label: 'Time filter',
-          options: fractionTsTypesList,
-          testId: 'fractionTsTypeSelect'
-        }"
-      ></ng-container>
+      <m-searchable-picker
+        *ngIf="isMetrics === true"
+        class="light-toolbar-hover shrink-0 [&_.list-toolbar-action]:px-1.5"
+        label="Time filter"
+        testId="fractionTsTypeSelect"
+        emptyMessage="No time options found"
+        popupWidth="28rem"
+        [rightColumnGroup]="reportMatchTimeGroup"
+        align="start"
+        [options]="reportTimeFilterOptions"
+        [value]="reportTimeFilterValue"
+        [isDisabled]="isDisabled === true"
+        [isSearchEnabled]="false"
+        [isResultListScrollable]="false"
+        [showSelectedInList]="true"
+        [useToolbarTextStyle]="true"
+        (valueChange)="selectReportTimeFilter({ value: $event })"
+      ></m-searchable-picker>
 
       <ng-select
         *ngIf="isMetrics !== true"
@@ -134,14 +153,15 @@
         [fixNgSelectBottom]="fractionTsTypeSelect"
         data-cy="fractionTsTypeSelect"
         class="fraction-type-select"
-        [class.w-[280px]]="isMetrics === false"
+        [class.w-[280px]]="!equalityUnitOptions"
+        [class.w-[156px]]="!!equalityUnitOptions"
         [class.mt-[32px]]="betweenRangeFractionTypes.includes(fraction.type)"
         [items]="fractionTsTypesList"
         [clearable]="false"
         [searchable]="false"
         [disabled]="isDisabled === true"
-        [(ngModel)]="fraction.type"
-        (change)="typeChange($event)"
+        [ngModel]="timeOperatorValue"
+        (ngModelChange)="selectTimeOperator({ value: $event })"
         (keyup.esc)="
           $event.stopImmediatePropagation(); fractionTsTypeSelect.blur()
         "
@@ -190,28 +210,29 @@
 
   <div
     *ngIf="
-      fraction.type === 'TsIsOnYear' ||
-      fraction.type === 'TsIsOnQuarter' ||
-      fraction.type === 'TsIsOnMonth' ||
-      fraction.type === 'TsIsOnWeek' ||
-      fraction.type === 'TsIsOnDay' ||
-      fraction.type === 'TsIsOnHour' ||
-      fraction.type === 'TsIsOnMinute' ||
-      fraction.type === 'TsIsOnTimestamp' ||
-      fraction.type === 'TsIsBefore' ||
-      fraction.type === 'TsIsThrough' ||
-      fraction.type === 'TsIsAfter' ||
-      fraction.type === 'TsIsStarting' ||
-      fraction.type === 'TsIsBeginFor' ||
-      fraction.type === 'TsIsNotOnYear' ||
-      fraction.type === 'TsIsNotOnQuarter' ||
-      fraction.type === 'TsIsNotOnMonth' ||
-      fraction.type === 'TsIsNotOnWeek' ||
-      fraction.type === 'TsIsNotOnDay' ||
-      fraction.type === 'TsIsNotOnHour' ||
-      fraction.type === 'TsIsNotOnMinute' ||
-      fraction.type === 'TsIsNotOnTimestamp' ||
-      fraction.type === 'TsIsNotBeginFor'
+      !reportTimeMatchOption &&
+      (fraction.type === 'TsIsOnYear' ||
+        fraction.type === 'TsIsOnQuarter' ||
+        fraction.type === 'TsIsOnMonth' ||
+        fraction.type === 'TsIsOnWeek' ||
+        fraction.type === 'TsIsOnDay' ||
+        fraction.type === 'TsIsOnHour' ||
+        fraction.type === 'TsIsOnMinute' ||
+        fraction.type === 'TsIsOnTimestamp' ||
+        fraction.type === 'TsIsBefore' ||
+        fraction.type === 'TsIsThrough' ||
+        fraction.type === 'TsIsAfter' ||
+        fraction.type === 'TsIsStarting' ||
+        fraction.type === 'TsIsBeginFor' ||
+        fraction.type === 'TsIsNotOnYear' ||
+        fraction.type === 'TsIsNotOnQuarter' ||
+        fraction.type === 'TsIsNotOnMonth' ||
+        fraction.type === 'TsIsNotOnWeek' ||
+        fraction.type === 'TsIsNotOnDay' ||
+        fraction.type === 'TsIsNotOnHour' ||
+        fraction.type === 'TsIsNotOnMinute' ||
+        fraction.type === 'TsIsNotOnTimestamp' ||
+        fraction.type === 'TsIsNotBeginFor')
     "
   >
     <div
@@ -223,8 +244,9 @@
         [ngTemplateOutletContext]="{
           field: 'tsMomentType',
           label: 'Time reference',
-          options: fractionTsMomentTypesList,
-          testId: 'fractionTsMomentTypeSelect'
+          options: momentReferenceOptions,
+          testId: 'fractionTsMomentTypeSelect',
+          momentReference: momentReferenceValue({ field: 'tsMomentType' })
         }"
       ></ng-container>
 
@@ -234,12 +256,14 @@
         [fixNgSelectBottom]="fractionTsMomentTypeSelect"
         data-cy="fractionTsMomentTypeSelect"
         class="fraction-ts-moment-select w-[140px]"
-        [items]="fractionTsMomentTypesList"
+        [items]="momentReferenceOptions"
         [clearable]="false"
         [searchable]="false"
         [disabled]="isDisabled === true"
-        [(ngModel)]="fraction.tsMomentType"
-        (change)="momentChange()"
+        [ngModel]="momentReferenceValue({ field: 'tsMomentType' })"
+        (ngModelChange)="
+          selectMomentReference({ field: 'tsMomentType', value: $event })
+        "
         (keyup.esc)="
           $event.stopImmediatePropagation(); fractionTsMomentTypeSelect.blur()
         "
@@ -251,7 +275,7 @@
         bindValue="value"
       >
         <ng-template ng-label-tmp let-item="item">
-          <div class="ml-1 truncate">{{ item.label }}</div>
+          <div class="ml-1 truncate">{{ item.name ?? item.label }}</div>
         </ng-template>
 
         <ng-template ng-option-tmp let-item="item">
@@ -260,6 +284,83 @@
       </ng-select>
     </div>
   </div>
+
+  <ng-container
+    *ngIf="
+      equalityUnitOptions &&
+      !reportTimeMatchOption?.isDayOnly &&
+      !isSingleWeekdayReference &&
+      !offsetMomentTypes.includes(fraction.tsMomentType)
+    "
+    [ngTemplateOutlet]="equalityUnitSelect"
+    [ngTemplateOutletContext]="{ $implicit: equalityUnitOptions }"
+  ></ng-container>
+
+  <ng-template #equalityUnitSelect let-unitOptions>
+    <div
+      tp="Turn off formula to activate control"
+      [tpIsEnabled]="isDisabled === true"
+    >
+      <ng-container
+        [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+        [ngTemplateOutletContext]="{
+          field: 'type',
+          label: 'Time filter unit',
+          options: unitOptions,
+          testId: 'fractionTsEqualityUnitSelect'
+        }"
+      ></ng-container>
+
+      <ng-select
+        *ngIf="isMetrics !== true"
+        #fractionTsEqualityUnitSelect
+        [fixNgSelectBottom]="fractionTsEqualityUnitSelect"
+        data-cy="fractionTsEqualityUnitSelect"
+        aria-label="Time filter unit"
+        class="fraction-type-select w-[120px]"
+        [items]="unitOptions"
+        [clearable]="false"
+        [searchable]="false"
+        [disabled]="isDisabled === true"
+        [ngModel]="fraction.type"
+        (change)="typeChange($event)"
+        (keyup.esc)="
+          $event.stopImmediatePropagation(); fractionTsEqualityUnitSelect.blur()
+        "
+        (keyup.enter)="
+          $event.stopImmediatePropagation(); fractionTsEqualityUnitSelect.blur()
+        "
+        appendTo="body"
+        bindLabel="label"
+        bindValue="value"
+      >
+        <ng-template ng-label-tmp let-item="item">
+          <ng-container
+            *ngTemplateOutlet="equalityUnitLabel; context: { $implicit: item }"
+          ></ng-container>
+        </ng-template>
+
+        <ng-template ng-option-tmp let-item="item">
+          <ng-container
+            *ngTemplateOutlet="equalityUnitLabel; context: { $implicit: item }"
+          ></ng-container>
+        </ng-template>
+      </ng-select>
+
+      <ng-template #equalityUnitLabel let-item>
+        <div
+          class="ml-1 truncate"
+          [ngClass]="{
+            'text-yellow-700': item.operator === fractionOperatorAnd,
+            'text-s400':
+              item.operator !== fractionOperatorAnd &&
+              item.timeframeLevel < fieldTimeframeLevel
+          }"
+          >{{ item.label }}</div
+        >
+      </ng-template>
+    </div>
+  </ng-template>
 
   <div
     *ngIf="
@@ -304,32 +405,30 @@
 
   <div
     *ngIf="
+      isSingleWeekdayReference ||
       (timeBoundaryFractionTypes.includes(fraction.type) &&
         (fraction.tsMomentType === 'Literal' ||
-          relativePeriodMomentTypes.includes(fraction.tsMomentType))) ||
-      (dayEqualityFractionTypes.includes(fraction.type) &&
-        adjacentPeriodMomentTypes.includes(fraction.tsMomentType))
+          relativePeriodMomentTypes.includes(fraction.tsMomentType)))
     "
     tp="Turn off formula to activate control"
     [tpIsEnabled]="isDisabled === true"
   >
     @let onUnitOptions =
-      dayEqualityFractionTypes.includes(fraction.type) &&
-      adjacentPeriodMomentTypes.includes(fraction.tsMomentType)
-        ? fractionTsOnDayUnitsList
+      isSingleWeekdayReference
+        ? weekdayOptions
         : fraction.tsMomentType === 'Literal'
           ? fractionTsLiteralUnitsList
-          : fraction.tsMomentType === 'This'
-            ? fractionTsMixUnitsTempList
-            : fractionTsOnUnitsList;
+          : fractionTsMixUnitsTempList;
 
     <ng-container
       [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
       [ngTemplateOutletContext]="{
         field: 'tsMomentUnit',
-        label: 'Time unit',
+        label: isSingleWeekdayReference ? 'Day of week' : 'Time unit',
         options: onUnitOptions,
-        testId: 'tsMomentOnUnitSelect'
+        testId: isSingleWeekdayReference
+          ? 'tsMomentDayOfWeekSelect'
+          : 'tsMomentOnUnitSelect'
       }"
     ></ng-container>
 
@@ -337,7 +436,11 @@
       *ngIf="isMetrics !== true"
       #tsMomentOnUnitSelect
       [fixNgSelectBottom]="tsMomentOnUnitSelect"
-      data-cy="tsMomentOnUnitSelect"
+      [attr.data-cy]="
+        isSingleWeekdayReference
+          ? 'tsMomentDayOfWeekSelect'
+          : 'tsMomentOnUnitSelect'
+      "
       class="fraction-mix-unit-select"
       [class.w-[110px]]="
         fraction.tsMomentType === 'Literal' || fraction.tsMomentType === 'This'
@@ -468,7 +571,7 @@
         [searchable]="false"
         [disabled]="isDisabled === true"
         [(ngModel)]="fraction.tsMomentUnit"
-        (change)="agoFromNowUnitChange()"
+        (change)="offsetChange()"
         (keyup.esc)="
           $event.stopImmediatePropagation(); tsMomentAgoFromNowUnitSelect.blur()
         "
@@ -508,13 +611,56 @@
     </div>
   </div>
 
-  <div
+  <ng-container
     *ngIf="
       calendarEqualityFractionTypes.includes(fraction.type) &&
       offsetMomentTypes.includes(fraction.tsMomentType)
     "
+    [ngTemplateOutlet]="equalityUnitSelect"
+    [ngTemplateOutletContext]="{ $implicit: offsetEqualityUnitOptions }"
+  ></ng-container>
+
+  <div
+    *ngIf="
+      calendarBoundaryFractionTypes.includes(fraction.type) &&
+      offsetMomentTypes.includes(fraction.tsMomentType)
+    "
+    tp="Turn off formula to activate control"
+    [tpIsEnabled]="isDisabled === true"
   >
-    <div class="flex h-9 items-center">{{ fraction.tsMomentUnit + 's' }}</div>
+    <ng-container
+      [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
+      [ngTemplateOutletContext]="{
+        field: 'tsMomentType',
+        label: 'Time offset direction',
+        options: offsetDirectionOptions,
+        testId: 'tsMomentOffsetDirectionSelect'
+      }"
+    ></ng-container>
+
+    <ng-select
+      *ngIf="isMetrics !== true"
+      #tsMomentOffsetDirectionSelect
+      [fixNgSelectBottom]="tsMomentOffsetDirectionSelect"
+      data-cy="tsMomentOffsetDirectionSelect"
+      aria-label="Time offset direction"
+      class="fraction-ts-moment-select w-[120px]"
+      [items]="offsetDirectionOptions"
+      [clearable]="false"
+      [searchable]="false"
+      [disabled]="isDisabled === true"
+      [(ngModel)]="fraction.tsMomentType"
+      (change)="offsetChange()"
+      (keyup.esc)="
+        $event.stopImmediatePropagation(); tsMomentOffsetDirectionSelect.blur()
+      "
+      (keyup.enter)="
+        $event.stopImmediatePropagation(); tsMomentOffsetDirectionSelect.blur()
+      "
+      appendTo="body"
+      bindLabel="label"
+      bindValue="value"
+    ></ng-select>
   </div>
 
   <!-- on year -->
@@ -682,8 +828,9 @@
           [ngTemplateOutletContext]="{
             field: 'tsFromMomentType',
             label: 'Start time reference',
-            options: fractionTsMomentTypesList,
-            testId: 'fractionTsFromMomentTypeSelect'
+            options: rangeMomentReferenceOptions,
+            testId: 'fractionTsFromMomentTypeSelect',
+            momentReference: momentReferenceValue({ field: 'tsFromMomentType' })
           }"
         ></ng-container>
 
@@ -693,12 +840,14 @@
           [fixNgSelectBottom]="fractionTsFromMomentTypeSelect"
           data-cy="fractionTsFromMomentTypeSelect"
           class="fraction-ts-moment-select w-[140px]"
-          [items]="fractionTsMomentTypesList"
+          [items]="rangeMomentReferenceOptions"
           [clearable]="false"
           [searchable]="false"
           [disabled]="isDisabled === true"
-          [(ngModel)]="fraction.tsFromMomentType"
-          (change)="betweenFromMomentChange()"
+          [ngModel]="momentReferenceValue({ field: 'tsFromMomentType' })"
+          (ngModelChange)="
+            selectMomentReference({ field: 'tsFromMomentType', value: $event })
+          "
           (keyup.esc)="
             $event.stopImmediatePropagation();
             fractionTsFromMomentTypeSelect.blur()
@@ -886,18 +1035,22 @@
         tp="Turn off formula to activate control"
         [tpIsEnabled]="isDisabled === true"
       >
+        @let isFromWeekdayReference =
+          isWeekdayReference({ field: 'tsFromMomentType' });
         @let fromUnitOptions =
-          fraction.tsFromMomentType === 'Literal'
-            ? fractionTsLiteralUnitsList
-            : fraction.tsFromMomentType === 'This'
-              ? fractionTsMixUnitsTempList
-              : fractionTsOnUnitsList;
+          isFromWeekdayReference
+            ? weekdayOptions
+            : fraction.tsFromMomentType === 'Literal'
+              ? fractionTsLiteralUnitsList
+              : fractionTsMixUnitsTempList;
 
         <ng-container
           [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
           [ngTemplateOutletContext]="{
             field: 'tsFromMomentUnit',
-            label: 'Start time unit',
+            label: isFromWeekdayReference
+              ? 'Start day of week'
+              : 'Start time unit',
             options: fromUnitOptions,
             testId: 'tsFromMomentOnUnitSelect'
           }"
@@ -999,8 +1152,9 @@
           [ngTemplateOutletContext]="{
             field: 'tsToMomentType',
             label: 'End time reference',
-            options: fractionTsMomentTypesList,
-            testId: 'fractionTsToMomentTypeSelect'
+            options: rangeMomentReferenceOptions,
+            testId: 'fractionTsToMomentTypeSelect',
+            momentReference: momentReferenceValue({ field: 'tsToMomentType' })
           }"
         ></ng-container>
 
@@ -1010,12 +1164,14 @@
           [fixNgSelectBottom]="fractionTsToMomentTypeSelect"
           data-cy="fractionTsToMomentTypeSelect"
           class="fraction-ts-moment-select w-[140px]"
-          [items]="fractionTsMomentTypesList"
+          [items]="rangeMomentReferenceOptions"
           [clearable]="false"
           [searchable]="false"
           [disabled]="isDisabled === true"
-          [(ngModel)]="fraction.tsToMomentType"
-          (change)="betweenToMomentChange()"
+          [ngModel]="momentReferenceValue({ field: 'tsToMomentType' })"
+          (ngModelChange)="
+            selectMomentReference({ field: 'tsToMomentType', value: $event })
+          "
           (keyup.esc)="
             $event.stopImmediatePropagation();
             fractionTsToMomentTypeSelect.blur()
@@ -1199,18 +1355,20 @@
         tp="Turn off formula to activate control"
         [tpIsEnabled]="isDisabled === true"
       >
+        @let isToWeekdayReference =
+          isWeekdayReference({ field: 'tsToMomentType' });
         @let toUnitOptions =
-          fraction.tsToMomentType === 'Literal'
-            ? fractionTsLiteralUnitsList
-            : fraction.tsToMomentType === 'This'
-              ? fractionTsMixUnitsTempList
-              : fractionTsOnUnitsList;
+          isToWeekdayReference
+            ? weekdayOptions
+            : fraction.tsToMomentType === 'Literal'
+              ? fractionTsLiteralUnitsList
+              : fractionTsMixUnitsTempList;
 
         <ng-container
           [ngTemplateOutlet]="isMetrics === true ? reportTimeSelect : null"
           [ngTemplateOutletContext]="{
             field: 'tsToMomentUnit',
-            label: 'End time unit',
+            label: isToWeekdayReference ? 'End day of week' : 'End time unit',
             options: toUnitOptions,
             testId: 'tsToMomentOnUnitSelect'
           }"

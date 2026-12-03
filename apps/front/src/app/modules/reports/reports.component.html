@@ -687,25 +687,13 @@
             <div
               class="ml-auto flex min-w-0 flex-wrap items-start justify-end gap-x-6 gap-y-2 pe-2"
             >
-              <div class="flex h-10 shrink-0 items-center gap-2">
-                <div class="text-s1 text-xl font-semibold">Detail</div>
-
-                <m-searchable-picker
-                  class="light-toolbar-hover shrink-0"
-                  label="Detail"
-                  placeholder="Select detail"
-                  emptyMessage="No detail options found"
-                  testId="timeSpecSelect"
-                  popupWidth="12rem"
-                  align="start"
-                  [options]="timeSpecList"
-                  [value]="timeSpecForm.controls.timeSpec.value"
-                  [isSearchEnabled]="false"
-                  [isResultListScrollable]="false"
-                  [showSelectedInList]="true"
-                  [useToolbarTextStyle]="true"
-                  (valueChange)="timeSpecChange({ timeSpec: $event })"
-                ></m-searchable-picker>
+              <div
+                *ngIf="fractions.at(0)?.brick as timeRangeBrick"
+                class="text-s500 flex h-10 min-w-0 max-w-xs items-center"
+              >
+                <code class="truncate text-sm" [title]="timeRangeBrick">{{
+                  timeRangeBrick
+                }}</code>
               </div>
 
               <div class="flex min-w-0 flex-wrap items-start gap-y-2">
@@ -745,6 +733,27 @@
                 >
                   <m-exclamation-icon></m-exclamation-icon>
                 </div>
+              </div>
+
+              <div class="flex h-10 shrink-0 items-center gap-2">
+                <div class="text-s1 text-xl font-semibold">Detail</div>
+
+                <m-searchable-picker
+                  class="light-toolbar-hover shrink-0"
+                  label="Detail"
+                  placeholder="Select detail"
+                  emptyMessage="No detail options found"
+                  testId="timeSpecSelect"
+                  popupWidth="12rem"
+                  align="start"
+                  [options]="timeSpecList"
+                  [value]="timeSpecForm.controls.timeSpec.value"
+                  [isSearchEnabled]="false"
+                  [isResultListScrollable]="false"
+                  [showSelectedInList]="true"
+                  [useToolbarTextStyle]="true"
+                  (valueChange)="timeSpecChange({ timeSpec: $event })"
+                ></m-searchable-picker>
               </div>
             </div>
           </div>

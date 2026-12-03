@@ -26,6 +26,7 @@ import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import type { Fraction } from '#common/types/blockml/parts/fraction/fraction';
 import type { FractionOperator } from '#common/types/blockml/parts/fraction/fraction-operator';
+import type { FractionTsMixUnit } from '#common/types/blockml/parts/fraction/fraction-ts-mix-unit';
 import {
   type FractionTsMomentType,
   fractionTsMomentTypeValues
@@ -36,6 +37,7 @@ import type { TimeSpec } from '#common/types/shared/time/timespec';
 import { StructQuery } from '#front/app/queries/struct.query';
 import { TimeService } from '#front/app/services/time.service';
 import { ValidationService } from '#front/app/services/validation.service';
+import type { SearchablePickerOption } from '../../searchable-picker/searchable-picker.component';
 import {
   FractionTsLastCompleteOptionItem,
   FractionTsMixUnitItem,
@@ -60,6 +62,32 @@ const timeBoundaryFractionTypes = [
 
 const offsetMomentTypes = ['Ago', 'FromNow'] satisfies FractionTsMomentType[];
 
+const offsetMomentReference = 'Offset';
+
+const lastWeekdayMomentReference = 'LastWeekday';
+
+const nextWeekdayMomentReference = 'NextWeekday';
+
+const calendarEqualityMomentTypes = [
+  'Literal',
+  'This',
+  'Last',
+  'Next',
+  ...offsetMomentTypes
+] satisfies FractionTsMomentType[];
+
+const dayEqualityMomentTypes = [
+  ...calendarEqualityMomentTypes,
+  'Today',
+  'Yesterday',
+  'Tomorrow'
+] satisfies FractionTsMomentType[];
+
+const timestampEqualityMomentTypes = [
+  'Timestamp',
+  'Now'
+] satisfies FractionTsMomentType[];
+
 const pastRangeFractionTypes = [
   'TsIsInLast',
   'TsIsNotInLast'
@@ -80,12 +108,148 @@ const betweenRangeFractionTypes = [
   'TsIsNotBetween'
 ] satisfies FractionType[];
 
+type FractionTsTypeItem = FractionTypeItem & { unitLabel?: string };
+
+type MomentReferenceOption = {
+  label: string;
+  name?: string;
+  value:
+    | FractionTsMomentType
+    | typeof offsetMomentReference
+    | typeof lastWeekdayMomentReference
+    | typeof nextWeekdayMomentReference;
+};
+
+type ReportTimeMatchOption = {
+  kind: 'match';
+  value: MomentReferenceOption['value'];
+  isDayOnly?: boolean;
+} & SearchablePickerOption;
+
+type ReportTimeFilterOption =
+  | ReportTimeMatchOption
+  | ({ kind: 'operator'; value: FractionType } & SearchablePickerOption);
+
+const matchTimeGroup = 'Match a time';
+
+const boundaryGroup = 'Set a boundary';
+
+const rangeGroup = 'Set a range';
+
+const reportTimeFilterOptions: ReportTimeFilterOption[] = [
+  {
+    kind: 'operator',
+    value: 'TsIsInLast',
+    label: 'in last',
+    group: rangeGroup
+  },
+  {
+    kind: 'operator',
+    value: 'TsIsInNext',
+    label: 'in next',
+    group: rangeGroup
+  },
+  {
+    kind: 'operator',
+    value: 'TsIsBetween',
+    label: 'between',
+    group: rangeGroup
+  },
+  {
+    kind: 'operator',
+    value: 'TsIsBefore',
+    label: 'before',
+    group: boundaryGroup
+  },
+  {
+    kind: 'operator',
+    value: 'TsIsAfter',
+    label: 'after',
+    group: boundaryGroup
+  },
+  {
+    kind: 'operator',
+    value: 'TsIsThrough',
+    label: 'through',
+    group: boundaryGroup
+  },
+  {
+    kind: 'operator',
+    value: 'TsIsStarting',
+    label: 'starting at',
+    group: boundaryGroup
+  },
+  {
+    kind: 'operator',
+    value: 'TsIsBeginFor',
+    label: 'beginning at',
+    group: boundaryGroup
+  },
+  {
+    kind: 'match',
+    value: 'Literal',
+    label: 'on calendar',
+    group: matchTimeGroup
+  },
+  {
+    kind: 'match',
+    value: 'Today',
+    label: 'today',
+    group: matchTimeGroup,
+    isDayOnly: true
+  },
+  {
+    kind: 'match',
+    value: 'Yesterday',
+    label: 'yesterday',
+    group: matchTimeGroup,
+    isDayOnly: true
+  },
+  {
+    kind: 'match',
+    value: 'Tomorrow',
+    label: 'tomorrow',
+    group: matchTimeGroup,
+    isDayOnly: true
+  },
+  { kind: 'match', value: 'This', label: 'this', group: matchTimeGroup },
+  { kind: 'match', value: 'Last', label: 'last', group: matchTimeGroup },
+  {
+    kind: 'match',
+    value: lastWeekdayMomentReference,
+    label: 'last day of week',
+    group: matchTimeGroup,
+    isDayOnly: true
+  },
+  { kind: 'match', value: 'Next', label: 'next', group: matchTimeGroup },
+  {
+    kind: 'match',
+    value: nextWeekdayMomentReference,
+    label: 'next day of week',
+    group: matchTimeGroup,
+    isDayOnly: true
+  },
+  {
+    kind: 'match',
+    value: offsetMomentReference,
+    label: 'relative ... ago / from now',
+    name: 'relative',
+    group: matchTimeGroup
+  }
+];
+
+const momentUnitFieldByTypeField = {
+  tsMomentType: 'tsMomentUnit',
+  tsFromMomentType: 'tsFromMomentUnit',
+  tsToMomentType: 'tsToMomentUnit'
+} as const satisfies Partial<Record<keyof Fraction, keyof Fraction>>;
+
+type MomentTypeField = keyof typeof momentUnitFieldByTypeField;
+
 type ReportTimeField = keyof Pick<
   Fraction,
   | 'type'
   | 'tsMomentType'
-  | 'tsFromMomentType'
-  | 'tsToMomentType'
   | 'tsMomentUnit'
   | 'tsFromMomentUnit'
   | 'tsToMomentUnit'
@@ -123,6 +287,10 @@ type ReportTimeValueDialogData = {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class FractionTsComponent implements OnInit, OnChanges {
+  readonly reportTimeFilterOptions = reportTimeFilterOptions;
+
+  readonly reportMatchTimeGroup = matchTimeGroup;
+
   readonly betweenRangeFractionTypes: FractionType[] =
     betweenRangeFractionTypes;
 
@@ -234,17 +402,20 @@ export class FractionTsComponent implements OnInit, OnChanges {
   @ViewChild('fractionTsTypeSelect', { static: false })
   fractionTsTypeSelectElement: NgSelectComponent;
 
+  @ViewChild('fractionTsEqualityUnitSelect', { static: false })
+  fractionTsEqualityUnitSelectElement: NgSelectComponent;
+
   @ViewChild('fractionTsMomentTypeSelect', { static: false })
   fractionTsMomentTypeSelectElement: NgSelectComponent;
-
-  @ViewChild('tsMomentDayOfWeekSelect', { static: false })
-  tsMomentDayOfWeekSelectElement: NgSelectComponent;
 
   @ViewChild('tsMomentOnUnitSelect', { static: false })
   tsMomentOnUnitSelectElement: NgSelectComponent;
 
   @ViewChild('tsMomentAgoFromNowUnitSelect', { static: false })
   tsMomentAgoFromNowUnitSelectElement: NgSelectComponent;
+
+  @ViewChild('tsMomentOffsetDirectionSelect', { static: false })
+  tsMomentOffsetDirectionSelectElement: NgSelectComponent;
 
   @ViewChild('fractionTsFromMomentTypeSelect', { static: false })
   fractionTsFromMomentTypeSelectElement: NgSelectComponent;
@@ -267,10 +438,11 @@ export class FractionTsComponent implements OnInit, OnChanges {
   @HostListener('window:keyup.esc')
   onEscKeyUp() {
     this.fractionTsTypeSelectElement?.close();
+    this.fractionTsEqualityUnitSelectElement?.close();
     this.fractionTsMomentTypeSelectElement?.close();
-    this.tsMomentDayOfWeekSelectElement?.close();
     this.tsMomentOnUnitSelectElement?.close();
     this.tsMomentAgoFromNowUnitSelectElement?.close();
+    this.tsMomentOffsetDirectionSelectElement?.close();
     this.fractionTsFromMomentTypeSelectElement?.close();
     this.fractionTsToMomentTypeSelectElement?.close();
     this.tsForUnitsSelectElement?.close();
@@ -326,8 +498,13 @@ export class FractionTsComponent implements OnInit, OnChanges {
     tsToMomentAgoFromNowQuantity: FormControl<string | number>;
   }>;
 
-  fractionTsTypesList: FractionTypeItem[] = [];
-  fractionTsTypesFullList: FractionTypeItem[] = [
+  readonly fractionTsTypesList: FractionTypeItem[] = [];
+  private readonly fractionTsOnUnitOptions: FractionTypeItem[] = [];
+  private readonly fractionTsNotOnUnitOptions: FractionTypeItem[] = [];
+  private readonly offsetOnUnitOptions: FractionTypeItem[] = [];
+  private readonly offsetNotOnUnitOptions: FractionTypeItem[] = [];
+
+  fractionTsTypesFullList: FractionTsTypeItem[] = [
     {
       label: 'is any value',
       value: 'TsIsAnyValue',
@@ -341,49 +518,57 @@ export class FractionTsComponent implements OnInit, OnChanges {
       timeframeLevel: 0
     },
     {
-      label: 'is on Day',
+      label: 'is',
+      unitLabel: 'Day',
       value: 'TsIsOnDay',
       operator: 'Or',
       timeframeLevel: 5
     },
     {
-      label: 'is on Week',
+      label: 'is',
+      unitLabel: 'Week',
       value: 'TsIsOnWeek',
       operator: 'Or',
       timeframeLevel: 6
     },
     {
-      label: 'is on Month',
+      label: 'is',
+      unitLabel: 'Month',
       value: 'TsIsOnMonth',
       operator: 'Or',
       timeframeLevel: 7
     },
     {
-      label: 'is on Quarter',
+      label: 'is',
+      unitLabel: 'Quarter',
       value: 'TsIsOnQuarter',
       operator: 'Or',
       timeframeLevel: 8
     },
     {
-      label: 'is on Year',
+      label: 'is',
+      unitLabel: 'Year',
       value: 'TsIsOnYear',
       operator: 'Or',
       timeframeLevel: 9
     },
     {
-      label: 'is on Hour',
+      label: 'is',
+      unitLabel: 'Hour',
       value: 'TsIsOnHour',
       operator: 'Or',
       timeframeLevel: 4
     },
     {
-      label: 'is on Minute',
+      label: 'is',
+      unitLabel: 'Minute',
       value: 'TsIsOnMinute',
       operator: 'Or',
       timeframeLevel: 3
     },
     {
-      label: 'is on Timestamp',
+      label: 'is',
+      unitLabel: 'Timestamp',
       value: 'TsIsOnTimestamp',
       operator: 'Or',
       timeframeLevel: 1
@@ -443,49 +628,57 @@ export class FractionTsComponent implements OnInit, OnChanges {
       timeframeLevel: 0
     },
     {
-      label: 'is not on Day',
+      label: 'is not',
+      unitLabel: 'Day',
       value: 'TsIsNotOnDay',
       operator: 'And',
       timeframeLevel: 5
     },
     {
-      label: 'is not on Week',
+      label: 'is not',
+      unitLabel: 'Week',
       value: 'TsIsNotOnWeek',
       operator: 'And',
       timeframeLevel: 6
     },
     {
-      label: 'is not on Month',
+      label: 'is not',
+      unitLabel: 'Month',
       value: 'TsIsNotOnMonth',
       operator: 'And',
       timeframeLevel: 7
     },
     {
-      label: 'is not on Quarter',
+      label: 'is not',
+      unitLabel: 'Quarter',
       value: 'TsIsNotOnQuarter',
       operator: 'And',
       timeframeLevel: 8
     },
     {
-      label: 'is not on Year',
+      label: 'is not',
+      unitLabel: 'Year',
       value: 'TsIsNotOnYear',
       operator: 'And',
       timeframeLevel: 9
     },
     {
-      label: 'is not on Hour',
+      label: 'is not',
+      unitLabel: 'Hour',
       value: 'TsIsNotOnHour',
       operator: 'And',
       timeframeLevel: 4
     },
     {
-      label: 'is not on Minute',
+      label: 'is not',
+      unitLabel: 'Minute',
       value: 'TsIsNotOnMinute',
       operator: 'And',
       timeframeLevel: 3
     },
     {
-      label: 'is not on Timestamp',
+      label: 'is not',
+      unitLabel: 'Timestamp',
       value: 'TsIsNotOnTimestamp',
       operator: 'And',
       timeframeLevel: 1
@@ -541,6 +734,9 @@ export class FractionTsComponent implements OnInit, OnChanges {
   ];
 
   fractionTsMomentTypesList: FractionTsMomentTypesItem[] = [];
+  momentReferenceOptions: MomentReferenceOption[] = [];
+  rangeMomentReferenceOptions: MomentReferenceOption[] = [];
+
   fractionTsMomentTypesFullList: FractionTsMomentTypesItem[] = [
     {
       label: 'calendar',
@@ -588,11 +784,15 @@ export class FractionTsComponent implements OnInit, OnChanges {
     }
   ];
 
-  fractionTsOnUnitsList: FractionTsMixUnitItem[] = [];
+  readonly offsetDirectionOptions: FractionTsMomentTypesItem[] =
+    this.fractionTsMomentTypesFullList.filter(option =>
+      this.offsetMomentTypes.includes(option.value)
+    );
+
   fractionTsAgoFromNowUnitsList: FractionTsMixUnitItem[] = [];
 
   reportOffsetUnitOptions: FractionTsMixUnitItem[] = [];
-  fractionTsOnDayUnitsList: FractionTsMixUnitItem[] = [];
+  weekdayOptions: FractionTsMixUnitItem[] = [];
   fractionTsLiteralUnitsList: FractionTsMixUnitItem[] = [];
 
   fractionTsMixUnitsTempList: FractionTsMixUnitItem[] = [
@@ -786,47 +986,50 @@ export class FractionTsComponent implements OnInit, OnChanges {
   ) {}
 
   ngOnInit() {
-    this.fractionTsTypesList =
+    let availableTypes: FractionTsTypeItem[] =
       this.isMetrics === false
         ? this.fractionTsTypesFullList
-        : this.fractionTsTypesFullList.filter(x =>
-            (
-              [
-                'TsIsInLast',
-                'TsIsOnDay',
-                'TsIsOnWeek',
-                'TsIsOnMonth',
-                'TsIsOnQuarter',
-                'TsIsOnYear',
-                'TsIsInNext',
-                'TsIsAfter',
-                'TsIsStarting',
-                'TsIsBeginFor',
-                'TsIsBetween',
-                'TsIsBefore',
-                'TsIsThrough',
-                'TsIsOnHour',
-                'TsIsOnMinute'
-              ] satisfies FractionType[]
-            ).some(candidate => candidate === x.value)
+        : this.fractionTsTypesFullList.filter(
+            x =>
+              x.operator !== this.fractionOperatorAnd &&
+              this.calendarEqualityFractionTypes.includes(x.value)
           );
+
+    availableTypes.forEach(option => {
+      if (isUndefined(option.unitLabel)) {
+        this.fractionTsTypesList.push(option);
+      } else {
+        let unitOptions: FractionTypeItem[] =
+          option.operator === this.fractionOperatorAnd
+            ? this.fractionTsNotOnUnitOptions
+            : this.fractionTsOnUnitOptions;
+
+        if (unitOptions.length === 0) {
+          this.fractionTsTypesList.push({ ...option, timeframeLevel: 0 });
+        }
+
+        unitOptions.push({ ...option, label: option.unitLabel });
+
+        if (this.calendarEqualityFractionTypes.includes(option.value)) {
+          let offsetUnitOptions: FractionTypeItem[] =
+            option.operator === this.fractionOperatorAnd
+              ? this.offsetNotOnUnitOptions
+              : this.offsetOnUnitOptions;
+
+          offsetUnitOptions.push({
+            ...option,
+            label: `${option.unitLabel.toLowerCase()}s`
+          });
+        }
+      }
+    });
 
     let structState = this.structQuery.getValue();
 
-    let dowMixList =
+    this.weekdayOptions =
       structState.mproveConfig.weekStart === 'Monday'
         ? this.fractionTsMixUnitsDayOfWeekMondayList
         : this.fractionTsMixUnitsDayOfWeekSundayList;
-
-    this.fractionTsOnUnitsList = [
-      ...this.fractionTsMixUnitsTempList,
-      ...dowMixList
-    ];
-
-    this.fractionTsOnDayUnitsList = [
-      ...this.fractionTsMixUnitsTempList.filter(x => x.value === 'day'),
-      ...dowMixList
-    ];
 
     this.fractionTsLiteralUnitsList = [
       ...this.fractionTsMixUnitsTempList.filter(x => x.value !== 'second')
@@ -885,75 +1088,16 @@ export class FractionTsComponent implements OnInit, OnChanges {
                       : 0;
 
     if (isDefined(changes.fraction)) {
-      if (
-        (
-          [
-            'TsIsOnYear',
-            'TsIsOnQuarter',
-            'TsIsOnMonth',
-            'TsIsOnWeek',
-            'TsIsOnHour',
-            'TsIsOnMinute',
-            'TsIsNotOnYear',
-            'TsIsNotOnQuarter',
-            'TsIsNotOnMonth',
-            'TsIsNotOnWeek',
-            'TsIsNotOnHour',
-            'TsIsNotOnMinute'
-          ] satisfies FractionType[]
-        ).some(
-          candidate =>
-            candidate === (changes.fraction.currentValue as Fraction).type
-        )
-      ) {
-        this.fractionTsMomentTypesList =
-          this.fractionTsMomentTypesFullList.filter(x =>
-            (
-              [
-                'Literal',
-                'This',
-                'Last',
-                'Next',
-                'Ago',
-                'FromNow'
-              ] satisfies FractionTsMomentType[]
-            ).some(candidate => candidate === x.value)
-          );
-      } else if (
-        dayEqualityFractionTypes.some(
-          candidate =>
-            candidate === (changes.fraction.currentValue as Fraction).type
-        )
-      ) {
-        this.fractionTsMomentTypesList =
-          this.fractionTsMomentTypesFullList.filter(x =>
-            (
-              [
-                'Literal',
-                'Today',
-                'Yesterday',
-                'Tomorrow',
-                'This',
-                'Last',
-                'Next',
-                'Ago',
-                'FromNow'
-              ] satisfies FractionTsMomentType[]
-            ).some(candidate => candidate === x.value)
-          );
-      } else if (
-        (
-          ['TsIsOnTimestamp', 'TsIsNotOnTimestamp'] satisfies FractionType[]
-        ).some(
-          candidate =>
-            candidate === (changes.fraction.currentValue as Fraction).type
-        )
-      ) {
-        this.fractionTsMomentTypesList =
-          this.fractionTsMomentTypesFullList.filter(x =>
-            (['Timestamp', 'Now'] satisfies FractionTsMomentType[]).some(
-              candidate => candidate === x.value
-            )
+      let equalityMomentTypes: FractionTsMomentType[] =
+        this.getEqualityMomentTypes({ fractionType: this.fraction.type });
+
+      if (isDefined(equalityMomentTypes)) {
+        this.fractionTsMomentTypesList = this.fractionTsMomentTypesFullList
+          .filter(option => equalityMomentTypes.includes(option.value))
+          .map(option =>
+            option.value === 'Literal'
+              ? { ...option, label: 'on calendar' }
+              : option
           );
       } else if (
         timeBoundaryFractionTypes.some(
@@ -968,7 +1112,38 @@ export class FractionTsComponent implements OnInit, OnChanges {
       } else {
         this.fractionTsMomentTypesList = this.fractionTsMomentTypesFullList;
       }
+
+      this.momentReferenceOptions = this.buildMomentReferenceOptions({
+        isRange: false
+      });
+
+      this.rangeMomentReferenceOptions = this.buildMomentReferenceOptions({
+        isRange: true
+      });
     }
+  }
+
+  private getEqualityMomentTypes(item: {
+    fractionType: FractionType;
+  }): FractionTsMomentType[] {
+    let { fractionType } = item;
+
+    if (this.dayEqualityFractionTypes.includes(fractionType)) {
+      return dayEqualityMomentTypes;
+    }
+
+    if (this.calendarEqualityFractionTypes.includes(fractionType)) {
+      return calendarEqualityMomentTypes;
+    }
+
+    if (
+      fractionType === 'TsIsOnTimestamp' ||
+      fractionType === 'TsIsNotOnTimestamp'
+    ) {
+      return timestampEqualityMomentTypes;
+    }
+
+    return undefined;
   }
 
   buildForValueForm() {
@@ -1220,6 +1395,288 @@ export class FractionTsComponent implements OnInit, OnChanges {
     return value;
   }
 
+  get equalityUnitOptions(): FractionTypeItem[] {
+    let fractionType: FractionType = this.fraction.type;
+
+    if (
+      this.fractionTsOnUnitOptions.some(option => option.value === fractionType)
+    ) {
+      return this.fractionTsOnUnitOptions;
+    }
+
+    if (
+      this.fractionTsNotOnUnitOptions.some(
+        option => option.value === fractionType
+      )
+    ) {
+      return this.fractionTsNotOnUnitOptions;
+    }
+
+    return undefined;
+  }
+
+  get timeOperatorValue(): FractionType {
+    let value: FractionType =
+      this.equalityUnitOptions?.[0]?.value ?? this.fraction.type;
+
+    return value;
+  }
+
+  get reportTimeMatchOption(): ReportTimeMatchOption {
+    if (this.isMetrics !== true || isUndefined(this.equalityUnitOptions)) {
+      return undefined;
+    }
+
+    let value: MomentReferenceOption['value'] = this.momentReferenceValue({
+      field: 'tsMomentType'
+    });
+
+    let option: ReportTimeMatchOption = this.reportTimeFilterOptions.find(
+      (candidate): candidate is ReportTimeMatchOption =>
+        candidate.kind === 'match' && candidate.value === value
+    );
+
+    return option;
+  }
+
+  get reportTimeFilterValue(): ReportTimeFilterOption['value'] {
+    let value: ReportTimeFilterOption['value'] =
+      this.reportTimeMatchOption?.value ?? this.fraction.type;
+
+    return value;
+  }
+
+  selectReportTimeFilter(item: { value: string }): void {
+    let { value } = item;
+
+    let option: ReportTimeFilterOption = this.reportTimeFilterOptions.find(
+      candidate => candidate.value === value
+    );
+
+    if (isUndefined(option)) {
+      return;
+    }
+
+    if (option.kind === 'operator') {
+      this.typeChange({ value: option.value });
+    } else {
+      let fractionType: FractionType =
+        option.isDayOnly === true || isUndefined(this.reportTimeMatchOption)
+          ? 'TsIsOnDay'
+          : this.fraction.type;
+
+      this.typeChange({ value: fractionType, momentReference: option.value });
+    }
+  }
+
+  get offsetEqualityUnitOptions(): FractionTypeItem[] {
+    let options: FractionTypeItem[] =
+      this.equalityUnitOptions === this.fractionTsNotOnUnitOptions
+        ? this.offsetNotOnUnitOptions
+        : this.offsetOnUnitOptions;
+
+    return options;
+  }
+
+  private buildMomentReferenceOptions(item: {
+    isRange: boolean;
+  }): MomentReferenceOption[] {
+    let { isRange } = item;
+
+    let isDayEquality: boolean = this.dayEqualityFractionTypes.includes(
+      this.fraction.type
+    );
+
+    let isTimeBoundary: boolean = this.timeBoundaryFractionTypes.includes(
+      this.fraction.type
+    );
+
+    let isWeekdaySupported = isRange || isDayEquality || isTimeBoundary;
+
+    const offsetLabel = 'relative';
+
+    let options: MomentReferenceOption[] =
+      this.fractionTsMomentTypesList.flatMap(
+        (option): MomentReferenceOption[] => {
+          if (!isRange && option.value === 'FromNow') {
+            return [];
+          }
+
+          if (!isRange && option.value === 'Ago') {
+            return [
+              {
+                label: `${offsetLabel} ... ago / from now`,
+                name: offsetLabel,
+                value: offsetMomentReference
+              }
+            ];
+          }
+
+          if (isWeekdaySupported && option.value === 'Last') {
+            return [
+              option,
+              {
+                label: 'last day of week',
+                value: lastWeekdayMomentReference
+              }
+            ];
+          }
+
+          if (isWeekdaySupported && option.value === 'Next') {
+            return [
+              option,
+              {
+                label: 'next day of week',
+                value: nextWeekdayMomentReference
+              }
+            ];
+          }
+
+          return [option];
+        }
+      );
+
+    return options;
+  }
+
+  isWeekdayReference(item: { field: MomentTypeField }): boolean {
+    let { field } = item;
+
+    let momentType: FractionTsMomentType = this.fraction[field];
+
+    let unit: FractionTsMixUnit =
+      this.fraction[momentUnitFieldByTypeField[field]];
+
+    let isWeekday: boolean = this.weekdayOptions.some(
+      option => option.value === unit
+    );
+
+    let isAdjacentPeriod: boolean =
+      this.adjacentPeriodMomentTypes.includes(momentType);
+
+    let isWeekdayReference: boolean = isWeekday && isAdjacentPeriod;
+
+    return isWeekdayReference;
+  }
+
+  momentReferenceValue(item: {
+    field: MomentTypeField;
+  }): MomentReferenceOption['value'] {
+    let { field } = item;
+
+    let momentType: FractionTsMomentType = this.fraction[field];
+    let isOffset: boolean = this.offsetMomentTypes.includes(momentType);
+
+    let value: MomentReferenceOption['value'] =
+      field === 'tsMomentType' && isOffset
+        ? offsetMomentReference
+        : this.isWeekdayReference({ field: field })
+          ? momentType === 'Last'
+            ? lastWeekdayMomentReference
+            : nextWeekdayMomentReference
+          : momentType;
+
+    return value;
+  }
+
+  selectMomentReference(item: { field: MomentTypeField; value: string }): void {
+    let { field, value } = item;
+
+    let options: MomentReferenceOption[] =
+      field === 'tsMomentType'
+        ? this.momentReferenceOptions
+        : this.rangeMomentReferenceOptions;
+
+    let option: MomentReferenceOption = options.find(
+      candidate => candidate.value === value
+    );
+
+    if (isUndefined(option)) {
+      return;
+    }
+
+    this.setMomentReference({ field: field, value: option.value });
+
+    switch (field) {
+      case 'tsMomentType':
+        this.momentChange();
+        break;
+      case 'tsFromMomentType':
+        this.betweenFromMomentChange();
+        break;
+      case 'tsToMomentType':
+        this.betweenToMomentChange();
+        break;
+    }
+  }
+
+  private setMomentReference(item: {
+    field: MomentTypeField;
+    value: MomentReferenceOption['value'];
+  }): void {
+    let { field, value } = item;
+
+    let unitField: (typeof momentUnitFieldByTypeField)[MomentTypeField] =
+      momentUnitFieldByTypeField[field];
+
+    if (
+      value === lastWeekdayMomentReference ||
+      value === nextWeekdayMomentReference
+    ) {
+      if (!this.isWeekdayReference({ field: field })) {
+        this.fraction[unitField] = this.weekdayOptions[0].value;
+      }
+
+      this.fraction[field] =
+        value === lastWeekdayMomentReference ? 'Last' : 'Next';
+    } else {
+      this.fraction[field] = value === offsetMomentReference ? 'Ago' : value;
+
+      let unit: FractionTsMixUnit = this.fraction[unitField];
+
+      if (
+        this.fraction[field] === 'Now' ||
+        this.fraction[field] === 'Timestamp'
+      ) {
+        this.fraction[unitField] = undefined;
+      } else if (
+        this.fractionTsMixUnitsTempList.findIndex(
+          option => option.value === unit
+        ) < 0
+      ) {
+        this.fraction[unitField] = 'day';
+      }
+    }
+  }
+
+  selectTimeOperator(item: { value: string }): void {
+    let { value } = item;
+
+    let option: FractionTypeItem = this.fractionTsTypesList.find(
+      candidate => candidate.value === value
+    );
+
+    if (isUndefined(option)) {
+      return;
+    }
+
+    let unit: FractionTypeItem = this.equalityUnitOptions?.find(
+      candidate => candidate.value === this.fraction.type
+    );
+
+    let nextUnitOptions: FractionTypeItem[] =
+      option.operator === this.fractionOperatorAnd
+        ? this.fractionTsNotOnUnitOptions
+        : this.fractionTsOnUnitOptions;
+
+    let nextUnit: FractionTypeItem =
+      nextUnitOptions[0]?.value === option.value && isDefined(unit)
+        ? nextUnitOptions.find(candidate => candidate.label === unit.label)
+        : undefined;
+
+    this.typeChange({ value: nextUnit?.value ?? option.value });
+  }
+
   editReportTimeValue(item: {
     control: FormControl<string> | FormControl<string | number>;
     field: ReportTimeValueField;
@@ -1323,6 +1780,18 @@ export class FractionTsComponent implements OnInit, OnChanges {
   }): void {
     let { field, value, options } = item;
 
+    if (field === 'type') {
+      let unit: FractionTypeItem = this.equalityUnitOptions?.find(
+        candidate => candidate.value === value
+      );
+
+      if (isDefined(unit)) {
+        this.typeChange({ value: unit.value });
+      }
+
+      return;
+    }
+
     let option: { value: Fraction[Field] } = options.find(
       candidate => candidate.value === value
     );
@@ -1334,21 +1803,12 @@ export class FractionTsComponent implements OnInit, OnChanges {
     this.fraction[field] = option.value;
 
     switch (field) {
-      case 'type':
-        this.typeChange({ value: this.fraction.type });
-        break;
       case 'tsMomentType':
-        this.momentChange();
-        break;
-      case 'tsFromMomentType':
-        this.betweenFromMomentChange();
-        break;
-      case 'tsToMomentType':
-        this.betweenToMomentChange();
+        this.offsetChange();
         break;
       case 'tsMomentUnit':
         if (this.offsetMomentTypes.includes(this.fraction.tsMomentType)) {
-          this.agoFromNowUnitChange();
+          this.offsetChange();
         } else {
           this.onUnitChange();
         }
@@ -1382,10 +1842,34 @@ export class FractionTsComponent implements OnInit, OnChanges {
     }
   }
 
-  typeChange(item: { value: FractionType }): void {
-    let { value: fractionType } = item;
+  typeChange(item: {
+    value: FractionType;
+    momentReference?: MomentReferenceOption['value'];
+  }): void {
+    let { value: fractionType, momentReference } = item;
 
-    this.resetDates({ useFraction: false });
+    let previousMomentType: FractionTsMomentType = this.fraction.tsMomentType;
+
+    let previousWeekday: FractionTsMixUnit = this.isWeekdayReference({
+      field: 'tsMomentType'
+    })
+      ? this.fraction.tsMomentUnit
+      : undefined;
+
+    let nextEqualityMomentTypes: FractionTsMomentType[] =
+      this.getEqualityMomentTypes({ fractionType: fractionType });
+
+    let isCompatibleMomentType: boolean =
+      nextEqualityMomentTypes?.includes(previousMomentType) === true;
+
+    let isPreservingMoment: boolean =
+      isDefined(this.equalityUnitOptions) && isCompatibleMomentType;
+
+    this.fraction.type = fractionType;
+
+    if (!isPreservingMoment) {
+      this.resetDates({ useFraction: false });
+    }
 
     switch (fractionType) {
       case 'TsIsAnyValue': {
@@ -1403,7 +1887,7 @@ export class FractionTsComponent implements OnInit, OnChanges {
       case 'TsIsOnDay':
       case 'TsIsNotOnDay': {
         this.fraction.tsMomentType = 'Literal';
-        this.fraction.tsMomentUnit = 'day';
+        this.fraction.tsMomentUnit = previousWeekday ?? 'day';
         break;
       }
 
@@ -1514,13 +1998,35 @@ export class FractionTsComponent implements OnInit, OnChanges {
       case 'TsIsNotOnTimestamp': {
         this.fraction.tsMomentType = 'Timestamp';
         this.fraction.tsMomentUnit = undefined; // for getMomentStr
-        this.fraction.tsTimestampValue = this.timeService.getTimestampUtc();
+
+        if (!isPreservingMoment) {
+          this.fraction.tsTimestampValue = this.timeService.getTimestampUtc();
+        }
+
         break;
       }
 
       case 'TsIsNull':
       case 'TsIsNotNull': {
         break;
+      }
+    }
+
+    if (isPreservingMoment) {
+      this.fraction.tsMomentType = previousMomentType;
+    }
+
+    if (isDefined(momentReference)) {
+      this.setMomentReference({
+        field: 'tsMomentType',
+        value: momentReference
+      });
+
+      if (momentReference === offsetMomentReference) {
+        this.fraction.tsMomentAgoFromNowQuantity = 1;
+        this.tsMomentAgoFromNowQuantityForm.controls.tsMomentAgoFromNowQuantity.setValue(
+          1
+        );
       }
     }
 
@@ -1692,16 +2198,6 @@ export class FractionTsComponent implements OnInit, OnChanges {
       this.fraction.tsTimestampValue = this.timeService.getTimestampUtc();
     }
 
-    this.fraction.tsMomentUnit =
-      this.fraction.tsMomentType === 'Now' ||
-      this.fraction.tsMomentType === 'Timestamp'
-        ? undefined
-        : this.fractionTsMixUnitsTempList
-              .map(x => x.value)
-              .indexOf(this.fraction.tsMomentUnit) > -1
-          ? this.fraction.tsMomentUnit
-          : 'day';
-
     if (
       offsetMomentTypes.some(
         candidate => candidate === this.fraction.tsMomentType
@@ -1742,16 +2238,6 @@ export class FractionTsComponent implements OnInit, OnChanges {
       this.fraction.tsFromTimestampValue = this.timeService.getTimestampUtc();
     }
 
-    this.fraction.tsFromMomentUnit =
-      this.fraction.tsFromMomentType === 'Now' ||
-      this.fraction.tsFromMomentType === 'Timestamp'
-        ? undefined
-        : this.fractionTsMixUnitsTempList
-              .map(x => x.value)
-              .indexOf(this.fraction.tsFromMomentUnit) > -1
-          ? this.fraction.tsFromMomentUnit
-          : 'day';
-
     if (
       offsetMomentTypes.some(
         candidate => candidate === this.fraction.tsFromMomentType
@@ -1791,16 +2277,6 @@ export class FractionTsComponent implements OnInit, OnChanges {
     if (this.fraction.tsToMomentType === 'Timestamp') {
       this.fraction.tsToTimestampValue = this.timeService.getTimestampUtc();
     }
-
-    this.fraction.tsToMomentUnit =
-      this.fraction.tsToMomentType === 'Now' ||
-      this.fraction.tsToMomentType === 'Timestamp'
-        ? undefined
-        : this.fractionTsMixUnitsTempList
-              .map(x => x.value)
-              .indexOf(this.fraction.tsToMomentUnit) > -1
-          ? this.fraction.tsToMomentUnit
-          : 'day';
 
     if (
       offsetMomentTypes.some(
@@ -2033,7 +2509,7 @@ export class FractionTsComponent implements OnInit, OnChanges {
     this.emitFractionUpdate();
   }
 
-  agoFromNowUnitChange() {
+  offsetChange(): void {
     this.fraction = this.timeService.buildFraction({
       fraction: this.fraction,
       dateStr: this.dateStr,

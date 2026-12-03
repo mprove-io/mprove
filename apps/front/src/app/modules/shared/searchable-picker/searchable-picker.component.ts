@@ -27,6 +27,13 @@ export type SearchablePickerOption = {
   label: string;
   name?: string;
   iconPath?: string;
+  group?: string;
+};
+
+type SearchablePickerOptionGroup = {
+  label?: string;
+  startIndex: number;
+  options: SearchablePickerOption[];
 };
 
 @Component({
@@ -48,6 +55,7 @@ export class SearchablePickerComponent {
   readonly label = input.required<string>();
   readonly placeholder = input('');
   readonly popupWidth = input<string>();
+  readonly rightColumnGroup = input<string>();
   readonly useToolbarTextStyle = input(false);
   readonly isDisabled = input(false);
   readonly disabledTooltip = input('');
@@ -118,6 +126,43 @@ export class SearchablePickerComponent {
 
     return visibleOptions;
   });
+
+  readonly visibleGroups: Signal<SearchablePickerOptionGroup[]> = computed(
+    () => {
+      let optionsByGroup = new Map<string, SearchablePickerOption[]>();
+
+      this.visibleOptions().forEach(option => {
+        let options: SearchablePickerOption[] = optionsByGroup.get(
+          option.group
+        );
+
+        if (isUndefined(options)) {
+          optionsByGroup.set(option.group, [option]);
+        } else {
+          options.push(option);
+        }
+      });
+
+      let startIndex = 0;
+
+      let groups: SearchablePickerOptionGroup[] = Array.from(
+        optionsByGroup,
+        ([label, options]) => {
+          let group: SearchablePickerOptionGroup = {
+            label: label,
+            startIndex: startIndex,
+            options: options
+          };
+
+          startIndex += options.length;
+
+          return group;
+        }
+      );
+
+      return groups;
+    }
+  );
 
   private readonly searchInput =
     viewChild<ElementRef<HTMLInputElement>>('searchInput');
