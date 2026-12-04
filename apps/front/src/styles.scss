@@ -743,8 +743,11 @@ ngneat-dialog {
 }
 
 .parameter-toolbar-filters {
-  @apply grid w-fit select-none grid-cols-[repeat(2,max-content)] gap-y-2;
+  @apply grid w-fit select-none gap-y-2;
 
+  grid-template-columns:
+    max-content var(--parameter-operator-width, max-content)
+    repeat(3, max-content);
   --parameter-toolbar-hover-background: theme('backgroundColor.s100');
   --parameter-toolbar-listener-width: theme('spacing.9');
 
@@ -762,22 +765,34 @@ ngneat-dialog {
 
   > m-parameter-chip,
   .parameter-toolbar-chip {
-    @apply col-span-2 grid grid-cols-subgrid;
+    @apply col-span-full grid grid-cols-subgrid;
   }
 
   > m-parameter-chip + m-parameter-chip {
-    @apply relative;
+    :is(.parameter-toolbar-field, .parameter-toolbar-fractions) {
+      @apply relative;
 
-    &::before {
-      @apply bg-s300 pointer-events-none absolute -top-1 end-0 start-9 h-px;
-      content: '';
+      &::before {
+        @apply bg-s300 pointer-events-none absolute inset-x-0 top-0 h-px;
+        content: '';
+      }
     }
-  }
 
-  &:has(.parameter-toolbar-fractions .parameter-chip-action)
-    > m-parameter-chip
-    + m-parameter-chip::before {
-    @apply end-20;
+    .parameter-toolbar-field::before {
+      @apply start-8;
+    }
+
+    .parameter-toolbar-field:has(
+        m-searchable-picker.parameter-toolbar-listener
+      )::before {
+      inset-inline-start: calc(
+        theme('spacing.8') + var(--parameter-toolbar-listener-width)
+      );
+    }
+
+    .parameter-toolbar-fractions:has(.parameter-chip-action)::before {
+      grid-column: 1 / 3;
+    }
   }
 
   &:has(.fraction-operator:not(.fraction-operator-first)) {
@@ -812,11 +827,9 @@ ngneat-dialog {
 }
 
 .parameter-toolbar-fractions {
-  @apply grid;
-  grid-template-columns: var(--parameter-operator-width, max-content) repeat(
-      3,
-      max-content
-    );
+  @apply grid grid-cols-subgrid;
+
+  grid-column: 2 / span 4;
 
   .parameter-chip-action {
     @apply w-9 px-0;
@@ -927,10 +940,6 @@ ngneat-dialog {
 
   &:not(:has(> m-parameter-chip)) {
     @apply hidden;
-  }
-
-  > m-parameter-chip + m-parameter-chip::before {
-    @apply start-8 top-0;
   }
 
   .parameter-toolbar-label,

@@ -23,7 +23,6 @@ export class ParameterFiltersComponent {
   @Input() reportId?: string;
   @Input() rowId?: string;
   @Input() metricsStartDateYYYYMMDD?: string;
-  @Input() hasBackground = false;
   @Input() isReadOnly = false;
   @Input() isMetricsPage = false;
   @Input() isPlainAny = false;
