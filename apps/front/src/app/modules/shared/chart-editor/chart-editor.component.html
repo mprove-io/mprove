@@ -1,9 +1,9 @@
 <div
-  class="text-s500 mr-5 mt-2"
+  class="text-s500 mr-5"
   *ngIf="!!chart"
   [ngClass]="{
     'pb-10': chartOptionsIsExpanded === true || isReport === true,
-    'ml-5': isReport === true,
+    'ml-5 mt-2': isReport === true,
     'ml-3': isReport === false
   }"
 >
