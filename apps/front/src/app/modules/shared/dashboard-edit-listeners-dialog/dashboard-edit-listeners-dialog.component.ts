@@ -25,6 +25,7 @@ import type { Model } from '#common/types/blockml/parts/model/model';
 import type { ModelField } from '#common/types/blockml/parts/model/model-field';
 import type { DashboardX2 } from '#common/types/front/dashboard/dashboard-x-2';
 import type { TileX2 } from '#common/types/front/tile/tile-x-2';
+import { isParameterListenerCompatible } from '#front/app/functions/is-parameter-listener-compatible';
 import { NavQuery, NavState } from '#front/app/queries/nav.query';
 import { UiQuery } from '#front/app/queries/ui.query';
 import { ApiService } from '#front/app/services/api.service';
@@ -144,36 +145,17 @@ export class DashboardEditListenersDialogComponent implements OnInit {
             };
 
             (this.dashboard as DashboardX2).fields.forEach(dashField => {
-              modelFields[dashField.id] =
-                isDefined(dashField.storeResult) &&
-                dashField.storeModel === model.modelId
-                  ? [
-                      emptyField,
-                      ...model.fields.filter(
-                        y =>
-                          y.result === dashField.storeResult &&
-                          model.modelId === dashField.storeModel
-                      )
-                    ]
-                  : isDefined(dashField.storeFilter) &&
-                      dashField.storeModel === model.modelId
-                    ? [
-                        emptyField,
-                        ...model.fields.filter(y =>
-                          y.fieldClass === 'filter'
-                            ? y.id === dashField.storeFilter
-                            : false
-                        )
-                      ]
-                    : model.type !== 'Store' &&
-                        isUndefined(dashField.storeModel)
-                      ? [
-                          emptyField,
-                          ...model.fields.filter(
-                            y => y.result === dashField.result
-                          )
-                        ]
-                      : [emptyField];
+              modelFields[dashField.id] = [
+                emptyField,
+                ...model.fields.filter(field =>
+                  isParameterListenerCompatible({
+                    field: field,
+                    modelId: model.modelId,
+                    modelType: model.type,
+                    listenerField: dashField
+                  })
+                )
+              ];
 
               if (isUndefined(swap[dashField.id])) {
                 swap[dashField.id] = [undefined];

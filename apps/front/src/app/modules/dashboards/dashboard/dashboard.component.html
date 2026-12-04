@@ -111,13 +111,20 @@
                       #chartRep
                       [title]="item.tile.title"
                       [tile]="item.tile"
-                      [deleteFilterFn]="deleteFilterFnBindThis"
                       [dashboard]="dashboard"
                       [randomId]="randomId"
                       [mconfig]="item.tile.mconfig"
                       [query]="item.tile.query"
                       [showTileParameters]="showTileParameters"
-                    ></m-dashboard-tile-chart>
+                    >
+                      @if (showTileParameters && item.tile.mconfig) {
+                        <m-dashboard-filters
+                          tile-parameters
+                          [dashboard]="dashboard"
+                          [tile]="item.tile"
+                        ></m-dashboard-filters>
+                      }
+                    </m-dashboard-tile-chart>
                   </div>
 
                   <button

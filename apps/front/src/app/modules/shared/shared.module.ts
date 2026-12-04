@@ -150,6 +150,7 @@ import { LogoComponent } from './logo/logo.component';
 import { MainTableComponent } from './main-table/main-table.component';
 import { MetricFieldLabelComponent } from './metric-field-label/metric-field-label.component';
 import { ParameterChipComponent } from './parameter-chip/parameter-chip.component';
+import { ParameterFiltersComponent } from './parameter-filters/parameter-filters.component';
 import { CapitalizePipe } from './pipes/capitalize.pipe';
 import { CapitalizeDowPipe } from './pipes/capitalize-dow.pipe';
 import { CapitalizeWordsPipe } from './pipes/capitalize-words.pipe';
@@ -191,6 +192,7 @@ let sharedComponents = [
   AvatarComponent,
   BricksComponent,
   ParameterChipComponent,
+  ParameterFiltersComponent,
   MainTableComponent,
   FieldOptionsComponent,
   //

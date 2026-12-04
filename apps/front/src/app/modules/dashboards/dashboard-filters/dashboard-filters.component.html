@@ -1,93 +1,22 @@
-<div class="parameter-toolbar-filters">
-  <m-parameter-chip
-    *ngFor="let filter of dashboard.fields; let filterIndex = index"
-  >
-    @let label =
-      getParameterLabel({
-        label: filter.label,
-        suggestModelDimension: filter.suggestModelDimension,
-        storeModel: filter.storeModel
-      });
+<m-parameter-filters
+  [fields]="fields"
+  [structId]="dashboard.structId"
+  [dashboardId]="tile ? undefined : dashboard.dashboardId"
+  listenerLabel="Dashboard filter listener"
+  listenerTestId="tileFilterListenerButton"
+  (fractionsChange)="changeFractions($event)"
+  (listenerChange)="changeListener($event)"
+></m-parameter-filters>
 
-    <div class="flex items-center">
-      <button
-        type="button"
-        class="parameter-chip-action list-toolbar-action text-s500 flex w-9 shrink-0 cursor-pointer items-center justify-center px-0"
-        aria-label="Remove parameter"
-        (click)="deleteFilter(filter)"
-      >
-        <m-delete-icon aria-hidden="true"></m-delete-icon>
-      </button>
-
-      <div
-        class="text-s500 flex min-h-9 items-center gap-1 whitespace-nowrap px-1.5"
-      >
-        <span *ngIf="label.source" class="text-s500 font-normal">{{
-          label.source | capitalizeWords
-        }}</span>
-        <span class="font-semibold">{{ label.field | capitalizeWords }}</span>
-      </div>
-    </div>
-
-    <div class="parameter-toolbar-fractions">
-      <div
-        class="col-span-4 grid grid-cols-subgrid items-start"
-        *ngFor="
-          let fraction of filter.fractions;
-          let isFirst = first;
-          let fractionIndex = index
-        "
-      >
-        <m-fraction
-          [suggestModelDimension]="filter.suggestModelDimension"
-          [structId]="dashboard.structId"
-          [dashboardId]="dashboard.dashboardId"
-          [fieldResult]="
-            !!filter.storeResult ? filter.storeResult : filter.result
-          "
-          [fieldTimeframe]="undefined"
-          [storeContent]="getStoreContent(filter.storeModel)"
-          [fraction]="fraction"
-          [fractionIndex]="fractionIndex"
-          [isFirst]="isFirst"
-          (fractionUpdate)="fractionUpdate(filter, filterIndex, $event)"
-        >
-        </m-fraction>
-
-        <div
-          tp="Filter max_fractions reached"
-          [tpIsEnabled]="
-            !!filter.maxFractions &&
-            filter.maxFractions === filter.fractions.length
-          "
-        >
-          <button
-            type="button"
-            class="parameter-chip-action list-toolbar-action text-s500 disabled:text-s400 ml-1 flex items-center justify-center enabled:cursor-pointer"
-            aria-label="Add filter condition"
-            [disabled]="
-              !!filter.maxFractions &&
-              filter.maxFractions === filter.fractions.length
-            "
-            (click)="addFraction(filter, filterIndex)"
-          >
-            <m-add-icon></m-add-icon>
-          </button>
-        </div>
-
-        <button
-          type="button"
-          class="parameter-chip-action list-toolbar-action text-s500 ml-1 flex cursor-pointer items-center justify-center"
-          aria-label="Remove filter condition"
-          (click)="
-            filter.fractions.length === 1
-              ? deleteFilter(filter)
-              : deleteFraction(filter, filterIndex, fractionIndex)
-          "
-        >
-          <m-trash-icon aria-hidden="true"></m-trash-icon>
-        </button>
-      </div>
-    </div>
-  </m-parameter-chip>
-</div>
+@if (tile?.hasAccessToModel) {
+  <m-searchable-picker
+    class="[&_button]:text-s500 ms-9 inline-flex [&_button]:h-9 [&_button]:cursor-pointer [&_button]:px-1.5"
+    [options]="filterOptions"
+    label="Filter fields"
+    placeholder="Add Filter"
+    emptyMessage="No available fields"
+    testId="tileAddParameterButton"
+    align="start"
+    (valueChange)="addFilter({ fieldId: $event })"
+  ></m-searchable-picker>
+}

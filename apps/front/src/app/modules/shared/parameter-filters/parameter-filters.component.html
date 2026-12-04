@@ -1,0 +1,157 @@
+<div class="parameter-toolbar-filters">
+  @for (filter of fields; track filter.id) {
+    <m-parameter-chip>
+      <div class="flex items-center">
+        @if (!isReadOnly) {
+          <div
+            tp="A required filter cannot be removed"
+            [tpIsEnabled]="filter.required === true"
+          >
+            <button
+              type="button"
+              class="parameter-chip-action list-toolbar-action text-s500 disabled:text-s400 flex w-9 shrink-0 items-center justify-center px-0 enabled:cursor-pointer disabled:pointer-events-none"
+              aria-label="Remove parameter"
+              [disabled]="filter.required === true"
+              (click)="deleteFilter({ field: filter })"
+            >
+              <m-delete-icon aria-hidden="true"></m-delete-icon>
+            </button>
+          </div>
+        }
+
+        <div
+          class="text-s500 flex min-h-9 items-center gap-1 whitespace-nowrap px-1.5"
+        >
+          <span *ngIf="filter.source" class="text-s500 font-normal">{{
+            filter.source | capitalizeWords
+          }}</span>
+          <span *ngIf="filter.group" class="text-s500 font-normal">{{
+            filter.group | capitalizeWords
+          }}</span>
+          <span class="font-semibold">{{
+            filter.label | capitalizeWords
+          }}</span>
+        </div>
+      </div>
+
+      <div class="parameter-toolbar-fractions">
+        <div
+          class="col-span-4 grid grid-cols-subgrid items-start"
+          *ngFor="
+            let fraction of filter.fractions;
+            let isFirst = first;
+            let fractionIndex = index
+          "
+        >
+          <m-fraction
+            class="!col-[1/span_2] row-start-1"
+            [class.pointer-events-none]="isReadOnly || !!filter.listen"
+            [suggestModelDimension]="filter.suggestModelDimension"
+            [structId]="structId"
+            [chartId]="chartId"
+            [dashboardId]="dashboardId"
+            [reportId]="reportId"
+            [rowId]="rowId"
+            [fieldResult]="
+              !!filter.storeResult ? filter.storeResult : filter.result
+            "
+            [fieldTimeframe]="filter.timeframe"
+            [storeContent]="filter.storeContent"
+            [metricsStartDateYYYYMMDD]="metricsStartDateYYYYMMDD"
+            [metricsEndDateYYYYMMDD]="filter.metricsEndDateYYYYMMDD"
+            [isMetricsPage]="isMetricsPage"
+            [isDisabled]="isReadOnly || !!filter.listen"
+            [fraction]="fraction"
+            [fractionIndex]="fractionIndex"
+            [isFirst]="isFirst"
+            (fractionUpdate)="fractionUpdate({ field: filter, event: $event })"
+          >
+          </m-fraction>
+
+          @if (isFirst && !isReadOnly && filter.listenerOptions) {
+            <m-searchable-picker
+              class="z-10 col-start-1 row-start-1 flex w-9 justify-self-end [&_button]:cursor-pointer [&_button]:justify-center [&_button]:px-0 [&_svg]:size-5"
+              [options]="filter.listenerOptions"
+              [optionTemplate]="listenerOption"
+              [value]="filter.listen ?? ''"
+              [label]="listenerLabel + ' for ' + filter.label"
+              [isSearchEnabled]="false"
+              [showSelectedInList]="true"
+              [useToolbarTextStyle]="true"
+              align="start"
+              [testId]="listenerTestId"
+              emptyMessage="No matching filters"
+              (valueChange)="
+                changeListener({ fieldId: filter.id, listenerId: $event })
+              "
+            ></m-searchable-picker>
+
+            <ng-template #listenerOption let-option let-isTrigger="isTrigger">
+              @if (isTrigger) {
+                @if (filter.listen) {
+                  <m-link-icon aria-hidden="true"></m-link-icon>
+                } @else {
+                  <m-link-off-icon aria-hidden="true"></m-link-off-icon>
+                }
+              } @else {
+                <span class="truncate">{{ option.label }}</span>
+              }
+            </ng-template>
+          } @else if (isFirst && isReadOnly && filter.listen) {
+            <div
+              class="text-s500 z-10 col-start-1 row-start-1 flex h-9 w-9 items-center justify-center justify-self-end [&_svg]:size-5"
+              [tp]="
+                'Listens to dashboard filter ' +
+                (filter.listen | capitalizeWords)
+              "
+            >
+              <m-link-icon aria-hidden="true"></m-link-icon>
+            </div>
+          }
+
+          @if (!isReadOnly && !filter.listen) {
+            @let isAtFractionLimit =
+              !!filter.maxFractions &&
+              filter.maxFractions === filter.fractions.length;
+            @let isLastRequiredFraction =
+              filter.required === true && filter.fractions.length === 1;
+            <div
+              tp="Filter max_fractions reached"
+              [tpIsEnabled]="isAtFractionLimit"
+            >
+              <button
+                type="button"
+                class="parameter-chip-action list-toolbar-action text-s500 disabled:text-s400 ml-1 flex items-center justify-center enabled:cursor-pointer disabled:pointer-events-none"
+                aria-label="Add filter condition"
+                [disabled]="isAtFractionLimit"
+                (click)="addFraction({ field: filter })"
+              >
+                <m-add-icon></m-add-icon>
+              </button>
+            </div>
+
+            <div
+              tp="A required filter cannot be removed"
+              [tpIsEnabled]="isLastRequiredFraction"
+            >
+              <button
+                type="button"
+                class="parameter-chip-action list-toolbar-action text-s500 disabled:text-s400 ml-1 flex items-center justify-center enabled:cursor-pointer disabled:pointer-events-none"
+                aria-label="Remove filter condition"
+                [disabled]="isLastRequiredFraction"
+                (click)="
+                  deleteFraction({
+                    field: filter,
+                    fractionIndex: fractionIndex
+                  })
+                "
+              >
+                <m-trash-icon aria-hidden="true"></m-trash-icon>
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    </m-parameter-chip>
+  }
+</div>

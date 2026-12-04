@@ -9,6 +9,7 @@ import { TippyDirective } from '@ngneat/helipopper';
 import { NgScrollbarModule } from 'ngx-scrollbar';
 import { NgxSpinnerModule } from 'ngx-spinner';
 import { UiSwitchModule } from 'ngx-ui-switch';
+import { SearchablePickerComponent } from '../shared/searchable-picker/searchable-picker.component';
 import { SharedModule } from '../shared/shared.module';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { DashboardFiltersComponent } from './dashboard-filters/dashboard-filters.component';
@@ -28,6 +29,7 @@ import { DashboardsListComponent } from './dashboards-list/dashboards-list.compo
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
+    SearchablePickerComponent,
     SharedModule,
     RouterModule,
     TreeModule,

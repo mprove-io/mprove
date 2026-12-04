@@ -1,292 +1,227 @@
-import { Component, Input } from '@angular/core';
-import { MALLOY_FILTER_ANY, TRIPLE_UNDERSCORE } from '#common/constants/top';
+import { Component, Input, type OnChanges } from '@angular/core';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import { makeId } from '#common/functions/make-id/make-id';
 import type { DashboardX } from '#common/types/backend/parts/dashboard/dashboard-x';
+import type { ModelX } from '#common/types/backend/parts/model/model-x';
+import type { TileX } from '#common/types/backend/parts/tile/tile-x';
 import type { DashboardField } from '#common/types/blockml/parts/dashboard/dashboard-field';
 import type { Fraction } from '#common/types/blockml/parts/fraction/fraction';
-import type { FractionControl } from '#common/types/blockml/parts/fraction/fraction-control';
-import type { FractionLogic } from '#common/types/blockml/parts/fraction/fraction-logic';
-import type { FractionSubTypeOption } from '#common/types/blockml/parts/fraction/fraction-sub-type-option';
-import type { EventFractionUpdate } from '#common/types/front/fraction/event-fraction-update';
-import { getFractionTypeForAny } from '#front/app/functions/get-fraction-type-for-any';
-import { getParameterLabel } from '#front/app/functions/get-parameter-label';
+import type { ModelField } from '#common/types/blockml/parts/model/model-field';
+import { makeModelParameterFields } from '#front/app/functions/make-model-parameter-fields';
+import { makeTopParameterFields } from '#front/app/functions/make-top-parameter-fields';
+import { ModelsQuery } from '#front/app/queries/models.query';
 import { UiQuery } from '#front/app/queries/ui.query';
 import { DashboardService } from '#front/app/services/dashboard.service';
-import { PARAMETER_VALUE_DIALOG } from '../../shared/fraction/fraction-value-input/fraction-value-input.component';
+import { makeDefaultParameterFraction } from '../../shared/parameter-filters/make-default-parameter-fraction';
+import type { ParameterField } from '../../shared/parameter-filters/parameter-field';
+import type { ParameterFractionsChange } from '../../shared/parameter-filters/parameter-fractions-change';
+import type { ParameterListenerChange } from '../../shared/parameter-filters/parameter-listener-change';
+import type { SearchablePickerOption } from '../../shared/searchable-picker/searchable-picker.component';
 
 @Component({
   standalone: false,
   selector: 'm-dashboard-filters',
-  templateUrl: './dashboard-filters.component.html',
-  providers: [{ provide: PARAMETER_VALUE_DIALOG, useValue: true }]
+  templateUrl: './dashboard-filters.component.html'
 })
-export class DashboardFiltersComponent {
-  @Input()
-  dashboard: DashboardX;
+export class DashboardFiltersComponent implements OnChanges {
+  @Input({ required: true }) dashboard: DashboardX;
+  @Input() tile?: TileX;
 
-  readonly getParameterLabel = getParameterLabel;
+  fields: ParameterField[] = [];
+
+  filterOptions: SearchablePickerOption[] = [];
+
+  private tileModel?: ModelX;
 
   constructor(
     private dashboardService: DashboardService,
+    private modelsQuery: ModelsQuery,
     private uiQuery: UiQuery
   ) {}
 
-  getStoreContent(modelId: string) {
-    return this.dashboard.storeModels.find(x => x.modelId === modelId)
-      ?.storeContent;
-  }
+  ngOnChanges(): void {
+    if (isUndefined(this.tile)) {
+      this.filterOptions = [];
+      this.tileModel = undefined;
 
-  fractionUpdate(
-    dashboardField: DashboardField,
-    fieldIndex: number,
-    eventFractionUpdate: EventFractionUpdate
-  ) {
-    let fractions = dashboardField.fractions;
-
-    let newFractions = [
-      ...fractions.slice(0, eventFractionUpdate.fractionIndex),
-      eventFractionUpdate.fraction,
-      ...fractions.slice(eventFractionUpdate.fractionIndex + 1)
-    ];
-
-    let newField = Object.assign({}, dashboardField, {
-      fractions: newFractions
-    });
-
-    let newDashboardFields = [
-      ...this.dashboard.fields.slice(0, fieldIndex),
-      newField,
-      ...this.dashboard.fields.slice(fieldIndex + 1)
-    ];
-
-    this.dashboardService.editDashboard({
-      isDraft: this.dashboard.draft,
-      tiles: this.dashboard.tiles,
-      oldDashboardId: this.dashboard.dashboardId,
-      newDashboardId: makeId(),
-      newDashboardFields: newDashboardFields,
-      timezone: this.uiQuery.getValue().timezone,
-      isQueryCache: false,
-      cachedQueryMconfigIds: []
-    });
-  }
-
-  addFraction(dashboardField: DashboardField, fieldIndex: number) {
-    let fractions = dashboardField.fractions;
-
-    let newFraction: Fraction;
-
-    if (isDefined(dashboardField.storeModel)) {
-      let store = this.dashboard.storeModels.find(
-        x => x.modelId === dashboardField.storeModel
-      );
-
-      let storeFilter = isDefined(dashboardField.storeFilter)
-        ? store.storeContent.fields.find(
-            f => f.name === dashboardField.storeFilter
-          )
-        : undefined;
-
-      let storeResultFirstTypeFraction = isDefined(dashboardField.storeFilter)
-        ? undefined
-        : store.storeContent.results.find(
-            r => r.result === dashboardField.storeResult
-          ).fraction_types[0];
-
-      let logicGroup: FractionLogic = isUndefined(storeResultFirstTypeFraction)
-        ? undefined
-        : 'OR';
-
-      let storeFractionSubTypeOptions = isUndefined(
-        storeResultFirstTypeFraction
-      )
-        ? []
-        : store.storeContent.results
-            .find(r => r.result === dashboardField.storeResult)
-            .fraction_types.map(ft => {
-              let options = [];
-
-              let optionOr: FractionSubTypeOption = {
-                logicGroup: 'OR',
-                typeValue: ft.type,
-                value: `${'OR' satisfies FractionLogic}${TRIPLE_UNDERSCORE}${ft.type}`,
-                label: ft.label
-              };
-              options.push(optionOr);
-
-              let optionAndNot: FractionSubTypeOption = {
-                logicGroup: 'AND_NOT',
-                value: `${'AND_NOT' satisfies FractionLogic}${TRIPLE_UNDERSCORE}${ft.type}`,
-                typeValue: ft.type,
-                label: ft.label
-              };
-              options.push(optionAndNot);
-
-              return options;
-            })
-            .flat()
-            .sort((a, b) => {
-              if (a.logicGroup === b.logicGroup) return 0;
-              return a.logicGroup === 'OR' ? -1 : 1;
-            });
-
-      newFraction = {
-        meta: storeResultFirstTypeFraction?.meta,
-        operator: isUndefined(logicGroup)
-          ? undefined
-          : logicGroup === 'OR'
-            ? 'Or'
-            : 'And',
-        logicGroup: logicGroup,
-        brick: undefined,
-        parentBrick: undefined,
-        type: 'StoreFraction',
-        storeResult: dashboardField.storeResult,
-        storeFractionSubTypeOptions: storeFractionSubTypeOptions,
-        storeFractionSubType: storeResultFirstTypeFraction?.type,
-        storeFractionSubTypeLabel: isDefined(storeResultFirstTypeFraction?.type)
-          ? storeFractionSubTypeOptions.find(
-              k => k.typeValue === storeResultFirstTypeFraction?.type
-            ).label
-          : storeResultFirstTypeFraction?.type,
-        storeFractionLogicGroupWithSubType:
-          isDefined(logicGroup) && isDefined(storeResultFirstTypeFraction?.type)
-            ? `${logicGroup}${TRIPLE_UNDERSCORE}${storeResultFirstTypeFraction.type}`
-            : undefined,
-        controls: isUndefined(storeResultFirstTypeFraction)
-          ? storeFilter.fraction_controls.map(control => {
-              let newControl: FractionControl = {
-                options: control.options,
-                value: control.value,
-                label: control.label,
-                required: control.required,
-                name: control.name,
-                controlClass: control.controlClass,
-                isMetricsDate: control.isMetricsDate
-              };
-              return newControl;
-            })
-          : storeResultFirstTypeFraction.controls.map(control => {
-              let newControl: FractionControl = {
-                options: control.options,
-                value: control.value,
-                label: control.label,
-                required: control.required,
-                name: control.name,
-                controlClass: control.controlClass,
-                isMetricsDate: control.isMetricsDate
-              };
-              return newControl;
-            })
-      };
-    } else {
-      newFraction = {
-        brick: MALLOY_FILTER_ANY,
-        parentBrick: MALLOY_FILTER_ANY,
-        operator: 'Or',
-        type: getFractionTypeForAny({ result: dashboardField.result })
-      };
-    }
-
-    let newFractions = [...fractions, newFraction];
-
-    let newField = Object.assign({}, dashboardField, {
-      fractions: newFractions
-    });
-
-    let newDashboardFields = [
-      ...this.dashboard.fields.slice(0, fieldIndex),
-      newField,
-      ...this.dashboard.fields.slice(fieldIndex + 1)
-    ];
-
-    this.dashboardService.editDashboard({
-      isDraft: this.dashboard.draft,
-      tiles: this.dashboard.tiles,
-      oldDashboardId: this.dashboard.dashboardId,
-      newDashboardId: makeId(),
-      newDashboardFields: newDashboardFields,
-      timezone: this.uiQuery.getValue().timezone,
-      isQueryCache: false,
-      cachedQueryMconfigIds: []
-    });
-  }
-
-  deleteFraction(
-    dashboardField: DashboardField,
-    fieldIndex: number,
-    fractionIndex: number
-  ) {
-    let fractions = dashboardField.fractions;
-
-    let newDashboardFields: DashboardField[];
-
-    if (fractions.length === 1) {
-      newDashboardFields = [
-        ...this.dashboard.fields.slice(0, fieldIndex),
-        ...this.dashboard.fields.slice(fieldIndex + 1)
-      ];
-
-      this.dashboard.tiles.forEach(tile => {
-        Object.keys(tile.listen).forEach(key => {
-          if (tile.listen[key] === dashboardField.id) {
-            delete tile.listen[key];
-          }
-        });
-      });
-    } else {
-      let newFractions = [
-        ...fractions.slice(0, fractionIndex),
-        ...fractions.slice(fractionIndex + 1)
-      ];
-
-      let newField = Object.assign({}, dashboardField, {
-        fractions: newFractions
+      this.fields = makeTopParameterFields({
+        fields: this.dashboard.fields,
+        storeModels: this.dashboard.storeModels
       });
 
-      newDashboardFields = [
-        ...this.dashboard.fields.slice(0, fieldIndex),
-        newField,
-        ...this.dashboard.fields.slice(fieldIndex + 1)
-      ];
+      return;
     }
 
-    this.dashboardService.editDashboard({
-      isDraft: this.dashboard.draft,
-      tiles: this.dashboard.tiles,
-      oldDashboardId: this.dashboard.dashboardId,
-      newDashboardId: makeId(),
-      newDashboardFields: newDashboardFields,
-      timezone: this.uiQuery.getValue().timezone,
-      isQueryCache: false,
-      cachedQueryMconfigIds: []
+    let model: ModelX = this.modelsQuery
+      .getValue()
+      .models.find(candidate => candidate.modelId === this.tile.modelId);
+
+    this.tileModel = model;
+
+    this.fields = makeModelParameterFields({
+      mconfig: this.tile.mconfig,
+      storeContent: model?.storeContent,
+      listenerFields: this.dashboard.fields,
+      listen: this.tile.listen,
+      isAllowSuggestions: this.tile.hasAccessToModel
     });
+
+    let activeFieldIds: Set<string> = new Set([
+      ...(this.tile.mconfig?.filters ?? []).map(filter => filter.fieldId),
+      ...Object.keys(this.tile.listen)
+    ]);
+
+    this.filterOptions =
+      this.tile.hasAccessToModel === true
+        ? (model?.fields ?? [])
+            .filter(field => {
+              let isAlreadyFiltered: boolean = activeFieldIds.has(field.id);
+
+              return field.hidden === false && !isAlreadyFiltered;
+            })
+            .map(field => ({
+              value: field.id,
+              label: [field.topLabel, field.groupLabel, field.label]
+                .filter(Boolean)
+                .join(' - ')
+            }))
+            .sort((a, b) => a.label.localeCompare(b.label))
+        : [];
   }
 
-  deleteFilter(dashboardField: DashboardField) {
-    let newDashboardFields = this.dashboard.fields.filter(
-      x => x.id !== dashboardField.id
+  addFilter(item: { fieldId: string }): void {
+    let { fieldId } = item;
+
+    if (this.filterOptions.findIndex(option => option.value === fieldId) < 0) {
+      return;
+    }
+
+    let field: ModelField = this.tileModel.fields.find(
+      candidate => candidate.id === fieldId
     );
 
-    this.dashboard.tiles.forEach(tile => {
-      tile.deletedFilterFieldIds = [];
+    let isStore: boolean = this.tileModel.type === 'Store';
 
-      Object.keys(tile.listen).forEach(key => {
-        if (tile.listen[key] === dashboardField.id) {
-          tile.deletedFilterFieldIds.push(key);
-          delete tile.listen[key];
-        }
-      });
+    let fraction: Fraction = makeDefaultParameterFraction({
+      field: {
+        id: field.id,
+        label: field.label,
+        fractions: [],
+        result: field.result,
+        storeModel: isStore ? this.tileModel.modelId : undefined,
+        storeContent: this.tileModel.storeContent,
+        storeResult: isStore ? field.result : undefined,
+        storeFilter:
+          isStore && field.fieldClass === 'filter' ? field.id : undefined
+      },
+      isPlainAny: false
     });
+
+    if (isDefined(fraction)) {
+      this.saveTileFilter({ fieldId: fieldId, fractions: [fraction] });
+    }
+  }
+
+  changeFractions(item: ParameterFractionsChange): void {
+    let { fieldId, fractions } = item;
+
+    if (isDefined(this.tile)) {
+      this.saveTileFilter({ fieldId: fieldId, fractions: fractions });
+
+      return;
+    }
+
+    let fields: DashboardField[] = this.dashboard.fields.flatMap(field =>
+      field.id !== fieldId
+        ? [field]
+        : fractions.length === 0
+          ? []
+          : [{ ...field, fractions: fractions }]
+    );
+
+    let tiles: TileX[] =
+      fractions.length === 0
+        ? this.dashboard.tiles.map(tile => {
+            let listen: TileX['listen'] = { ...tile.listen };
+
+            let deletedFilterFieldIds: string[] = Object.keys(listen).filter(
+              key => listen[key] === fieldId
+            );
+
+            deletedFilterFieldIds.forEach(key => {
+              delete listen[key];
+            });
+
+            let updatedTile: TileX = {
+              ...tile,
+              listen: listen,
+              deletedFilterFieldIds: deletedFilterFieldIds
+            };
+
+            return updatedTile;
+          })
+        : this.dashboard.tiles;
+
+    this.save({ tiles: tiles, fields: fields });
+  }
+
+  changeListener(item: ParameterListenerChange): void {
+    let { fieldId, listenerId } = item;
+
+    let field: ParameterField = this.fields.find(
+      candidate => candidate.id === fieldId
+    );
+
+    this.saveTileFilter({
+      fieldId: fieldId,
+      listenerId: listenerId,
+      fractions: isUndefined(listenerId) ? field?.fractions : undefined
+    });
+  }
+
+  private saveTileFilter(item: {
+    fieldId: string;
+    fractions?: Fraction[];
+    listenerId?: string;
+  }): void {
+    let { fieldId, fractions, listenerId } = item;
+
+    let listen: TileX['listen'] = { ...this.tile.listen };
+
+    if (isDefined(listenerId)) {
+      listen[fieldId] = listenerId;
+    } else {
+      delete listen[fieldId];
+    }
+
+    let tiles: TileX[] = this.dashboard.tiles.map(tile =>
+      tile.title === this.tile.title
+        ? {
+            ...tile,
+            listen: listen,
+            deletedFilterFieldIds:
+              fractions?.length === 0 ? [fieldId] : undefined,
+            filterUpdate:
+              fractions?.length > 0
+                ? { fieldId: fieldId, fractions: fractions }
+                : undefined
+          }
+        : tile
+    );
+
+    this.save({ tiles: tiles, fields: this.dashboard.fields });
+  }
+
+  private save(item: { tiles: TileX[]; fields: DashboardField[] }): void {
+    let { tiles, fields } = item;
 
     this.dashboardService.editDashboard({
       isDraft: this.dashboard.draft,
-      tiles: this.dashboard.tiles,
+      tiles: tiles,
       oldDashboardId: this.dashboard.dashboardId,
       newDashboardId: makeId(),
-      newDashboardFields: newDashboardFields,
+      newDashboardFields: fields,
       timezone: this.uiQuery.getValue().timezone,
       isQueryCache: false,
       cachedQueryMconfigIds: []

@@ -1,5 +1,9 @@
 import { z } from 'zod';
 import { assertTypesEqual } from '#common/functions/assert-types-equal/assert-types-equal';
+import {
+  type Filter,
+  zFilter
+} from '#common/types/blockml/parts/filter/filter';
 
 export type Tile = {
   modelId: string;
@@ -10,6 +14,7 @@ export type Tile = {
   trackChangeId: string;
   listen: Record<string, string>;
   deletedFilterFieldIds?: string[];
+  filterUpdate?: Filter;
   title: string;
   plateWidth: number;
   plateHeight: number;
@@ -27,6 +32,7 @@ export let zTile = z
     trackChangeId: z.string(),
     listen: z.record(z.string(), z.string()),
     deletedFilterFieldIds: z.array(z.string()).nullish(),
+    filterUpdate: zFilter.nullish(),
     title: z.string(),
     plateWidth: z.number(),
     plateHeight: z.number(),

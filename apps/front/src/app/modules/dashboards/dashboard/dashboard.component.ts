@@ -30,7 +30,6 @@ import { isDefined } from '#common/functions/is-defined/is-defined';
 import { makeId } from '#common/functions/make-id/make-id';
 import type { DashboardX } from '#common/types/backend/parts/dashboard/dashboard-x';
 import type { TileX } from '#common/types/backend/parts/tile/tile-x';
-import type { DeleteFilterFnItem } from '#common/types/front/filter/delete-filter-fn-item';
 import { DashboardQuery } from '#front/app/queries/dashboard.query';
 import { MemberQuery } from '#front/app/queries/member.query';
 import { NavQuery, NavState } from '#front/app/queries/nav.query';
@@ -172,8 +171,6 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     })
   );
 
-  deleteFilterFnBindThis = this.deleteFilterFn.bind(this);
-
   private resizeSubscription: Subscription;
   private scrollSubscription: Subscription;
 
@@ -311,28 +308,6 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
       dashboardService: this.dashboardService,
       dashboard: this.dashboard,
       apiService: this.apiService
-    });
-  }
-
-  deleteFilterFn(item: DeleteFilterFnItem) {
-    let { filterFieldId, tileTitle } = item;
-
-    let tile = this.dashboard.tiles.find(t => t.title === tileTitle);
-    tile.deletedFilterFieldIds = [filterFieldId];
-
-    if (isDefined(tile.listen[filterFieldId])) {
-      delete tile.listen[filterFieldId];
-    }
-
-    this.dashboardService.editDashboard({
-      isDraft: this.dashboard.draft,
-      tiles: this.dashboard.tiles,
-      oldDashboardId: this.dashboard.dashboardId,
-      newDashboardId: makeId(),
-      newDashboardFields: this.dashboard.fields,
-      timezone: this.uiQuery.getValue().timezone,
-      isQueryCache: false,
-      cachedQueryMconfigIds: []
     });
   }
 

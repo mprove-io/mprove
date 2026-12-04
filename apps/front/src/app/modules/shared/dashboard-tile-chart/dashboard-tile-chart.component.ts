@@ -16,7 +16,6 @@ import type { MconfigX } from '#common/types/backend/parts/mconfig/mconfig-x';
 import type { TileX } from '#common/types/backend/parts/tile/tile-x';
 import type { Query } from '#common/types/blockml/parts/query/query';
 import type { QueryStatus } from '#common/types/blockml/parts/query/query-status';
-import type { DeleteFilterFnItem } from '#common/types/front/filter/delete-filter-fn-item';
 import { getSelectValid } from '#front/app/functions/get-select-valid';
 import { DashboardQuery } from '#front/app/queries/dashboard.query';
 import { MemberQuery } from '#front/app/queries/member.query';
@@ -34,9 +33,6 @@ import { ChartViewComponent } from '../chart-view/chart-view.component';
 })
 export class DashboardTileChartComponent implements OnInit, OnChanges {
   @ViewChildren('chartView') chartViewComponents: QueryList<ChartViewComponent>;
-
-  @Input()
-  deleteFilterFn: (item: DeleteFilterFnItem) => void;
 
   @Input()
   tile: TileX;

@@ -20,6 +20,7 @@ import { queriesTable } from '#backend/drizzle/postgres/tables/queries';
 import type { UserTab } from '#backend/drizzle/postgres/tables/users';
 import { rebuildBlockmlStruct } from '#backend/functions/blockml/rebuild-blockml-struct/rebuild-blockml-struct';
 import { checkRepoId } from '#backend/functions/check-repo-id/check-repo-id';
+import { applyTileFilterEdit } from '#backend/functions/db/dashboards/apply-tile-filter-edit/apply-tile-filter-edit';
 import { getDashboardXCheckExistsAndAccess } from '#backend/functions/db/dashboards/get-dashboard-x-check-exists-and-access/get-dashboard-x-check-exists-and-access';
 import { getDashboardsCatalog } from '#backend/functions/db/dashboards/get-dashboards-catalog/get-dashboards-catalog';
 import { makeDashboardFileText } from '#backend/functions/db/dashboards/make-dashboard-file-text/make-dashboard-file-text';
@@ -197,11 +198,12 @@ export class CreateDraftDashboardController {
 
           yTile.listen = freshTile.listen;
 
-          yTile.mconfig.filters = yTile.mconfig.filters.filter(
-            k =>
-              isUndefined(freshTile.deletedFilterFieldIds) ||
-              freshTile.deletedFilterFieldIds.indexOf(k.fieldId) < 0
-          );
+          yTile.mconfig.filters = applyTileFilterEdit({
+            filters: yTile.mconfig.filters,
+            deletedFilterFieldIds: freshTile.deletedFilterFieldIds,
+            filterUpdate: freshTile.filterUpdate,
+            isAddAllowed: yTile.hasAccessToModel
+          });
 
           yTiles.push(yTile);
         });

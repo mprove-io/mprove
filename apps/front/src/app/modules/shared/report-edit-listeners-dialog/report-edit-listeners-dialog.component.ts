@@ -26,6 +26,7 @@ import type { Listener } from '#common/types/blockml/parts/report/row/listener';
 import type { Row } from '#common/types/blockml/parts/report/row/row';
 import type { ReportX2 } from '#common/types/front/report/report-x-2';
 import type { RowX2 } from '#common/types/front/report/row/row-x-2';
+import { isParameterListenerCompatible } from '#front/app/functions/is-parameter-listener-compatible';
 import { NavQuery, NavState } from '#front/app/queries/nav.query';
 import { UiQuery } from '#front/app/queries/ui.query';
 import { ApiService } from '#front/app/services/api.service';
@@ -149,36 +150,17 @@ export class ReportEditListenersDialogComponent implements OnInit {
             };
 
             (this.report as ReportX2).fields.forEach(reportField => {
-              modelFields[reportField.id] =
-                isDefined(reportField.storeResult) &&
-                reportField.storeModel === model.modelId
-                  ? [
-                      emptyField,
-                      ...model.fields.filter(
-                        y =>
-                          y.result === reportField.storeResult &&
-                          model.modelId === reportField.storeModel
-                      )
-                    ]
-                  : isDefined(reportField.storeFilter) &&
-                      reportField.storeModel === model.modelId
-                    ? [
-                        emptyField,
-                        ...model.fields.filter(y =>
-                          y.fieldClass === 'filter'
-                            ? y.id === reportField.storeFilter
-                            : false
-                        )
-                      ]
-                    : model.type !== 'Store' &&
-                        isUndefined(reportField.storeModel)
-                      ? [
-                          emptyField,
-                          ...model.fields.filter(
-                            y => y.result === reportField.result
-                          )
-                        ]
-                      : [emptyField];
+              modelFields[reportField.id] = [
+                emptyField,
+                ...model.fields.filter(field =>
+                  isParameterListenerCompatible({
+                    field: field,
+                    modelId: model.modelId,
+                    modelType: model.type,
+                    listenerField: reportField
+                  })
+                )
+              ];
 
               if (isUndefined(swap[reportField.id])) {
                 swap[reportField.id] = [undefined];
