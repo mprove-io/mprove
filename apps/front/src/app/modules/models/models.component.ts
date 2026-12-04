@@ -242,6 +242,21 @@ export class ModelsComponent implements OnInit, OnDestroy {
   charts: ChartUnit[] = [];
   filteredCharts: ChartUnit[] = [];
 
+  get chartOptionsUnit(): ChartUnit {
+    if (
+      this.chart?.draft !== false ||
+      this.chart.chartId === this.emptyChartId
+    ) {
+      return undefined;
+    }
+
+    let chartOptionsUnit: ChartUnit = this.charts.find(
+      chart => chart.chartId === this.chart.chartId && chart.draft === false
+    );
+
+    return chartOptionsUnit;
+  }
+
   filteredChartNodes: SpaceNodeX[] = [];
   pendingExpandSpace: string;
 
@@ -1712,10 +1727,15 @@ export class ModelsComponent implements OnInit, OnDestroy {
     });
   }
 
-  chartSaveAs(event: any) {
+  chartSaveAs(item: { event: MouseEvent }): void {
+    let { event } = item;
+
     event.stopPropagation();
 
-    if (this.canAccessChartModel === false) {
+    if (
+      this.alias === this.restrictedUserAlias ||
+      this.canAccessChartModel === false
+    ) {
       return;
     }
 

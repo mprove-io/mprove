@@ -135,6 +135,21 @@ export class DashboardsComponent implements OnInit, OnDestroy {
   filteredDraftsLength: number;
 
   dashboardUnits: DashboardUnit[];
+
+  get dashboardOptionsUnit(): DashboardUnit {
+    if (this.dashboard?.draft !== false) {
+      return undefined;
+    }
+
+    let dashboardOptionsUnit: DashboardUnit = this.dashboardUnits?.find(
+      dashboard =>
+        dashboard.dashboardId === this.dashboard.dashboardId &&
+        dashboard.draft === false
+    );
+
+    return dashboardOptionsUnit;
+  }
+
   dashboardUnitsFilteredByWord: DashboardUnit[];
   dashboardUnitsFiltered: DashboardUnit[];
   filteredDashboardNodes: SpaceNodeX[] = [];
@@ -393,8 +408,14 @@ export class DashboardsComponent implements OnInit, OnDestroy {
     }
   }
 
-  dashboardSaveAs(event: any) {
+  dashboardSaveAs(item: { event: MouseEvent }): void {
+    let { event } = item;
+
     event.stopPropagation();
+
+    if (this.isExplorer === false || this.alias === this.restrictedUserAlias) {
+      return;
+    }
 
     this.myDialogService.showDashboardSaveAs({
       apiService: this.apiService,

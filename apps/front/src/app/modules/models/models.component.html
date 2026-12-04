@@ -752,7 +752,7 @@
           "
         >
           <div
-            class="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-2 px-5 pt-7"
+            class="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 px-5 pt-7"
             role="group"
             aria-label="Chart controls"
           >
@@ -760,84 +760,117 @@
 
             @let chartTitle = mconfig?.chart?.title;
 
-            <span
-              *ngIf="chart?.draft === true"
-              class="text-s500 min-w-0 select-none truncate text-lg"
-              [title]="chart.title || chart.chartId"
-            >
-              {{ chart.title || chart.chartId }}
-            </span>
+            @let isChartSaveAsInvalid =
+              !mconfig?.select.length ||
+              isSelectValid === false ||
+              mconfig?.chart?.isValid === false ||
+              !chartTitle;
 
             <ng-template #templateChartSaveAs>
               <div *ngIf="canAccessChartModel === false">Read-only chart</div>
 
-              <div
-                *ngIf="
-                  canAccessChartModel !== false &&
-                  (isSelectValid === false ||
-                    mconfig?.chart?.isValid === false ||
-                    !chartTitle)
-                "
+              <div *ngIf="canAccessChartModel !== false && isChartSaveAsInvalid"
                 >Chart is not valid</div
               >
 
               <div
                 *ngIf="
                   canAccessChartModel !== false &&
-                  isSelectValid === true &&
-                  mconfig?.chart?.isValid === true &&
-                  !!chartTitle &&
+                  !isChartSaveAsInvalid &&
                   alias === restrictedUserAlias
                 "
                 >Sign in with your own account to save a chart</div
               >
             </ng-template>
 
-            <div
-              *ngIf="mconfig?.select.length > 0"
-              class="shrink-0"
-              [tp]="templateChartSaveAs"
-              [tpIsEnabled]="
-                canAccessChartModel === false ||
-                isSelectValid === false ||
-                mconfig?.chart?.isValid === false ||
-                !chartTitle ||
-                alias === restrictedUserAlias
-              "
-            >
-              <button
-                type="button"
-                data-cy="chartSaveAsButton"
-                class="panel-outline-action"
-                (click)="chartSaveAs($event)"
-                [disabled]="
+            @if (chartOptionsUnit; as activeChartUnit) {
+              @let savedChartTitle =
+                activeChartUnit.title || chartTitle || 'Untitled chart';
+
+              <div class="light-toolbar-hover flex min-w-0 items-center gap-4">
+                <button
+                  type="button"
+                  data-cy="modelChartTitleButton"
+                  class="list-toolbar-action text-s500 min-w-0 truncate text-lg enabled:cursor-pointer disabled:cursor-default"
+                  [title]="savedChartTitle"
+                  [disabled]="activeChartUnit.canEditOrDeleteChart === false"
+                  (click)="chartOptions.editChartInfo($event, activeChartUnit)"
+                  >{{ savedChartTitle }}</button
+                >
+
+                <ng-container
+                  *ngTemplateOutlet="chartSaveAsControl"
+                ></ng-container>
+
+                <m-chart-options
+                  #chartOptions
+                  class="shrink-0"
+                  [chart]="activeChartUnit"
+                ></m-chart-options>
+              </div>
+            } @else {
+              @let displayedChartTitle = chartTitle || 'Untitled chart';
+
+              <div
+                *ngIf="chart?.draft !== true && mconfig?.select.length > 0"
+                class="light-toolbar-hover min-w-0"
+                tp="Read-only chart"
+                [tpIsEnabled]="canAccessChartModel === false"
+              >
+                <button
+                  type="button"
+                  data-cy="modelChartTitleButton"
+                  class="list-toolbar-action text-s500 max-w-full truncate text-lg enabled:cursor-pointer disabled:cursor-default"
+                  [title]="displayedChartTitle"
+                  [disabled]="
+                    chart?.chartId !== emptyChartId ||
+                    canAccessChartModel === false
+                  "
+                  (click)="editChartValue({ kind: 'title' })"
+                  >{{ displayedChartTitle }}</button
+                >
+              </div>
+
+              <span
+                *ngIf="chart?.draft === true"
+                class="text-s500 min-w-0 select-none truncate ps-2.5 text-lg"
+              >
+                {{ displayedChartTitle }}
+              </span>
+
+              <ng-container
+                *ngTemplateOutlet="chartSaveAsControl"
+              ></ng-container>
+            }
+
+            <ng-template #chartSaveAsControl>
+              <div
+                *ngIf="
+                  (chart?.draft === false && chart.chartId !== emptyChartId) ||
+                  mconfig?.select.length > 0
+                "
+                class="shrink-0"
+                [tp]="templateChartSaveAs"
+                [tpIsEnabled]="
                   canAccessChartModel === false ||
-                  isSelectValid === false ||
-                  mconfig.chart.isValid === false ||
-                  !chartTitle ||
+                  isChartSaveAsInvalid ||
                   alias === restrictedUserAlias
                 "
-                >Save As</button
               >
-            </div>
-
-            <div
-              *ngIf="mconfig?.select.length > 0"
-              class="light-toolbar-hover min-w-0"
-              tp="Read-only chart"
-              [tpIsEnabled]="canAccessChartModel === false"
-            >
-              <button
-                type="button"
-                data-cy="modelChartTitleButton"
-                class="list-toolbar-action text-s500 max-w-full truncate text-lg font-semibold enabled:cursor-pointer disabled:cursor-default"
-                aria-label="Edit chart title"
-                [title]="chartTitle"
-                [disabled]="canAccessChartModel === false"
-                (click)="editChartValue({ kind: 'title' })"
-                >{{ chartTitle || 'Untitled chart' }}</button
-              >
-            </div>
+                <button
+                  type="button"
+                  data-cy="chartSaveAsButton"
+                  class="panel-outline-action"
+                  (click)="chartSaveAs({ event: $event })"
+                  [disabled]="
+                    canAccessChartModel === false ||
+                    isChartSaveAsInvalid ||
+                    alias === restrictedUserAlias
+                  "
+                  >Save As</button
+                >
+              </div>
+            </ng-template>
 
             <!-- <ng-container *ngIf="canAccessChartModel === true">
                       <m-chart-table-icon

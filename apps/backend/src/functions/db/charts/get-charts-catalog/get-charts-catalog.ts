@@ -122,30 +122,28 @@ export async function getChartsCatalog(item: {
         })
       )
     ),
-    Result.bind('savedChartMconfigIds', v =>
+    Result.bind('chartMconfigIds', v =>
       Result.succeed([
         ...new Set(
-          v.sortedSavedCharts.flatMap(chart =>
+          v.chartsGrantedAccess.flatMap(chart =>
             chart.tiles.map(tile => tile.mconfigId)
           )
         )
       ])
     ),
-    Result.bind('savedChartMconfigs', async v =>
-      v.savedChartMconfigIds.length === 0
+    Result.bind('chartMconfigs', async v =>
+      v.chartMconfigIds.length === 0
         ? Result.succeed([])
         : v.db.mconfigs.findMany({
             where: and(
               eq(mconfigsTable.structId, v.structId),
-              inArray(mconfigsTable.mconfigId, [...v.savedChartMconfigIds])
+              inArray(mconfigsTable.mconfigId, [...v.chartMconfigIds])
             )
           })
     ),
     Result.bind('mconfigById', v =>
       Result.succeed(
-        new Map(
-          v.savedChartMconfigs.map(mconfig => [mconfig.mconfigId, mconfig])
-        )
+        new Map(v.chartMconfigs.map(mconfig => [mconfig.mconfigId, mconfig]))
       )
     ),
     Result.bind('modelById', v =>
@@ -169,7 +167,7 @@ export async function getChartsCatalog(item: {
         v.sortedDraftCharts.map(chart =>
           makeChartUnit({
             chart: chart,
-            model: v.models.find(model => model.modelId === chart.modelId),
+            mconfig: v.mconfigById.get(chart.tiles[0]?.mconfigId),
             member: v.apiUserMember,
             favoriteChartIds: [],
             space: chart.space,

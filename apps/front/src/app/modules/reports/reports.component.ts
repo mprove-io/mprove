@@ -195,6 +195,19 @@ export class ReportsComponent implements OnInit, OnDestroy {
 
   reports: ReportUnit[];
 
+  get reportOptionsUnit(): ReportUnit {
+    if (this.report?.draft !== false) {
+      return undefined;
+    }
+
+    let reportOptionsUnit: ReportUnit = this.reports?.find(
+      report =>
+        report.reportId === this.report.reportId && report.draft === false
+    );
+
+    return reportOptionsUnit;
+  }
+
   filteredReports: ReportUnit[];
   filteredReportNodes: SpaceNodeX[] = [];
 
@@ -1053,8 +1066,14 @@ export class ReportsComponent implements OnInit, OnDestroy {
     this.reportService.deleteDraftReports({ reportIds: [report.reportId] });
   }
 
-  reportSaveAs(event: any) {
+  reportSaveAs(item: { event: MouseEvent }): void {
+    let { event } = item;
+
     event.stopPropagation();
+
+    if (this.isExplorer === false || this.alias === this.restrictedUserAlias) {
+      return;
+    }
 
     this.myDialogService.showReportSaveAs({
       apiService: this.apiService,

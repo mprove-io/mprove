@@ -639,23 +639,22 @@
           >
             <div
               *ngIf="report as activeReport"
-              class="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2"
+              class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2"
             >
-              <div class="flex h-10 min-w-0 items-center gap-7">
-                <span class="text-s1 shrink-0 text-xl font-semibold"
-                  >REPORT</span
-                >
-                <span
-                  class="text-s500 truncate text-lg"
-                  [title]="activeReport.title || activeReport.reportId"
-                >
-                  {{
-                    activeReport.title
-                      ? (activeReport.title | capitalize)
-                      : activeReport.reportId
-                  }}
-                </span>
-              </div>
+              <span
+                class="text-s1 flex h-10 shrink-0 items-center text-xl font-semibold"
+                >REPORT</span
+              >
+
+              @let reportTitle =
+                activeReport.title
+                  ? (activeReport.title | capitalize)
+                  : activeReport.reportId;
+
+              @let displayedReportTitle =
+                activeReport.draft === true
+                  ? activeReport.reportId
+                  : reportTitle;
 
               <ng-template #templateReportSaveAs>
                 <div *ngIf="isExplorer === false">Explorer role required</div>
@@ -664,24 +663,67 @@
                 >
               </ng-template>
 
-              <div
-                *ngIf="activeReport.reportId !== emptyReportId"
-                [tp]="templateReportSaveAs"
-                [tpIsEnabled]="
-                  isExplorer === false || alias === restrictedUserAlias
-                "
-              >
-                <button
-                  type="button"
-                  data-cy="reportsSaveAsButton"
-                  class="panel-outline-action"
-                  (click)="reportSaveAs($event)"
-                  [disabled]="
+              @if (
+                activeReport.reportId !== emptyReportId && reportOptionsUnit;
+                as activeReportUnit
+              ) {
+                <div
+                  class="light-toolbar-hover flex min-w-0 items-center gap-4"
+                >
+                  <button
+                    type="button"
+                    class="list-toolbar-action text-s500 min-w-0 truncate text-lg enabled:cursor-pointer disabled:cursor-default"
+                    [title]="reportTitle"
+                    [disabled]="
+                      activeReportUnit.canEditOrDeleteReport === false
+                    "
+                    (click)="reportOptions.editReportInfo($event)"
+                    >{{ reportTitle }}</button
+                  >
+
+                  <ng-container
+                    *ngTemplateOutlet="reportSaveAsControl"
+                  ></ng-container>
+
+                  <m-report-options
+                    #reportOptions
+                    class="shrink-0"
+                    [reportUnit]="activeReportUnit"
+                  ></m-report-options>
+                </div>
+              } @else {
+                <span
+                  class="text-s500 min-w-0 truncate ps-2.5 text-lg"
+                  [title]="displayedReportTitle"
+                  >{{ displayedReportTitle }}</span
+                >
+
+                <ng-container
+                  *ngTemplateOutlet="reportSaveAsControl"
+                ></ng-container>
+              }
+
+              <ng-template #reportSaveAsControl>
+                <div
+                  *ngIf="activeReport.reportId !== emptyReportId"
+                  class="shrink-0"
+                  [tp]="templateReportSaveAs"
+                  [tpIsEnabled]="
                     isExplorer === false || alias === restrictedUserAlias
                   "
-                  >Save As</button
                 >
-              </div>
+                  <button
+                    type="button"
+                    data-cy="reportsSaveAsButton"
+                    class="panel-outline-action"
+                    (click)="reportSaveAs({ event: $event })"
+                    [disabled]="
+                      isExplorer === false || alias === restrictedUserAlias
+                    "
+                    >Save As</button
+                  >
+                </div>
+              </ng-template>
             </div>
 
             <div

@@ -170,19 +170,18 @@
       </div>
 
       <ng-template #dashboardToolbar>
-        <div class="flex h-10 min-w-0 items-center gap-7">
-          <span class="text-s1 shrink-0 text-xl font-semibold">DASHBOARD</span>
-          <span
-            class="text-s500 truncate text-lg"
-            [title]="dashboard.title || dashboard.dashboardId"
-          >
-            {{
-              dashboard.title
-                ? (dashboard.title | capitalize)
-                : dashboard.dashboardId
-            }}
-          </span>
-        </div>
+        <span
+          class="text-s1 flex h-10 shrink-0 items-center text-xl font-semibold"
+          >DASHBOARD</span
+        >
+
+        @let dashboardTitle =
+          dashboard.title
+            ? (dashboard.title | capitalize)
+            : dashboard.dashboardId;
+
+        @let displayedDashboardTitle =
+          dashboard.draft === true ? dashboard.dashboardId : dashboardTitle;
 
         <ng-template #templateDashboardSaveAs>
           <div *ngIf="isExplorer === false">Explorer role required</div>
@@ -192,19 +191,61 @@
           >
         </ng-template>
 
-        <div
-          [tp]="templateDashboardSaveAs"
-          [tpIsEnabled]="isExplorer === false || alias === restrictedUserAlias"
-        >
-          <button
-            type="button"
-            data-cy="dashboardSaveAsButton"
-            class="panel-outline-action"
-            (click)="dashboardSaveAs($event)"
-            [disabled]="isExplorer === false || alias === restrictedUserAlias"
-            >Save As</button
+        @if (dashboardOptionsUnit; as activeDashboardUnit) {
+          <div class="light-toolbar-hover flex min-w-0 items-center gap-4">
+            <button
+              type="button"
+              class="list-toolbar-action text-s500 min-w-0 truncate text-lg enabled:cursor-pointer disabled:cursor-default"
+              [title]="dashboardTitle"
+              [disabled]="
+                activeDashboardUnit.canEditOrDeleteDashboard === false
+              "
+              (click)="
+                dashboardOptions.editDashboardInfo($event, activeDashboardUnit)
+              "
+              >{{ dashboardTitle }}</button
+            >
+
+            <ng-container
+              *ngTemplateOutlet="dashboardSaveAsControl"
+            ></ng-container>
+
+            <m-dashboard-options
+              #dashboardOptions
+              class="shrink-0"
+              [dashboardUnit]="activeDashboardUnit"
+            ></m-dashboard-options>
+          </div>
+        } @else {
+          <span
+            class="text-s500 min-w-0 truncate ps-2.5 text-lg"
+            [title]="displayedDashboardTitle"
+            >{{ displayedDashboardTitle }}</span
           >
-        </div>
+
+          <ng-container
+            *ngTemplateOutlet="dashboardSaveAsControl"
+          ></ng-container>
+        }
+
+        <ng-template #dashboardSaveAsControl>
+          <div
+            class="shrink-0"
+            [tp]="templateDashboardSaveAs"
+            [tpIsEnabled]="
+              isExplorer === false || alias === restrictedUserAlias
+            "
+          >
+            <button
+              type="button"
+              data-cy="dashboardSaveAsButton"
+              class="panel-outline-action"
+              (click)="dashboardSaveAs({ event: $event })"
+              [disabled]="isExplorer === false || alias === restrictedUserAlias"
+              >Save As</button
+            >
+          </div>
+        </ng-template>
       </ng-template>
 
       <ng-template #dashboardTileToolbar>
