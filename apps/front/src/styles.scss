@@ -745,6 +745,21 @@ ngneat-dialog {
 .parameter-toolbar-filters {
   @apply grid w-fit select-none grid-cols-[repeat(2,max-content)] gap-y-2;
 
+  --parameter-toolbar-hover-background: theme('backgroundColor.s100');
+  --parameter-toolbar-listener-width: theme('spacing.9');
+
+  .parameter-toolbar-listener {
+    @apply shrink-0;
+
+    width: var(--parameter-toolbar-listener-width);
+  }
+
+  &:has(.parameter-toolbar-listener)
+    .parameter-toolbar-field:not(:has(.parameter-toolbar-listener))
+    .parameter-toolbar-label {
+    margin-inline-start: var(--parameter-toolbar-listener-width);
+  }
+
   > m-parameter-chip,
   .parameter-toolbar-chip {
     @apply col-span-2 grid grid-cols-subgrid;
@@ -787,7 +802,7 @@ ngneat-dialog {
     @apply h-9;
 
     &:enabled:hover {
-      @apply bg-s200;
+      background-color: var(--parameter-toolbar-hover-background);
     }
   }
 }
@@ -886,7 +901,7 @@ ngneat-dialog {
   }
 
   .ng-select:not(.ng-select-disabled):hover > .ng-select-container {
-    @apply bg-s200;
+    background-color: var(--parameter-toolbar-hover-background);
   }
 
   .ng-select.ng-select-focused:not(.ng-select-opened) > .ng-select-container {
@@ -900,6 +915,92 @@ ngneat-dialog {
   .ng-select.ng-select-disabled > .ng-select-container {
     @apply text-s400;
   }
+}
+
+.parameter-toolbar-filters.parameter-toolbar-panel {
+  @apply border-s3 bg-s200 text-s2 gap-y-0 rounded border px-3 py-0.5;
+
+  --mprove-font-base: theme('fontSize.ui-15');
+  --mprove-font-lg: var(--mprove-font-base);
+  --parameter-toolbar-hover-background: theme('backgroundColor.s200');
+  --parameter-toolbar-listener-width: theme('spacing.8');
+
+  &:not(:has(> m-parameter-chip)) {
+    @apply hidden;
+  }
+
+  > m-parameter-chip + m-parameter-chip::before {
+    @apply start-8 top-0;
+  }
+
+  .parameter-toolbar-label,
+  m-fraction :is([class~='h-16'], [class~='h-32']),
+  m-store-fraction-switch [class~='mb-5'] {
+    @apply min-h-8;
+  }
+
+  .list-toolbar-action,
+  .parameter-toolbar-listener,
+  m-fraction .fraction-operator,
+  m-fraction div[class~='h-9'][class~='items-center'] {
+    @apply h-8;
+  }
+
+  .parameter-chip-action {
+    @apply w-8 px-0;
+  }
+
+  .parameter-toolbar-fractions .parameter-chip-action,
+  m-fraction [class~='space-x-5'] > :not([hidden]) ~ :not([hidden]) {
+    @apply ml-0;
+  }
+
+  m-fraction [class~='mr-5'] {
+    @apply mr-0;
+  }
+
+  .ng-select > .ng-select-container {
+    @apply h-8 min-h-8;
+  }
+
+  :is(.fraction-ts-row, .fraction-ts-range) {
+    @apply gap-y-0;
+  }
+
+  .parameter-toolbar-label,
+  m-fraction .fraction-operator,
+  m-fraction .fraction-ts-duration-connector,
+  m-fraction div[class~='h-9'][class~='items-center'],
+  m-fraction .ng-select:not(.ng-select-opened) > .ng-select-container,
+  m-fraction .list-toolbar-action:not([aria-expanded='true']) {
+    color: inherit;
+  }
+
+  m-fraction .list-toolbar-action:disabled {
+    @apply opacity-100;
+  }
+
+  m-parameter-chip
+    .list-toolbar-action:enabled:hover:not(
+      [aria-current='page'],
+      [aria-expanded='true'],
+      [aria-pressed='true']
+    ),
+  .ng-select:not(.ng-select-disabled, .ng-select-opened):hover
+    > .ng-select-container {
+    @apply bg-s300;
+  }
+}
+
+.parameter-toolbar-add-filter {
+  @apply w-fit;
+
+  --mprove-font-base: theme('fontSize.ui-15');
+}
+
+.parameter-toolbar-panel:has(> m-parameter-chip)
+  + .parameter-toolbar-add-filter {
+  @apply mt-1;
 }
 
 .ng-dropdown-panel.rail-picker-select.parameter-toolbar-popup {

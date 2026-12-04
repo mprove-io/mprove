@@ -1,22 +1,23 @@
 <m-parameter-filters
   [fields]="fields"
+  [hasBackground]="!!tile"
   [structId]="dashboard.structId"
   [dashboardId]="tile ? undefined : dashboard.dashboardId"
   listenerLabel="Dashboard filter listener"
   listenerTestId="tileFilterListenerButton"
   (fractionsChange)="changeFractions($event)"
   (listenerChange)="changeListener($event)"
-></m-parameter-filters>
-
-@if (tile?.hasAccessToModel) {
-  <m-searchable-picker
-    class="[&_button]:text-s500 ms-9 inline-flex [&_button]:h-9 [&_button]:cursor-pointer [&_button]:px-1.5"
-    [options]="filterOptions"
-    label="Filter fields"
-    placeholder="Add Filter"
-    emptyMessage="No available fields"
-    testId="tileAddParameterButton"
-    align="start"
-    (valueChange)="addFilter({ fieldId: $event })"
-  ></m-searchable-picker>
-}
+>
+  @if (tile?.hasAccessToModel) {
+    <m-searchable-picker
+      class="parameter-toolbar-add-filter light-toolbar-hover [&_button]:text-s500 flex [&_button]:h-8 [&_button]:cursor-pointer [&_button]:px-1.5"
+      [options]="filterOptions"
+      label="Filter fields"
+      placeholder="Add Filter"
+      emptyMessage="No available fields"
+      testId="tileAddParameterButton"
+      align="start"
+      (valueChange)="addFilter({ fieldId: $event })"
+    ></m-searchable-picker>
+  }
+</m-parameter-filters>

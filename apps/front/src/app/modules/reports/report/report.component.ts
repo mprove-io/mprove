@@ -136,6 +136,10 @@ export class ReportComponent {
       autoHeight: true,
       headerComponent: MetricHeaderComponent,
       cellClass: 'report-metric-cell',
+      cellClassRules: {
+        'report-metric-cell-hoverable': params =>
+          params.data?.showMetricsParameters !== true
+      },
       cellRenderer: MetricRendererComponent
     },
     {

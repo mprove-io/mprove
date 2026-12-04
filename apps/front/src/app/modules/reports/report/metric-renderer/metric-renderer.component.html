@@ -1,9 +1,14 @@
+@let isMetricNameOnlyClickable =
+  params.data.rowType === 'metric' &&
+  params.data.showMetricsParameters === true;
+
 <div
   class="relative px-2.5"
   [class.cursor-pointer]="
-    params.data.rowType === 'metric' || params.data.rowType === 'formula'
+    !isMetricNameOnlyClickable &&
+    (params.data.rowType === 'metric' || params.data.rowType === 'formula')
   "
-  (click)="showDialog($event)"
+  (click)="!isMetricNameOnlyClickable && showDialog($event)"
 >
   <div
     class="font-ms truncate pe-8"
@@ -40,12 +45,17 @@
           [timeNodeLabel]="params.data.timeNodeLabel"
           [timeFieldLabel]="params.data.timeFieldLabel"
           [topLabel]="params.data.topLabel"
-          class="flex"
+          class="flex rounded"
+          [ngClass]="{
+            'hover:bg-s100 min-w-0 cursor-pointer px-3':
+              isMetricNameOnlyClickable
+          }"
+          (click)="isMetricNameOnlyClickable && showDialog($event)"
         ></m-row-metric-label
       ></div>
 
       <div
-        class="min-w-0 cursor-default overflow-x-auto pb-1 text-base"
+        class="mt-1 min-w-0 cursor-default overflow-x-auto pb-1 text-base"
         *ngIf="
           metric?.type === 'Model' && params.data.showMetricsParameters === true
         "
@@ -53,19 +63,16 @@
         (dblclick)="$event.stopPropagation()"
         (mousedown)="$event.stopPropagation()"
       >
-        <m-report-filters
-          [report]="report"
-          [row]="params.data"
-        ></m-report-filters>
-
-        <button
-          type="button"
-          data-cy="rowAddParameterButton"
-          class="text-s500 hover:bg-s200 ms-9 flex h-9 cursor-pointer items-center whitespace-nowrap rounded px-1.5"
-          (click)="addParameter()"
-        >
-          <span>Add Filter</span>
-        </button>
+        <m-report-filters [report]="report" [row]="params.data">
+          <button
+            type="button"
+            data-cy="rowAddParameterButton"
+            class="parameter-toolbar-add-filter text-s500 hover:bg-s100 flex h-8 cursor-pointer items-center whitespace-nowrap rounded px-1.5 text-base"
+            (click)="addParameter()"
+          >
+            <span>Add Filter</span>
+          </button>
+        </m-report-filters>
       </div>
     </div>
   </div>

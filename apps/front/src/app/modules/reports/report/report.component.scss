@@ -6,7 +6,7 @@
   --ag-row-hover-color: theme('backgroundColor.s100');
 }
 
-:host ::ng-deep .report-metric-cell:hover,
+:host ::ng-deep .report-metric-cell-hoverable:hover,
 :host ::ng-deep .report-chart-cell:hover,
 :host ::ng-deep .report-data-cell:hover {
   @apply bg-s100;

@@ -1,7 +1,10 @@
-<div class="parameter-toolbar-filters">
+<div
+  class="parameter-toolbar-filters"
+  [class.parameter-toolbar-panel]="hasBackground"
+>
   @for (filter of fields; track filter.id) {
     <m-parameter-chip>
-      <div class="flex items-center">
+      <div class="parameter-toolbar-field flex items-center">
         @if (!isReadOnly) {
           <div
             tp="A required filter cannot be removed"
@@ -19,13 +22,57 @@
           </div>
         }
 
+        @if (
+          filter.fractions.length > 0 && !isReadOnly && filter.listenerOptions
+        ) {
+          <m-searchable-picker
+            class="parameter-toolbar-listener flex [&_button]:cursor-pointer [&_button]:justify-center [&_button]:px-0 [&_svg]:size-5"
+            [options]="filter.listenerOptions"
+            [optionTemplate]="listenerOption"
+            [value]="filter.listen ?? ''"
+            [label]="listenerLabel + ' for ' + filter.label"
+            [isSearchEnabled]="false"
+            [showSelectedInList]="true"
+            [useToolbarTextStyle]="true"
+            align="start"
+            [testId]="listenerTestId"
+            emptyMessage="No matching filters"
+            (valueChange)="
+              changeListener({ fieldId: filter.id, listenerId: $event })
+            "
+          ></m-searchable-picker>
+
+          <ng-template #listenerOption let-option let-isTrigger="isTrigger">
+            @if (isTrigger) {
+              @if (filter.listen) {
+                <m-link-icon aria-hidden="true"></m-link-icon>
+              } @else {
+                <m-link-off-icon aria-hidden="true"></m-link-off-icon>
+              }
+            } @else {
+              <span class="truncate">{{ option.label }}</span>
+            }
+          </ng-template>
+        } @else if (
+          filter.fractions.length > 0 && isReadOnly && filter.listen
+        ) {
+          <div
+            class="parameter-toolbar-listener text-s500 flex h-9 items-center justify-center [&_svg]:size-5"
+            [tp]="
+              'Listens to dashboard filter ' + (filter.listen | capitalizeWords)
+            "
+          >
+            <m-link-icon aria-hidden="true"></m-link-icon>
+          </div>
+        }
+
         <div
-          class="text-s500 flex min-h-9 items-center gap-1 whitespace-nowrap px-1.5"
+          class="parameter-toolbar-label text-s500 flex min-h-9 items-center gap-1 whitespace-nowrap px-1.5"
         >
-          <span *ngIf="filter.source" class="text-s500 font-normal">{{
+          <span *ngIf="filter.source" class="font-normal">{{
             filter.source | capitalizeWords
           }}</span>
-          <span *ngIf="filter.group" class="text-s500 font-normal">{{
+          <span *ngIf="filter.group" class="font-normal">{{
             filter.group | capitalizeWords
           }}</span>
           <span class="font-semibold">{{
@@ -67,47 +114,6 @@
             (fractionUpdate)="fractionUpdate({ field: filter, event: $event })"
           >
           </m-fraction>
-
-          @if (isFirst && !isReadOnly && filter.listenerOptions) {
-            <m-searchable-picker
-              class="z-10 col-start-1 row-start-1 flex w-9 justify-self-end [&_button]:cursor-pointer [&_button]:justify-center [&_button]:px-0 [&_svg]:size-5"
-              [options]="filter.listenerOptions"
-              [optionTemplate]="listenerOption"
-              [value]="filter.listen ?? ''"
-              [label]="listenerLabel + ' for ' + filter.label"
-              [isSearchEnabled]="false"
-              [showSelectedInList]="true"
-              [useToolbarTextStyle]="true"
-              align="start"
-              [testId]="listenerTestId"
-              emptyMessage="No matching filters"
-              (valueChange)="
-                changeListener({ fieldId: filter.id, listenerId: $event })
-              "
-            ></m-searchable-picker>
-
-            <ng-template #listenerOption let-option let-isTrigger="isTrigger">
-              @if (isTrigger) {
-                @if (filter.listen) {
-                  <m-link-icon aria-hidden="true"></m-link-icon>
-                } @else {
-                  <m-link-off-icon aria-hidden="true"></m-link-off-icon>
-                }
-              } @else {
-                <span class="truncate">{{ option.label }}</span>
-              }
-            </ng-template>
-          } @else if (isFirst && isReadOnly && filter.listen) {
-            <div
-              class="text-s500 z-10 col-start-1 row-start-1 flex h-9 w-9 items-center justify-center justify-self-end [&_svg]:size-5"
-              [tp]="
-                'Listens to dashboard filter ' +
-                (filter.listen | capitalizeWords)
-              "
-            >
-              <m-link-icon aria-hidden="true"></m-link-icon>
-            </div>
-          }
 
           @if (!isReadOnly && !filter.listen) {
             @let isAtFractionLimit =
@@ -155,3 +161,5 @@
     </m-parameter-chip>
   }
 </div>
+
+<ng-content></ng-content>
