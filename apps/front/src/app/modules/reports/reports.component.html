@@ -685,7 +685,7 @@
             </div>
 
             <div
-              *ngIf="report as activeReport"
+              *ngIf="report"
               class="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-5 gap-y-2"
               role="group"
               aria-label="Metric controls"
@@ -700,49 +700,6 @@
                   >Add Metric</button
                 >
               </div>
-
-              <ng-template #templateEditListeners>
-                <div *ngIf="activeReport.rows.length === 0">No rows</div>
-                <div *ngIf="activeReport.fields.length === 0"
-                  >No parameters</div
-                >
-              </ng-template>
-
-              <div
-                [tp]="templateEditListeners"
-                [tpIsEnabled]="
-                  activeReport.rows.length === 0 ||
-                  activeReport.fields.length === 0
-                "
-              >
-                <button
-                  type="button"
-                  data-cy="reportEditListenButton"
-                  class="panel-outline-action flex items-center gap-2"
-                  (click)="editListeners()"
-                  [disabled]="
-                    activeReport.rows.length === 0 ||
-                    activeReport.fields.length === 0
-                  "
-                >
-                  <m-link-icon aria-hidden="true"></m-link-icon>
-                  <span>Listeners</span>
-                </button>
-              </div>
-
-              <label
-                class="text-s500 hover:bg-s100 flex h-10 cursor-pointer select-none items-center gap-3 rounded-md px-2.5 text-lg"
-              >
-                <span>Show Metric Parameters</span>
-
-                <ui-switch
-                  class="flex shrink-0 items-center"
-                  ariaLabel="Show Metric Parameters"
-                  color="#64BD63"
-                  [checked]="showMetricsParameters"
-                  (change)="setShowMetricsParameters({ isShown: $event })"
-                ></ui-switch>
-              </label>
             </div>
           </div>
 
@@ -756,13 +713,59 @@
               >
 
               <ng-container *ngIf="report as activeReport">
-                <button
-                  type="button"
-                  data-cy="metricsAddFilterButton"
-                  class="panel-outline-action"
-                  (click)="addFilter()"
-                  >Add Filter</button
-                >
+                <div class="flex shrink-0 items-center gap-2">
+                  <label
+                    class="text-s500 hover:bg-s100 flex h-10 cursor-pointer select-none items-center gap-3 rounded-md px-2.5 text-lg"
+                  >
+                    <span>Show</span>
+
+                    <ui-switch
+                      class="flex shrink-0 items-center"
+                      ariaLabel="Show Metric Parameters"
+                      color="#64BD63"
+                      [checked]="showMetricsParameters"
+                      (change)="setShowMetricsParameters({ isShown: $event })"
+                    ></ui-switch>
+                  </label>
+
+                  <ng-template #templateEditListeners>
+                    <div
+                      *ngIf="
+                        activeReport.rows.length > 0 &&
+                        activeReport.fields.length > 0
+                      "
+                      >Listeners</div
+                    >
+                    <div *ngIf="activeReport.rows.length === 0">No rows</div>
+                    <div *ngIf="activeReport.fields.length === 0"
+                      >No parameters</div
+                    >
+                  </ng-template>
+
+                  <div [tp]="templateEditListeners">
+                    <button
+                      type="button"
+                      data-cy="reportEditListenButton"
+                      class="list-toolbar-action text-s500 disabled:text-s400 flex w-10 items-center justify-center enabled:cursor-pointer"
+                      aria-label="Listeners"
+                      (click)="editListeners()"
+                      [disabled]="
+                        activeReport.rows.length === 0 ||
+                        activeReport.fields.length === 0
+                      "
+                    >
+                      <m-link-icon aria-hidden="true"></m-link-icon>
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    data-cy="metricsAddFilterButton"
+                    class="panel-outline-action"
+                    (click)="addFilter()"
+                    >Add Filter</button
+                  >
+                </div>
 
                 <div
                   class="min-w-0 flex-[1_1_12rem] pt-0.5"

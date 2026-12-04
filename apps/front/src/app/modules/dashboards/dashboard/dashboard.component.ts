@@ -43,7 +43,8 @@ import { DashboardTileChartComponent } from '../../shared/dashboard-tile-chart/d
 
 type DashboardToolbar = {
   main: TemplateRef<unknown>;
-  parameter: TemplateRef<unknown>;
+  tile: TemplateRef<unknown>;
+  listeners: TemplateRef<unknown>;
 };
 
 class LayoutItem {

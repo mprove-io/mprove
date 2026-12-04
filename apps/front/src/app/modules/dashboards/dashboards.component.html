@@ -207,7 +207,7 @@
         </div>
       </ng-template>
 
-      <ng-template #dashboardParameterToolbar>
+      <ng-template #dashboardTileToolbar>
         <ng-template #templateAddTile>
           <div *ngIf="alias === restrictedUserAlias"
             >Sign in with your own account to add tiles</div
@@ -261,29 +261,29 @@
             >Add Tile</button
           >
         </div>
+      </ng-template>
 
+      <ng-template #dashboardListeners>
         <ng-template #templateEditListeners>
+          <div *ngIf="dashboard.tiles.length > 0 && dashboard.fields.length > 0"
+            >Listeners</div
+          >
           <div *ngIf="dashboard.tiles.length === 0">No tiles</div>
           <div *ngIf="dashboard.fields.length === 0">No parameters</div>
         </ng-template>
 
-        <div
-          [tp]="templateEditListeners"
-          [tpIsEnabled]="
-            dashboard.tiles.length === 0 || dashboard.fields.length === 0
-          "
-        >
+        <div [tp]="templateEditListeners">
           <button
             type="button"
             data-cy="dashboardEditListenButton"
-            class="panel-outline-action flex items-center gap-2"
+            class="list-toolbar-action text-s500 disabled:text-s400 flex w-10 items-center justify-center enabled:cursor-pointer"
+            aria-label="Listeners"
             (click)="editListeners()"
             [disabled]="
               dashboard.tiles.length === 0 || dashboard.fields.length === 0
             "
           >
             <m-link-icon aria-hidden="true"></m-link-icon>
-            <span>Listeners</span>
           </button>
         </div>
       </ng-template>
@@ -573,7 +573,8 @@
               <router-outlet
                 [routerOutletData]="{
                   main: dashboardToolbar,
-                  parameter: dashboardParameterToolbar
+                  tile: dashboardTileToolbar,
+                  listeners: dashboardListeners
                 }"
               ></router-outlet>
             </div>

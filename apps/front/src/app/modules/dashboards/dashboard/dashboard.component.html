@@ -13,22 +13,8 @@
         aria-label="Tile controls"
       >
         <ng-container
-          *ngTemplateOutlet="dashboardToolbar().parameter"
+          *ngTemplateOutlet="dashboardToolbar().tile"
         ></ng-container>
-
-        <label
-          class="text-s500 hover:bg-s100 flex h-10 cursor-pointer select-none items-center gap-3 rounded-md px-2.5 text-lg"
-        >
-          <span>Show Tile Parameters</span>
-
-          <ui-switch
-            class="flex shrink-0 items-center"
-            ariaLabel="Show Tile Parameters"
-            color="#64BD63"
-            [checked]="showTileParameters"
-            (change)="setShowTileParameters({ isShown: $event })"
-          ></ui-switch>
-        </label>
       </div>
     </div>
 
@@ -40,13 +26,33 @@
         >Parameters</div
       >
 
-      <button
-        type="button"
-        data-cy="dashboardAddFilterButton"
-        class="panel-outline-action"
-        (click)="addFilter()"
-        >Add Filter</button
-      >
+      <div class="flex shrink-0 items-center gap-2">
+        <label
+          class="text-s500 hover:bg-s100 flex h-10 cursor-pointer select-none items-center gap-3 rounded-md px-2.5 text-lg"
+        >
+          <span>Show</span>
+
+          <ui-switch
+            class="flex shrink-0 items-center"
+            ariaLabel="Show Tile Parameters"
+            color="#64BD63"
+            [checked]="showTileParameters"
+            (change)="setShowTileParameters({ isShown: $event })"
+          ></ui-switch>
+        </label>
+
+        <ng-container
+          *ngTemplateOutlet="dashboardToolbar().listeners"
+        ></ng-container>
+
+        <button
+          type="button"
+          data-cy="dashboardAddFilterButton"
+          class="panel-outline-action"
+          (click)="addFilter()"
+          >Add Filter</button
+        >
+      </div>
 
       <div
         class="min-w-0 flex-[1_1_12rem] pt-0.5"
