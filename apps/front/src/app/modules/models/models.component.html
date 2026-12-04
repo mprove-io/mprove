@@ -669,8 +669,9 @@
                     </button>
 
                     <button
-                      *ngIf="
-                        chart.draft === true && itemChartId === chart.chartId
+                      *ngIf="itemIsDraft === true"
+                      [class.invisible]="
+                        chart.draft !== true || itemChartId !== chart.chartId
                       "
                       data-cy="chartsDeleteDraftButton"
                       class="catalog-row-action hover:bg-m200 text-s500 ml-2 flex h-9 flex-shrink-0 items-center justify-center rounded px-2 focus:outline-none"

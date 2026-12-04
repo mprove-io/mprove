@@ -410,9 +410,9 @@
                           <div class="flex flex-grow"></div>
 
                           <button
-                            *ngIf="
-                              dashboard?.draft === true &&
-                              dPart.dashboardId === dashboard?.dashboardId
+                            [class.invisible]="
+                              dashboard?.draft !== true ||
+                              dPart.dashboardId !== dashboard?.dashboardId
                             "
                             data-cy="dashboardsDeleteDraftButton"
                             class="catalog-row-action hover:bg-m200 text-s500 ml-2 flex h-9 flex-shrink-0 items-center justify-center rounded px-2 focus:outline-none"
