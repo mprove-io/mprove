@@ -14,7 +14,6 @@ import {
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { DialogRef } from '@ngneat/dialog';
 import { TippyDirective } from '@ngneat/helipopper';
 import { UiSwitchModule } from 'ngx-ui-switch';
@@ -53,7 +52,6 @@ export type EditConnectionDialogData = {
     ReactiveFormsModule,
     SharedModule,
     UiSwitchModule,
-    NgSelectModule,
     TippyDirective
   ]
 })

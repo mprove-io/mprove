@@ -4,7 +4,6 @@ import { OverlayModule } from '@angular/cdk/overlay';
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { TippyDirective } from '@ngneat/helipopper';
 import '@toolbox-web/grid-angular/features/shell';
 import '@toolbox-web/grid-angular/features/multi-sort';
@@ -40,6 +39,7 @@ import { DashboardSaveAsDialogComponent } from './dashboard-save-as-dialog/dashb
 import { DashboardTileChartComponent } from './dashboard-tile-chart/dashboard-tile-chart.component';
 import { FieldLabelComponent } from './field-label/field-label.component';
 import { FieldResultComponent } from './field-result/field-result.component';
+import { FormPickerComponent } from './form-picker/form-picker.component';
 import { FormatNumberComponent } from './format-number/format-number.component';
 import { FractionComponent } from './fraction/fraction.component';
 import { FractionBooleanComponent } from './fraction/fraction-boolean/fraction-boolean.component';
@@ -154,7 +154,6 @@ import { ParameterFiltersComponent } from './parameter-filters/parameter-filters
 import { CapitalizePipe } from './pipes/capitalize.pipe';
 import { CapitalizeDowPipe } from './pipes/capitalize-dow.pipe';
 import { CapitalizeWordsPipe } from './pipes/capitalize-words.pipe';
-import { FixNgSelectDirective } from './pipes/fix-ng-select.directive';
 import { GoFromFileExtPipe } from './pipes/go-from-file-ext.pipe';
 import { HideColumnsPipe } from './pipes/hide-columns.pipe';
 import { MproveDirPipe } from './pipes/mprove-dir.pipe';
@@ -183,8 +182,6 @@ let pipesArray = [
   ResultPipe,
   PrettyJsonPipe
 ];
-
-let directivesArray = [FixNgSelectDirective];
 
 let sharedComponents = [
   LogoComponent,
@@ -336,7 +333,6 @@ let sharedComponents = [
   declarations: [
     ...sharedComponents,
     ...pipesArray,
-    ...directivesArray,
     CatalogSearchComponent,
     CatalogSearchDialogComponent
   ],
@@ -347,7 +343,6 @@ let sharedComponents = [
     FormsModule,
     DragDropModule,
     OverlayModule,
-    NgSelectModule,
     ColorSketchModule,
     NgxSpinnerModule,
     TippyDirective,
@@ -355,6 +350,7 @@ let sharedComponents = [
     UiSwitchModule,
     NgScrollbarModule,
     AutoRunPickerComponent,
+    FormPickerComponent,
     CalendarSelectorComponent,
     FractionTimePickerComponent,
     SearchablePickerComponent,
@@ -366,9 +362,9 @@ let sharedComponents = [
   exports: [
     ...sharedComponents,
     ...pipesArray,
-    ...directivesArray,
     CatalogSearchComponent,
     AutoRunPickerComponent,
+    FormPickerComponent,
     TimezonePickerComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]

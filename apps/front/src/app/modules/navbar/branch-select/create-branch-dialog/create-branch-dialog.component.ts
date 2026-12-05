@@ -15,7 +15,6 @@ import {
   Validators
 } from '@angular/forms';
 import { Router } from '@angular/router';
-import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { DialogRef } from '@ngneat/dialog';
 import { take, tap } from 'rxjs/operators';
 import {
@@ -31,6 +30,7 @@ import { makeCopy } from '#common/functions/make-copy/make-copy';
 import type { ToBackendCreateBranchRequest } from '#common/types/backend/routes/branches/create-branch/create-branch-request';
 import type { RepoType } from '#common/types/disk/parts/repo/repo-type';
 import type { BranchItem } from '#common/types/front/repo/branch-item';
+import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { SharedModule } from '#front/app/modules/shared/shared.module';
 import { NavQuery, NavState } from '#front/app/queries/nav.query';
 import { UserQuery, UserState } from '#front/app/queries/user.query';
@@ -51,11 +51,11 @@ export type CreateBranchDialogData = {
   templateUrl: './create-branch-dialog.component.html',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [CommonModule, ReactiveFormsModule, NgSelectModule, SharedModule]
+  imports: [CommonModule, ReactiveFormsModule, SharedModule]
 })
 export class CreateBranchDialogComponent implements OnInit {
   @ViewChild('createBranchSelect', { static: false })
-  createBranchSelectElement: NgSelectComponent;
+  createBranchSelectElement: FormPickerComponent;
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {

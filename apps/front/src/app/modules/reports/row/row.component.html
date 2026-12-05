@@ -58,7 +58,7 @@
     "
   >
     <div class="flex flex-wrap items-start gap-x-10 gap-y-7">
-      <div class="flex flex-wrap items-center gap-5">
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-5">
         <div
           class="text-s1 flex flex-shrink-0 select-none items-center font-semibold"
           >Format Number</div
@@ -68,27 +68,19 @@
           [formGroup]="formatNumberForm"
           class="relative flex flex-wrap gap-y-3"
         >
-          <ng-select
+          <m-form-picker
             #formatNumberSelect
-            [fixNgSelectBottom]="formatNumberSelect"
             data-cy="formatNumberSelect"
-            class="format-number-select h-15 mr-5 w-[260px] text-base"
+            class="format-number-select h-15 mr-5 text-base"
             [items]="formatNumberExamples"
             [clearable]="false"
             [searchable]="false"
             (change)="formatNumberBlur()"
-            (keyup.esc)="
-              $event.stopImmediatePropagation(); formatNumberSelect.blur()
-            "
-            (keyup.enter)="
-              $event.stopImmediatePropagation(); formatNumberSelect.blur()
-            "
-            appendTo="body"
             bindLabel="label"
             bindValue="id"
             formControlName="formatNumber"
           >
-            <ng-template ng-label-tmp let-item="item">
+            <ng-template #pickerLabel let-item="item">
               <m-format-number
                 [inputItem]="item"
                 [isOption]="false"
@@ -96,14 +88,14 @@
               ></m-format-number>
             </ng-template>
 
-            <ng-template ng-option-tmp let-item="item">
+            <ng-template #pickerOption let-item="item">
               <m-format-number
                 [inputItem]="item"
                 [isOption]="true"
                 class="ml-1 flex"
               ></m-format-number>
             </ng-template>
-          </ng-select>
+          </m-form-picker>
 
           <div class="relative">
             <input

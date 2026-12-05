@@ -14,7 +14,6 @@ import {
   type ValidationErrors,
   Validators
 } from '@angular/forms';
-import { NgSelectComponent } from '@ng-select/ng-select';
 import { DialogRef } from '@ngneat/dialog';
 import type { Subscription } from 'rxjs';
 import { take, tap } from 'rxjs/operators';
@@ -53,6 +52,7 @@ import { setValueAndMark } from '#front/app/functions/set-value-and-mark';
 import { spaceUnitToDashboardUnit } from '#front/app/functions/space/space-unit-to-dashboard-unit';
 import type { ChartSaveAs } from '#front/app/modules/shared/chart-save-as-dialog/chart-save-as';
 import type { TileSaveAs } from '#front/app/modules/shared/chart-save-as-dialog/tile-save-as';
+import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { ChartsQuery } from '#front/app/queries/charts.query';
 import { MemberQuery } from '#front/app/queries/member.query';
 import { NavQuery } from '#front/app/queries/nav.query';
@@ -80,16 +80,16 @@ export class ChartSaveAsDialogComponent implements OnInit, OnDestroy {
   private selectedDashboardSubscription: Subscription;
 
   @ViewChild('chartSaveAsDialogDashboardSelect', { static: false })
-  chartSaveAsDialogDashboardSelectElement: NgSelectComponent;
+  chartSaveAsDialogDashboardSelectElement: FormPickerComponent;
 
   @ViewChild('chartSaveAsDialogTileSelect', { static: false })
-  chartSaveAsDialogTileSelectElement: NgSelectComponent;
+  chartSaveAsDialogTileSelectElement: FormPickerComponent;
 
   @ViewChild('chartSaveAsDialogRoleSelect', { static: false })
-  chartSaveAsDialogRoleSelectElement: NgSelectComponent;
+  chartSaveAsDialogRoleSelectElement: FormPickerComponent;
 
   @ViewChild('chartSaveAsDialogSpaceSelect', { static: false })
-  chartSaveAsDialogSpaceSelectElement: NgSelectComponent;
+  chartSaveAsDialogSpaceSelectElement: FormPickerComponent;
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {

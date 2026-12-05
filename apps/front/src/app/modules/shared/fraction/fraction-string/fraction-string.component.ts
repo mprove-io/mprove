@@ -17,7 +17,6 @@ import {
   type FormGroup,
   Validators
 } from '@angular/forms';
-import { NgSelectComponent } from '@ng-select/ng-select';
 import {
   BehaviorSubject,
   debounceTime,
@@ -39,6 +38,7 @@ import type { ToBackendSuggestDimensionValuesRequest } from '#common/types/backe
 import type { Fraction } from '#common/types/blockml/parts/fraction/fraction';
 import type { FractionOperator } from '#common/types/blockml/parts/fraction/fraction-operator';
 import type { EventFractionUpdate } from '#common/types/front/fraction/event-fraction-update';
+import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { NavQuery, type NavState } from '#front/app/queries/nav.query';
 import { ApiService } from '#front/app/services/api.service';
 import type { ApiResponseForRoute } from '#front/app/types/api-response-for-route';
@@ -61,10 +61,10 @@ export class FractionStringComponent implements OnInit, OnDestroy {
     inject(PARAMETER_VALUE_DIALOG, { optional: true }) === true;
 
   @ViewChild('fractionStringTypeSelect', { static: false })
-  fractionStringTypeSelectElement: NgSelectComponent;
+  fractionStringTypeSelectElement: FormPickerComponent;
 
   @ViewChild('stringValueSelect', { static: false })
-  stringValueSelectElement: NgSelectComponent;
+  stringValueSelectElement: FormPickerComponent;
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {

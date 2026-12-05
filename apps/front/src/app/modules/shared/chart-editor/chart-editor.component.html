@@ -767,34 +767,26 @@
     </div>
 
     <form [formGroup]="colorSchemeForm" class="ml-5 min-w-[2px] flex-grow">
-      <ng-select
+      <m-form-picker
         #colorSchemeSelect
-        [fixNgSelectBottom]="colorSchemeSelect"
         data-cy="colorSchemeSelect"
         class="text-base select-none"
         [items]="colorSchemesList"
         [clearable]="false"
         [searchable]="false"
         (change)="colorSchemeChange()"
-        (keyup.esc)="
-          $event.stopImmediatePropagation(); colorSchemeSelect.blur()
-        "
-        (keyup.enter)="
-          $event.stopImmediatePropagation(); colorSchemeSelect.blur()
-        "
-        appendTo="body"
         bindLabel="label"
         bindValue="value"
         formControlName="colorScheme"
       >
-        <ng-template ng-label-tmp let-item="item">
+        <ng-template #pickerLabel let-item="item">
           <div class="ml-1 flex">{{ item.label }}</div>
         </ng-template>
 
-        <ng-template ng-option-tmp let-item="item">
+        <ng-template #pickerOption let-item="item">
           <div class="ml-1 flex">{{ item.label }}</div>
         </ng-template>
-      </ng-select>
+      </m-form-picker>
     </form>
   </div> -->
 
@@ -809,32 +801,26 @@
     </div>
 
     <form [formGroup]="schemeTypeForm" class="ml-5 min-w-[2px] flex-grow">
-      <ng-select
+      <m-form-picker
         #schemeTypeSelect
-        [fixNgSelectBottom]="schemeTypeSelect"
         data-cy="schemeTypeSelect"
         class="text-base select-none"
         [items]="schemeTypesList"
         [clearable]="false"
         [searchable]="false"
         (change)="schemeTypeChange()"
-        (keyup.esc)="$event.stopImmediatePropagation(); schemeTypeSelect.blur()"
-        (keyup.enter)="
-          $event.stopImmediatePropagation(); schemeTypeSelect.blur()
-        "
-        appendTo="body"
         bindLabel="label"
         bindValue="value"
         formControlName="schemeType"
       >
-        <ng-template ng-label-tmp let-item="item">
+        <ng-template #pickerLabel let-item="item">
           <div class="ml-1 flex">{{ item.label }}</div>
         </ng-template>
 
-        <ng-template ng-option-tmp let-item="item">
+        <ng-template #pickerOption let-item="item">
           <div class="ml-1 flex">{{ item.label }}</div>
         </ng-template>
-      </ng-select>
+      </m-form-picker>
     </form>
   </div> -->
 
@@ -849,34 +835,26 @@
     </div>
 
     <form [formGroup]="interpolationForm" class="ml-5 min-w-[2px] flex-grow">
-      <ng-select
+      <m-form-picker
         #interpolationSelect
-        [fixNgSelectBottom]="interpolationSelect"
         data-cy="interpolationSelect"
         class="text-base select-none"
         [items]="interpolationsList"
         [clearable]="false"
         [searchable]="false"
         (change)="interpolationChange()"
-        (keyup.esc)="
-          $event.stopImmediatePropagation(); interpolationSelect.blur()
-        "
-        (keyup.enter)="
-          $event.stopImmediatePropagation(); interpolationSelect.blur()
-        "
-        appendTo="body"
         bindLabel="label"
         bindValue="value"
         formControlName="interpolation"
       >
-        <ng-template ng-label-tmp let-item="item">
+        <ng-template #pickerLabel let-item="item">
           <div class="ml-1 flex">{{ item.label }}</div>
         </ng-template>
 
-        <ng-template ng-option-tmp let-item="item">
+        <ng-template #pickerOption let-item="item">
           <div class="ml-1 flex">{{ item.label }}</div>
         </ng-template>
-      </ng-select>
+      </m-form-picker>
     </form>
   </div> -->
 
@@ -1845,27 +1823,19 @@
       [formGroup]="formatNumberDataLabelForm"
       class="ml-5 flex min-w-[2px] flex-grow flex-col items-start"
     >
-    <ng-select
+    <m-form-picker
         #formatNumberDataLabelSelect  
-        [fixNgSelectBottom]="formatNumberDataLabelSelect"
         data-cy="formatNumberDataLabelSelect"
-        class="w-full text-base select-none"
+        class="text-base select-none"
         [items]="formatNumberExamples"
         [clearable]="false"
         [searchable]="false"
         (change)="formatNumberDataLabelBlur()"
-        (keyup.esc)="
-          $event.stopImmediatePropagation(); formatNumberDataLabelSelect.blur()
-        "
-        (keyup.enter)="
-          $event.stopImmediatePropagation(); formatNumberDataLabelSelect.blur()
-        "
-        appendTo="body"
         bindLabel="label"
         bindValue="id"
         formControlName="formatNumberDataLabel"
       >
-        <ng-template ng-label-tmp let-item="item">
+        <ng-template #pickerLabel let-item="item">
           <m-format-number
             [inputItem]="item"
             [isOption]="false"
@@ -1873,14 +1843,14 @@
           ></m-format-number>
         </ng-template>
 
-        <ng-template ng-option-tmp let-item="item">
+        <ng-template #pickerOption let-item="item">
           <m-format-number
             [inputItem]="item"
             [isOption]="true"
             class="ml-1 flex"
           ></m-format-number>
         </ng-template>
-      </ng-select>
+      </m-form-picker>
 
       <input
         autocomplete="off"
@@ -1916,27 +1886,19 @@
       [formGroup]="formatNumberValueForm"
       class="ml-5 flex min-w-[2px] flex-grow flex-col items-start"
     >
-      <ng-select
+      <m-form-picker
         #formatNumberValueSelect
-        [fixNgSelectBottom]="formatNumberValueSelect"
         data-cy="formatNumberValueSelect"
-        class="w-full text-base select-none"
+        class="text-base select-none"
         [items]="formatNumberExamples"
         [clearable]="false"
         [searchable]="false"
         (change)="formatNumberValueBlur()"
-        (keyup.esc)="
-          $event.stopImmediatePropagation(); formatNumberValueSelect.blur()
-        "
-        (keyup.enter)="
-          $event.stopImmediatePropagation(); formatNumberValueSelect.blur()
-        "
-        appendTo="body"
         bindLabel="label"
         bindValue="id"
         formControlName="formatNumberValue"
       >
-        <ng-template ng-label-tmp let-item="item">
+        <ng-template #pickerLabel let-item="item">
           <m-format-number
             [inputItem]="item"
             [isOption]="false"
@@ -1944,14 +1906,14 @@
           ></m-format-number>
         </ng-template>
 
-        <ng-template ng-option-tmp let-item="item">
+        <ng-template #pickerOption let-item="item">
           <m-format-number
             [inputItem]="item"
             [isOption]="true"
             class="ml-1 flex"
           ></m-format-number>
         </ng-template>
-      </ng-select>
+      </m-form-picker>
 
       <input
         autocomplete="off"
@@ -1986,27 +1948,19 @@
       [formGroup]="formatNumberAxisTickForm"
       class="ml-5 flex min-w-[2px] flex-grow flex-col items-start"
     >
-      <ng-select
+      <m-form-picker
         #formatNumberAxisTickSelect
-        [fixNgSelectBottom]="formatNumberAxisTickSelect"
         data-cy="formatNumberAxisTickSelect"
-        class="w-full text-base select-none"
+        class="text-base select-none"
         [items]="formatNumberExamples"
         [clearable]="false"
         [searchable]="false"
         (change)="formatNumberAxisTickBlur()"
-        (keyup.esc)="
-          $event.stopImmediatePropagation(); formatNumberAxisTickSelect.blur()
-        "
-        (keyup.enter)="
-          $event.stopImmediatePropagation(); formatNumberAxisTickSelect.blur()
-        "
-        appendTo="body"
         bindLabel="label"
         bindValue="id"
         formControlName="formatNumberAxisTick"
       >
-        <ng-template ng-label-tmp let-item="item">
+        <ng-template #pickerLabel let-item="item">
           <m-format-number
             [inputItem]="item"
             [isOption]="false"
@@ -2014,14 +1968,14 @@
           ></m-format-number>
         </ng-template>
 
-        <ng-template ng-option-tmp let-item="item">
+        <ng-template #pickerOption let-item="item">
           <m-format-number
             [inputItem]="item"
             [isOption]="true"
             class="ml-1 flex"
           ></m-format-number>
         </ng-template>
-      </ng-select>
+      </m-form-picker>
 
       <input
         autocomplete="off"
@@ -2058,27 +2012,19 @@
       [formGroup]="formatNumberXAxisTickForm"
       class="ml-5 flex min-w-[2px] flex-grow flex-col items-start"
     >
-      <ng-select
+      <m-form-picker
         #formatNumberXAxisTickSelect
-        [fixNgSelectBottom]="formatNumberXAxisTickSelect"
         data-cy="formatNumberXAxisTickSelect"
-        class="w-full text-base select-none"
+        class="text-base select-none"
         [items]="formatNumberExamples"
         [clearable]="false"
         [searchable]="false"
         (change)="formatNumberXAxisTickBlur()"
-        (keyup.esc)="
-          $event.stopImmediatePropagation(); formatNumberXAxisTickSelect.blur()
-        "
-        (keyup.enter)="
-          $event.stopImmediatePropagation(); formatNumberXAxisTickSelect.blur()
-        "
-        appendTo="body"
         bindLabel="label"
         bindValue="id"
         formControlName="formatNumberXAxisTick"
       >
-        <ng-template ng-label-tmp let-item="item">
+        <ng-template #pickerLabel let-item="item">
           <m-format-number
             [inputItem]="item"
             [isOption]="false"
@@ -2086,14 +2032,14 @@
           ></m-format-number>
         </ng-template>
 
-        <ng-template ng-option-tmp let-item="item">
+        <ng-template #pickerOption let-item="item">
           <m-format-number
             [inputItem]="item"
             [isOption]="true"
             class="ml-1 flex"
           ></m-format-number>
         </ng-template>
-      </ng-select>
+      </m-form-picker>
 
       <input
         autocomplete="off"
@@ -2129,27 +2075,19 @@
       [formGroup]="formatNumberYAxisTickForm"
       class="ml-5 flex min-w-[2px] flex-grow flex-col items-start"
     >
-      <ng-select
-        [fixNgSelectBottom]="formatNumberYAxisTickSelect"
+      <m-form-picker
         #formatNumberYAxisTickSelect
         data-cy="formatNumberYAxisTickSelect"
-        class="w-full text-base select-none"
+        class="text-base select-none"
         [items]="formatNumberExamples"
         [clearable]="false"
         [searchable]="false"
         (change)="formatNumberYAxisTickBlur()"
-        (keyup.esc)="
-          $event.stopImmediatePropagation(); formatNumberYAxisTickSelect.blur()
-        "
-        (keyup.enter)="
-          $event.stopImmediatePropagation(); formatNumberYAxisTickSelect.blur()
-        "
-        appendTo="body"
         bindLabel="label"
         bindValue="id"
         formControlName="formatNumberYAxisTick"
       >
-        <ng-template ng-label-tmp let-item="item">
+        <ng-template #pickerLabel let-item="item">
           <m-format-number
             [inputItem]="item"
             [isOption]="false"
@@ -2157,14 +2095,14 @@
           ></m-format-number>
         </ng-template>
 
-        <ng-template ng-option-tmp let-item="item">
+        <ng-template #pickerOption let-item="item">
           <m-format-number
             [inputItem]="item"
             [isOption]="true"
             class="ml-1 flex"
           ></m-format-number>
         </ng-template>
-      </ng-select>
+      </m-form-picker>
 
       <input
         autocomplete="off"

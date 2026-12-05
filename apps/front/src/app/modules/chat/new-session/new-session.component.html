@@ -1,16 +1,15 @@
 <div class="relative flex h-full w-full flex-col items-center">
   <div
     *ngIf="chatScope === 'builder'"
-    class="absolute left-0 top-0 z-10 mt-12 flex flex-col gap-y-3 pl-16 pr-6"
+    class="aligned-fields absolute left-0 top-0 z-10 mt-12 gap-y-3 pl-16 pr-6"
   >
-    <div class="mt-3 flex flex-row items-center gap-x-5">
-      <div class="text-s400 w-28 whitespace-nowrap text-right text-base"
+    <div class="aligned-field-row mt-3 items-center">
+      <div class="text-s400 shrink-0 whitespace-nowrap text-base"
         >Base Branch</div
       >
-      <ng-select
+      <m-form-picker
         #newSessionBranchSelect
-        [fixNgSelectBottom]="newSessionBranchSelect"
-        class="w-[240px] select-none text-base"
+        class="select-none text-base"
         [items]="branches"
         [clearable]="false"
         [searchable]="true"
@@ -21,42 +20,32 @@
         placeholder="Initial Branch"
         bindLabel="extraName"
         bindValue="branchId"
-      ></ng-select>
+      ></m-form-picker>
     </div>
 
-    <div class="flex flex-row items-center gap-x-5">
-      <div class="text-s400 w-28 whitespace-nowrap text-right text-base"
-        >Env</div
-      >
-      <ng-select
+    <div class="aligned-field-row items-center">
+      <div class="text-s400 shrink-0 whitespace-nowrap text-base">Env</div>
+      <m-form-picker
         #newSessionEnvSelect
-        [fixNgSelectBottom]="newSessionEnvSelect"
-        class="w-[150px] select-none text-base"
+        class="select-none text-base"
         [items]="envs"
         [clearable]="false"
         [searchable]="false"
         [(ngModel)]="baseEnvId"
         [loading]="envsLoading"
         (open)="openEnvSelect()"
-        (keyup.esc)="
-          $event.stopImmediatePropagation(); newSessionEnvSelect.blur()
-        "
-        (keyup.enter)="
-          $event.stopImmediatePropagation(); newSessionEnvSelect.blur()
-        "
-        appendTo="body"
         placeholder="Env"
         bindLabel="envId"
         bindValue="envId"
       >
-        <ng-template ng-label-tmp let-item="item">
+        <ng-template #pickerLabel let-item="item">
           <div class="ml-1 truncate"> {{ item.envId }}</div>
         </ng-template>
 
-        <ng-template ng-option-tmp let-item="item">
+        <ng-template #pickerOption let-item="item">
           <div class="ml-1 truncate">{{ item.envId }}</div>
         </ng-template>
-      </ng-select>
+      </m-form-picker>
     </div>
   </div>
 

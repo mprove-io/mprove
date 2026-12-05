@@ -6,33 +6,27 @@
   >
 
   <form class="mt-9 flex flex-col" [formGroup]="mergeForm" (ngSubmit)="merge()">
-    <ng-select
+    <m-form-picker
       #mergeBranchSelect
-      [fixNgSelectBottom]="mergeBranchSelect"
       data-cy="mergeBranchSelect"
-      class="mt-2 w-96 text-base"
+      class="mt-2 text-base"
       [items]="branchesList"
       [clearable]="false"
       [searchable]="false"
       (change)="branchChange($event)"
-      (keyup.esc)="$event.stopImmediatePropagation(); mergeBranchSelect.blur()"
-      (keyup.enter)="
-        $event.stopImmediatePropagation(); mergeBranchSelect.blur()
-      "
-      appendTo="body"
       formControlName="branch"
       placeholder="Branch"
       bindLabel="extraName"
       bindValue="extraId"
     >
-      <ng-template ng-label-tmp let-item="item">
+      <ng-template #pickerLabel let-item="item">
         <div class="ml-1 truncate">{{ item.extraName }}</div>
       </ng-template>
 
-      <ng-template ng-option-tmp let-item="item">
+      <ng-template #pickerOption let-item="item">
         <div class="ml-1 truncate">{{ item.extraName }}</div>
       </ng-template>
-    </ng-select>
+    </m-form-picker>
 
     <div class="mt-5 flex items-center justify-start text-base">
       <span>To the current branch</span>

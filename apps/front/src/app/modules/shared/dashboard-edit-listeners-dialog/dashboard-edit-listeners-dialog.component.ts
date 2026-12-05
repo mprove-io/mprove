@@ -7,11 +7,9 @@ import {
 } from '@angular/core';
 import { FormBuilder, FormControl, type FormGroup } from '@angular/forms';
 import uFuzzy from '@leeoniya/ufuzzy';
-import { NgSelectComponent } from '@ng-select/ng-select';
 import { DialogRef } from '@ngneat/dialog';
 import { take, tap } from 'rxjs/operators';
 import { EMPTY_MCONFIG_FIELD } from '#common/constants/top-front';
-
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isDefinedAndNotEmpty } from '#common/functions/is-defined-and-not-empty/is-defined-and-not-empty';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
@@ -26,6 +24,7 @@ import type { ModelField } from '#common/types/blockml/parts/model/model-field';
 import type { DashboardX2 } from '#common/types/front/dashboard/dashboard-x-2';
 import type { TileX2 } from '#common/types/front/tile/tile-x-2';
 import { isParameterListenerCompatible } from '#front/app/functions/is-parameter-listener-compatible';
+import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { NavQuery, NavState } from '#front/app/queries/nav.query';
 import { UiQuery } from '#front/app/queries/ui.query';
 import { ApiService } from '#front/app/services/api.service';
@@ -45,7 +44,7 @@ export type DashboardEditListenersDialogData = {
 })
 export class DashboardEditListenersDialogComponent implements OnInit {
   @ViewChildren('fieldSelect')
-  fieldSelectElements: NgSelectComponent[];
+  fieldSelectElements: FormPickerComponent[];
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {

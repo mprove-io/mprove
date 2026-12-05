@@ -3,28 +3,20 @@
     tp="Turn off formula to activate control"
     [tpIsEnabled]="isDisabled === true"
   >
-    <ng-select
+    <m-form-picker
       #fractionBooleanTypeSelect
-      [fixNgSelectBottom]="fractionBooleanTypeSelect"
       data-cy="fractionBooleanTypeSelect"
-      class="fraction-type-select w-[270px]"
+      class="fraction-type-select"
       [items]="fractionBooleanTypesList"
       [clearable]="false"
       [searchable]="false"
       [disabled]="isDisabled === true"
       [(ngModel)]="fraction.type"
       (change)="typeChange($event)"
-      (keyup.esc)="
-        $event.stopImmediatePropagation(); fractionBooleanTypeSelect.blur()
-      "
-      (keyup.enter)="
-        $event.stopImmediatePropagation(); fractionBooleanTypeSelect.blur()
-      "
-      appendTo="body"
       bindLabel="label"
       bindValue="value"
     >
-      <ng-template ng-label-tmp let-item="item">
+      <ng-template #pickerLabel let-item="item">
         <div
           class="ml-1 truncate"
           [ngClass]="{
@@ -34,7 +26,7 @@
         >
       </ng-template>
 
-      <ng-template ng-option-tmp let-item="item">
+      <ng-template #pickerOption let-item="item">
         <div
           class="flex flex-row"
           [ngClass]="{
@@ -45,6 +37,6 @@
           <div class="ml-1 truncate">{{ item.label }}</div>
         </div>
       </ng-template>
-    </ng-select>
+    </m-form-picker>
   </div>
 </div>

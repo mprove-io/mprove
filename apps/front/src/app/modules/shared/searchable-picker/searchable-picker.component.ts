@@ -8,6 +8,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import {
   afterRenderEffect,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   computed,
   type ElementRef,
@@ -26,8 +27,10 @@ export type SearchablePickerOption = {
   value: string;
   label: string;
   name?: string;
+  searchValue?: string;
   iconPath?: string;
   group?: string;
+  isDisabled?: boolean;
 };
 
 type SearchablePickerOptionGroup = {
@@ -35,6 +38,11 @@ type SearchablePickerOptionGroup = {
   startIndex: number;
   options: SearchablePickerOption[];
 };
+
+type SearchablePickerFilter = (
+  term: string,
+  option: SearchablePickerOption
+) => boolean;
 
 @Component({
   selector: 'm-searchable-picker',
@@ -52,6 +60,14 @@ export class SearchablePickerComponent {
       }>
     >();
   readonly headerTemplate = input<TemplateRef<unknown>>();
+  readonly footerTemplate = input<TemplateRef<unknown>>();
+  readonly triggerTemplate = input<TemplateRef<unknown>>();
+  readonly groupTemplate = input<TemplateRef<{ $implicit: string }>>();
+  readonly triggerClass = input('');
+  readonly searchFilter = input<SearchablePickerFilter>();
+  readonly isMultiple = input(false);
+  readonly selectedValues = input<string[]>([]);
+  readonly closeOnSelect = input(true);
   readonly value = input<string>();
   readonly label = input.required<string>();
   readonly placeholder = input('');
@@ -69,11 +85,13 @@ export class SearchablePickerComponent {
   readonly showSelectedSummary = input(true);
   readonly showSelectedInList = input(false);
   readonly isTriggerToggleEnabled = input(false);
-  readonly testId = input.required<string>();
+  readonly testId = input<string>();
   readonly align = input<'start' | 'end'>('end');
   readonly isSidePlacementPreferred = input(false);
   readonly restoreTriggerFocus = input(true);
   readonly opened = output<void>();
+  readonly closed = output<void>();
+  readonly searchChange = output<string>();
   readonly valueChange = output<string>();
   readonly isTriggerFocusRestored = signal(false);
 
@@ -146,17 +164,23 @@ export class SearchablePickerComponent {
     let isSelectedInList: boolean = this.showSelectedInList();
     let options: SearchablePickerOption[] = this.options();
 
+    let searchFilter: SearchablePickerFilter = this.searchFilter();
+
     let indexSet: Set<number> =
-      query === ''
+      query === '' || searchFilter
         ? undefined
         : new Set(this.fuzzy.filter(this.labels(), query));
 
     let visibleOptions: SearchablePickerOption[] = options.filter(
       (option, index) =>
         (isSelectedInList || option.value !== value) &&
-        (isUndefined(indexSet) ||
-          indexSet.has(index) ||
-          option.value.toLowerCase().includes(query))
+        (query === '' ||
+          (searchFilter
+            ? searchFilter(query, option)
+            : indexSet.has(index) ||
+              (option.searchValue ?? option.value)
+                .toLowerCase()
+                .includes(query)))
     );
 
     return visibleOptions;
@@ -208,18 +232,25 @@ export class SearchablePickerComponent {
   isOpen = false;
   activeIndex = 0;
 
-  constructor(private inputModalityDetector: InputModalityDetector) {
+  constructor(
+    private inputModalityDetector: InputModalityDetector,
+    private cd: ChangeDetectorRef
+  ) {
     afterRenderEffect(() => {
       if (this.isSearchEnabled()) {
         this.searchInput()?.nativeElement.focus();
       } else if (isUndefined(this.headerTemplate())) {
-        this.searchResults()?.nativeElement.querySelector('button')?.focus();
+        this.searchResults()
+          ?.nativeElement.querySelector<HTMLButtonElement>(
+            'button:not(:disabled)'
+          )
+          ?.focus();
       }
     });
   }
 
   open(): void {
-    if (this.isOpen) {
+    if (this.isOpen || this.isDisabled()) {
       return;
     }
 
@@ -230,6 +261,7 @@ export class SearchablePickerComponent {
     this.term.set('');
     this.activeIndex = 0;
     this.isOpen = true;
+    this.cd.markForCheck();
     this.opened.emit();
   }
 
@@ -257,10 +289,17 @@ export class SearchablePickerComponent {
 
     this.term.set(term.trim().toLowerCase());
     this.activeIndex = 0;
+    this.searchChange.emit(term);
   }
 
   close(): void {
+    if (!this.isOpen) {
+      return;
+    }
+
     this.isOpen = false;
+    this.cd.markForCheck();
+    this.closed.emit();
 
     let modality: InputModality = this.inputModalityDetector.mostRecentModality;
 
@@ -279,11 +318,11 @@ export class SearchablePickerComponent {
   select(item: { value: string }): void {
     let { value } = item;
 
-    if (this.isDisabled() || value === this.value()) {
+    if (this.isDisabled() || (!this.isMultiple() && value === this.value())) {
       return;
     }
 
-    if (!this.isInline()) {
+    if (!this.isInline() && !this.isMultiple() && this.closeOnSelect()) {
       this.close();
     }
 
@@ -301,6 +340,7 @@ export class SearchablePickerComponent {
 
     if (event.target === input && event.key === 'Enter') {
       event.preventDefault();
+      event.stopPropagation();
       this.selectFirst();
 
       return;
@@ -311,7 +351,7 @@ export class SearchablePickerComponent {
     }
 
     let buttons: HTMLButtonElement[] = Array.from(
-      resultList.querySelectorAll('button')
+      resultList.querySelectorAll('button:not(:disabled)')
     );
 
     if (event.target === input) {
@@ -346,7 +386,7 @@ export class SearchablePickerComponent {
     let value: string = this.value();
 
     let option: SearchablePickerOption = this.visibleOptions().find(
-      option => option.value !== value
+      option => !option.isDisabled && option.value !== value
     );
 
     if (!isUndefined(option)) {

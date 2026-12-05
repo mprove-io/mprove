@@ -14,12 +14,12 @@ import {
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
-import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { DialogRef } from '@ngneat/dialog';
 import { take, tap } from 'rxjs/operators';
 import type { ToBackendMergeRepoOutput } from '#common/types/backend/routes/repos/merge-repo/merge-repo-output';
 import type { ToBackendMergeRepoRequest } from '#common/types/backend/routes/repos/merge-repo/merge-repo-request';
 import type { BranchItem } from '#common/types/front/repo/branch-item';
+import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { SharedModule } from '#front/app/modules/shared/shared.module';
 import { NavQuery } from '#front/app/queries/nav.query';
 import { RepoQuery } from '#front/app/queries/repo.query';
@@ -46,11 +46,11 @@ export type MergeBranchDialogData = {
   templateUrl: './merge-branch-dialog.component.html',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [CommonModule, ReactiveFormsModule, SharedModule, NgSelectModule]
+  imports: [CommonModule, ReactiveFormsModule, SharedModule]
 })
 export class MergeBranchDialogComponent implements OnInit {
   @ViewChild('mergeBranchSelect', { static: false })
-  mergeBranchSelectElement: NgSelectComponent;
+  mergeBranchSelectElement: FormPickerComponent;
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {

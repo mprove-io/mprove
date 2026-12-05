@@ -6,43 +6,33 @@
   >
 
   <form
-    class="flex w-[700px] flex-col"
+    class="aligned-fields w-[700px]"
     [formGroup]="addRoleGivenForm"
     (ngSubmit)="add()"
   >
-    <div class="mt-9 flex flex-row items-center text-base">
-      <div class="w-[120px] flex-shrink-0 font-semibold">Role</div>
-      <div class="ml-2 break-all">{{ dataItem.role.roleId }}</div>
+    <div class="aligned-field-row mt-9 items-center text-base">
+      <div class="shrink-0 font-semibold">Role</div>
+      <div class="break-all">{{ dataItem.role.roleId }}</div>
     </div>
 
-    <div class="mt-8 flex flex-row items-start">
-      <div class="mt-[6px] w-[120px] flex-shrink-0 text-base font-semibold"
+    <div class="aligned-field-row mt-8 items-start">
+      <div class="flex h-10 shrink-0 items-center text-base font-semibold"
         >Given</div
       >
 
       <div class="flex w-[400px] flex-col">
-        <ng-select
+        <m-form-picker
           #addRoleGivenDialogGivenSelect
-          [fixNgSelectBottom]="addRoleGivenDialogGivenSelect"
           data-cy="addRoleGivenDialogGivenSelect"
-          class="w-[500px] text-base"
+          class="text-base"
           [items]="availableGivens"
           bindLabel="givenId"
           bindValue="givenId"
           [clearable]="false"
           [searchable]="true"
-          (keyup.esc)="
-            $event.stopImmediatePropagation();
-            addRoleGivenDialogGivenSelect.blur()
-          "
-          (keyup.enter)="
-            $event.stopImmediatePropagation();
-            addRoleGivenDialogGivenSelect.blur()
-          "
-          appendTo="body"
           formControlName="givenId"
         >
-          <ng-template ng-label-tmp let-item="item">
+          <ng-template #pickerLabel let-item="item">
             <div class="ml-1 flex min-w-0 flex-row items-center gap-3">
               <div class="truncate">{{ item.givenId }}</div>
               <div class="text-s400 flex-shrink-0"
@@ -51,7 +41,7 @@
             </div>
           </ng-template>
 
-          <ng-template ng-option-tmp let-item="item">
+          <ng-template #pickerOption let-item="item">
             <div class="ml-1 flex min-w-0 flex-row items-center gap-3">
               <div class="truncate">{{ item.givenId }}</div>
               <div class="text-s400 flex-shrink-0"
@@ -59,16 +49,16 @@
               >
             </div>
           </ng-template>
-        </ng-select>
+        </m-form-picker>
         <m-validation
           [control]="addRoleGivenForm.controls['givenId']"
         ></m-validation>
       </div>
     </div>
 
-    <div class="mt-2 flex min-h-[220px] flex-row items-start">
+    <div class="aligned-field-row mt-2 min-h-[220px] items-start">
       <div
-        class="mt-3 w-[120px] flex-shrink-0 text-base font-semibold"
+        class="mt-3 shrink-0 text-base font-semibold"
         [ngClass]="{ invisible: !selectedGivenType }"
       >
         {{ selectedGivenIsMultiple ? 'Values' : 'Value' }}

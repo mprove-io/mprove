@@ -10,36 +10,28 @@
     [formGroup]="addEnvUserForm"
     (ngSubmit)="add()"
   >
-    <ng-select
+    <m-form-picker
       #addEnvUserDialogUserSelect
-      [fixNgSelectBottom]="addEnvUserDialogUserSelect"
       data-cy="addEnvUserDialogUserSelect"
-      class="mt-12 w-80 text-base"
+      class="mt-12 text-base"
       (open)="openUserSelect()"
       [loading]="membersListLoading"
       [items]="membersList"
       [clearable]="false"
       [searchable]="false"
-      (keyup.esc)="
-        $event.stopImmediatePropagation(); addEnvUserDialogUserSelect.blur()
-      "
-      (keyup.enter)="
-        $event.stopImmediatePropagation(); addEnvUserDialogUserSelect.blur()
-      "
-      appendTo="body"
       placeholder="Env"
       bindLabel="alias"
       bindValue="userId"
       formControlName="envUserId"
     >
-      <ng-template ng-label-tmp let-item="item">
+      <ng-template #pickerLabel let-item="item">
         <div class="ml-1 truncate">{{ item.alias }}</div>
       </ng-template>
 
-      <ng-template ng-option-tmp let-item="item">
+      <ng-template #pickerOption let-item="item">
         <div class="ml-1 truncate">{{ item.alias }}</div>
       </ng-template>
-    </ng-select>
+    </m-form-picker>
 
     <div class="mt-12">
       <button

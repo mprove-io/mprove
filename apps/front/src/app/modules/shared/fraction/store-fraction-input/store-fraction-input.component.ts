@@ -17,7 +17,6 @@ import {
   type FormGroup,
   Validators
 } from '@angular/forms';
-import { NgSelectComponent } from '@ng-select/ng-select';
 import {
   BehaviorSubject,
   debounceTime,
@@ -31,7 +30,6 @@ import {
 } from 'rxjs';
 import { finalize, tap } from 'rxjs/operators';
 import { MyRegex } from '#common/classes/my-regex/my-regex';
-
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isDefinedAndNotEmpty } from '#common/functions/is-defined-and-not-empty/is-defined-and-not-empty';
 import { makeCopy } from '#common/functions/make-copy/make-copy';
@@ -40,6 +38,7 @@ import type { ToBackendSuggestDimensionValuesRequest } from '#common/types/backe
 import type { Fraction } from '#common/types/blockml/parts/fraction/fraction';
 import type { FractionControl } from '#common/types/blockml/parts/fraction/fraction-control';
 import type { EventFractionUpdate } from '#common/types/front/fraction/event-fraction-update';
+import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { NavQuery, type NavState } from '#front/app/queries/nav.query';
 import { ApiService } from '#front/app/services/api.service';
 import type { ApiResponseForRoute } from '#front/app/types/api-response-for-route';
@@ -59,7 +58,7 @@ export class StoreFractionInputComponent implements OnInit, OnDestroy {
     inject(PARAMETER_VALUE_DIALOG, { optional: true }) === true;
 
   @ViewChild('fractioInputValueSelect', { static: false })
-  fractioInputValueSelectElement: NgSelectComponent;
+  fractioInputValueSelectElement: FormPickerComponent;
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {
@@ -274,12 +273,14 @@ export class StoreFractionInputComponent implements OnInit, OnDestroy {
     this.searchValue = searchObj.term;
   }
 
-  inputValueChange(item: { value: string; label: string }) {
+  inputValueChange(item: { name: string }) {
+    let { name } = item;
+
     (document.activeElement as HTMLElement).blur();
 
     let newControl = makeCopy(this.fractionControl);
 
-    newControl.value = item.value;
+    newControl.value = name;
 
     let newFraction = makeCopy(this.fraction);
 

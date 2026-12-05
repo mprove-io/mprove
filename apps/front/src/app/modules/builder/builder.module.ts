@@ -4,7 +4,6 @@ import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { TippyDirective } from '@ngneat/helipopper';
 import { RemarkModule } from 'ngx-remark';
 import { NgScrollbarModule } from 'ngx-scrollbar';
@@ -61,7 +60,6 @@ import { SelectFileComponent } from './select-file/select-file.component';
     TippyDirective,
     CodeEditor,
     DiffEditor,
-    NgSelectModule,
     NgxSpinnerModule,
     NgScrollbarModule,
     UiSwitchModule,

@@ -14,30 +14,22 @@
           [formGroup]="addFilterForm"
           class="min-w-[2px] max-w-[800px] flex-grow"
         >
-          <ng-select
+          <m-form-picker
             #chartsAddFilterSelect
-            [fixNgSelectBottom]="chartsAddFilterSelect"
             data-cy="chartsAddFilterSelect"
-            class="charts-add-column-select w-full min-w-[2px] text-base"
+            class="charts-add-column-select min-w-0 text-base"
             [items]="sortedFieldsY"
             [clearable]="false"
             [searchable]="true"
             [searchFn]="searchFn"
             [(ngModel)]="newFieldId"
             (change)="fieldChange()"
-            (keyup.esc)="
-              $event.stopImmediatePropagation(); chartsAddFilterSelect.blur()
-            "
-            (keyup.enter)="
-              $event.stopImmediatePropagation(); chartsAddFilterSelect.blur()
-            "
-            appendTo="body"
             placeholder="Select Field"
             formControlName="field"
             bindLabel="partLabel"
             bindValue="id"
           >
-            <ng-template ng-label-tmp let-item="item">
+            <ng-template #pickerLabel let-item="item">
               <div class="ml-1 flex flex-row items-center">
                 <m-field-result
                   class="h-5 w-5"
@@ -53,7 +45,7 @@
               </div>
             </ng-template>
 
-            <ng-template ng-option-tmp let-item="item">
+            <ng-template #pickerOption let-item="item">
               <div class="ml-1 flex flex-row items-center">
                 <m-field-result
                   class="h-5 w-5"
@@ -68,7 +60,7 @@
                 ></m-field-label>
               </div>
             </ng-template>
-          </ng-select>
+          </m-form-picker>
         </form>
       </div>
     </div>

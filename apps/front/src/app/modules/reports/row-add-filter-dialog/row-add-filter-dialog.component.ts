@@ -13,7 +13,6 @@ import {
   ReactiveFormsModule
 } from '@angular/forms';
 import uFuzzy from '@leeoniya/ufuzzy';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { DialogRef } from '@ngneat/dialog';
 import { TippyDirective } from '@ngneat/helipopper';
 import { IRowNode } from 'ag-grid-community';
@@ -57,7 +56,6 @@ export type RowAddFilterDialogData = {
   imports: [
     CommonModule,
     ReactiveFormsModule,
-    NgSelectModule,
     SharedModule,
     TippyDirective,
     NgxSpinnerModule

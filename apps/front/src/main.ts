@@ -18,7 +18,6 @@ import {
 } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { enableElfProdMode } from '@ngneat/elf';
 import {
   provideTippyConfig,
@@ -83,7 +82,6 @@ bootstrapApplication(AppComponent, {
       SpecialModule,
       ReactiveFormsModule,
       FormsModule,
-      NgSelectModule,
       DashboardsModule,
       ReportsModule,
       ServerUsersModule,

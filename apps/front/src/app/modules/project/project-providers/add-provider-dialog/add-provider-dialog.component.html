@@ -5,31 +5,24 @@
     >Add Provider</div
   >
   <form
-    class="mt-8 flex w-full max-w-[720px] flex-col"
+    class="aligned-fields mt-8 w-full max-w-[720px]"
     [formGroup]="addProviderForm"
     (ngSubmit)="add()"
   >
-    <div class="mb-8 flex flex-col sm:flex-row sm:items-start">
-      <label class="mb-2 w-[200px] flex-shrink-0 font-semibold sm:mb-0 sm:mt-3"
-        >Type</label
-      >
-      <ng-select
+    <div class="aligned-field-row mb-8 items-center">
+      <label class="shrink-0 font-semibold">Type</label>
+      <m-form-picker
         #addProviderDialogTypeSelect
-        [fixNgSelectBottom]="addProviderDialogTypeSelect"
         data-cy="addProviderDialogTypeSelect"
-        class="w-full"
+        class="min-w-0"
         [items]="providerTypes"
         bindLabel="label"
         bindValue="value"
         [clearable]="false"
         [searchable]="false"
-        appendTo="body"
         formControlName="type"
-        (keyup.esc)="
-          $event.stopImmediatePropagation(); addProviderDialogTypeSelect.blur()
-        "
       >
-        <ng-template ng-option-tmp let-item="item">
+        <ng-template #pickerOption let-item="item">
           <div
             [class.cursor-default]="item.isAlreadySelected"
             [class.text-s400]="item.isAlreadySelected"
@@ -39,16 +32,11 @@
             {{ item.label }}
           </div>
         </ng-template>
-      </ng-select>
+      </m-form-picker>
     </div>
 
-    <div
-      *ngIf="isOpenAICompatible"
-      class="flex flex-col sm:flex-row sm:items-start"
-    >
-      <label class="mb-2 w-[200px] flex-shrink-0 font-semibold sm:mb-0 sm:mt-3"
-        >Provider ID</label
-      >
+    <div *ngIf="isOpenAICompatible" class="aligned-field-row items-start">
+      <label class="flex h-10 items-center font-semibold">Provider ID</label>
       <div class="flex w-full flex-col">
         <input
           autocomplete="off"
@@ -63,13 +51,8 @@
       </div>
     </div>
 
-    <div
-      *ngIf="isOpenAICompatible"
-      class="mt-1 flex flex-col sm:flex-row sm:items-start"
-    >
-      <label class="mb-2 w-[200px] flex-shrink-0 font-semibold sm:mb-0 sm:mt-3"
-        >Name</label
-      >
+    <div *ngIf="isOpenAICompatible" class="aligned-field-row mt-1 items-start">
+      <label class="flex h-10 items-center font-semibold">Name</label>
       <div class="flex w-full flex-col">
         <input
           autocomplete="off"
@@ -84,13 +67,8 @@
       </div>
     </div>
 
-    <div
-      *ngIf="isOpenAICompatible"
-      class="mt-1 flex flex-col sm:flex-row sm:items-start"
-    >
-      <label class="mb-2 w-[200px] flex-shrink-0 font-semibold sm:mb-0 sm:mt-3"
-        >Base URL</label
-      >
+    <div *ngIf="isOpenAICompatible" class="aligned-field-row mt-1 items-start">
+      <label class="flex h-10 items-center font-semibold">Base URL</label>
       <div class="flex w-full flex-col">
         <input
           autocomplete="off"
@@ -108,13 +86,11 @@
 
     <div
       *ngIf="usesApiKey"
-      class="flex flex-col sm:flex-row sm:items-start"
+      class="aligned-field-row items-start"
       [class.mb-6]="isOpenAICompatible"
       [class.mt-1]="isOpenAICompatible"
     >
-      <label class="mb-2 w-[200px] flex-shrink-0 font-semibold sm:mb-0 sm:mt-3"
-        >API Key</label
-      >
+      <label class="flex h-10 items-center font-semibold">API Key</label>
       <div class="flex w-full flex-col">
         <input
           autocomplete="off"

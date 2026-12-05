@@ -1,0 +1,108 @@
+@let selectionPlaceholder = placeholder() || 'Select';
+
+<div
+  class="light-toolbar-hover inline-flex min-w-0 max-w-full items-center gap-1"
+  [class.form-picker-multiple]="multiple()"
+>
+  <m-searchable-picker
+    class="inline-flex min-w-0"
+    [options]="options()"
+    [value]="multiple() ? undefined : selectedValues()[0]"
+    [isMultiple]="multiple()"
+    [closeOnSelect]="false"
+    [selectedValues]="selectedValues()"
+    [isDisabled]="isDisabled()"
+    [isSearchEnabled]="searchable()"
+    [searchFilter]="searchFn() || typeahead() ? filterOption : undefined"
+    [showSelectedInList]="!hideSelectedOption()"
+    [showSelectedSummary]="false"
+    [useToolbarTextStyle]="true"
+    align="start"
+    [isSidePlacementPreferred]="sidePlacement()"
+    [label]="label() || placeholder() || 'Option'"
+    [placeholder]="selectionPlaceholder"
+    [emptyMessage]="loading() ? 'Loading…' : notFoundText()"
+    triggerClass="form-picker-trigger"
+    [triggerTemplate]="selection"
+    [optionTemplate]="optionTemplate() ? optionRow : undefined"
+    [groupTemplate]="groupTemplate() ? groupRow : undefined"
+    [footerTemplate]="footerTemplate()"
+    (opened)="onOpen()"
+    (closed)="onClose()"
+    (searchChange)="onSearch({ term: $event })"
+    (valueChange)="select({ value: $event })"
+  ></m-searchable-picker>
+
+  @if (clearable() && selected().length > 0) {
+    <button
+      type="button"
+      class="list-toolbar-action text-s500 flex w-10 shrink-0 items-center justify-center px-0 text-lg disabled:opacity-50"
+      aria-label="Clear selection"
+      [disabled]="isDisabled()"
+      (click)="clear()"
+      >×</button
+    >
+  }
+</div>
+
+<ng-template #selection>
+  <span
+    class="flex min-w-0 items-center gap-1 overflow-hidden text-start"
+    [class.flex-wrap]="multiple()"
+  >
+    @if (multiple()) {
+      @for (option of selected(); track option.modelValue) {
+        <span
+          class="bg-s100 text-s500 max-w-full shrink-0 truncate rounded-md px-1.5 text-sm"
+        >
+          {{ option.label }}
+        </span>
+      } @empty {
+        <span class="form-picker-placeholder text-s400 truncate">{{
+          selectionPlaceholder
+        }}</span>
+      }
+    } @else if (selected()[0]; as option) {
+      @if (labelTemplate() && option.value !== '') {
+        <ng-container
+          *ngTemplateOutlet="labelTemplate(); context: { item: option.item }"
+        ></ng-container>
+      } @else {
+        <span class="truncate">{{ option.label }}</span>
+      }
+    } @else if (placeholderTemplate(); as template) {
+      <ng-container *ngTemplateOutlet="template"></ng-container>
+    } @else {
+      <span class="form-picker-placeholder text-s400 truncate">{{
+        selectionPlaceholder
+      }}</span>
+    }
+  </span>
+  @if (loading()) {
+    <span
+      class="form-picker-loading shrink-0"
+      role="status"
+      aria-label="Loading"
+    >
+      <span
+        class="border-s200 border-t-m600 block size-4 animate-spin rounded-full border-2 motion-reduce:animate-none"
+        aria-hidden="true"
+      ></span>
+    </span>
+  }
+</ng-template>
+
+<ng-template #optionRow let-option>
+  <ng-container
+    *ngTemplateOutlet="
+      optionTemplate();
+      context: { item: getEntry({ value: option.value }).item }
+    "
+  ></ng-container>
+</ng-template>
+
+<ng-template #groupRow let-group>
+  <ng-container
+    *ngTemplateOutlet="groupTemplate(); context: { group: group }"
+  ></ng-container>
+</ng-template>

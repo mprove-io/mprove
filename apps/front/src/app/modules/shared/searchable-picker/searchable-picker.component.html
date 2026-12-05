@@ -18,7 +18,8 @@
       #trigger
       class="list-toolbar-action aria-expanded:text-m600 flex min-w-0 flex-auto items-center gap-2 disabled:cursor-default disabled:opacity-50 aria-expanded:shadow-none"
       [class]="
-        useToolbarTextStyle() ? 'text-s500 text-lg' : 'text-s1 text-base'
+        triggerClass() +
+        (useToolbarTextStyle() ? ' text-s500 text-lg' : ' text-s1 text-base')
       "
       [style.box-shadow]="isTriggerFocusRestored() ? 'none' : null"
       [style.background-color]="isTriggerFocusRestored() ? 'transparent' : null"
@@ -33,7 +34,9 @@
       (click)="toggle()"
       (keydown.arrowdown)="$event.preventDefault(); open()"
     >
-      @if (optionTemplate() && selectedOption(); as selected) {
+      @if (triggerTemplate(); as template) {
+        <ng-container *ngTemplateOutlet="template"></ng-container>
+      } @else if (optionTemplate() && selectedOption(); as selected) {
         <ng-container
           *ngTemplateOutlet="
             optionTemplate();
@@ -63,7 +66,7 @@
     cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
     (backdropClick)="close()"
     (overlayOutsideClick)="closeOnOutsideClick({ event: $event })"
-    (detach)="isOpen = false"
+    (detach)="close()"
     (overlayKeydown)="$event.key === 'Escape' && close()"
   >
     <div
@@ -217,7 +220,16 @@
               class="text-s1 flex min-h-[var(--picker-option-row-height)] items-center px-2 text-sm font-semibold"
               [class.cursor-default]="isCompact()"
             >
-              {{ group.label }}
+              @if (groupTemplate(); as template) {
+                <ng-container
+                  *ngTemplateOutlet="
+                    template;
+                    context: { $implicit: group.label }
+                  "
+                ></ng-container>
+              } @else {
+                {{ group.label }}
+              }
             </div>
           }
 
@@ -234,21 +246,26 @@
         <div
           class="px-2 py-1"
           [class]="isDialogSized ? 'text-base/5' : 'text-sm'"
+          role="status"
         >
           {{ emptyMessage() }}
         </div>
       }
 
       <ng-template #optionRow let-option="option" let-i="index">
-        @let isSelected = option.value === value();
+        @let isSelected =
+          isMultiple()
+            ? selectedValues().includes(option.value)
+            : option.value === value();
         <button
           type="button"
           class="rail-item"
           [class]="isDialogSized ? 'text-base/5' : ''"
-          [disabled]="isDisabled()"
+          [disabled]="isDisabled() || option.isDisabled"
           [style.margin-bottom]="isDialogSized || isCompact() ? '0' : null"
-          [attr.aria-current]="isSelected ? 'true' : null"
-          [attr.aria-disabled]="isSelected ? 'true' : null"
+          [attr.aria-current]="!isMultiple() && isSelected ? 'true' : null"
+          [attr.aria-pressed]="isMultiple() ? isSelected : null"
+          [attr.aria-disabled]="!isMultiple() && isSelected ? 'true' : null"
           [attr.tabindex]="i === activeIndex ? 0 : -1"
           (focus)="activeIndex = i"
           (click)="select({ value: option.value })"
@@ -278,5 +295,6 @@
         </button>
       </ng-template>
     </div>
+    <ng-container *ngTemplateOutlet="footerTemplate()"></ng-container>
   </div>
 </ng-template>

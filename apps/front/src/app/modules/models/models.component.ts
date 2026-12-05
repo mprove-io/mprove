@@ -8,7 +8,6 @@ import {
   ChangeDetectorRef,
   Component,
   ElementRef,
-  HostListener,
   OnDestroy,
   OnInit,
   type Signal,
@@ -18,7 +17,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, type FormControl, type FormGroup } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
-import { NgSelectComponent } from '@ng-select/ng-select';
 import { from, interval, of, Subscription } from 'rxjs';
 import {
   concatMap,
@@ -142,19 +140,7 @@ export class ModelsComponent implements OnInit, OnDestroy {
     'MalloySource'
   ];
 
-  @ViewChild('chartTypeSelect', { static: false })
-  chartTypeSelectElement: NgSelectComponent;
-
-  @ViewChild('queryPartSelect', { static: false })
-  queryPartSelectElement: NgSelectComponent;
-
   @ViewChild('leftChartsContainer') leftChartsContainer!: ElementRef;
-
-  @HostListener('window:keyup.esc')
-  onEscKeyUp() {
-    this.queryPartSelectElement?.close();
-    this.chartTypeSelectElement?.close();
-  }
 
   isInitialScrollCompleted = false;
 

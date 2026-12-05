@@ -8,11 +8,11 @@ import {
   ViewChild
 } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
-import { NgSelectComponent } from '@ng-select/ng-select';
 import { MALLOY_FILTER_ANY } from '#common/constants/top';
 import type { Fraction } from '#common/types/blockml/parts/fraction/fraction';
 import type { FractionOperator } from '#common/types/blockml/parts/fraction/fraction-operator';
 import type { EventFractionUpdate } from '#common/types/front/fraction/event-fraction-update';
+import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { FractionTypeItem } from '../fraction.component';
 
 @Component({
@@ -25,10 +25,10 @@ export class FractionBooleanComponent {
   readonly fractionOperatorAnd: FractionOperator = 'And';
 
   @ViewChild('fractionBooleanTypeSelect', { static: false })
-  fractionBooleanTypeSelectElement: NgSelectComponent;
+  fractionBooleanTypeSelectElement: FormPickerComponent;
 
   @ViewChild('fractionBooleanValueSelect', { static: false })
-  fractionBooleanValueSelectElement: NgSelectComponent;
+  fractionBooleanValueSelectElement: FormPickerComponent;
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {

@@ -5,37 +5,35 @@
     >Edit Connection</div
   >
 
-  <div class="flex flex-col text-base">
-    <div class="mt-9 flex w-80 flex-row">
-      <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Name</div>
+  <div class="aligned-fields text-base">
+    <div class="aligned-field-row mt-9">
+      <div class="mb-6 font-semibold">Name</div>
       <div>
         {{ ref.data.connection.connectionId }}
       </div>
     </div>
 
-    <div class="flex w-80 flex-row">
-      <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Env</div>
+    <div class="aligned-field-row">
+      <div class="mb-6 font-semibold">Env</div>
       <div>
         {{ ref.data.connection.envId }}
       </div>
     </div>
 
-    <div class="flex w-80 flex-row">
-      <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Type</div>
+    <div class="aligned-field-row">
+      <div class="mb-6 font-semibold">Type</div>
       <div>
         {{ ref.data.connection.type }}
       </div>
     </div>
 
     <form
-      class="flex w-80 flex-col text-base"
+      class="aligned-field-group text-base"
       [formGroup]="editBigqueryForm"
       *ngIf="ref.data.connection.type === 'BigQuery'"
     >
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold"
-          >Service Account Credentials</div
-        >
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Service Account Credentials</div>
 
         <div class="flex flex-col">
           <textarea
@@ -57,10 +55,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold"
-          >Query Size Limit, gb</div
-        >
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Query Size Limit, gb</div>
 
         <div class="flex flex-col">
           <input
@@ -198,14 +194,12 @@
     </form> -->
 
     <form
-      class="flex w-80 flex-col text-base"
+      class="aligned-field-group text-base"
       [formGroup]="editMotherduckForm"
       *ngIf="ref.data.connection.type === 'MotherDuck'"
     >
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold"
-          >MotherDuck Token</div
-        >
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">MotherDuck Token</div>
 
         <div class="flex flex-col">
           <input
@@ -226,10 +220,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-start">
-        <div class="mb-6 mt-3 w-[200px] flex-shrink-0 font-semibold"
-          >Database</div
-        >
+      <div class="aligned-field-row items-start">
+        <div class="mb-6 mt-3 font-semibold">Database</div>
 
         <div class="flex flex-col">
           <input
@@ -262,12 +254,10 @@
       </div>
 
       <div
-        class="mb-6 flex flex-row items-center"
+        class="aligned-field-row mb-6 items-center"
         *ngIf="editMotherduckForm.controls['database'].value?.length > 0"
       >
-        <div class="w-[200px] flex-shrink-0 font-semibold"
-          >Attach Mode "single"</div
-        >
+        <div class="font-semibold">Attach Mode "single"</div>
 
         <div class="flex flex-col">
           <div
@@ -283,10 +273,8 @@
         </div>
       </div>
 
-      <div class="mb-6 flex flex-row items-center">
-        <div class="w-[200px] flex-shrink-0 font-semibold"
-          >Access Mode "READ_ONLY"</div
-        >
+      <div class="aligned-field-row mb-6 items-center">
+        <div class="font-semibold">Access Mode "READ_ONLY"</div>
 
         <div class="flex flex-col">
           <div
@@ -304,13 +292,13 @@
     </form>
 
     <form
-      class="flex w-80 flex-col text-base"
+      class="aligned-field-group text-base"
       [formGroup]="editPostgresForm"
       *ngIf="ref.data.connection.type === 'PostgreSQL'"
     >
-      <div>
-        <div class="mb-6 flex flex-row items-center">
-          <div class="w-[200px] flex-shrink-0 font-semibold">SSL</div>
+      <div class="aligned-field-group">
+        <div class="aligned-field-row mb-6 items-center">
+          <div class="font-semibold">SSL</div>
 
           <div class="flex flex-col">
             <div
@@ -326,8 +314,8 @@
           </div>
         </div>
 
-        <div class="flex flex-row items-center">
-          <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Host</div>
+        <div class="aligned-field-row items-center">
+          <div class="mb-6 font-semibold">Host</div>
 
           <div class="flex flex-col">
             <input
@@ -348,8 +336,8 @@
           </div>
         </div>
 
-        <div class="mb-6 flex flex-row items-center">
-          <div class="w-[200px] flex-shrink-0 font-semibold">Internal Host</div>
+        <div class="aligned-field-row mb-6 items-center">
+          <div class="font-semibold">Internal Host</div>
 
           <div class="flex flex-col">
             <input
@@ -363,8 +351,8 @@
           </div>
         </div>
 
-        <div class="flex flex-row items-center">
-          <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Port</div>
+        <div class="aligned-field-row items-center">
+          <div class="mb-6 font-semibold">Port</div>
 
           <div class="flex flex-col">
             <input
@@ -385,10 +373,8 @@
           </div>
         </div>
 
-        <div class="flex flex-row items-center">
-          <div class="mb-6 w-[200px] flex-shrink-0 font-semibold"
-            >Internal Port</div
-          >
+        <div class="aligned-field-row items-center">
+          <div class="mb-6 font-semibold">Internal Port</div>
 
           <div class="flex flex-col">
             <input
@@ -406,8 +392,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Database</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Database</div>
 
         <div class="flex flex-col">
           <input
@@ -428,8 +414,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">User</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">User</div>
 
         <div class="flex flex-col">
           <input
@@ -450,8 +436,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Password</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Password</div>
 
         <div class="flex flex-col">
           <input
@@ -475,13 +461,13 @@
     </form>
 
     <form
-      class="flex w-80 flex-col text-base"
+      class="aligned-field-group text-base"
       [formGroup]="editMysqlForm"
       *ngIf="ref.data.connection.type === 'MySQL'"
     >
-      <div>
-        <div class="flex flex-row items-center">
-          <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Host</div>
+      <div class="aligned-field-group">
+        <div class="aligned-field-row items-center">
+          <div class="mb-6 font-semibold">Host</div>
 
           <div class="flex flex-col">
             <input
@@ -502,8 +488,8 @@
           </div>
         </div>
 
-        <div class="mb-6 flex flex-row items-center">
-          <div class="w-[200px] flex-shrink-0 font-semibold">Internal Host</div>
+        <div class="aligned-field-row mb-6 items-center">
+          <div class="font-semibold">Internal Host</div>
 
           <div class="flex flex-col">
             <input
@@ -517,8 +503,8 @@
           </div>
         </div>
 
-        <div class="flex flex-row items-center">
-          <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Port</div>
+        <div class="aligned-field-row items-center">
+          <div class="mb-6 font-semibold">Port</div>
 
           <div class="flex flex-col">
             <input
@@ -539,10 +525,8 @@
           </div>
         </div>
 
-        <div class="flex flex-row items-center">
-          <div class="mb-6 w-[200px] flex-shrink-0 font-semibold"
-            >Internal Port</div
-          >
+        <div class="aligned-field-row items-center">
+          <div class="mb-6 font-semibold">Internal Port</div>
 
           <div class="flex flex-col">
             <input
@@ -560,8 +544,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Database</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Database</div>
 
         <div class="flex flex-col">
           <input
@@ -582,8 +566,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">User</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">User</div>
 
         <div class="flex flex-col">
           <input
@@ -604,8 +588,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Password</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Password</div>
 
         <div class="flex flex-col">
           <input
@@ -629,13 +613,13 @@
     </form>
 
     <form
-      class="flex w-80 flex-col text-base"
+      class="aligned-field-group text-base"
       [formGroup]="editTrinoForm"
       *ngIf="ref.data.connection.type === 'Trino'"
     >
-      <div>
-        <div class="flex flex-row items-center">
-          <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Server</div>
+      <div class="aligned-field-group">
+        <div class="aligned-field-row items-center">
+          <div class="mb-6 font-semibold">Server</div>
 
           <div class="flex flex-col">
             <input
@@ -657,10 +641,8 @@
           </div>
         </div>
 
-        <div class="mb-6 flex flex-row items-center">
-          <div class="w-[200px] flex-shrink-0 font-semibold"
-            >Internal Server</div
-          >
+        <div class="aligned-field-row mb-6 items-center">
+          <div class="font-semibold">Internal Server</div>
 
           <div class="flex flex-col">
             <input
@@ -675,8 +657,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Catalog</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Catalog</div>
 
         <div class="flex flex-col">
           <input
@@ -697,8 +679,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Schema</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Schema</div>
 
         <div class="flex flex-col">
           <input
@@ -719,8 +701,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">User</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">User</div>
 
         <div class="flex flex-col">
           <input
@@ -741,8 +723,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Password</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Password</div>
 
         <div class="flex flex-col">
           <input
@@ -766,13 +748,13 @@
     </form>
 
     <form
-      class="flex w-80 flex-col text-base"
+      class="aligned-field-group text-base"
       [formGroup]="editPrestoForm"
       *ngIf="ref.data.connection.type === 'Presto'"
     >
-      <div>
-        <div class="flex flex-row items-center">
-          <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Server</div>
+      <div class="aligned-field-group">
+        <div class="aligned-field-row items-center">
+          <div class="mb-6 font-semibold">Server</div>
 
           <div class="flex flex-col">
             <input
@@ -794,10 +776,8 @@
           </div>
         </div>
 
-        <div class="mb-6 flex flex-row items-center">
-          <div class="w-[200px] flex-shrink-0 font-semibold"
-            >Internal Server</div
-          >
+        <div class="aligned-field-row mb-6 items-center">
+          <div class="font-semibold">Internal Server</div>
 
           <div class="flex flex-col">
             <input
@@ -811,8 +791,8 @@
           </div>
         </div>
 
-        <div class="flex flex-row items-center">
-          <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Port</div>
+        <div class="aligned-field-row items-center">
+          <div class="mb-6 font-semibold">Port</div>
 
           <div class="flex flex-col">
             <input
@@ -833,10 +813,8 @@
           </div>
         </div>
 
-        <div class="flex flex-row items-center">
-          <div class="mb-6 w-[200px] flex-shrink-0 font-semibold"
-            >Internal Port</div
-          >
+        <div class="aligned-field-row items-center">
+          <div class="mb-6 font-semibold">Internal Port</div>
 
           <div class="flex flex-col">
             <input
@@ -854,8 +832,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Catalog</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Catalog</div>
 
         <div class="flex flex-col">
           <input
@@ -876,8 +854,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Schema</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Schema</div>
 
         <div class="flex flex-col">
           <input
@@ -898,8 +876,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">User</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">User</div>
 
         <div class="flex flex-col">
           <input
@@ -920,8 +898,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Password</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Password</div>
 
         <div class="flex flex-col">
           <input
@@ -945,12 +923,12 @@
     </form>
 
     <form
-      class="flex w-80 flex-col text-base"
+      class="aligned-field-group text-base"
       [formGroup]="editSnowflakeForm"
       *ngIf="ref.data.connection.type === 'SnowFlake'"
     >
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Account</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Account</div>
 
         <div class="flex flex-col">
           <input
@@ -971,8 +949,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Warehouse</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Warehouse</div>
 
         <div class="flex flex-col">
           <input
@@ -993,8 +971,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Database</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Database</div>
 
         <div class="flex flex-col">
           <input
@@ -1016,8 +994,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">User</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">User</div>
 
         <div class="flex flex-col">
           <input
@@ -1038,8 +1016,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Password</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Password</div>
 
         <div class="flex flex-col">
           <input
@@ -1063,12 +1041,12 @@
     </form>
 
     <form
-      class="flex w-80 flex-col text-base"
+      class="aligned-field-group text-base"
       [formGroup]="editDatabricksForm"
       *ngIf="ref.data.connection.type === 'Databricks'"
     >
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Host</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Host</div>
 
         <div class="flex flex-col">
           <input
@@ -1089,8 +1067,8 @@
         </div>
       </div>
 
-      <div class="mb-6 flex flex-row items-center">
-        <div class="w-[200px] flex-shrink-0 font-semibold">Internal Host</div>
+      <div class="aligned-field-row mb-6 items-center">
+        <div class="font-semibold">Internal Host</div>
 
         <div class="flex flex-col">
           <input
@@ -1104,8 +1082,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">HTTP Path</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">HTTP Path</div>
 
         <div class="flex flex-col">
           <input
@@ -1126,21 +1104,19 @@
         </div>
       </div>
 
-      <div class="mb-6 flex flex-row items-center">
-        <div class="w-[200px] flex-shrink-0 font-semibold">Auth Type</div>
+      <div class="aligned-field-row mb-6 items-center">
+        <div class="font-semibold">Auth Type</div>
 
-        <div class="flex flex-col">
-          <ng-select
+        <div class="flex min-w-0 flex-col">
+          <m-form-picker
             #editConnectionDialogDatabricksAuthTypeSelect
-            [fixNgSelectBottom]="editConnectionDialogDatabricksAuthTypeSelect"
             data-cy="editConnectionDialogDatabricksAuthTypeSelect"
-            class="w-[400px] text-base"
+            class="text-base"
             [items]="databricksAuthTypes"
             [clearable]="false"
             [searchable]="false"
-            appendTo="body"
             formControlName="authType"
-          ></ng-select>
+          ></m-form-picker>
         </div>
       </div>
 
@@ -1150,10 +1126,8 @@
           databricksAuthTypeOAuthM2M
         "
       >
-        <div class="flex flex-row items-center">
-          <div class="mb-6 w-[200px] flex-shrink-0 font-semibold"
-            >OAuth Client ID</div
-          >
+        <div class="aligned-field-row items-center">
+          <div class="mb-6 font-semibold">OAuth Client ID</div>
 
           <div class="flex flex-col">
             <input
@@ -1174,10 +1148,8 @@
           </div>
         </div>
 
-        <div class="flex flex-row items-center">
-          <div class="mb-6 w-[200px] flex-shrink-0 font-semibold"
-            >OAuth Client Secret</div
-          >
+        <div class="aligned-field-row items-center">
+          <div class="mb-6 font-semibold">OAuth Client Secret</div>
 
           <div class="flex flex-col">
             <input
@@ -1201,13 +1173,13 @@
       </ng-container>
 
       <div
-        class="flex flex-row items-center"
+        class="aligned-field-row items-center"
         *ngIf="
           editDatabricksForm.controls['authType'].value ===
           databricksAuthTypePersonalAccessToken
         "
       >
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Token</div>
+        <div class="mb-6 font-semibold">Token</div>
 
         <div class="flex flex-col">
           <input
@@ -1229,10 +1201,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold"
-          >Default Catalog</div
-        >
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Default Catalog</div>
 
         <div class="flex flex-col">
           <input
@@ -1254,10 +1224,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold"
-          >Default Schema</div
-        >
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Default Schema</div>
 
         <div class="flex flex-col">
           <input
@@ -1281,12 +1249,12 @@
     </form>
 
     <form
-      class="flex w-80 flex-col text-base"
+      class="aligned-field-group text-base"
       [formGroup]="editApiForm"
       *ngIf="ref.data.connection.type === 'Api'"
     >
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Base URL</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Base URL</div>
 
         <div class="flex flex-col">
           <input
@@ -1364,14 +1332,12 @@
     </form>
 
     <form
-      class="flex w-80 flex-col text-base"
+      class="aligned-field-group text-base"
       [formGroup]="editGoogleApiForm"
       *ngIf="ref.data.connection.type === 'GoogleApi'"
     >
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold"
-          >Service Account Credentials</div
-        >
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Service Account Credentials</div>
 
         <div class="flex flex-col">
           <textarea
@@ -1394,8 +1360,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Base URL</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Base URL</div>
 
         <div class="flex flex-col">
           <input

@@ -13,7 +13,6 @@ import {
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { DialogRef } from '@ngneat/dialog';
 import { TippyDirective } from '@ngneat/helipopper';
 import { take, tap } from 'rxjs/operators';
@@ -68,13 +67,7 @@ type AddProviderFormValue = {
   templateUrl: './add-provider-dialog.component.html',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [
-    CommonModule,
-    ReactiveFormsModule,
-    SharedModule,
-    NgSelectModule,
-    TippyDirective
-  ]
+  imports: [CommonModule, ReactiveFormsModule, SharedModule, TippyDirective]
 })
 export class AddProviderDialogComponent implements OnInit {
   @HostListener('window:keyup.esc')

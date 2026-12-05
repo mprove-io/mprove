@@ -16,12 +16,10 @@ import {
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
-import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { DialogRef } from '@ngneat/dialog';
 import { TippyDirective } from '@ngneat/helipopper';
 import { take, tap } from 'rxjs/operators';
 import { EMPTY_SPACE, EMPTY_SPACE_NAME } from '#common/constants/top-front';
-
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import { makeCopy } from '#common/functions/make-copy/make-copy';
 import { makeId } from '#common/functions/make-id/make-id';
@@ -33,6 +31,7 @@ import type { ToBackendGetRolesOutput } from '#common/types/backend/routes/roles
 import type { ToBackendGetRolesRequest } from '#common/types/backend/routes/roles/get-roles/get-roles-request';
 import type { Space } from '#common/types/blockml/parts/space';
 import { makeUnitDisplayPath } from '#front/app/functions/make-unit-display-path';
+import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { DashboardUnitsQuery } from '#front/app/queries/dashboard-units.query';
 import { MemberQuery } from '#front/app/queries/member.query';
 import { NavQuery, NavState } from '#front/app/queries/nav.query';
@@ -60,16 +59,15 @@ type SpaceOption = typeof EMPTY_SPACE;
     FormsModule,
     ReactiveFormsModule,
     SharedModule,
-    NgSelectModule,
     TippyDirective
   ]
 })
 export class CreateDashboardDialogComponent implements OnInit {
   @ViewChild('dashboardsCreateDialogRoleSelect', { static: false })
-  dashboardsCreateDialogRoleSelectElement: NgSelectComponent;
+  dashboardsCreateDialogRoleSelectElement: FormPickerComponent;
 
   @ViewChild('dashboardsCreateDialogSpaceSelect', { static: false })
-  dashboardsCreateDialogSpaceSelectElement: NgSelectComponent;
+  dashboardsCreateDialogSpaceSelectElement: FormPickerComponent;
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {

@@ -124,10 +124,9 @@
         </div>
       </ng-container>
 
-      <ng-select
+      <m-form-picker
         #llmModelDialogModelIdSelect
         *ngIf="ref.data.provider.type !== 'OpenAICompatible' && !isManualEntry"
-        [fixNgSelectBottom]="llmModelDialogModelIdSelect"
         data-cy="llmModelDialogModelIdSelect"
         class="llm-model-select"
         [items]="modelParts"
@@ -136,15 +135,11 @@
         [clearable]="false"
         [searchable]="true"
         [loading]="modelsLoading"
-        appendTo="body"
         formControlName="modelId"
         (change)="modelSelected({ modelId: $any($event).modelId })"
-        (keyup.esc)="
-          $event.stopImmediatePropagation(); llmModelDialogModelIdSelect.blur()
-        "
         placeholder="Select model"
       >
-        <ng-template ng-label-tmp let-item="item">
+        <ng-template #pickerLabel let-item="item">
           <div class="flex w-full items-center gap-3">
             <span class="min-w-0 flex-1 truncate"
               >{{ item.catalogName }}
@@ -158,7 +153,7 @@
             </span>
           </div>
         </ng-template>
-        <ng-template ng-option-tmp let-item="item">
+        <ng-template #pickerOption let-item="item">
           <div
             class="flex items-center gap-3"
             [class.cursor-default]="item.isAlreadySelected"
@@ -182,7 +177,7 @@
             </span>
           </div>
         </ng-template>
-      </ng-select>
+      </m-form-picker>
       <m-validation
         *ngIf="ref.data.provider.type !== 'OpenAICompatible' && !isManualEntry"
         [control]="modelForm.controls['modelId']"

@@ -3,28 +3,20 @@
     tp="Turn off formula to activate control"
     [tpIsEnabled]="isDisabled === true"
   >
-    <ng-select
+    <m-form-picker
       #fractionStringTypeSelect
-      [fixNgSelectBottom]="fractionStringTypeSelect"
       data-cy="fractionStringTypeSelect"
-      class="fraction-type-select w-[250px]"
+      class="fraction-type-select"
       [items]="fractionStringTypesList"
       [clearable]="false"
       [searchable]="false"
       [disabled]="isDisabled === true"
       [(ngModel)]="fraction.type"
       (change)="typeChange($event)"
-      (keyup.esc)="
-        $event.stopImmediatePropagation(); fractionStringTypeSelect.blur()
-      "
-      (keyup.enter)="
-        $event.stopImmediatePropagation(); fractionStringTypeSelect.blur()
-      "
-      appendTo="body"
       bindLabel="label"
       bindValue="value"
     >
-      <ng-template ng-label-tmp let-item="item">
+      <ng-template #pickerLabel let-item="item">
         <div
           class="ml-1 truncate"
           [ngClass]="{
@@ -34,7 +26,7 @@
         >
       </ng-template>
 
-      <ng-template ng-option-tmp let-item="item">
+      <ng-template #pickerOption let-item="item">
         <div
           class="flex flex-row"
           [ngClass]="{
@@ -45,7 +37,7 @@
           <div class="ml-1 truncate">{{ item.label }}</div>
         </div>
       </ng-template>
-    </ng-select>
+    </m-form-picker>
   </div>
 
   <form
@@ -79,12 +71,11 @@
           (fraction.type === 'StringIsEqualTo' ||
             fraction.type === 'StringIsNotEqualTo');
 
-        <ng-select
+        <m-form-picker
           *ngIf="isSuggestedValue && !isValueDialogEnabled"
           #stringValueSelect
-          [fixNgSelectBottom]="stringValueSelect"
           data-cy="stringValueSelect"
-          class="w-[250px] text-base"
+          class="text-base"
           [ngClass]="{
             'cursor-default': isDisabled === true
           }"
@@ -93,22 +84,15 @@
           [loading]="loading"
           [clearable]="false"
           [searchable]="true"
-          (keyup.esc)="
-            $event.stopImmediatePropagation(); stringValueSelect.blur()
-          "
-          (keyup.enter)="
-            $event.stopImmediatePropagation(); stringValueSelect.blur()
-          "
           (change)="stringValueChange($event)"
           (search)="stringValueSearch($event)"
           (open)="onOpenSelect()"
           (close)="onCloseSelect()"
-          appendTo="body"
           bindLabel="name"
           bindValue="name"
           formControlName="stringValue"
         >
-          <ng-template ng-option-tmp let-item="item">
+          <ng-template #pickerOption let-item="item">
             <div
               class="truncate"
               [tp]="item.errorMessage"
@@ -116,7 +100,7 @@
               >{{ item.name }}</div
             >
           </ng-template>
-        </ng-select>
+        </m-form-picker>
 
         <m-fraction-value-input
           *ngIf="!isSuggestedValue || isValueDialogEnabled"

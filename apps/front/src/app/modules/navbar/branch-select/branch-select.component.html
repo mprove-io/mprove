@@ -1,43 +1,35 @@
 @let isSideMenu = isSideMenu$ | async;
 
-<ng-select
+<m-form-picker
   #branchSelect
-  railPickerPopup
-  #pickerPopup="railPickerPopup"
-  [fixNgSelectBottom]="branchSelect"
   data-cy="branchSelect"
-  class="rail-picker-select rail-labeled-select rail-branch-select w-full select-none text-base"
-  (open)="pickerPopup.positionPopup(); openBranchSelect()"
+  class="rail-picker-select rail-labeled-select rail-branch-select select-none text-base"
+  (open)="openBranchSelect()"
   [loading]="branchesListLoading"
   [items]="branchesList"
+  [hideSelectedOption]="true"
   [clearable]="false"
   [searchable]="false"
-  [inputAttrs]="{ 'aria-label': 'Repository and branch' }"
+  label="Repository and branch"
+  [sidePlacement]="isSideMenu"
   [disabled]="selectedProjectId === undefined || needSave === true"
   [(ngModel)]="selectedBranchExtraId"
   (change)="branchChange()"
-  (keyup.esc)="$event.stopImmediatePropagation(); branchSelect.blur()"
-  (keyup.enter)="$event.stopImmediatePropagation(); branchSelect.blur()"
-  appendTo=".mprove-shell"
-  outsideClickEvent="mousedown"
   placeholder="Select"
-  [fixedPlaceholder]="false"
   bindLabel="extraName"
   bindValue="extraId"
 >
-  <ng-template ng-label-tmp let-item="item">
+  <ng-template #pickerLabel let-item="item">
     <ng-container
       *ngTemplateOutlet="branchSelection; context: { branch: item }"
     ></ng-container>
   </ng-template>
 
-  <ng-template ng-placeholder-tmp>
+  <ng-template #pickerPlaceholder>
     <ng-container *ngTemplateOutlet="branchSelection"></ng-container>
   </ng-template>
 
-  <ng-template ng-loadingspinner-tmp></ng-template>
-
-  <ng-template ng-option-tmp let-item="item">
+  <ng-template #pickerOption let-item="item">
     @let separator = ' - ';
     @let separatorIndex = item.extraName.indexOf(separator);
     <ng-container
@@ -52,7 +44,7 @@
     ></ng-container>
   </ng-template>
 
-  <ng-template ng-footer-tmp>
+  <ng-template #pickerFooter>
     <div class="rail-picker-note" *ngIf="isEditor === false">
       FileEditor role is required to switch to Dev repo branches (Development
       mode)
@@ -166,7 +158,7 @@
       Switch to the Dev repo to be able to merge dev branches
     </div> -->
   </ng-template>
-</ng-select>
+</m-form-picker>
 
 @if (branchesListLoading) {
   <span class="rail-picker-spinner" role="status" aria-label="Loading branches">

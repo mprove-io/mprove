@@ -1,4 +1,4 @@
-<div class="bg-m0 flex select-none flex-col p-9">
+<div class="aligned-fields bg-m0 select-none p-9">
   <div
     data-cy="reportSaveAsDialogTitle"
     class="text-s2 mt-5 flex-grow text-left text-base font-semibold"
@@ -56,7 +56,7 @@
       >
     </div>
 
-    <div class="ml-5 flex flex-row items-center">
+    <div class="ml-2 flex min-w-0 flex-row items-center">
       <div
         class="relative mx-5 flex h-2 w-9 flex-shrink-0"
         *ngIf="!reports && saveAs === 'REPLACE_EXISTING_REPORT'"
@@ -78,33 +78,21 @@
         </ngx-spinner>
       </div>
 
-      <ng-select
-        [fixNgSelectBottom]="reportSaveAsDialogExistingReportSelect"
+      <m-form-picker
         #reportSaveAsDialogExistingReportSelect
         data-cy="reportSaveAsDialogExistingReportSelect"
         *ngIf="!!reports && saveAs === 'REPLACE_EXISTING_REPORT'"
-        class="select-h-10 w-[500px] flex-shrink-0 text-base"
+        class="select-h-10 text-base"
         [items]="reports"
         [clearable]="false"
         [searchable]="true"
         [searchFn]="existingReportSearchFn"
         [(ngModel)]="selectedReportId"
         (change)="selectedReportChange()"
-        (keyup.esc)="
-          $event.stopImmediatePropagation();
-          reportSaveAsDialogExistingReportSelect.blur()
-        "
-        (keyup.enter)="
-          $event.stopImmediatePropagation();
-          reportSaveAsDialogExistingReportSelect.blur()
-        "
-        (keyup.esc)="$event.stopImmediatePropagation()"
-        (keyup.enter)="$event.stopImmediatePropagation()"
-        appendTo="body"
         bindLabel="title"
         bindValue="reportId"
       >
-        <ng-template ng-label-tmp ng-option-tmp let-item="item">
+        <ng-template #pickerLabel #pickerOption let-item="item">
           <div
             class="ml-1 flex flex-row"
             [tpIsEnabled]="item.canEditOrDeleteRep === false"
@@ -121,7 +109,7 @@
             }}</div>
           </div>
         </ng-template>
-      </ng-select>
+      </m-form-picker>
     </div>
   </div>
 
@@ -137,14 +125,15 @@
     ></div>
   </div>
 
-  <div class="mt-9 flex flex-row items-start">
+  <div class="aligned-field-row mt-9 items-start">
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-32 select-none items-center text-base"
+      <div
+        class="text-s1 flex h-10 shrink-0 select-none items-center whitespace-nowrap text-base"
         >Title</div
       >
     </div>
 
-    <div [formGroup]="titleForm" class="ml-5 flex flex-col items-start">
+    <div [formGroup]="titleForm" class="flex min-w-0 flex-col items-start">
       <input
         autocomplete="off"
         spellcheck="false"
@@ -161,23 +150,23 @@
     </div>
   </div>
 
-  <div class="mt-2 flex flex-row items-start">
+  <div class="aligned-field-row mt-2 items-start">
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-32 select-none items-center text-base"
+      <div
+        class="text-s1 flex h-10 shrink-0 select-none items-center whitespace-nowrap text-base"
         >Space</div
       >
     </div>
 
     <div
-      class="ml-5 flex flex-col items-start"
+      class="flex min-w-0 flex-col items-start"
       tp="Admin or Editor role required"
       [tpIsEnabled]="canSpecifyReportSpace === false"
     >
-      <ng-select
+      <m-form-picker
         #reportSaveAsDialogSpaceSelect
-        [fixNgSelectBottom]="reportSaveAsDialogSpaceSelect"
         data-cy="reportSaveAsDialogSpaceSelect"
-        class="select-h-10 w-96 flex-shrink-0"
+        class="select-h-10"
         [ngClass]="{
           'pointer-events-none': canSpecifyReportSpace === false
         }"
@@ -189,78 +178,60 @@
         [disabled]="canSpecifyReportSpace === false"
         [(ngModel)]="selectedSpace"
         (change)="spaceChange()"
-        (keyup.esc)="
-          $event.stopImmediatePropagation();
-          reportSaveAsDialogSpaceSelect.blur()
-        "
-        (keyup.enter)="
-          $event.stopImmediatePropagation();
-          reportSaveAsDialogSpaceSelect.blur()
-        "
-        appendTo="body"
         bindLabel="label"
         bindValue="space"
       >
-        <ng-template ng-label-tmp let-item="item">
+        <ng-template #pickerLabel let-item="item">
           <div class="ml-1 truncate text-base">{{
             item.space === emptySpaceName ? '' : item.label
           }}</div>
         </ng-template>
 
-        <ng-template ng-option-tmp let-item="item">
+        <ng-template #pickerOption let-item="item">
           <div class="ml-1 truncate text-base">{{ item.label }}</div>
         </ng-template>
-      </ng-select>
+      </m-form-picker>
     </div>
   </div>
 
-  <div class="mt-8 flex min-h-[100px] flex-row items-start">
+  <div class="aligned-field-row mt-8 min-h-[100px] items-start">
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-32 select-none items-center text-base"
+      <div
+        class="text-s1 flex h-10 shrink-0 select-none items-center whitespace-nowrap text-base"
         >Access Roles</div
       >
     </div>
 
-    <div class="ml-5 flex flex-col items-start">
+    <div class="flex min-w-0 flex-col items-start">
       <div [tp]="templateAddAccessRole" [tpIsEnabled]="roles.length === 0">
         <ng-template #templateAddAccessRole>
           <div>Project has no roles</div>
         </ng-template>
 
-        <ng-select
+        <m-form-picker
           #reportSaveAsDialogRoleSelect
-          [fixNgSelectBottom]="reportSaveAsDialogRoleSelect"
           data-cy="reportSaveAsDialogRoleSelect"
-          class="select-h-10 w-96 flex-shrink-0"
+          class="select-h-10"
           [items]="roles"
           [multiple]="true"
           [searchable]="true"
           [clearable]="true"
           [(ngModel)]="selectedAccessRoles"
-          (change)="accessRolesChange()"
-          (keyup.esc)="
-            $event.stopImmediatePropagation();
-            reportSaveAsDialogRoleSelect.blur()
-          "
-          (keyup.enter)="
-            $event.stopImmediatePropagation();
-            reportSaveAsDialogRoleSelect.blur()
-          "
-          appendTo="body"
+          (selectionChange)="accessRolesChange()"
           bindLabel="roleId"
           bindValue="roleId"
         >
-          <ng-template ng-label-tmp let-item="item">
+          <ng-template #pickerLabel let-item="item">
             <div
               class="truncate rounded bg-green-200 px-2 text-base text-green-700"
               >{{ item.roleId }}</div
             >
           </ng-template>
 
-          <ng-template ng-option-tmp let-item="item">
+          <ng-template #pickerOption let-item="item">
             <div class="ml-1 truncate text-base">{{ item.roleId }}</div>
           </ng-template>
-        </ng-select>
+        </m-form-picker>
 
         <div class="ml-[14px] mt-2 flex w-96 flex-wrap gap-2 text-base">
           <span

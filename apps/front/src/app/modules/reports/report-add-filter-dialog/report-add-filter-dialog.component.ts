@@ -18,7 +18,6 @@ import {
   Validators
 } from '@angular/forms';
 import uFuzzy from '@leeoniya/ufuzzy';
-import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { DialogRef } from '@ngneat/dialog';
 import { NgxSpinnerModule } from 'ngx-spinner';
 import { finalize, take, tap } from 'rxjs/operators';
@@ -47,6 +46,7 @@ import type { ReportField } from '#common/types/blockml/parts/report/report-fiel
 import type { StoreFilterFor } from '#common/types/blockml/parts/store/store-filter-for';
 import type { SelectItem } from '#common/types/front/ui/select-item';
 import { getFractionTypeForAny } from '#front/app/functions/get-fraction-type-for-any';
+import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { NavQuery, NavState } from '#front/app/queries/nav.query';
 import { ReportQuery } from '#front/app/queries/report.query';
 import { ApiService } from '#front/app/services/api.service';
@@ -80,17 +80,11 @@ export class StoreFiltersItem {
   templateUrl: './report-add-filter-dialog.component.html',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [
-    CommonModule,
-    ReactiveFormsModule,
-    NgSelectModule,
-    SharedModule,
-    NgxSpinnerModule
-  ]
+  imports: [CommonModule, ReactiveFormsModule, SharedModule, NgxSpinnerModule]
 })
 export class ReportAddFilterDialogComponent implements OnInit {
   @ViewChild('typeSelect', { static: false })
-  typeSelectElement: NgSelectComponent;
+  typeSelectElement: FormPickerComponent;
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {
@@ -108,7 +102,7 @@ export class ReportAddFilterDialogComponent implements OnInit {
   malloyResultsList = RESULTS_LIST;
   storeResultsList: string[] = [];
 
-  fieldResult: FieldResult = 'string';
+  private isStringResult = true;
 
   nav: NavState;
   nav$ = this.navQuery.select().pipe(
@@ -232,7 +226,7 @@ export class ReportAddFilterDialogComponent implements OnInit {
     );
 
     this.fieldResultForm = this.fb.group({
-      fieldResult: this.fb.control<FieldResult>(this.fieldResult)
+      fieldResult: this.fb.control<FieldResult>('string')
     });
 
     this.suggestFieldForm = this.fb.group({
@@ -242,7 +236,7 @@ export class ReportAddFilterDialogComponent implements OnInit {
     this.modelTypeForm.controls['modelType'].setValue('Malloy');
 
     setTimeout(() => {
-      if (this.fieldResult === 'string' && this.suggestFieldsLoaded === false) {
+      if (this.isStringResult && this.suggestFieldsLoaded === false) {
         this.loadSuggestFields();
       }
     }, 0);
@@ -340,12 +334,14 @@ export class ReportAddFilterDialogComponent implements OnInit {
     this.formsError = undefined;
   }
 
-  resultChange(fieldResult: FieldResult) {
+  resultChange(item: { fieldResult: string }) {
+    let { fieldResult } = item;
+
     this.formsError = undefined;
 
-    this.fieldResult = fieldResult;
+    this.isStringResult = fieldResult === ('string' satisfies FieldResult);
 
-    if (this.fieldResult === 'string' && this.suggestFieldsLoaded === false) {
+    if (this.isStringResult && this.suggestFieldsLoaded === false) {
       this.loadSuggestFields();
     }
     this.cd.detectChanges();

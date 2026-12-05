@@ -1,16 +1,16 @@
 <div class="bg-m0 flex select-none flex-col p-9">
-  <div class="flex min-h-[370px] flex-col justify-start">
+  <div class="aligned-fields min-h-[370px]">
     <div
       data-cy="reportAddFilterDialogTitle"
       class="text-s2 mt-5 text-left text-2xl font-semibold"
       >Report - Add Filter</div
     >
 
-    <div class="mt-9 flex flex-col">
-      <div class="flex flex-row items-start">
+    <div class="aligned-field-group mt-9">
+      <div class="aligned-field-row items-start">
         <div class="flex flex-col">
           <div
-            class="text-s1 flex h-9 w-[200px] select-none items-center text-base"
+            class="text-s1 flex h-9 select-none items-center whitespace-nowrap text-base"
             >Label</div
           >
         </div>
@@ -34,53 +34,45 @@
       </div>
     </div>
 
-    <div class="flex flex-row items-start">
+    <div class="aligned-field-row items-start">
       <div class="flex flex-col">
         <div
-          class="text-s1 flex h-9 w-[200px] select-none items-center text-base"
+          class="text-s1 flex h-10 select-none items-center whitespace-nowrap text-base"
           >Model Type</div
         >
       </div>
 
       <form [formGroup]="modelTypeForm">
-        <ng-select
+        <m-form-picker
           #modelTypeSelect
-          [fixNgSelectBottom]="modelTypeSelect"
           data-cy="modelTypeSelect"
-          class="w-72 text-base"
+          class="text-base"
           [items]="modelTypesList"
           [clearable]="false"
           [searchable]="false"
-          (keyup.esc)="
-            $event.stopImmediatePropagation(); modelTypeSelect.blur()
-          "
-          (keyup.enter)="
-            $event.stopImmediatePropagation(); modelTypeSelect.blur()
-          "
           (change)="modelTypeChange()"
-          appendTo="body"
           bindLabel="label"
           bindValue="value"
           formControlName="modelType"
         >
-          <ng-template ng-label-tmp let-item="item">
+          <ng-template #pickerLabel let-item="item">
             <div class="ml-1 truncate">{{ item.label }}</div>
           </ng-template>
 
-          <ng-template ng-option-tmp let-item="item">
+          <ng-template #pickerOption let-item="item">
             <div class="ml-1 truncate">{{ item.label }}</div>
           </ng-template>
-        </ng-select>
+        </m-form-picker>
       </form>
     </div>
 
     <div
-      class="mt-6 flex flex-row items-start"
+      class="aligned-field-row mt-6 items-start"
       *ngIf="modelTypeForm.get('modelType').value === 'Store'"
     >
       <div class="flex flex-col">
         <div
-          class="text-s1 flex h-9 w-[200px] select-none items-center text-base"
+          class="text-s1 flex h-10 select-none items-center whitespace-nowrap text-base"
           >Model</div
         >
       </div>
@@ -103,40 +95,32 @@
       </div>
 
       <form [formGroup]="storeModelForm" *ngIf="!!storeModelsLoaded">
-        <ng-select
+        <m-form-picker
           #storeModelSelect
-          [fixNgSelectBottom]="storeModelSelect"
           data-cy="storeModelSelect"
-          class="w-[500px] text-base"
+          class="text-base"
           [loading]="storeModelsLoading"
           [items]="storeModelsList"
           [clearable]="false"
           [searchable]="false"
-          (keyup.esc)="
-            $event.stopImmediatePropagation(); storeModelSelect.blur()
-          "
-          (keyup.enter)="
-            $event.stopImmediatePropagation(); storeModelSelect.blur()
-          "
           (change)="storeModelChange()"
-          appendTo="body"
           bindLabel="label"
           bindValue="value"
           formControlName="storeModel"
         >
-          <ng-template ng-label-tmp let-item="item">
+          <ng-template #pickerLabel let-item="item">
             <div class="ml-1 truncate">{{ item.label }}</div>
           </ng-template>
 
-          <ng-template ng-option-tmp let-item="item">
+          <ng-template #pickerOption let-item="item">
             <div class="ml-1 truncate">{{ item.label }}</div>
           </ng-template>
-        </ng-select>
+        </m-form-picker>
       </form>
     </div>
 
     <div
-      class="mt-6 flex flex-row items-start"
+      class="aligned-field-row mt-6 items-start"
       *ngIf="
         modelTypeForm.get('modelType').value === 'Store' &&
         storeModelSet === true
@@ -144,45 +128,37 @@
     >
       <div class="flex flex-col">
         <div
-          class="text-s1 flex h-9 w-[200px] select-none items-center text-base"
+          class="text-s1 flex h-10 select-none items-center whitespace-nowrap text-base"
           >Add Controls from</div
         >
       </div>
 
       <form [formGroup]="storeFilterForForm">
-        <ng-select
+        <m-form-picker
           #storeFilterForSelect
-          [fixNgSelectBottom]="storeFilterForSelect"
           data-cy="storeFilterForSelect"
-          class="w-72 text-base"
+          class="text-base"
           [items]="storeFilterForList"
           [clearable]="false"
           [searchable]="false"
-          (keyup.esc)="
-            $event.stopImmediatePropagation(); storeFilterForSelect.blur()
-          "
-          (keyup.enter)="
-            $event.stopImmediatePropagation(); storeFilterForSelect.blur()
-          "
           (change)="storeFilterForChange()"
-          appendTo="body"
           bindLabel="label"
           bindValue="value"
           formControlName="storeFilterFor"
         >
-          <ng-template ng-label-tmp let-item="item">
+          <ng-template #pickerLabel let-item="item">
             <div class="ml-1 truncate">{{ item.label }}</div>
           </ng-template>
 
-          <ng-template ng-option-tmp let-item="item">
+          <ng-template #pickerOption let-item="item">
             <div class="ml-1 truncate">{{ item.label }}</div>
           </ng-template>
-        </ng-select>
+        </m-form-picker>
       </form>
     </div>
 
     <div
-      class="mt-6 flex flex-row items-start"
+      class="aligned-field-row mt-6 items-start"
       *ngIf="
         storeModelSet === true &&
         storeFilterForForm.get('storeFilterFor').value === 'Filter'
@@ -190,7 +166,7 @@
     >
       <div class="flex flex-col">
         <div
-          class="text-s1 flex h-9 w-[200px] select-none items-center text-base"
+          class="text-s1 flex h-10 select-none items-center whitespace-nowrap text-base"
           >Filter</div
         >
       </div>
@@ -213,41 +189,33 @@
       </div>
 
       <form [formGroup]="storeFilterForm" *ngIf="!!selectedModelLoaded">
-        <ng-select
+        <m-form-picker
           #storeFilterSelect
-          [fixNgSelectBottom]="storeFilterSelect"
           data-cy="storeFilterSelect"
-          class="w-[500px] text-base"
+          class="text-base"
           [loading]="selectedModelLoading"
           [items]="storeFiltersList"
           [clearable]="false"
           [searchable]="false"
-          (keyup.esc)="
-            $event.stopImmediatePropagation(); storeFilterSelect.blur()
-          "
-          (keyup.enter)="
-            $event.stopImmediatePropagation(); storeFilterSelect.blur()
-          "
           (change)="storeFilterChange()"
-          appendTo="body"
           bindLabel="label"
           bindValue="value"
           formControlName="storeFilter"
         >
-          <ng-template ng-label-tmp let-item="item">
+          <ng-template #pickerLabel let-item="item">
             <div class="ml-1 truncate">{{ item.label }}</div>
           </ng-template>
 
-          <ng-template ng-option-tmp let-item="item">
+          <ng-template #pickerOption let-item="item">
             <div class="ml-1 truncate">{{ item.label }}</div>
           </ng-template>
-        </ng-select>
+        </m-form-picker>
       </form>
     </div>
 
-    <div class="flex flex-col">
+    <div class="aligned-field-group">
       <div
-        class="mt-6 flex flex-row items-start"
+        class="aligned-field-row mt-6 items-start"
         *ngIf="
           modelTypeForm.get('modelType').value === 'Malloy' ||
           storeFilterForForm.get('storeFilterFor').value === 'Result'
@@ -255,7 +223,7 @@
       >
         <div class="flex flex-col">
           <div
-            class="text-s1 flex h-9 w-[200px] select-none items-center text-base"
+            class="text-s1 flex h-10 select-none items-center whitespace-nowrap text-base"
             >Result</div
           >
         </div>
@@ -281,15 +249,14 @@
         </div>
 
         <form [formGroup]="fieldResultForm">
-          <ng-select
+          <m-form-picker
             *ngIf="
               modelTypeForm.get('modelType').value === 'Malloy' ||
               !!selectedModelLoaded
             "
             #typeSelect
-            [fixNgSelectBottom]="typeSelect"
             data-cy="resultSelect"
-            class="w-72 text-base"
+            class="text-base"
             [items]="
               modelTypeForm.get('modelType').value === 'Malloy'
                 ? malloyResultsList
@@ -297,13 +264,10 @@
             "
             [clearable]="false"
             [searchable]="false"
-            (keyup.esc)="$event.stopImmediatePropagation(); typeSelect.blur()"
-            (keyup.enter)="$event.stopImmediatePropagation(); typeSelect.blur()"
-            (change)="resultChange($event)"
-            appendTo="body"
+            (change)="resultChange({ fieldResult: $event })"
             formControlName="fieldResult"
           >
-            <ng-template ng-label-tmp let-item="item">
+            <ng-template #pickerLabel let-item="item">
               <div class="ml-1 flex flex-row items-center">
                 <m-field-result
                   class="h-5 w-5"
@@ -316,7 +280,7 @@
               </div>
             </ng-template>
 
-            <ng-template ng-option-tmp let-item="item">
+            <ng-template #pickerOption let-item="item">
               <div class="ml-1 flex flex-row items-center">
                 <m-field-result
                   class="h-5 w-5"
@@ -328,23 +292,23 @@
                 <div class="ml-3 truncate">{{ item }}</div>
               </div>
             </ng-template>
-          </ng-select>
+          </m-form-picker>
         </form>
       </div>
 
       <div
-        class="mt-6 flex min-w-[2px] max-w-[1000px] flex-grow select-none flex-row items-center"
+        class="aligned-field-row mt-6 items-center"
         *ngIf="modelTypeForm.get('modelType').value === 'Malloy'"
       >
         <div class="flex flex-col">
           <div
             *ngIf="fieldResultForm.get('fieldResult').value !== 'string'"
-            class="text-s1 flex h-9 w-[200px] select-none items-center text-base"
+            class="text-s1 flex h-10 select-none items-center whitespace-nowrap text-base"
           ></div>
 
           <div
             *ngIf="fieldResultForm.get('fieldResult').value === 'string'"
-            class="text-s1 flex h-9 w-[200px] select-none items-center text-base"
+            class="text-s1 flex h-10 select-none items-center whitespace-nowrap text-base"
             >Suggest values from</div
           >
         </div>
@@ -373,32 +337,24 @@
           [formGroup]="suggestFieldForm"
           class="min-w-[2px] max-w-[800px] flex-grow"
         >
-          <ng-select
+          <m-form-picker
             *ngIf="
               !!suggestFieldsLoaded &&
               fieldResultForm.get('fieldResult').value === 'string'
             "
             #reportSuggestFieldSelect
-            [fixNgSelectBottom]="reportSuggestFieldSelect"
             data-cy="reportSuggestFieldSelect"
-            class="w-full min-w-[2px] text-base"
+            class="min-w-0 text-base"
             [loading]="suggestFieldsLoading"
             [items]="suggestFields"
             [clearable]="false"
             [searchable]="true"
             [searchFn]="searchFn"
             (change)="suggestFieldChange()"
-            (keyup.esc)="
-              $event.stopImmediatePropagation(); reportSuggestFieldSelect.blur()
-            "
-            (keyup.enter)="
-              $event.stopImmediatePropagation(); reportSuggestFieldSelect.blur()
-            "
-            appendTo="body"
             placeholder="Select Field"
             formControlName="suggestField"
           >
-            <ng-template ng-label-tmp let-item="item">
+            <ng-template #pickerLabel let-item="item">
               <div class="ml-1 flex flex-row items-center">
                 <m-field-result
                   class="h-5 w-5"
@@ -418,7 +374,7 @@
               </div>
             </ng-template>
 
-            <ng-template ng-option-tmp let-item="item">
+            <ng-template #pickerOption let-item="item">
               <div class="ml-1 flex flex-row items-center">
                 <m-field-result
                   class="h-5 w-5"
@@ -436,7 +392,7 @@
                 ></m-suggest-field-label>
               </div>
             </ng-template>
-          </ng-select>
+          </m-form-picker>
         </form>
       </div>
     </div>

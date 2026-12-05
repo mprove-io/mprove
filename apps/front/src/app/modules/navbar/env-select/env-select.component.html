@@ -1,53 +1,39 @@
-<ng-select
+<m-form-picker
   #envSelect
-  railPickerPopup
-  #pickerPopup="railPickerPopup"
-  [fixNgSelectBottom]="envSelect"
   data-cy="envSelect"
-  class="rail-picker-select rail-labeled-select rail-env-select w-full select-none text-base"
-  (open)="pickerPopup.positionPopup(); openEnvSelect()"
+  class="rail-picker-select rail-labeled-select rail-env-select select-none text-base"
+  (open)="openEnvSelect()"
   [loading]="envsListLoading"
-  [items]="
-    envsList.length === 1 && envsList[0].envId === selectedEnvId ? [] : envsList
-  "
+  [items]="envsList"
+  [hideSelectedOption]="true"
   [clearable]="false"
   [searchable]="false"
-  [inputAttrs]="{ 'aria-label': 'Environment' }"
+  label="Environment"
+  [sidePlacement]="isSideMenu$ | async"
   [disabled]="selectedProjectId === undefined || needSave === true"
   [(ngModel)]="selectedEnvId"
   (change)="envChange()"
-  (keyup.esc)="$event.stopImmediatePropagation(); envSelect.blur()"
-  (keyup.enter)="$event.stopImmediatePropagation(); envSelect.blur()"
-  appendTo=".mprove-shell"
-  outsideClickEvent="mousedown"
   placeholder="Select"
   notFoundText="No other environments available"
-  [fixedPlaceholder]="false"
   bindLabel="envId"
   bindValue="envId"
 >
-  <ng-template ng-label-tmp let-item="item">
+  <ng-template #pickerLabel let-item="item">
     <ng-container
       *ngTemplateOutlet="envLabel; context: { name: item.envId }"
     ></ng-container>
   </ng-template>
 
-  <ng-template ng-placeholder-tmp>
+  <ng-template #pickerPlaceholder>
     <ng-container
       *ngTemplateOutlet="envLabel; context: { name: 'Select' }"
     ></ng-container>
   </ng-template>
 
-  <ng-template ng-loadingspinner-tmp></ng-template>
-
-  <ng-template ng-notfound-tmp>
-    <div class="rail-picker-note">{{ envSelect.notFoundText() }}</div>
-  </ng-template>
-
-  <ng-template ng-option-tmp let-item="item">
+  <ng-template #pickerOption let-item="item">
     <div class="truncate capitalize">{{ item.envId }}</div>
   </ng-template>
-</ng-select>
+</m-form-picker>
 
 @if (envsListLoading) {
   <span

@@ -14,7 +14,6 @@ import {
   type ValidatorFn,
   Validators
 } from '@angular/forms';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { DialogRef } from '@ngneat/dialog';
 import { TippyDirective } from '@ngneat/helipopper';
 import { UiSwitchModule } from 'ngx-ui-switch';
@@ -59,7 +58,6 @@ type SelectableLlmModelPart = Extend<
     CommonModule,
     ReactiveFormsModule,
     SharedModule,
-    NgSelectModule,
     UiSwitchModule,
     TippyDirective,
     LlmModelVariantsComponent

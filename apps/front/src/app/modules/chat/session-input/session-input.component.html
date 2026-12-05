@@ -77,11 +77,10 @@
 
   <div *ngIf="sessionType === 'Explorer'" class="h-10 w-10 flex-shrink-0"></div>
 
-  <ng-select
+  <m-form-picker
     #sessionAgentSelect
-    [fixNgSelectBottom]="sessionAgentSelect"
     *ngIf="sessionType !== 'Explorer'"
-    class="session-agents-select w-[140px] select-none text-base"
+    class="session-agents-select select-none text-base"
     [items]="agents"
     [clearable]="false"
     [searchable]="true"
@@ -89,14 +88,12 @@
     [(ngModel)]="agent"
     (ngModelChange)="onAgentSelect()"
     [disabled]="disabled"
-    appendTo="body"
     placeholder="Agent"
-  ></ng-select>
+  ></m-form-picker>
 
-  <ng-select
+  <m-form-picker
     #sessionModelSelect
-    [fixNgSelectBottom]="sessionModelSelect"
-    class="session-models-select w-[340px] select-none text-base"
+    class="session-models-select select-none text-base"
     [class.session-models-select-error]="!modelExtraId && messageText.trim()"
     [items]="models"
     bindLabel="label"
@@ -110,10 +107,9 @@
     (ngModelChange)="onModelSelect()"
     (open)="openModelSelect()"
     [disabled]="disabled"
-    appendTo="body"
     placeholder="Select LLM"
   >
-    <ng-template ng-label-tmp let-item="item">
+    <ng-template #pickerLabel let-item="item">
       <div class="ml-1 flex items-center truncate">
         <m-provider-icon
           [providerId]="item.providerId"
@@ -123,17 +119,17 @@
       </div>
     </ng-template>
 
-    <ng-template ng-optgroup-tmp let-item="item">
+    <ng-template #pickerGroup let-providerId="group">
       <div class="flex items-center gap-1.5">
         <m-provider-icon
-          [providerId]="item.providerId"
+          [providerId]="providerId"
           class="text-s500 flex-shrink-0"
         ></m-provider-icon>
-        <span>{{ providerNameById[item.providerId] }}</span>
+        <span>{{ providerNameById[providerId] }}</span>
       </div>
     </ng-template>
 
-    <ng-template ng-option-tmp let-item="item">
+    <ng-template #pickerOption let-item="item">
       <div class="ml-1 flex items-center gap-2 truncate">
         <div class="flex min-w-0 items-center truncate">
           <span class="truncate">{{ item.modelName }}</span>
@@ -145,12 +141,11 @@
         >
       </div>
     </ng-template>
-  </ng-select>
+  </m-form-picker>
 
-  <ng-select
+  <m-form-picker
     #sessionVariantSelect
-    [fixNgSelectBottom]="sessionVariantSelect"
-    class="session-variants-select w-[140px] select-none text-base"
+    class="session-variants-select select-none text-base"
     [items]="variants"
     bindLabel="label"
     bindValue="value"
@@ -160,10 +155,9 @@
     [(ngModel)]="variant"
     (ngModelChange)="onVariantSelect()"
     [disabled]="disabled"
-    appendTo="body"
     placeholder="Thinking"
   >
-    <ng-template ng-option-tmp let-item="item">
+    <ng-template #pickerOption let-item="item">
       <div class="flex items-center gap-2">
         <span>{{ item.label }}</span>
         <m-thumbs-up-icon
@@ -172,7 +166,7 @@
         ></m-thumbs-up-icon>
       </div>
     </ng-template>
-  </ng-select>
+  </m-form-picker>
 
   <div class="h-10 w-10 flex-shrink-0">
     <m-context-usage-circle

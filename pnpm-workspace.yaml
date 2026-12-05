@@ -92,7 +92,6 @@ catalog:
   '@nestjs/testing': 11.2.6
   '@nestjs/throttler': 6.4.0
   '@rekog/mcp-nest': 2.0.7
-  '@ng-select/ng-select': 21.1.3
   '@ngneat/dialog': 5.1.2
   '@ngneat/elf': 2.5.1
   '@ngneat/helipopper': 12.1.0

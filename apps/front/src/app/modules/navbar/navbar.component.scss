@@ -1,8 +1,7 @@
 .mprove-shell,
 .rail-popup,
 .searchable-picker-inline,
-.catalog-search-dialog,
-.ng-dropdown-panel.rail-picker-select {
+.catalog-search-dialog {
   --rail-line: rgba(24, 24, 27, 0.09);
   --rail-hover: rgba(24, 24, 27, 0.04);
   --rail-text: #18181b;
@@ -105,29 +104,6 @@
 
     grid-template-columns: var(--side-nav-width) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
-
-    // Keep ng-select's vertical fit check, but dock the panel beside the rail.
-    > .ng-dropdown-panel.rail-picker-select {
-      --rail-picker-panel-start: calc(
-        100% - var(--rail-picker-popup-end) + var(--rail-picker-popup-gap)
-      );
-      --rail-picker-available-width: max(
-        0px,
-        calc(100% - var(--rail-picker-panel-start) - 8px)
-      );
-
-      inset-inline: var(--rail-picker-panel-start) auto !important;
-      min-width: min(12rem, var(--rail-picker-available-width)) !important;
-      max-width: var(--rail-picker-available-width);
-
-      &.ng-select-bottom {
-        transform: translateY(calc(-1 * var(--rail-picker-height)));
-      }
-
-      &.ng-select-top {
-        transform: translateY(var(--rail-picker-height));
-      }
-    }
 
     .top-nav {
       flex-direction: column;
@@ -327,45 +303,22 @@
     );
   }
 
-  .rail-picker .rail-picker-select {
-    border-radius: 6px;
-    transition: background-color 120ms ease;
+  .rail-picker .form-picker-trigger {
+    height: var(--rail-picker-height);
+    padding-top: var(--rail-context-padding-top);
+    padding-inline: var(--rail-item-padding-inline);
 
-    &:not(.ng-select-disabled, .ng-select-opened):is(
-        :hover,
-        :has(.ng-input > input:focus-visible)
-      ) {
-      background: var(--rail-hover);
+    &:not([aria-expanded='true']) {
+      color: var(--rail-value);
+    }
+
+    .form-picker-loading {
+      display: none;
     }
   }
 
-  .rail-picker .ng-select.rail-picker-select .ng-select-container {
-    min-height: 26px;
-    height: 26px;
-    border: 0;
-    border-radius: 6px;
-    background: transparent;
-    box-shadow: none;
-    color: var(--rail-value);
-  }
-
-  .rail-picker .ng-select.rail-labeled-select .ng-select-container {
-    height: var(--rail-picker-height);
-    padding-top: var(--rail-context-padding-top);
-  }
-
-  .rail-picker .rail-labeled-select .rail-label {
+  .rail-picker .rail-label {
     padding-inline: 0;
-  }
-
-  .rail-picker .ng-select.ng-select-disabled .ng-select-container {
-    cursor: default !important; // Override the global ng-select pointer cursor.
-  }
-
-  .rail-picker .ng-select .ng-value-container {
-    min-width: 0;
-    padding-inline: var(--rail-item-padding-inline);
-    text-align: start;
   }
 
   .rail-picker-spinner {
@@ -377,27 +330,6 @@
     place-items: center;
     pointer-events: none;
     transform: translateY(-50%);
-  }
-
-  .rail-picker .ng-select .ng-value > div {
-    margin-inline-start: 0;
-  }
-
-  .rail-picker .rail-branch-select .ng-value {
-    width: 100%;
-  }
-
-  .rail-picker .ng-select .ng-arrow-wrapper {
-    display: none;
-  }
-
-  .rail-picker .ng-select .ng-input {
-    pointer-events: none;
-  }
-
-  .rail-picker .ng-select.rail-picker-select .ng-placeholder {
-    padding-left: 0;
-    color: inherit;
   }
 
   .rail-popup-trigger {
@@ -503,7 +435,7 @@
       display: inline;
     }
 
-    .rail-picker .ng-select.rail-labeled-select .ng-select-container,
+    .rail-picker .form-picker-trigger,
     .rail-context-trigger {
       height: var(--rail-item-min-height);
       padding-block: var(--top-nav-selector-padding-block);
@@ -545,11 +477,9 @@
     .mprove-shell,
     .rail-popup,
     .searchable-picker-inline,
-    .catalog-search-dialog,
-    :where(.ng-dropdown-panel.rail-picker-select)
+    .catalog-search-dialog
   )
-  .rail-item,
-.ng-dropdown-panel.rail-picker-select .ng-dropdown-panel-items .ng-option {
+  .rail-item {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -567,8 +497,7 @@
     .mprove-shell,
     .rail-popup,
     .searchable-picker-inline,
-    .catalog-search-dialog,
-    :where(.ng-dropdown-panel.rail-picker-select)
+    .catalog-search-dialog
   ) {
   .rail-item:has(.rail-status) {
     flex-direction: column;
@@ -609,7 +538,11 @@
     color: var(--rail-active);
   }
 
-  .rail-item:is([aria-current='page'], [aria-current='true']) {
+  .rail-item:is(
+      [aria-current='page'],
+      [aria-current='true'],
+      [aria-pressed='true']
+    ) {
     color: var(--rail-active);
     font-weight: 600;
   }
@@ -625,9 +558,7 @@
   }
 }
 
-// CDK menus are portaled to the body; ng-select panels to the shell root.
-.rail-popup,
-.ng-dropdown-panel.rail-picker-select {
+.rail-popup {
   @apply text-sm;
   width: min(12rem, calc(100vw - 1rem));
   max-height: calc(100dvh - 1rem);
@@ -664,51 +595,9 @@
   }
 }
 
-.ng-dropdown-panel.rail-picker-select {
-  min-width: min(12rem, calc(100vw - 1rem)) !important;
-  margin-block: 0;
-
-  .ng-dropdown-panel-items {
-    max-height: 10rem;
-
-    .ng-option {
-      background: transparent;
-    }
-
-    .ng-option.ng-option-marked {
-      background: var(--rail-hover);
-      color: var(--rail-text);
-    }
-
-    .ng-option.ng-option-selected,
-    .ng-option.ng-option-selected.ng-option-marked {
-      background: transparent;
-      color: var(--rail-active);
-      font-weight: 600;
-    }
-
-    .ng-option.ng-option-disabled:not(.ng-option-selected) {
-      color: var(--rail-muted);
-      opacity: 0.5;
-    }
-  }
-
-  .ng-dropdown-footer {
-    padding: 0;
-    border: 0;
-
-    &:has(> *) {
-      margin-top: 4px;
-      padding-top: 4px;
-      border-top: 1px solid var(--rail-line);
-    }
-  }
-
-  .rail-picker-note {
-    padding: 4px var(--rail-item-padding-inline);
-    color: var(--rail-muted);
-    cursor: default;
-  }
+.rail-popup .rail-picker-note {
+  padding: 4px var(--rail-item-padding-inline);
+  color: var(--rail-muted);
 }
 
 // Keep the submenu's shadow from spilling sideways onto its parent.
@@ -720,18 +609,8 @@ body:has(.mprove-shell:not(.side-menu)) .rail-submenu--projects {
   max-width: 9rem;
 }
 
-.mprove-shell:not(.side-menu) > .ng-dropdown-panel.rail-picker-select {
-  inset-block: var(--rail-picker-popup-top) auto !important;
-  margin-block-start: var(--rail-picker-popup-gap);
-
-  &.rail-env-select {
-    inset-inline: auto var(--rail-picker-popup-end) !important;
-  }
-}
-
 // Catch outside clicks without letting the page underneath react to the pointer.
-body:has(.rail-popup:not(.searchable-picker-popup)) .mprove-shell::after,
-.mprove-shell:has(> .ng-dropdown-panel.rail-picker-select)::after {
+body:has(.rail-popup:not(.searchable-picker-popup)) .mprove-shell::after {
   content: '';
   position: fixed;
   inset: 0;

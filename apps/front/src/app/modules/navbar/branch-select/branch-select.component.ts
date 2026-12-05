@@ -5,7 +5,6 @@ import {
   ViewChild
 } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
-import { NgSelectComponent } from '@ng-select/ng-select';
 import { filter, finalize, take, tap } from 'rxjs/operators';
 import {
   PATH_BRANCH,
@@ -29,6 +28,7 @@ import type { BranchItem } from '#common/types/front/repo/branch-item';
 import { checkNavMain } from '#front/app/functions/check-nav-main';
 import { makeBranchExtraId } from '#front/app/functions/make-branch-extra-id';
 import { makeBranchExtraName } from '#front/app/functions/make-branch-extra-name';
+import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { FileQuery, FileState } from '#front/app/queries/file.query';
 import { MemberQuery } from '#front/app/queries/member.query';
 import { NavQuery, NavState } from '#front/app/queries/nav.query';
@@ -52,7 +52,7 @@ export class BranchSelectComponent {
   readonly isSideMenu$ = this.uiQuery.isSideMenu$;
 
   @ViewChild('branchSelect', { static: false })
-  branchSelectElement: NgSelectComponent;
+  branchSelectElement: FormPickerComponent;
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {

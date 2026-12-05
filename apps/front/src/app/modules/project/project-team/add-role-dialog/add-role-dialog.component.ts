@@ -12,7 +12,6 @@ import {
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { DialogRef } from '@ngneat/dialog';
 import { take, tap } from 'rxjs/operators';
 import type { Member } from '#common/types/backend/parts/member';
@@ -36,7 +35,7 @@ export type AddRoleDialogData = {
   templateUrl: './add-role-dialog.component.html',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [CommonModule, ReactiveFormsModule, SharedModule, NgSelectModule]
+  imports: [CommonModule, ReactiveFormsModule, SharedModule]
 })
 export class AddRoleDialogComponent implements OnInit {
   @HostListener('window:keyup.esc')

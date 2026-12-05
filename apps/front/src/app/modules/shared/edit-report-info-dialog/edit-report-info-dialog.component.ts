@@ -15,7 +15,6 @@ import {
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
-import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { DialogRef } from '@ngneat/dialog';
 import { TippyDirective } from '@ngneat/helipopper';
 import { take, tap } from 'rxjs/operators';
@@ -34,6 +33,7 @@ import type { RepoType } from '#common/types/disk/parts/repo/repo-type';
 import type { AccessRoleCombined } from '#common/types/shared/access-role-combined';
 import { makeUnitDisplayPath } from '#front/app/functions/make-unit-display-path';
 import { setValueAndMark } from '#front/app/functions/set-value-and-mark';
+import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { MemberQuery } from '#front/app/queries/member.query';
 import { ReportQuery } from '#front/app/queries/report.query';
 import { ReportsQuery } from '#front/app/queries/reports.query';
@@ -66,16 +66,15 @@ type SpaceOption = typeof EMPTY_SPACE;
     FormsModule,
     ReactiveFormsModule,
     SharedModule,
-    NgSelectModule,
     TippyDirective
   ]
 })
 export class EditReportInfoDialogComponent implements OnInit {
   @ViewChild('editReportInfoDialogRoleSelect', { static: false })
-  editReportInfoDialogRoleSelectElement: NgSelectComponent;
+  editReportInfoDialogRoleSelectElement: FormPickerComponent;
 
   @ViewChild('editReportInfoDialogSpaceSelect', { static: false })
-  editReportInfoDialogSpaceSelectElement: NgSelectComponent;
+  editReportInfoDialogSpaceSelectElement: FormPickerComponent;
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {

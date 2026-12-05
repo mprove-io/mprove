@@ -10,19 +10,18 @@ import {
   type FormGroup,
   Validators
 } from '@angular/forms';
-import { NgSelectComponent } from '@ng-select/ng-select';
 import { DialogRef } from '@ngneat/dialog';
 import { tap } from 'rxjs/operators';
 import {
   EMPTY_FORMAT_NUMBER,
   FORMAT_NUMBER_EXAMPLES
 } from '#common/constants/top-front';
-
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import type { ReportX } from '#common/types/backend/parts/report/report-x';
 import type { Row } from '#common/types/blockml/parts/report/row/row';
 import type { RowChange } from '#common/types/blockml/parts/report/row/row-change';
 import { setValueAndMark } from '#front/app/functions/set-value-and-mark';
+import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { ReportQuery } from '#front/app/queries/report.query';
 import { StructQuery } from '#front/app/queries/struct.query';
 import { DataService } from '#front/app/services/data.service';
@@ -38,7 +37,7 @@ export type RowDialogData = { reportId: string; rowId: string };
 })
 export class RowComponent {
   @ViewChild('formatNumberSelect', { static: false })
-  formatNumberSelectElement: NgSelectComponent;
+  formatNumberSelectElement: FormPickerComponent;
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {

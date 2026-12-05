@@ -12,7 +12,6 @@ import {
   Validators
 } from '@angular/forms';
 import uFuzzy from '@leeoniya/ufuzzy';
-import { NgSelectComponent } from '@ng-select/ng-select';
 import { DialogRef } from '@ngneat/dialog';
 import { take, tap } from 'rxjs/operators';
 import { EMPTY_SPACE, EMPTY_SPACE_NAME } from '#common/constants/top-front';
@@ -34,6 +33,7 @@ import type { Space } from '#common/types/blockml/parts/space';
 import type { AccessRoleCombined } from '#common/types/shared/access-role-combined';
 import { makeUnitDisplayPath } from '#front/app/functions/make-unit-display-path';
 import type { DashboardSaveAs } from '#front/app/modules/shared/dashboard-save-as-dialog/dashboard-save-as';
+import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { DashboardUnitsQuery } from '#front/app/queries/dashboard-units.query';
 import { MemberQuery } from '#front/app/queries/member.query';
 import { NavQuery, NavState } from '#front/app/queries/nav.query';
@@ -59,13 +59,13 @@ type SpaceOption = typeof EMPTY_SPACE;
 })
 export class DashboardSaveAsDialogComponent implements OnInit {
   @ViewChild('dashboardSaveAsDialogExistingDashboardSelect', { static: false })
-  dashboardSaveAsDialogExistingDashboardSelectElement: NgSelectComponent;
+  dashboardSaveAsDialogExistingDashboardSelectElement: FormPickerComponent;
 
   @ViewChild('dashboardSaveAsDialogRoleSelect', { static: false })
-  dashboardSaveAsDialogRoleSelectElement: NgSelectComponent;
+  dashboardSaveAsDialogRoleSelectElement: FormPickerComponent;
 
   @ViewChild('dashboardSaveAsDialogSpaceSelect', { static: false })
-  dashboardSaveAsDialogSpaceSelectElement: NgSelectComponent;
+  dashboardSaveAsDialogSpaceSelectElement: FormPickerComponent;
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {

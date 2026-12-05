@@ -3,32 +3,24 @@
     tp="Turn off formula to activate control"
     [tpIsEnabled]="isDisabled === true"
   >
-    <ng-select
+    <m-form-picker
       #fractionMonthNameTypeSelect
-      [fixNgSelectBottom]="fractionMonthNameTypeSelect"
       data-cy="fractionMonthNameTypeSelect"
-      class="fraction-type-select w-48"
+      class="fraction-type-select"
       [items]="fractionMonthNameTypesList"
       [clearable]="false"
       [searchable]="false"
       [disabled]="isDisabled === true"
       [(ngModel)]="fraction.type"
       (change)="typeChange($event)"
-      (keyup.esc)="
-        $event.stopImmediatePropagation(); fractionMonthNameTypeSelect.blur()
-      "
-      (keyup.enter)="
-        $event.stopImmediatePropagation(); fractionMonthNameTypeSelect.blur()
-      "
-      appendTo="body"
       bindLabel="label"
       bindValue="value"
     >
-      <ng-template ng-label-tmp let-item="item">
+      <ng-template #pickerLabel let-item="item">
         <div class="ml-1 truncate">{{ item.label }}</div>
       </ng-template>
 
-      <ng-template ng-option-tmp let-item="item">
+      <ng-template #pickerOption let-item="item">
         <div
           class="flex flex-row"
           [ngClass]="{
@@ -39,7 +31,7 @@
           <div class="ml-1 truncate">{{ item.label }}</div>
         </div>
       </ng-template>
-    </ng-select>
+    </m-form-picker>
   </div>
 
   <div
@@ -49,11 +41,10 @@
     tp="Turn off formula to activate control"
     [tpIsEnabled]="isDisabled === true"
   >
-    <ng-select
+    <m-form-picker
       #fractionMonthNameValueSelect
-      [fixNgSelectBottom]="fractionMonthNameValueSelect"
       data-cy="fractionMonthNameValueSelect"
-      class="popup-55 w-48"
+      class="popup-55"
       [ngClass]="{
         'cursor-default': isDisabled === true
       }"
@@ -63,23 +54,16 @@
       [disabled]="isDisabled === true"
       [(ngModel)]="fraction.monthNameValue"
       (change)="monthNameValueChange($event)"
-      (keyup.esc)="
-        $event.stopImmediatePropagation(); fractionMonthNameValueSelect.blur()
-      "
-      (keyup.enter)="
-        $event.stopImmediatePropagation(); fractionMonthNameValueSelect.blur()
-      "
-      appendTo="body"
       bindLabel="label"
       bindValue="value"
     >
-      <ng-template ng-label-tmp let-item="item">
+      <ng-template #pickerLabel let-item="item">
         <div class="ml-1 truncate">{{ item.label }}</div>
       </ng-template>
 
-      <ng-template ng-option-tmp let-item="item">
+      <ng-template #pickerOption let-item="item">
         <div class="ml-1 truncate">{{ item.label }}</div>
       </ng-template>
-    </ng-select>
+    </m-form-picker>
   </div>
 </div>

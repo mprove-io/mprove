@@ -15,7 +15,6 @@ import {
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
-import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { DialogRef } from '@ngneat/dialog';
 import { TippyDirective } from '@ngneat/helipopper';
 import { take, tap } from 'rxjs/operators';
@@ -33,6 +32,7 @@ import type { RepoType } from '#common/types/disk/parts/repo/repo-type';
 import type { AccessRoleCombined } from '#common/types/shared/access-role-combined';
 import { makeUnitDisplayPath } from '#front/app/functions/make-unit-display-path';
 import { setValueAndMark } from '#front/app/functions/set-value-and-mark';
+import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { ChartQuery } from '#front/app/queries/chart.query';
 import { ChartsQuery } from '#front/app/queries/charts.query';
 import { MemberQuery } from '#front/app/queries/member.query';
@@ -65,16 +65,15 @@ type SpaceOption = typeof EMPTY_SPACE;
     FormsModule,
     ReactiveFormsModule,
     SharedModule,
-    NgSelectModule,
     TippyDirective
   ]
 })
 export class EditChartInfoDialogComponent implements OnInit {
   @ViewChild('editChartInfoDialogRoleSelect', { static: false })
-  editChartInfoDialogRoleSelectElement: NgSelectComponent;
+  editChartInfoDialogRoleSelectElement: FormPickerComponent;
 
   @ViewChild('editChartInfoDialogSpaceSelect', { static: false })
-  editChartInfoDialogSpaceSelectElement: NgSelectComponent;
+  editChartInfoDialogSpaceSelectElement: FormPickerComponent;
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {

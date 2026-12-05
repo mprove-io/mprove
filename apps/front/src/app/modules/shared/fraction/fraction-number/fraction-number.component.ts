@@ -14,13 +14,13 @@ import {
   type FormGroup,
   Validators
 } from '@angular/forms';
-import { NgSelectComponent } from '@ng-select/ng-select';
 import { MALLOY_FILTER_ANY } from '#common/constants/top';
 import type { Fraction } from '#common/types/blockml/parts/fraction/fraction';
 import type { FractionNumberBetweenOption } from '#common/types/blockml/parts/fraction/fraction-number-between-option';
 import type { FractionOperator } from '#common/types/blockml/parts/fraction/fraction-operator';
 import type { FractionType } from '#common/types/blockml/parts/fraction/fraction-type';
 import type { EventFractionUpdate } from '#common/types/front/fraction/event-fraction-update';
+import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { ValidationService } from '#front/app/services/validation.service';
 import {
   FractionNumberBetweenOptionItem,
@@ -37,10 +37,10 @@ export class FractionNumberComponent implements OnInit {
   readonly fractionOperatorAnd: FractionOperator = 'And';
 
   @ViewChild('fractionNumberTypeSelect', { static: false })
-  fractionNumberTypeSelectElement: NgSelectComponent;
+  fractionNumberTypeSelectElement: FormPickerComponent;
 
   @ViewChild('fractionBetweenOptionSelect', { static: false })
-  fractionBetweenOptionSelectElement: NgSelectComponent;
+  fractionBetweenOptionSelectElement: FormPickerComponent;
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {

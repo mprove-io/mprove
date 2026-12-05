@@ -5,7 +5,6 @@ import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { TippyDirective } from '@ngneat/helipopper';
 import { NgScrollbarModule } from 'ngx-scrollbar';
 import { NgxSpinnerModule } from 'ngx-spinner';
@@ -48,7 +47,6 @@ import { QueryOptionsComponent } from './query-options/query-options.component';
     SearchablePickerComponent,
     RouterModule,
     TreeModule,
-    NgSelectModule,
     UiSwitchModule,
     NgxSpinnerModule,
     TippyDirective,

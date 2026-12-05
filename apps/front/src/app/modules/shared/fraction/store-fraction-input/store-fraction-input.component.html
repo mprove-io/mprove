@@ -19,12 +19,11 @@
             isDisabled === true || fractionControl.isMetricsDate === true
           "
         >
-          <ng-select
+          <m-form-picker
             *ngIf="!!suggestModelDimension && !isValueDialogEnabled"
             #inputValueSelect
-            [fixNgSelectBottom]="inputValueSelect"
             data-cy="inputValueSelect"
-            class="w-96 text-base"
+            class="text-base"
             [ngClass]="{
               'cursor-default':
                 isDisabled === true || fractionControl.isMetricsDate === true
@@ -34,22 +33,15 @@
             [loading]="loading"
             [clearable]="false"
             [searchable]="true"
-            (keyup.esc)="
-              $event.stopImmediatePropagation(); inputValueSelect.blur()
-            "
-            (keyup.enter)="
-              $event.stopImmediatePropagation(); inputValueSelect.blur()
-            "
             (change)="inputValueChange($event)"
             (search)="inputValueSearch($event)"
             (open)="onOpenSelect()"
             (close)="onCloseSelect()"
-            appendTo="body"
             bindLabel="name"
             bindValue="name"
             formControlName="inputValue"
           >
-            <ng-template ng-option-tmp let-item="item">
+            <ng-template #pickerOption let-item="item">
               <div
                 class="truncate"
                 [tp]="item.errorMessage"
@@ -57,7 +49,7 @@
                 >{{ item.name }}</div
               >
             </ng-template>
-          </ng-select>
+          </m-form-picker>
 
           <m-fraction-value-input
             *ngIf="!suggestModelDimension || isValueDialogEnabled"

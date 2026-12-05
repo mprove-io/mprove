@@ -8,11 +8,11 @@ import {
   ViewChild
 } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
-import { NgSelectComponent } from '@ng-select/ng-select';
 import type { Fraction } from '#common/types/blockml/parts/fraction/fraction';
 import type { FractionOperator } from '#common/types/blockml/parts/fraction/fraction-operator';
 import type { FractionQuarterOfYearValue } from '#common/types/blockml/parts/fraction/fraction-quarter-of-year-value';
 import type { EventFractionUpdate } from '#common/types/front/fraction/event-fraction-update';
+import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import {
   FractionQuarterOfYearValueItem,
   FractionTypeItem
@@ -28,10 +28,10 @@ export class FractionQuarterOfYearComponent {
   readonly fractionOperatorAnd: FractionOperator = 'And';
 
   @ViewChild('fractionQuarterOfYearTypeSelect', { static: false })
-  fractionQuarterOfYearTypeSelectElement: NgSelectComponent;
+  fractionQuarterOfYearTypeSelectElement: FormPickerComponent;
 
   @ViewChild('fractionQuarterOfYearValueSelect', { static: false })
-  fractionQuarterOfYearValueSelectElement: NgSelectComponent;
+  fractionQuarterOfYearValueSelectElement: FormPickerComponent;
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {

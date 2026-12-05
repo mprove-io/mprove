@@ -15,7 +15,6 @@ import {
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
-import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { DialogRef } from '@ngneat/dialog';
 import { TippyDirective } from '@ngneat/helipopper';
 import { UiSwitchModule } from 'ngx-ui-switch';
@@ -34,6 +33,7 @@ import type { ToBackendTestConnectionOutput } from '#common/types/backend/routes
 import type { ToBackendTestConnectionRequest } from '#common/types/backend/routes/connections/test-connection/test-connection-request';
 import type { ToBackendGetEnvsListOutput } from '#common/types/backend/routes/envs/get-envs-list/get-envs-list-output';
 import type { ToBackendGetEnvsListRequest } from '#common/types/backend/routes/envs/get-envs-list/get-envs-list-request';
+import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { SharedModule } from '#front/app/modules/shared/shared.module';
 import { ConnectionsQuery } from '#front/app/queries/connections.query';
 import { ApiService } from '#front/app/services/api.service';
@@ -57,7 +57,6 @@ export type AddConnectionDialogData = {
     UiSwitchModule,
     ReactiveFormsModule,
     SharedModule,
-    NgSelectModule,
     TippyDirective
   ]
 })
@@ -77,10 +76,10 @@ export class AddConnectionDialogComponent implements OnInit {
   readonly connectionTypeGoogleApi: ConnectionType = 'GoogleApi';
 
   @ViewChild('addConnectionDialogEnvSelect', { static: false })
-  addConnectionDialogEnvSelectElement: NgSelectComponent;
+  addConnectionDialogEnvSelectElement: FormPickerComponent;
 
   @ViewChild('addConnectionDialogTypeSelect', { static: false })
-  addConnectionDialogTypeSelectElement: NgSelectComponent;
+  addConnectionDialogTypeSelectElement: FormPickerComponent;
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {

@@ -12,7 +12,6 @@ import {
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { DialogRef } from '@ngneat/dialog';
 import { UiSwitchModule } from 'ngx-ui-switch';
 import { take, tap } from 'rxjs/operators';
@@ -39,13 +38,7 @@ export type AddGivenDialogData = {
   templateUrl: './add-given-dialog.component.html',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [
-    CommonModule,
-    ReactiveFormsModule,
-    SharedModule,
-    NgSelectModule,
-    UiSwitchModule
-  ]
+  imports: [CommonModule, ReactiveFormsModule, SharedModule, UiSwitchModule]
 })
 export class AddGivenDialogComponent implements OnInit {
   @HostListener('window:keyup.esc')

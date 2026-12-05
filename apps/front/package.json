@@ -40,7 +40,6 @@
     "@lezer/highlight": "catalog:",
     "@malloydata/malloy-filter": "catalog:",
     "@mprove/common": "workspace:*",
-    "@ng-select/ng-select": "catalog:",
     "@ngneat/dialog": "catalog:",
     "@ngneat/elf": "catalog:",
     "@ngneat/helipopper": "catalog:",

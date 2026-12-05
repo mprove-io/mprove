@@ -28,30 +28,22 @@
           [formGroup]="addFieldForm"
           class="min-w-[2px] max-w-[800px] flex-grow"
         >
-          <ng-select
+          <m-form-picker
             #columnFieldSelect
-            [fixNgSelectBottom]="columnFieldSelect"
             data-cy="columnFieldSelect"
-            class="charts-replace-column-select w-full min-w-[2px] text-base"
+            class="charts-replace-column-select min-w-0 text-base"
             [items]="matchFields"
             [clearable]="false"
             [searchable]="true"
             [searchFn]="searchFn"
             [(ngModel)]="newColumnFieldId"
             (change)="selectFieldChange()"
-            (keyup.esc)="
-              $event.stopImmediatePropagation(); columnFieldSelect.blur()
-            "
-            (keyup.enter)="
-              $event.stopImmediatePropagation(); columnFieldSelect.blur()
-            "
-            appendTo="body"
             placeholder="Select Field"
             formControlName="selectField"
             bindLabel="partLabel"
             bindValue="id"
           >
-            <ng-template ng-label-tmp let-item="item">
+            <ng-template #pickerLabel let-item="item">
               <div class="ml-1 flex flex-row items-center">
                 <m-field-result
                   class="h-5 w-5"
@@ -67,7 +59,7 @@
               </div>
             </ng-template>
 
-            <ng-template ng-option-tmp let-item="item">
+            <ng-template #pickerOption let-item="item">
               <div class="ml-1 flex flex-row items-center">
                 <m-field-result
                   class="h-5 w-5"
@@ -82,7 +74,7 @@
                 ></m-field-label>
               </div>
             </ng-template>
-          </ng-select>
+          </m-form-picker>
         </form>
       </div>
     </div>

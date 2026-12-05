@@ -3,32 +3,24 @@
     tp="Turn off formula to activate control"
     [tpIsEnabled]="isDisabled === true"
   >
-    <ng-select
+    <m-form-picker
       #fractionDayOfWeekTypeSelect
-      [fixNgSelectBottom]="fractionDayOfWeekTypeSelect"
       data-cy="fractionDayOfWeekTypeSelect"
-      class="fraction-type-select w-48"
+      class="fraction-type-select"
       [items]="fractionDayOfWeekTypesList"
       [clearable]="false"
       [searchable]="false"
       [disabled]="isDisabled === true"
       [(ngModel)]="fraction.type"
       (change)="typeChange($event)"
-      (keyup.esc)="
-        $event.stopImmediatePropagation(); fractionDayOfWeekTypeSelect.blur()
-      "
-      (keyup.enter)="
-        $event.stopImmediatePropagation(); fractionDayOfWeekTypeSelect.blur()
-      "
-      appendTo="body"
       bindLabel="label"
       bindValue="value"
     >
-      <ng-template ng-label-tmp let-item="item">
+      <ng-template #pickerLabel let-item="item">
         <div class="ml-1 truncate">{{ item.label }}</div>
       </ng-template>
 
-      <ng-template ng-option-tmp let-item="item">
+      <ng-template #pickerOption let-item="item">
         <div
           class="flex flex-row"
           [ngClass]="{
@@ -39,7 +31,7 @@
           <div class="ml-1 truncate">{{ item.label }}</div>
         </div>
       </ng-template>
-    </ng-select>
+    </m-form-picker>
   </div>
 
   <div
@@ -49,11 +41,10 @@
     tp="Turn off formula to activate control"
     [tpIsEnabled]="isDisabled === true"
   >
-    <ng-select
+    <m-form-picker
       #fractionDayOfWeekValueSelect
-      [fixNgSelectBottom]="fractionDayOfWeekValueSelect"
       data-cy="fractionDayOfWeekValueSelect"
-      class="popup-55 w-48"
+      class="popup-55"
       [ngClass]="{
         'cursor-default': isDisabled === true
       }"
@@ -61,25 +52,18 @@
       [clearable]="false"
       [searchable]="false"
       (change)="dayOfWeekValueChange($event)"
-      (keyup.esc)="
-        $event.stopImmediatePropagation(); fractionDayOfWeekValueSelect.blur()
-      "
-      (keyup.enter)="
-        $event.stopImmediatePropagation(); fractionDayOfWeekValueSelect.blur()
-      "
       [disabled]="isDisabled === true"
       [(ngModel)]="fraction.dayOfWeekValue"
-      appendTo="body"
       bindLabel="label"
       bindValue="value"
     >
-      <ng-template ng-label-tmp let-item="item">
+      <ng-template #pickerLabel let-item="item">
         <div class="ml-1 truncate">{{ item.label }}</div>
       </ng-template>
 
-      <ng-template ng-option-tmp let-item="item">
+      <ng-template #pickerOption let-item="item">
         <div class="ml-1 truncate">{{ item.label }}</div>
       </ng-template>
-    </ng-select>
+    </m-form-picker>
   </div>
 </div>

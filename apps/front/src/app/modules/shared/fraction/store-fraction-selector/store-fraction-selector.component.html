@@ -13,11 +13,10 @@
       tp="The value can be set using the metrics time filter (at the top of this page)"
       [tpIsEnabled]="fractionControl.isMetricsDate === true"
     >
-      <ng-select
+      <m-form-picker
         #fractionSelectorSelect
-        [fixNgSelectBottom]="fractionSelectorSelect"
         data-cy="fractionSelectorSelect"
-        class="popup-55 w-48"
+        class="popup-55"
         [ngClass]="{
           'cursor-default':
             isDisabled === true || fractionControl.isMetricsDate === true
@@ -30,26 +29,19 @@
         "
         [(ngModel)]="fractionControl.value"
         (change)="valueChange($event)"
-        (keyup.esc)="
-          $event.stopImmediatePropagation(); fractionSelectorSelect.blur()
-        "
-        (keyup.enter)="
-          $event.stopImmediatePropagation(); fractionSelectorSelect.blur()
-        "
-        appendTo="body"
         bindLabel="label"
         bindValue="value"
       >
-        <ng-template ng-label-tmp let-item="item">
+        <ng-template #pickerLabel let-item="item">
           <div class="ml-1 truncate">{{ item.label || item.value }}</div>
         </ng-template>
 
-        <ng-template ng-option-tmp let-item="item">
+        <ng-template #pickerOption let-item="item">
           <div class="flex flex-row">
             <div class="ml-1 truncate">{{ item.label || item.value }}</div>
           </div>
         </ng-template>
-      </ng-select>
+      </m-form-picker>
     </div>
   </div>
 </div>

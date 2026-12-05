@@ -8,11 +8,11 @@ import {
   ViewChild
 } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
-import { NgSelectComponent } from '@ng-select/ng-select';
 import { makeCopy } from '#common/functions/make-copy/make-copy';
 import type { Fraction } from '#common/types/blockml/parts/fraction/fraction';
 import type { FractionControl } from '#common/types/blockml/parts/fraction/fraction-control';
 import type { EventFractionUpdate } from '#common/types/front/fraction/event-fraction-update';
+import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 
 @Component({
   standalone: false,
@@ -22,7 +22,7 @@ import type { EventFractionUpdate } from '#common/types/front/fraction/event-fra
 })
 export class StoreFractionSelectorComponent {
   @ViewChild('fractionSelectorSelect', { static: false })
-  fractionSelectorSelect: NgSelectComponent;
+  fractionSelectorSelect: FormPickerComponent;
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {
@@ -46,10 +46,12 @@ export class StoreFractionSelectorComponent {
     });
   }
 
-  valueChange(item: { value: string; label: string }) {
+  valueChange(item: { value: string }) {
+    let { value } = item;
+
     let newControl = makeCopy(this.fractionControl);
 
-    newControl.value = item.value;
+    newControl.value = value;
 
     let newFraction = makeCopy(this.fraction);
 

@@ -3,11 +3,10 @@
     tp="Turn off formula to activate control"
     [tpIsEnabled]="isDisabled === true"
   >
-    <ng-select
+    <m-form-picker
       #fractionSubTypeSelect
-      [fixNgSelectBottom]="fractionSubTypeSelect"
       data-cy="fractionSubTypeSelect"
-      class="popup-55 w-[250px]"
+      class="popup-55"
       [ngClass]="{
         'cursor-default': isDisabled === true
       }"
@@ -17,17 +16,10 @@
       [disabled]="isDisabled === true"
       [(ngModel)]="fraction.storeFractionLogicGroupWithSubType"
       (change)="subTypeChange($event)"
-      (keyup.esc)="
-        $event.stopImmediatePropagation(); fractionSubTypeSelect.blur()
-      "
-      (keyup.enter)="
-        $event.stopImmediatePropagation(); fractionSubTypeSelect.blur()
-      "
-      appendTo="body"
       bindLabel="label"
       bindValue="value"
     >
-      <ng-template ng-label-tmp let-item="item">
+      <ng-template #pickerLabel let-item="item">
         <div class="ml-1 truncate">{{
           item.logicGroup === fractionLogicOr
             ? item.label || item.typeValue
@@ -35,7 +27,7 @@
         }}</div>
       </ng-template>
 
-      <ng-template ng-option-tmp let-item="item">
+      <ng-template #pickerOption let-item="item">
         <div class="flex flex-row">
           <div class="ml-1 truncate">{{
             item.logicGroup === fractionLogicOr
@@ -44,6 +36,6 @@
           }}</div>
         </div>
       </ng-template>
-    </ng-select>
+    </m-form-picker>
   </div>
 </div>

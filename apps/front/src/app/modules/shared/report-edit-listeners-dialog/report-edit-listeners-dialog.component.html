@@ -115,11 +115,10 @@
               let i = index
             "
           >
-            <ng-select
+            <m-form-picker
               #fieldSelect
-              [fixNgSelectBottom]="fieldSelect"
               data-cy="fieldSelect"
-              class="w-96 text-base"
+              class="text-base"
               [items]="row.modelFields[reportField.id]"
               [clearable]="false"
               [searchable]="true"
@@ -137,17 +136,10 @@
                   selected: $event
                 })
               "
-              (keyup.esc)="
-                $event.stopImmediatePropagation(); fieldSelect.blur()
-              "
-              (keyup.enter)="
-                $event.stopImmediatePropagation(); fieldSelect.blur()
-              "
-              appendTo="body"
               bindLabel="id"
               bindValue="id"
             >
-              <ng-template ng-label-tmp let-item="item">
+              <ng-template #pickerLabel let-item="item">
                 <div class="ml-1 flex flex-row items-center">
                   <m-field-result
                     class="h-5 w-5"
@@ -165,7 +157,7 @@
                 </div>
               </ng-template>
 
-              <ng-template ng-option-tmp let-item="item">
+              <ng-template #pickerOption let-item="item">
                 <div class="ml-1 flex flex-row items-center">
                   <m-field-result
                     class="h-5 w-5"
@@ -181,7 +173,7 @@
                   ></m-field-label>
                 </div>
               </ng-template>
-            </ng-select>
+            </m-form-picker>
 
             <button
               *ngIf="i === 0"

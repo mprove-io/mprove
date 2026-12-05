@@ -7,10 +7,10 @@
     >Add Connection</div
   >
 
-  <div class="flex flex-col">
-    <form class="flex flex-col" [formGroup]="addForm">
-      <div class="mt-9 flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0">Name</div>
+  <div class="aligned-fields">
+    <form class="aligned-field-group" [formGroup]="addForm">
+      <div class="aligned-field-row mt-9 items-center">
+        <div class="mb-6">Name</div>
 
         <div class="flex flex-col">
           <input
@@ -31,89 +31,67 @@
         </div>
       </div>
 
-      <div class="mb-6 flex flex-row items-center">
-        <div class="w-[200px] flex-shrink-0">Environment</div>
+      <div class="aligned-field-row mb-6 items-center">
+        <div class="text-end">Environment</div>
 
-        <div class="flex flex-col">
-          <ng-select
+        <div class="flex min-w-0 flex-col">
+          <m-form-picker
             #addConnectionDialogEnvSelect
-            [fixNgSelectBottom]="addConnectionDialogEnvSelect"
             data-cy="addConnectionDialogEnvSelect"
-            class="w-[400px] text-base"
+            class="text-base"
             (open)="openEnvSelect()"
             [loading]="envsListLoading"
             [items]="envsList"
             [clearable]="false"
             [searchable]="false"
-            (keyup.esc)="
-              $event.stopImmediatePropagation();
-              addConnectionDialogEnvSelect.blur()
-            "
-            (keyup.enter)="
-              $event.stopImmediatePropagation();
-              addConnectionDialogEnvSelect.blur()
-            "
-            appendTo="body"
             bindLabel="envId"
             bindValue="envId"
             formControlName="envId"
           >
-            <ng-template ng-label-tmp let-item="item">
+            <ng-template #pickerLabel let-item="item">
               <div class="ml-1 truncate">{{ item.envId }}</div>
             </ng-template>
 
-            <ng-template ng-option-tmp let-item="item">
+            <ng-template #pickerOption let-item="item">
               <div class="ml-1 truncate">{{ item.envId }}</div>
             </ng-template>
-          </ng-select>
+          </m-form-picker>
         </div>
       </div>
 
-      <div class="mb-6 flex flex-row items-center">
-        <div class="w-[200px] flex-shrink-0">Type</div>
+      <div class="aligned-field-row mb-6 items-center">
+        <div class="text-end">Type</div>
 
-        <div class="flex flex-col">
-          <ng-select
+        <div class="flex min-w-0 flex-col">
+          <m-form-picker
             #addConnectionDialogTypeSelect
-            [fixNgSelectBottom]="addConnectionDialogTypeSelect"
             data-cy="addConnectionDialogTypeSelect"
-            class="connection-type-select w-[400px] text-base"
+            class="connection-type-select text-base"
             [items]="connectionTypes"
             [clearable]="false"
             [searchable]="false"
             (change)="changeType($event)"
-            (keyup.esc)="
-              $event.stopImmediatePropagation();
-              addConnectionDialogTypeSelect.blur()
-            "
-            (keyup.enter)="
-              $event.stopImmediatePropagation();
-              addConnectionDialogTypeSelect.blur()
-            "
-            appendTo="body"
             formControlName="type"
           >
-            <ng-template ng-label-tmp let-item="item">
+            <ng-template #pickerLabel let-item="item">
               <div class="ml-1 truncate">{{ item }}</div>
             </ng-template>
 
-            <ng-template ng-option-tmp let-item="item">
+            <ng-template #pickerOption let-item="item">
               <div class="ml-1 truncate">{{ item }}</div>
             </ng-template>
-          </ng-select>
+          </m-form-picker>
         </div>
       </div>
     </form>
 
     <form
-      class="flex w-80 flex-col text-base"
+      class="aligned-field-group text-base"
       [formGroup]="addBigqueryForm"
       *ngIf="addForm.controls['type'].value === connectionTypeBigQuery"
     >
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold"
-          >Service Account Credentials</div
-        >
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Service Account Credentials</div>
 
         <div class="flex flex-col">
           <textarea
@@ -134,10 +112,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold"
-          >Query Size Limit, gb</div
-        >
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Query Size Limit, gb</div>
 
         <div class="flex flex-col">
           <input
@@ -275,14 +251,12 @@
     </form> -->
 
     <form
-      class="flex w-80 flex-col text-base"
+      class="aligned-field-group text-base"
       [formGroup]="addMotherduckForm"
       *ngIf="addForm.controls['type'].value === connectionTypeMotherDuck"
     >
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold"
-          >MotherDuck Token</div
-        >
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">MotherDuck Token</div>
 
         <div class="flex flex-col">
           <input
@@ -303,10 +277,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-start">
-        <div class="mb-6 mt-3 w-[200px] flex-shrink-0 font-semibold"
-          >Database</div
-        >
+      <div class="aligned-field-row items-start">
+        <div class="mb-6 mt-3 font-semibold">Database</div>
 
         <div class="flex flex-col">
           <input
@@ -339,12 +311,10 @@
       </div>
 
       <div
-        class="mb-6 flex flex-row items-center"
+        class="aligned-field-row mb-6 items-center"
         *ngIf="addMotherduckForm.controls['database'].value?.length > 0"
       >
-        <div class="w-[200px] flex-shrink-0 font-semibold"
-          >Attach Mode "single"</div
-        >
+        <div class="font-semibold">Attach Mode "single"</div>
 
         <div class="flex flex-col">
           <div
@@ -360,10 +330,8 @@
         </div>
       </div>
 
-      <div class="mb-6 flex flex-row items-center">
-        <div class="w-[200px] flex-shrink-0 font-semibold"
-          >Access Mode "READ_ONLY"</div
-        >
+      <div class="aligned-field-row mb-6 items-center">
+        <div class="font-semibold">Access Mode "READ_ONLY"</div>
 
         <div class="flex flex-col">
           <div
@@ -381,13 +349,13 @@
     </form>
 
     <form
-      class="flex w-80 flex-col text-base"
+      class="aligned-field-group text-base"
       [formGroup]="addPostgresForm"
       *ngIf="addForm.controls['type'].value === connectionTypePostgreSQL"
     >
-      <div>
-        <div class="mb-6 flex flex-row items-center">
-          <div class="w-[200px] flex-shrink-0 font-semibold">SSL</div>
+      <div class="aligned-field-group">
+        <div class="aligned-field-row mb-6 items-center">
+          <div class="font-semibold">SSL</div>
 
           <div class="flex flex-col">
             <div
@@ -403,8 +371,8 @@
           </div>
         </div>
 
-        <div class="flex flex-row items-center">
-          <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Host</div>
+        <div class="aligned-field-row items-center">
+          <div class="mb-6 font-semibold">Host</div>
 
           <div class="flex flex-col">
             <input
@@ -425,8 +393,8 @@
           </div>
         </div>
 
-        <div class="mb-6 flex flex-row items-center">
-          <div class="w-[200px] flex-shrink-0 font-semibold">Internal Host</div>
+        <div class="aligned-field-row mb-6 items-center">
+          <div class="font-semibold">Internal Host</div>
 
           <div class="flex flex-col">
             <input
@@ -440,8 +408,8 @@
           </div>
         </div>
 
-        <div class="flex flex-row items-center">
-          <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Port</div>
+        <div class="aligned-field-row items-center">
+          <div class="mb-6 font-semibold">Port</div>
 
           <div class="flex flex-col">
             <input
@@ -462,10 +430,8 @@
           </div>
         </div>
 
-        <div class="flex flex-row items-center">
-          <div class="mb-6 w-[200px] flex-shrink-0 font-semibold"
-            >Internal Port</div
-          >
+        <div class="aligned-field-row items-center">
+          <div class="mb-6 font-semibold">Internal Port</div>
 
           <div class="flex flex-col">
             <input
@@ -483,8 +449,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Database</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Database</div>
 
         <div class="flex flex-col">
           <input
@@ -505,8 +471,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">User</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">User</div>
 
         <div class="flex flex-col">
           <input
@@ -527,8 +493,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Password</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Password</div>
 
         <div class="flex flex-col">
           <input
@@ -552,13 +518,13 @@
     </form>
 
     <form
-      class="flex w-80 flex-col text-base"
+      class="aligned-field-group text-base"
       [formGroup]="addMysqlForm"
       *ngIf="addForm.controls['type'].value === connectionTypeMySQL"
     >
-      <div>
-        <div class="flex flex-row items-center">
-          <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Host</div>
+      <div class="aligned-field-group">
+        <div class="aligned-field-row items-center">
+          <div class="mb-6 font-semibold">Host</div>
 
           <div class="flex flex-col">
             <input
@@ -579,8 +545,8 @@
           </div>
         </div>
 
-        <div class="mb-6 flex flex-row items-center">
-          <div class="w-[200px] flex-shrink-0 font-semibold">Internal Host</div>
+        <div class="aligned-field-row mb-6 items-center">
+          <div class="font-semibold">Internal Host</div>
 
           <div class="flex flex-col">
             <input
@@ -594,8 +560,8 @@
           </div>
         </div>
 
-        <div class="flex flex-row items-center">
-          <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Port</div>
+        <div class="aligned-field-row items-center">
+          <div class="mb-6 font-semibold">Port</div>
 
           <div class="flex flex-col">
             <input
@@ -616,10 +582,8 @@
           </div>
         </div>
 
-        <div class="flex flex-row items-center">
-          <div class="mb-6 w-[200px] flex-shrink-0 font-semibold"
-            >Internal Port</div
-          >
+        <div class="aligned-field-row items-center">
+          <div class="mb-6 font-semibold">Internal Port</div>
 
           <div class="flex flex-col">
             <input
@@ -637,8 +601,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Database</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Database</div>
 
         <div class="flex flex-col">
           <input
@@ -659,8 +623,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">User</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">User</div>
 
         <div class="flex flex-col">
           <input
@@ -681,8 +645,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Password</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Password</div>
 
         <div class="flex flex-col">
           <input
@@ -706,13 +670,13 @@
     </form>
 
     <form
-      class="flex w-80 flex-col text-base"
+      class="aligned-field-group text-base"
       [formGroup]="addTrinoForm"
       *ngIf="addForm.controls['type'].value === connectionTypeTrino"
     >
-      <div>
-        <div class="flex flex-row items-center">
-          <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Server</div>
+      <div class="aligned-field-group">
+        <div class="aligned-field-row items-center">
+          <div class="mb-6 font-semibold">Server</div>
 
           <div class="flex flex-col">
             <input
@@ -734,10 +698,8 @@
           </div>
         </div>
 
-        <div class="mb-6 flex flex-row items-center">
-          <div class="w-[200px] flex-shrink-0 font-semibold"
-            >Internal Server</div
-          >
+        <div class="aligned-field-row mb-6 items-center">
+          <div class="font-semibold">Internal Server</div>
 
           <div class="flex flex-col">
             <input
@@ -752,8 +714,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Catalog</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Catalog</div>
 
         <div class="flex flex-col">
           <input
@@ -774,8 +736,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Schema</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Schema</div>
 
         <div class="flex flex-col">
           <input
@@ -796,8 +758,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">User</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">User</div>
 
         <div class="flex flex-col">
           <input
@@ -818,8 +780,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Password</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Password</div>
 
         <div class="flex flex-col">
           <input
@@ -843,13 +805,13 @@
     </form>
 
     <form
-      class="flex w-80 flex-col text-base"
+      class="aligned-field-group text-base"
       [formGroup]="addPrestoForm"
       *ngIf="addForm.controls['type'].value === connectionTypePresto"
     >
-      <div>
-        <div class="flex flex-row items-center">
-          <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Server</div>
+      <div class="aligned-field-group">
+        <div class="aligned-field-row items-center">
+          <div class="mb-6 font-semibold">Server</div>
 
           <div class="flex flex-col">
             <input
@@ -871,10 +833,8 @@
           </div>
         </div>
 
-        <div class="mb-6 flex flex-row items-center">
-          <div class="w-[200px] flex-shrink-0 font-semibold"
-            >Internal Server</div
-          >
+        <div class="aligned-field-row mb-6 items-center">
+          <div class="font-semibold">Internal Server</div>
 
           <div class="flex flex-col">
             <input
@@ -888,8 +848,8 @@
           </div>
         </div>
 
-        <div class="flex flex-row items-center">
-          <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Port</div>
+        <div class="aligned-field-row items-center">
+          <div class="mb-6 font-semibold">Port</div>
 
           <div class="flex flex-col">
             <input
@@ -910,10 +870,8 @@
           </div>
         </div>
 
-        <div class="flex flex-row items-center">
-          <div class="mb-6 w-[200px] flex-shrink-0 font-semibold"
-            >Internal Port</div
-          >
+        <div class="aligned-field-row items-center">
+          <div class="mb-6 font-semibold">Internal Port</div>
 
           <div class="flex flex-col">
             <input
@@ -931,8 +889,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Catalog</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Catalog</div>
 
         <div class="flex flex-col">
           <input
@@ -953,8 +911,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Schema</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Schema</div>
 
         <div class="flex flex-col">
           <input
@@ -975,8 +933,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">User</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">User</div>
 
         <div class="flex flex-col">
           <input
@@ -997,8 +955,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Password</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Password</div>
 
         <div class="flex flex-col">
           <input
@@ -1022,12 +980,12 @@
     </form>
 
     <form
-      class="flex w-80 flex-col text-base"
+      class="aligned-field-group text-base"
       [formGroup]="addSnowflakeForm"
       *ngIf="addForm.controls['type'].value === connectionTypeSnowFlake"
     >
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Account</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Account</div>
 
         <div class="flex flex-col">
           <input
@@ -1048,8 +1006,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Warehouse</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Warehouse</div>
 
         <div class="flex flex-col">
           <input
@@ -1070,8 +1028,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Database</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Database</div>
 
         <div class="flex flex-col">
           <input
@@ -1093,8 +1051,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">User</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">User</div>
 
         <div class="flex flex-col">
           <input
@@ -1115,8 +1073,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Password</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Password</div>
 
         <div class="flex flex-col">
           <input
@@ -1140,12 +1098,12 @@
     </form>
 
     <form
-      class="flex w-80 flex-col text-base"
+      class="aligned-field-group text-base"
       [formGroup]="addDatabricksForm"
       *ngIf="addForm.controls['type'].value === connectionTypeDatabricks"
     >
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Host</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Host</div>
 
         <div class="flex flex-col">
           <input
@@ -1166,8 +1124,8 @@
         </div>
       </div>
 
-      <div class="mb-6 flex flex-row items-center">
-        <div class="w-[200px] flex-shrink-0 font-semibold">Internal Host</div>
+      <div class="aligned-field-row mb-6 items-center">
+        <div class="font-semibold">Internal Host</div>
 
         <div class="flex flex-col">
           <input
@@ -1181,8 +1139,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">HTTP Path</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">HTTP Path</div>
 
         <div class="flex flex-col">
           <input
@@ -1203,21 +1161,19 @@
         </div>
       </div>
 
-      <div class="mb-6 flex flex-row items-center">
-        <div class="w-[200px] flex-shrink-0 font-semibold">Auth Type</div>
+      <div class="aligned-field-row mb-6 items-center">
+        <div class="font-semibold">Auth Type</div>
 
-        <div class="flex flex-col">
-          <ng-select
+        <div class="flex min-w-0 flex-col">
+          <m-form-picker
             #addConnectionDialogDatabricksAuthTypeSelect
-            [fixNgSelectBottom]="addConnectionDialogDatabricksAuthTypeSelect"
             data-cy="addConnectionDialogDatabricksAuthTypeSelect"
-            class="w-[400px] text-base"
+            class="text-base"
             [items]="databricksAuthTypes"
             [clearable]="false"
             [searchable]="false"
-            appendTo="body"
             formControlName="authType"
-          ></ng-select>
+          ></m-form-picker>
         </div>
       </div>
 
@@ -1227,10 +1183,8 @@
           databricksAuthTypeOAuthM2M
         "
       >
-        <div class="flex flex-row items-center">
-          <div class="mb-6 w-[200px] flex-shrink-0 font-semibold"
-            >OAuth Client ID</div
-          >
+        <div class="aligned-field-row items-center">
+          <div class="mb-6 font-semibold">OAuth Client ID</div>
 
           <div class="flex flex-col">
             <input
@@ -1251,10 +1205,8 @@
           </div>
         </div>
 
-        <div class="flex flex-row items-center">
-          <div class="mb-6 w-[200px] flex-shrink-0 font-semibold"
-            >OAuth Client Secret</div
-          >
+        <div class="aligned-field-row items-center">
+          <div class="mb-6 font-semibold">OAuth Client Secret</div>
 
           <div class="flex flex-col">
             <input
@@ -1278,13 +1230,13 @@
       </ng-container>
 
       <div
-        class="flex flex-row items-center"
+        class="aligned-field-row items-center"
         *ngIf="
           addDatabricksForm.controls['authType'].value ===
           databricksAuthTypePersonalAccessToken
         "
       >
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Token</div>
+        <div class="mb-6 font-semibold">Token</div>
 
         <div class="flex flex-col">
           <input
@@ -1306,10 +1258,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold"
-          >Default Catalog</div
-        >
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Default Catalog</div>
 
         <div class="flex flex-col">
           <input
@@ -1331,10 +1281,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold"
-          >Default Schema</div
-        >
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Default Schema</div>
 
         <div class="flex flex-col">
           <input
@@ -1358,12 +1306,12 @@
     </form>
 
     <form
-      class="flex w-80 flex-col text-base"
+      class="aligned-field-group text-base"
       [formGroup]="addApiForm"
       *ngIf="addForm.controls['type'].value === connectionTypeApi"
     >
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Base URL</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Base URL</div>
 
         <div class="flex flex-col">
           <input
@@ -1441,14 +1389,12 @@
     </form>
 
     <form
-      class="flex w-80 flex-col text-base"
+      class="aligned-field-group text-base"
       [formGroup]="addGoogleApiForm"
       *ngIf="addForm.controls['type'].value === connectionTypeGoogleApi"
     >
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold"
-          >Service Account Credentials</div
-        >
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Service Account Credentials</div>
 
         <div class="flex flex-col">
           <textarea
@@ -1471,8 +1417,8 @@
         </div>
       </div>
 
-      <div class="flex flex-row items-center">
-        <div class="mb-6 w-[200px] flex-shrink-0 font-semibold">Base URL</div>
+      <div class="aligned-field-row items-center">
+        <div class="mb-6 font-semibold">Base URL</div>
 
         <div class="flex flex-col">
           <input

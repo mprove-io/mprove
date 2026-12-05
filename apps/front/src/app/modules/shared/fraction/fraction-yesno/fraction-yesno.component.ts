@@ -8,11 +8,11 @@ import {
   ViewChild
 } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
-import { NgSelectComponent } from '@ng-select/ng-select';
 import type { Fraction } from '#common/types/blockml/parts/fraction/fraction';
 import type { FractionOperator } from '#common/types/blockml/parts/fraction/fraction-operator';
 import type { FractionYesnoValue } from '#common/types/blockml/parts/fraction/fraction-yesno-value';
 import type { EventFractionUpdate } from '#common/types/front/fraction/event-fraction-update';
+import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import {
   FractionTypeItem,
   FractionYesnoValueItem
@@ -28,10 +28,10 @@ export class FractionYesnoComponent {
   readonly fractionOperatorAnd: FractionOperator = 'And';
 
   @ViewChild('fractionYesnoTypeSelect', { static: false })
-  fractionYesnoTypeSelectElement: NgSelectComponent;
+  fractionYesnoTypeSelectElement: FormPickerComponent;
 
   @ViewChild('fractionYesnoValueSelect', { static: false })
-  fractionYesnoValueSelectElement: NgSelectComponent;
+  fractionYesnoValueSelectElement: FormPickerComponent;
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {

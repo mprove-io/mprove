@@ -12,7 +12,6 @@ import {
   Validators
 } from '@angular/forms';
 import uFuzzy from '@leeoniya/ufuzzy';
-import { NgSelectComponent } from '@ng-select/ng-select';
 import { DialogRef } from '@ngneat/dialog';
 import { take, tap } from 'rxjs/operators';
 import { EMPTY_SPACE, EMPTY_SPACE_NAME } from '#common/constants/top-front';
@@ -33,6 +32,7 @@ import type { Space } from '#common/types/blockml/parts/space';
 import type { AccessRoleCombined } from '#common/types/shared/access-role-combined';
 import { makeUnitDisplayPath } from '#front/app/functions/make-unit-display-path';
 import { setValueAndMark } from '#front/app/functions/set-value-and-mark';
+import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import type { ReportSaveAs } from '#front/app/modules/shared/report-save-as-dialog/report-save-as';
 import { MemberQuery } from '#front/app/queries/member.query';
 import { NavQuery } from '#front/app/queries/nav.query';
@@ -60,13 +60,13 @@ type SpaceOption = typeof EMPTY_SPACE;
 })
 export class ReportSaveAsDialogComponent implements OnInit {
   @ViewChild('reportSaveAsDialogExistingReportSelect', { static: false })
-  reportSaveAsDialogExistingReportSelectElement: NgSelectComponent;
+  reportSaveAsDialogExistingReportSelectElement: FormPickerComponent;
 
   @ViewChild('reportSaveAsDialogRoleSelect', { static: false })
-  reportSaveAsDialogRoleSelectElement: NgSelectComponent;
+  reportSaveAsDialogRoleSelectElement: FormPickerComponent;
 
   @ViewChild('reportSaveAsDialogSpaceSelect', { static: false })
-  reportSaveAsDialogSpaceSelectElement: NgSelectComponent;
+  reportSaveAsDialogSpaceSelectElement: FormPickerComponent;
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {

@@ -4,7 +4,6 @@ import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { KtdGridModule } from '@katoid/angular-grid-layout';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { TippyDirective } from '@ngneat/helipopper';
 import { NgScrollbarModule } from 'ngx-scrollbar';
 import { NgxSpinnerModule } from 'ngx-spinner';
@@ -36,7 +35,6 @@ import { DashboardsListComponent } from './dashboards-list/dashboards-list.compo
     UiSwitchModule,
     NgxSpinnerModule,
     TippyDirective,
-    NgSelectModule,
     KtdGridModule,
     NgScrollbarModule
   ]

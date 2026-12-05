@@ -5,7 +5,6 @@ import {
   ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { NgSelectComponent } from '@ng-select/ng-select';
 import { finalize, take, tap } from 'rxjs/operators';
 import {
   PATH_BRANCH,
@@ -19,11 +18,11 @@ import {
   PATH_SELECT_FILE,
   PROJECT_ENV_PROD
 } from '#common/constants/top';
-
 import type { EnvsItem } from '#common/types/backend/parts/envs-item';
 import type { ToBackendGetEnvsListOutput } from '#common/types/backend/routes/envs/get-envs-list/get-envs-list-output';
 import type { ToBackendGetEnvsListRequest } from '#common/types/backend/routes/envs/get-envs-list/get-envs-list-request';
 import { checkNavMain } from '#front/app/functions/check-nav-main';
+import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { FileQuery } from '#front/app/queries/file.query';
 import { NavQuery, NavState } from '#front/app/queries/nav.query';
 import { SessionBundleQuery } from '#front/app/queries/session-bundle.query';
@@ -39,7 +38,7 @@ import { ApiService } from '#front/app/services/api.service';
 })
 export class EnvSelectComponent {
   @ViewChild('envSelect', { static: false })
-  envSelectElement: NgSelectComponent;
+  envSelectElement: FormPickerComponent;
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {
@@ -77,6 +76,7 @@ export class EnvSelectComponent {
 
   needSave = false;
   needSave$ = this.uiQuery.needSave$.pipe(tap(x => (this.needSave = x)));
+  isSideMenu$ = this.uiQuery.isSideMenu$;
 
   user: UserState;
   user$ = this.userQuery.select().pipe(

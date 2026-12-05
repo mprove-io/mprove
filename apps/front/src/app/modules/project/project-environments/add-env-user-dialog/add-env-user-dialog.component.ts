@@ -14,7 +14,6 @@ import {
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
-import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { DialogRef } from '@ngneat/dialog';
 import { finalize, take, tap } from 'rxjs/operators';
 import type { Env } from '#common/types/backend/parts/env';
@@ -23,6 +22,7 @@ import type { ToBackendCreateEnvUserOutput } from '#common/types/backend/routes/
 import type { ToBackendCreateEnvUserRequest } from '#common/types/backend/routes/envs/create-env-user/create-env-user-request';
 import type { ToBackendGetMembersListOutput } from '#common/types/backend/routes/members/get-members-list/get-members-list-output';
 import type { ToBackendGetMembersListRequest } from '#common/types/backend/routes/members/get-members-list/get-members-list-request';
+import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { SharedModule } from '#front/app/modules/shared/shared.module';
 import { EnvironmentsQuery } from '#front/app/queries/environments.query';
 import { MemberQuery } from '#front/app/queries/member.query';
@@ -39,11 +39,11 @@ export type AddEnvUserDialogData = {
   templateUrl: './add-env-user-dialog.component.html',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [CommonModule, ReactiveFormsModule, SharedModule, NgSelectModule]
+  imports: [CommonModule, ReactiveFormsModule, SharedModule]
 })
 export class AddEnvUserDialogComponent implements OnInit {
   @ViewChild('addEnvUserDialogEnvSelect', { static: false })
-  addEnvUserDialogEnvSelectElement: NgSelectComponent;
+  addEnvUserDialogEnvSelectElement: FormPickerComponent;
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {
