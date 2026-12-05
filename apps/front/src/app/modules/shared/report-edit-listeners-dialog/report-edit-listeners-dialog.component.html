@@ -120,6 +120,9 @@
               data-cy="fieldSelect"
               class="text-base"
               [items]="row.modelFields[reportField.id]"
+              compact
+              popupWidth="var(--field-picker-popup-width)"
+              selectionPlaceholder="None"
               [clearable]="false"
               [searchable]="true"
               [searchFn]="fieldSearchFn"
@@ -160,16 +163,17 @@
               <ng-template #pickerOption let-item="item">
                 <div class="ml-1 flex flex-row items-center">
                   <m-field-result
+                    *ngIf="!!item.id"
                     class="h-5 w-5"
                     [size]="2"
                     [fieldClass]="item.fieldClass"
                     [result]="item.result"
-                    [isEmpty]="!item.id"
                   ></m-field-result>
 
                   <m-field-label
                     [column]="item"
-                    class="ml-3 flex"
+                    class="flex"
+                    [class.ml-3]="!!item.id"
                   ></m-field-label>
                 </div>
               </ng-template>

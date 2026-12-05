@@ -16,6 +16,7 @@
 
 <ng-template
   cdkConnectedOverlay
+  mPopupDismissal
   [cdkConnectedOverlayOrigin]="origin"
   [cdkConnectedOverlayOpen]="isOpen() && !isDisabled()"
   [cdkConnectedOverlayViewportMargin]="8"
@@ -24,7 +25,6 @@
   cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
   (backdropClick)="isOpen.set(false)"
   (detach)="isOpen.set(false)"
-  (overlayKeydown)="$event.key === 'Escape' && isOpen.set(false)"
 >
   <div
     role="dialog"

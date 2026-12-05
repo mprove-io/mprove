@@ -159,6 +159,7 @@ import { HideColumnsPipe } from './pipes/hide-columns.pipe';
 import { MproveDirPipe } from './pipes/mprove-dir.pipe';
 import { PrettyJsonPipe } from './pipes/pretty-json.pipe';
 import { ResultPipe } from './pipes/result.pipe';
+import { PopupDismissalDirective } from './popup-dismissal.directive';
 import { QueryStatusComponent } from './query-status/query-status.component';
 import { ReportEditListenersDialogComponent } from './report-edit-listeners-dialog/report-edit-listeners-dialog.component';
 import { ReportSaveAsDialogComponent } from './report-save-as-dialog/report-save-as-dialog.component';
@@ -343,6 +344,7 @@ let sharedComponents = [
     FormsModule,
     DragDropModule,
     OverlayModule,
+    PopupDismissalDirective,
     ColorSketchModule,
     NgxSpinnerModule,
     TippyDirective,

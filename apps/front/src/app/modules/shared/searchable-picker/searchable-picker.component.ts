@@ -1,12 +1,9 @@
-import {
-  A11yModule,
-  type InputModality,
-  InputModalityDetector
-} from '@angular/cdk/a11y';
+import { A11yModule } from '@angular/cdk/a11y';
 import { type ConnectedPosition, OverlayModule } from '@angular/cdk/overlay';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   afterRenderEffect,
+  booleanAttribute,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
@@ -22,6 +19,7 @@ import {
 import uFuzzy from '@leeoniya/ufuzzy';
 import { TippyDirective } from '@ngneat/helipopper';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
+import { PopupDismissalDirective } from '../popup-dismissal.directive';
 
 export type SearchablePickerOption = {
   value: string;
@@ -46,7 +44,13 @@ type SearchablePickerFilter = (
 
 @Component({
   selector: 'm-searchable-picker',
-  imports: [A11yModule, NgTemplateOutlet, OverlayModule, TippyDirective],
+  imports: [
+    A11yModule,
+    NgTemplateOutlet,
+    OverlayModule,
+    PopupDismissalDirective,
+    TippyDirective
+  ],
   templateUrl: './searchable-picker.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -67,14 +71,16 @@ export class SearchablePickerComponent {
   readonly searchFilter = input<SearchablePickerFilter>();
   readonly isMultiple = input(false);
   readonly selectedValues = input<string[]>([]);
+  readonly selectedLabels = input<string[]>();
   readonly closeOnSelect = input(true);
   readonly value = input<string>();
   readonly label = input.required<string>();
-  readonly placeholder = input('');
+  readonly placeholder = input('Select');
   readonly popupWidth = input<string>();
+  readonly compact = input(false, { transform: booleanAttribute });
+  readonly resultListHeight = input<string>();
   readonly isInline = input(false);
   readonly useDialogSizing = input(false);
-  readonly isCompact = input(false);
   readonly rightColumnGroup = input<string>();
   readonly useToolbarTextStyle = input(false);
   readonly isDisabled = input(false);
@@ -83,17 +89,15 @@ export class SearchablePickerComponent {
   readonly isSearchEnabled = input(true);
   readonly isResultListScrollable = input(true);
   readonly showSelectedSummary = input(true);
-  readonly showSelectedInList = input(false);
+  readonly showSelectedInList = input(true);
   readonly isTriggerToggleEnabled = input(false);
   readonly testId = input<string>();
   readonly align = input<'start' | 'end'>('end');
   readonly isSidePlacementPreferred = input(false);
-  readonly restoreTriggerFocus = input(true);
   readonly opened = output<void>();
   readonly closed = output<void>();
   readonly searchChange = output<string>();
   readonly valueChange = output<string>();
-  readonly isTriggerFocusRestored = signal(false);
 
   readonly positions = computed<ConnectedPosition[]>(() => {
     let verticalPositions: ConnectedPosition[] = [
@@ -150,12 +154,32 @@ export class SearchablePickerComponent {
 
     let option: SearchablePickerOption = isUndefined(value)
       ? undefined
-      : (this.options().find(option => option.value === value) ?? {
-          value: value,
-          label: value
-        });
+      : this.options().find(option => option.value === value);
+
+    if (isUndefined(option) && value) {
+      option = { value: value, label: value };
+    }
 
     return option;
+  });
+
+  readonly isSelectionShownSeparately = computed(
+    () =>
+      this.showSelectedSummary() &&
+      (this.isInline() ||
+        this.isMultiple() ||
+        !this.closeOnSelect() ||
+        !this.showSelectedInList())
+  );
+
+  readonly multipleSelectionLabel = computed(() => {
+    let labels: string[] =
+      this.selectedLabels() ??
+      this.options()
+        .filter(option => this.selectedValues().includes(option.value))
+        .map(option => option.label);
+
+    return labels.join(', ');
   });
 
   readonly visibleOptions: Signal<SearchablePickerOption[]> = computed(() => {
@@ -232,10 +256,7 @@ export class SearchablePickerComponent {
   isOpen = false;
   activeIndex = 0;
 
-  constructor(
-    private inputModalityDetector: InputModalityDetector,
-    private cd: ChangeDetectorRef
-  ) {
+  constructor(private cd: ChangeDetectorRef) {
     afterRenderEffect(() => {
       if (this.isSearchEnabled()) {
         this.searchInput()?.nativeElement.focus();
@@ -252,10 +273,6 @@ export class SearchablePickerComponent {
   open(): void {
     if (this.isOpen || this.isDisabled()) {
       return;
-    }
-
-    if (!this.restoreTriggerFocus()) {
-      this.trigger()?.nativeElement.blur();
     }
 
     this.term.set('');
@@ -298,35 +315,31 @@ export class SearchablePickerComponent {
     }
 
     this.isOpen = false;
+    this.trigger()?.nativeElement.blur();
     this.cd.markForCheck();
     this.closed.emit();
-
-    let modality: InputModality = this.inputModalityDetector.mostRecentModality;
-
-    if (
-      !this.restoreTriggerFocus() ||
-      modality === 'mouse' ||
-      modality === 'touch'
-    ) {
-      this.trigger()?.nativeElement.blur();
-    } else {
-      this.isTriggerFocusRestored.set(true);
-      this.trigger()?.nativeElement.focus();
-    }
   }
 
   select(item: { value: string }): void {
     let { value } = item;
 
-    if (this.isDisabled() || (!this.isMultiple() && value === this.value())) {
+    if (this.isDisabled()) {
       return;
     }
 
-    if (!this.isInline() && !this.isMultiple() && this.closeOnSelect()) {
+    let isCurrentValue: boolean = !this.isMultiple() && value === this.value();
+
+    if (
+      !this.isInline() &&
+      !this.isMultiple() &&
+      (this.closeOnSelect() || isCurrentValue)
+    ) {
       this.close();
     }
 
-    this.valueChange.emit(value);
+    if (!isCurrentValue) {
+      this.valueChange.emit(value);
+    }
   }
 
   moveFocus(item: { event: KeyboardEvent; resultList: HTMLDivElement }): void {
@@ -383,10 +396,8 @@ export class SearchablePickerComponent {
   }
 
   private selectFirst(): void {
-    let value: string = this.value();
-
     let option: SearchablePickerOption = this.visibleOptions().find(
-      option => !option.isDisabled && option.value !== value
+      option => !option.isDisabled
     );
 
     if (!isUndefined(option)) {

@@ -5,6 +5,7 @@ import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { TippyDirective } from '@ngneat/helipopper';
+import { PopupDismissalDirective } from '#front/app/modules/shared/popup-dismissal.directive';
 import { SharedModule } from '#front/app/modules/shared/shared.module';
 import { BranchSelectComponent } from './branch-select/branch-select.component';
 import { EnvSelectComponent } from './env-select/env-select.component';
@@ -29,6 +30,7 @@ import { UserMenuComponent } from './user-menu/user-menu.component';
     RouterModule,
     SharedModule,
     CdkMenuModule,
+    PopupDismissalDirective,
     ScrollingModule,
     TippyDirective
   ]

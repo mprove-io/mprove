@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -50,6 +51,7 @@ export class FormPickerComponent<T = unknown> implements ControlValueAccessor {
   readonly groupBy = input('');
   readonly label = input('');
   readonly placeholder = input('');
+  readonly selectionPlaceholder = input('Select');
   readonly disabled = input(false);
   readonly loading = input(false);
   readonly searchable = input(true);
@@ -57,7 +59,9 @@ export class FormPickerComponent<T = unknown> implements ControlValueAccessor {
   readonly clearable = input(false);
   readonly notFoundText = input('No items found');
   readonly sidePlacement = input(false);
-  readonly hideSelectedOption = input(false);
+  readonly popupWidth = input<string>();
+  readonly compact = input(false, { transform: booleanAttribute });
+  readonly resultListHeight = input<string>();
   readonly searchFn = input<(term: string, item: T) => boolean>();
   readonly typeahead = input<Subject<string>>();
 
@@ -141,6 +145,10 @@ export class FormPickerComponent<T = unknown> implements ControlValueAccessor {
 
   readonly selectedValues = computed(() =>
     this.selected().map(option => option.value)
+  );
+
+  readonly selectedLabels = computed(() =>
+    this.selected().map(option => option.label)
   );
 
   readonly filterOption = (

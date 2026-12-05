@@ -6,6 +6,7 @@
   data-cy="orgSelect"
   [disabled]="needSave"
   [cdkMenuTriggerFor]="orgMenu"
+  mPopupDismissal
   [cdkMenuPosition]="popupPositions"
 >
   <span class="rail-label">
@@ -58,7 +59,7 @@
         cdkMenuItem
         [cdkMenuItemDisabled]="needSave || user?.alias === restrictedUserAlias"
         (cdkMenuItemTriggered)="createNewOrg()"
-        >New Org</button
+        >Add Organization</button
       >
     </div>
   </div>
@@ -71,6 +72,7 @@
       class="rail-item"
       cdkMenuItem
       [cdkMenuTriggerFor]="orgPicker"
+      mPopupDismissal
       [cdkMenuPosition]="submenuPositions"
       (cdkMenuOpened)="openOrgMenu()"
     >

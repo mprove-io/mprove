@@ -52,16 +52,18 @@
       </button>
     </div>
 
-    <div class="flex h-[min(24rem,45dvh)] min-w-0 flex-col overflow-y-auto">
+    <div class="flex min-h-44 min-w-0 flex-col items-start">
       @if (rowType === 'metric') {
         <m-searchable-picker
-          class="block h-full min-h-0"
-          label="metrics"
-          placeholder="Metric not selected"
+          class="light-toolbar-hover inline-flex min-w-0 max-w-full"
+          label="Metric"
+          compact
           emptyMessage="No metrics found"
           testId="newMetricSelect"
-          [isInline]="true"
-          [isCompact]="true"
+          popupWidth="var(--field-picker-popup-width)"
+          resultListHeight="var(--field-picker-results-height)"
+          align="start"
+          [useToolbarTextStyle]="true"
           [options]="metricOptions"
           [optionTemplate]="metricOption"
           [value]="newMetricId"
@@ -84,9 +86,7 @@
               class="text-s1 min-w-0 text-base/5"
             ></m-metric-field-label>
           } @else {
-            <span class="text-s1 truncate ps-9 text-base/5">{{
-              option.label
-            }}</span>
+            <span class="text-s1 truncate text-base/5">{{ option.label }}</span>
           }
         </ng-template>
       }
@@ -129,7 +129,8 @@
             <textarea
               id="report-add-row-formula"
               data-cy="newFormulaInput"
-              class="form-input border-s3 focus:border-m600 placeholder-s400 h-[95px] w-full resize-none rounded-md border font-mono text-lg transition-[border-color] focus:!border"
+              rows="2"
+              class="form-input border-s3 focus:border-m600 placeholder-s400 w-full resize-none rounded-md border font-mono text-lg transition-[border-color] focus:!border"
               [ngClass]="{
                 'border-r600':
                   newFormulaForm.controls['formula'].invalid &&
@@ -149,10 +150,7 @@
     </div>
   </div>
 
-  <div
-    class="mt-2 flex flex-row items-center border-t pt-5"
-    [class]="rowType === 'metric' ? 'border-s300' : 'border-transparent'"
-  >
+  <div class="mt-2 flex flex-row items-center pt-5">
     <button
       data-cy="reportAddRowDialogSaveButton"
       class="bg-m600 text-m0 w-28 select-none rounded py-3 text-base font-medium focus:outline-none"

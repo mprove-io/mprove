@@ -6,6 +6,7 @@
   data-cy="projectSelect"
   [disabled]="!nav?.orgId || needSave"
   [cdkMenuTriggerFor]="projectMenu"
+  mPopupDismissal
   [cdkMenuPosition]="popupPositions"
 >
   <span class="rail-label">Project</span>
@@ -75,7 +76,7 @@
           nav.orgName === demoOrgName
         "
         (cdkMenuItemTriggered)="createNewProject()"
-        >New Project</button
+        >Add Project</button
       >
     </div>
   </div>
@@ -88,6 +89,7 @@
       class="rail-item"
       cdkMenuItem
       [cdkMenuTriggerFor]="projectPicker"
+      mPopupDismissal
       [cdkMenuPosition]="submenuPositions"
       (cdkMenuOpened)="openProjectMenu()"
     >

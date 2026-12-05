@@ -1,8 +1,8 @@
 import {
   ChangeDetectorRef,
   Component,
+  DestroyRef,
   EventEmitter,
-  HostListener,
   OnInit,
   Output
 } from '@angular/core';
@@ -29,6 +29,7 @@ import { UserQuery } from '#front/app/queries/user.query';
 import { ApiService } from '#front/app/services/api.service';
 import { MyDialogService } from '#front/app/services/my-dialog.service';
 import { NavigateService } from '#front/app/services/navigate.service';
+import { PopupDismissalService } from '#front/app/services/popup-dismissal.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
 
 type HistorySessionGroup = {
@@ -85,10 +86,16 @@ export class ExplorerHistoryComponent implements OnInit {
     private navigateService: NavigateService,
     private myDialogService: MyDialogService,
     private cd: ChangeDetectorRef,
-    private spinnerService: SpinnerService
-  ) {}
+    private spinnerService: SpinnerService,
+    private dismissal: PopupDismissalService,
+    destroyRef: DestroyRef
+  ) {
+    destroyRef.onDestroy(() => this.dismissal.closed({ popup: this }));
+  }
 
   ngOnInit() {
+    this.dismissal.opened({ popup: this, close: () => this.closeOverlay() });
+
     this.loadSessions();
   }
 
@@ -272,11 +279,8 @@ export class ExplorerHistoryComponent implements OnInit {
   }
 
   closeOverlay() {
-    this.close.emit();
-  }
+    this.dismissal.closed({ popup: this });
 
-  @HostListener('document:keydown.escape')
-  onEscape() {
-    this.closeOverlay();
+    this.close.emit();
   }
 }

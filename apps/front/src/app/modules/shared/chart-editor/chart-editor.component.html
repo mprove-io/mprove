@@ -352,14 +352,16 @@
 
     <ng-template #fieldPickerOption let-option>
       @if (fieldByPickerValue.get(option.value); as field) {
-        <m-field-result
-          class="flex size-5 shrink-0 items-center justify-center"
-          [ngClass]="{ '-mt-[2px]': field.result === 'string' }"
-          [size]="2"
-          [fieldClass]="field.fieldClass"
-          [result]="field.result"
-          [isEmpty]="!field.id"
-        ></m-field-result>
+        @if (field.id) {
+          <m-field-result
+            class="flex size-5 shrink-0 items-center justify-center"
+            [ngClass]="{ '-mt-[2px]': field.result === 'string' }"
+            [size]="2"
+            [fieldClass]="field.fieldClass"
+            [result]="field.result"
+          ></m-field-result>
+        }
+
         <m-field-label [column]="field" class="min-w-0"></m-field-label>
       } @else {
         <span class="truncate">{{ option.label }}</span>
@@ -367,22 +369,7 @@
     </ng-template>
 
     <ng-template #emptyMultiField>
-      <span
-        class="text-s500 flex h-8 w-5 shrink-0 select-none items-center justify-center"
-      >
-        <m-minus-sm-icon aria-hidden="true"></m-minus-sm-icon>
-        <span class="sr-only">No field selected</span>
-      </span>
-    </ng-template>
-
-    <ng-template #multiFieldPickerOption let-option>
-      @if (option.value === '') {
-        <ng-container *ngTemplateOutlet="emptyMultiField"></ng-container>
-      } @else {
-        <ng-container
-          *ngTemplateOutlet="fieldPickerOption; context: { $implicit: option }"
-        ></ng-container>
-      }
+      <span class="text-s500 select-none">{{ empty }}</span>
     </ng-template>
 
     <div
@@ -394,10 +381,10 @@
       <m-searchable-picker
         class="min-w-0"
         label="X Field"
-        placeholder="Select a field"
+        compact
         emptyMessage="No fields found"
         testId="xFieldSelect"
-        popupWidth="14rem"
+        popupWidth="var(--field-picker-popup-width)"
         align="start"
         [options]="xFieldOptions"
         [value]="chart.xField"
@@ -419,9 +406,10 @@
       <m-searchable-picker
         class="min-w-0"
         label="Size Field"
+        compact
         emptyMessage="No fields found"
         testId="sizeFieldSelect"
-        popupWidth="14rem"
+        popupWidth="var(--field-picker-popup-width)"
         align="start"
         [options]="sizeFieldOptions"
         [value]="chart.sizeField ?? ''"
@@ -447,16 +435,16 @@
         "
         class="min-w-0"
         label="Multi Field"
-        placeholder="Select a field"
+        compact
         emptyMessage="No fields found"
         testId="multiFieldSelect"
-        popupWidth="14rem"
+        popupWidth="var(--field-picker-popup-width)"
         align="start"
         [options]="multiFieldOptions"
         [value]="
           chart.type === 'scatter' ? (chart.multiField ?? '') : chart.multiField
         "
-        [optionTemplate]="multiFieldPickerOption"
+        [optionTemplate]="fieldPickerOption"
         [isSearchEnabled]="multiFieldOptions.length > 8"
         [showSelectedInList]="true"
         [isTriggerToggleEnabled]="true"
@@ -483,10 +471,10 @@
       <m-searchable-picker
         class="min-w-0"
         label="Y Field"
-        placeholder="Select a field"
+        compact
         emptyMessage="No fields found"
         testId="yFieldSelect"
-        popupWidth="14rem"
+        popupWidth="var(--field-picker-popup-width)"
         align="start"
         [options]="yFieldOptions"
         [value]="chart.yFields[0]"

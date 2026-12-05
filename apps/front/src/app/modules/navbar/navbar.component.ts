@@ -37,6 +37,7 @@ import { StructQuery, StructState } from '#front/app/queries/struct.query';
 import { UiQuery } from '#front/app/queries/ui.query';
 import { ApiService } from '#front/app/services/api.service';
 import { NavigateService } from '#front/app/services/navigate.service';
+import { PopupDismissalService } from '#front/app/services/popup-dismissal.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
 import { UiService } from '#front/app/services/ui.service';
 import { environment } from '#front/environments/environment';
@@ -59,7 +60,10 @@ type PageLookup = { path: string };
   selector: 'm-navbar',
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.scss',
-  encapsulation: ViewEncapsulation.None
+  encapsulation: ViewEncapsulation.None,
+  host: {
+    '(document:click)': 'closeTopNavOverflowOnOutsideClick({ event: $event })'
+  }
 })
 export class NavbarComponent implements OnInit {
   readonly isSideMenuLayout: Signal<boolean> = toSignal(
@@ -169,7 +173,7 @@ export class NavbarComponent implements OnInit {
     }),
     filter(ev => ev instanceof NavigationEnd),
     tap(event => {
-      this.isTopNavOverflowOpen = false;
+      this.closeTopNavOverflow();
 
       this.updateActivePage({ url: event.urlAfterRedirects });
     })
@@ -214,8 +218,11 @@ export class NavbarComponent implements OnInit {
     private memberQuery: MemberQuery,
     private apiService: ApiService,
     private cd: ChangeDetectorRef,
-    private destroyRef: DestroyRef
+    private destroyRef: DestroyRef,
+    private dismissal: PopupDismissalService
   ) {
+    this.destroyRef.onDestroy(() => this.dismissal.closed({ popup: this }));
+
     afterNextRender(() => {
       let navHeader: HTMLElement = this.navHeaderRef.nativeElement;
 
@@ -259,7 +266,7 @@ export class NavbarComponent implements OnInit {
 
     let isSideMenu: boolean = !isPreviousSideMenu;
 
-    this.isTopNavOverflowOpen = false;
+    this.closeTopNavOverflow();
     this.isNavigationLayoutSaving.set(true);
 
     this.uiQuery.updatePart({ isSideMenu: isSideMenu });
@@ -277,16 +284,42 @@ export class NavbarComponent implements OnInit {
     }
   }
 
-  closeTopNavOverflow(item: { overflowButton: HTMLButtonElement }): void {
+  toggleTopNavOverflow(item: { overflowButton: HTMLButtonElement }): void {
     let { overflowButton } = item;
 
-    if (!this.isTopNavOverflowOpen) {
+    if (this.isTopNavOverflowOpen) {
+      this.closeTopNavOverflow();
+
       return;
     }
 
+    this.isTopNavOverflowOpen = true;
+
+    this.dismissal.opened({
+      popup: this,
+      close: () => this.closeTopNavOverflow(),
+      trigger: overflowButton
+    });
+  }
+
+  closeTopNavOverflowOnOutsideClick(item: { event: MouseEvent }): void {
+    let { event } = item;
+
+    if (
+      this.isTopNavOverflowOpen &&
+      event.target instanceof Node &&
+      !this.navHeaderRef.nativeElement.contains(event.target)
+    ) {
+      this.dismissal.dismiss({ popup: this });
+    }
+  }
+
+  private closeTopNavOverflow(): void {
     this.isTopNavOverflowOpen = false;
 
-    overflowButton.focus();
+    this.dismissal.closed({ popup: this });
+
+    this.cd.markForCheck();
   }
 
   private updateTopNavOverflow(item: { navHeader: HTMLElement }): void {
@@ -365,7 +398,7 @@ export class NavbarComponent implements OnInit {
 
     if (this.topNavOverflowStage !== stage) {
       this.topNavOverflowStage = stage;
-      this.isTopNavOverflowOpen = false;
+      this.closeTopNavOverflow();
 
       this.cd.detectChanges();
     }

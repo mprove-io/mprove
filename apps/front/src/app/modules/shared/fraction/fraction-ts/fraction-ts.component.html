@@ -7,7 +7,7 @@
   let-momentReference="momentReference"
 >
   <m-searchable-picker
-    class="light-toolbar-hover shrink-0 [&_.list-toolbar-action]:px-1.5"
+    class="light-toolbar-hover shrink-0"
     [label]="label"
     [testId]="testId"
     emptyMessage="No time options found"
@@ -17,7 +17,6 @@
     [optionTemplate]="isReportTimeWindow ? undefined : timeOptionLabel"
     [value]="momentReference ?? timeValue({ field: field })"
     [isDisabled]="isDisabled === true"
-    [restoreTriggerFocus]="false"
     [isSearchEnabled]="false"
     [isResultListScrollable]="false"
     [showSelectedInList]="true"
@@ -152,12 +151,11 @@
     [tpIsEnabled]="isDisabled === true"
   >
     <m-searchable-picker
-      class="light-toolbar-hover shrink-0 [&_.list-toolbar-action]:px-1.5"
+      class="light-toolbar-hover shrink-0"
       label="Time filter"
       testId="fractionTsTypeSelect"
       emptyMessage="No time options found"
       [popupWidth]="isReportTimeWindow ? '24rem' : '28rem'"
-      [isCompact]="true"
       [rightColumnGroup]="matchTimeGroup"
       [isSidePlacementPreferred]="!isReportTimeWindow"
       align="start"
@@ -165,7 +163,6 @@
       [optionTemplate]="isReportTimeWindow ? undefined : timeFilterLabel"
       [value]="timeFilterValue"
       [isDisabled]="isDisabled === true"
-      [restoreTriggerFocus]="false"
       [isSearchEnabled]="false"
       [isResultListScrollable]="false"
       [showSelectedInList]="true"

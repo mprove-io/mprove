@@ -7,7 +7,6 @@
   (open)="openBranchSelect()"
   [loading]="branchesListLoading"
   [items]="branchesList"
-  [hideSelectedOption]="true"
   [clearable]="false"
   [searchable]="false"
   label="Repository and branch"
@@ -15,7 +14,6 @@
   [disabled]="selectedProjectId === undefined || needSave === true"
   [(ngModel)]="selectedBranchExtraId"
   (change)="branchChange()"
-  placeholder="Select"
   bindLabel="extraName"
   bindValue="extraId"
 >

@@ -1,12 +1,12 @@
 <div class="bg-m0 flex select-none flex-col p-9">
-  <div class="aligned-fields min-h-[370px]">
-    <div
-      data-cy="reportAddFilterDialogTitle"
-      class="text-s2 mt-5 text-left text-2xl font-semibold"
-      >Report - Add Filter</div
-    >
+  <div
+    data-cy="reportAddFilterDialogTitle"
+    class="text-s2 mb-9 mt-5 text-left text-2xl font-semibold"
+    >Report - Add Filter</div
+  >
 
-    <div class="aligned-field-group mt-9">
+  <div class="aligned-fields">
+    <div class="aligned-field-group">
       <div class="aligned-field-row items-start">
         <div class="flex flex-col">
           <div
@@ -195,6 +195,7 @@
           class="text-base"
           [loading]="selectedModelLoading"
           [items]="storeFiltersList"
+          compact
           [clearable]="false"
           [searchable]="false"
           (change)="storeFilterChange()"
@@ -297,7 +298,7 @@
       </div>
 
       <div
-        class="aligned-field-row mt-6 items-center"
+        class="aligned-field-row mt-6 items-start"
         *ngIf="modelTypeForm.get('modelType').value === 'Malloy'"
       >
         <div class="flex flex-col">
@@ -334,61 +335,44 @@
         </div>
 
         <form
+          *ngIf="
+            suggestFieldsLoaded &&
+            fieldResultForm.get('fieldResult').value === 'string'
+          "
           [formGroup]="suggestFieldForm"
-          class="min-w-[2px] max-w-[800px] flex-grow"
+          class="min-w-0 max-w-[800px]"
         >
           <m-form-picker
-            *ngIf="
-              !!suggestFieldsLoaded &&
-              fieldResultForm.get('fieldResult').value === 'string'
-            "
-            #reportSuggestFieldSelect
             data-cy="reportSuggestFieldSelect"
             class="min-w-0 text-base"
-            [loading]="suggestFieldsLoading"
             [items]="suggestFields"
             [clearable]="false"
             [searchable]="true"
             [searchFn]="searchFn"
-            (change)="suggestFieldChange()"
-            placeholder="Select Field"
+            label="Suggest values from"
+            bindLabel="topLabel"
+            compact
+            popupWidth="var(--field-picker-popup-width)"
+            resultListHeight="var(--field-picker-results-height)"
             formControlName="suggestField"
           >
-            <ng-template #pickerLabel let-item="item">
-              <div class="ml-1 flex flex-row items-center">
-                <m-field-result
-                  class="h-5 w-5"
-                  [size]="2"
-                  [fieldClass]="item.fieldClass"
-                  [result]="item.result"
-                  [isEmpty]="!item.modelFieldRef"
-                ></m-field-result>
-
-                <m-suggest-field-label
-                  *ngIf="!!item.modelFieldRef"
-                  [suggestField]="item"
-                  [isShowTop]="true"
-                  [isShowTime]="true"
-                  class="ml-3 flex"
-                ></m-suggest-field-label>
-              </div>
-            </ng-template>
-
-            <ng-template #pickerOption let-item="item">
-              <div class="ml-1 flex flex-row items-center">
-                <m-field-result
-                  class="h-5 w-5"
-                  [size]="2"
-                  [fieldClass]="item.fieldClass"
-                  [result]="item.result"
-                  [isEmpty]="!item.modelFieldRef"
-                ></m-field-result>
+            <ng-template #pickerLabel #pickerOption let-item="item">
+              <div class="ms-1 flex min-w-0 items-center">
+                @if (item.modelFieldRef) {
+                  <m-field-result
+                    class="size-5 shrink-0"
+                    [size]="2"
+                    [fieldClass]="item.fieldClass"
+                    [result]="item.result"
+                  ></m-field-result>
+                }
 
                 <m-suggest-field-label
                   [suggestField]="item"
                   [isShowTop]="true"
                   [isShowTime]="true"
-                  class="ml-3 flex"
+                  class="flex min-w-0"
+                  [class.ms-3]="!!item.modelFieldRef"
                 ></m-suggest-field-label>
               </div>
             </ng-template>
@@ -399,20 +383,20 @@
   </div>
 
   <form
-    class="mt-14 flex flex-row items-center"
+    class="mt-2 flex flex-row items-center pt-5"
     [formGroup]="labelForm"
     (ngSubmit)="save()"
   >
     <button
       data-cy="reportAddFilterDialogSaveButton"
-      class="bg-m600 text-m0 w-28 rounded py-3 text-base font-medium focus:outline-none"
+      class="bg-m600 text-m0 rounded px-5 py-2 text-base font-medium focus:outline-none"
       type="submit"
       >Save</button
     >
 
     <button
       data-cy="reportAddFilterDialogCancelButton"
-      class="border-m600 text-m600 ml-3 w-28 rounded border py-3 text-base font-medium focus:outline-none"
+      class="border-m600 text-m600 ml-3 rounded border px-5 py-2 text-base font-medium focus:outline-none"
       type="button"
       (click)="cancel()"
       >Cancel</button

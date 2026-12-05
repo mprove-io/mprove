@@ -11,7 +11,7 @@
 }
 
 :host ::ng-deep .fraction-ts-field-controls {
-  .list-toolbar-action,
+  .list-toolbar-action:not(.searchable-picker-trigger),
   .fraction-ts-duration-connector {
     @apply text-base;
   }

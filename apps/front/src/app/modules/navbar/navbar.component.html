@@ -17,7 +17,6 @@
     [class.top-nav-pages-collapsed]="topNavOverflowStage === 'pages'"
     [class.top-nav-branch-collapsed]="topNavOverflowStage === 'branch'"
     [class.top-nav-overflow-open]="isTopNavOverflowOpen"
-    (keyup.escape)="closeTopNavOverflow({ overflowButton: overflowButton })"
   >
     <button
       type="button"
@@ -47,7 +46,7 @@
             : 'mprove-navigation-overflow'
       "
       [attr.aria-expanded]="isTopNavOverflowOpen"
-      (click)="isTopNavOverflowOpen = !isTopNavOverflowOpen"
+      (click)="toggleTopNavOverflow({ overflowButton: overflowButton })"
     >
       <svg
         aria-hidden="true"

@@ -5,7 +5,6 @@
   (open)="openEnvSelect()"
   [loading]="envsListLoading"
   [items]="envsList"
-  [hideSelectedOption]="true"
   [clearable]="false"
   [searchable]="false"
   label="Environment"
@@ -13,8 +12,7 @@
   [disabled]="selectedProjectId === undefined || needSave === true"
   [(ngModel)]="selectedEnvId"
   (change)="envChange()"
-  placeholder="Select"
-  notFoundText="No other environments available"
+  notFoundText="No environments available"
   bindLabel="envId"
   bindValue="envId"
 >

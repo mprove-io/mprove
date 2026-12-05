@@ -206,7 +206,11 @@ export class ExplorerComponent implements OnInit {
     }
   }
 
-  toggleHistory() {
+  toggleHistory(item: { trigger: HTMLButtonElement }): void {
+    let { trigger } = item;
+
+    trigger.blur();
+
     this.showHistory = !this.showHistory;
   }
 

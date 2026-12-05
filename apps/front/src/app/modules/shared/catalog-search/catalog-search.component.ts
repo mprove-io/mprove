@@ -1,4 +1,3 @@
-import { type InputModality, InputModalityDetector } from '@angular/cdk/a11y';
 import {
   Component,
   EventEmitter,
@@ -35,8 +34,6 @@ export class CatalogSearchComponent implements OnDestroy {
 
   @Output() resultOpen = new EventEmitter<string>();
 
-  readonly isTriggerFocusRestored = signal(false);
-
   private readonly dialog =
     signal<DialogRef<CatalogSearchDialogData, CatalogSearchDialogResult>>(
       undefined
@@ -48,10 +45,7 @@ export class CatalogSearchComponent implements OnDestroy {
     return isOpen;
   }
 
-  constructor(
-    private dialogService: DialogService,
-    private inputModalityDetector: InputModalityDetector
-  ) {}
+  constructor(private dialogService: DialogService) {}
 
   open(item: { trigger: HTMLButtonElement }): void {
     let { trigger } = item;
@@ -83,15 +77,7 @@ export class CatalogSearchComponent implements OnDestroy {
 
     dialog.afterClosed$.subscribe(result => {
       this.dialog.set(undefined);
-
-      let modality: InputModality =
-        this.inputModalityDetector.mostRecentModality;
-
-      if (modality === 'mouse' || modality === 'touch') {
-        trigger.blur();
-      } else {
-        this.isTriggerFocusRestored.set(true);
-      }
+      trigger.blur();
 
       if (result?.kind === 'apply') {
         this.wordChange.emit(result.word);

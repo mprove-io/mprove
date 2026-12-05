@@ -30,11 +30,12 @@
 
       <div class="ml-7 mr-5 flex flex-row items-center">
         <button
+          #historyButton
           data-cy="explorerHistoryButton"
           type="button"
           class="panel-outline-action"
           [ngClass]="{ 'text-m500 font-semibold': showHistory }"
-          (click)="toggleHistory()"
+          (click)="toggleHistory({ trigger: historyButton })"
           >History</button
         >
       </div>

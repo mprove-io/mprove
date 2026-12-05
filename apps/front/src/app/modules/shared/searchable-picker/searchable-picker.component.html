@@ -1,7 +1,7 @@
 @if (isInline()) {
   <div
-    class="searchable-picker-inline searchable-picker-dialog-sized h-full"
-    [style.--rail-item-min-height]="isCompact() ? '26px' : null"
+    class="searchable-picker-inline h-full w-full"
+    [class.searchable-picker-compact]="compact()"
   >
     <ng-container *ngTemplateOutlet="pickerContent"></ng-container>
   </div>
@@ -16,21 +16,22 @@
     <button
       type="button"
       #trigger
-      class="list-toolbar-action aria-expanded:text-m600 flex min-w-0 flex-auto items-center gap-2 disabled:cursor-default disabled:opacity-50 aria-expanded:shadow-none"
+      class="searchable-picker-trigger list-toolbar-action aria-expanded:text-m600 flex min-w-0 flex-auto items-center gap-2 disabled:cursor-default disabled:opacity-50 aria-expanded:shadow-none"
       [class]="
-        triggerClass() +
-        (useToolbarTextStyle() ? ' text-s500 text-lg' : ' text-s1 text-base')
+        triggerClass() + (useToolbarTextStyle() ? ' text-s500' : ' text-s1')
       "
-      [style.box-shadow]="isTriggerFocusRestored() ? 'none' : null"
-      [style.background-color]="isTriggerFocusRestored() ? 'transparent' : null"
+      [class.searchable-picker-compact]="compact()"
       [attr.data-cy]="testId()"
       [attr.aria-label]="
-        label() + ': ' + (selectedOption()?.label ?? placeholder())
+        label() +
+        ': ' +
+        (isMultiple() && selectedValues().length > 0
+          ? selectedValues().length + ' selected'
+          : selectedOption()?.label || placeholder())
       "
       aria-haspopup="dialog"
       [attr.aria-expanded]="isOpen && !isDisabled()"
       [disabled]="isDisabled()"
-      (blur)="isTriggerFocusRestored.set(false)"
       (click)="toggle()"
       (keydown.arrowdown)="$event.preventDefault(); open()"
     >
@@ -57,6 +58,7 @@
 
   <ng-template
     cdkConnectedOverlay
+    mPopupDismissal
     [cdkConnectedOverlayOrigin]="origin"
     [cdkConnectedOverlayOpen]="isOpen && !isDisabled()"
     [cdkConnectedOverlayPositions]="positions()"
@@ -67,22 +69,16 @@
     (backdropClick)="close()"
     (overlayOutsideClick)="closeOnOutsideClick({ event: $event })"
     (detach)="close()"
-    (overlayKeydown)="$event.key === 'Escape' && close()"
   >
     <div
       class="rail-popup searchable-picker-popup"
-      [class.searchable-picker-dialog-sized]="useDialogSizing()"
+      [class.searchable-picker-compact]="compact()"
       [style.--searchable-picker-width]="popupWidth()"
-      [style.--rail-item-min-height]="isCompact() ? '26px' : null"
-      [style.padding-block]="isCompact() ? '6px' : null"
       role="dialog"
       [attr.aria-label]="label()"
       [attr.aria-modal]="isTriggerToggleEnabled() ? null : 'true'"
       cdkTrapFocus
       [cdkTrapFocusAutoCapture]="!!headerTemplate()"
-      (keydown.escape)="
-        $event.preventDefault(); $event.stopPropagation(); close()
-      "
     >
       <ng-container *ngTemplateOutlet="pickerContent"></ng-container>
     </div>
@@ -97,35 +93,20 @@
   >
     <ng-container *ngTemplateOutlet="headerTemplate()"></ng-container>
 
-    @if (isSearchEnabled()) {
-      <input
-        #searchInput
-        type="search"
-        [attr.data-cy]="isInline() ? testId() : null"
-        [attr.aria-label]="'Search ' + label()"
-        [placeholder]="'Search ' + label()"
-        [disabled]="isDisabled()"
-        autocomplete="off"
-        class="search-popup-input form-input mb-2 block shrink-0"
-        [class]="
-          isDialogSized ? '!border text-lg transition-[border-color]' : ''
-        "
-        (input)="search({ term: searchInput.value })"
-      />
-    }
-
     @let selected = selectedOption();
+    @let multipleSelection = isMultiple() ? multipleSelectionLabel() : '';
     @if (
       showSelectedSummary() &&
-      !showSelectedInList() &&
-      (selected || (isInline() && placeholder()))
+      (isSelectionShownSeparately() || !options().includes(selected)) &&
+      (selected || multipleSelection || (isInline() && placeholder()))
     ) {
       <div
-        class="searchable-picker-selection flex min-h-[var(--rail-item-min-height)] items-center gap-2 px-[var(--rail-item-padding-inline)] text-[var(--rail-muted)]"
-        [class]="isDialogSized ? 'text-base/5' : 'text-sm'"
-        [attr.aria-current]="selected ? 'true' : null"
+        class="rail-item searchable-picker-selection"
+        [attr.aria-current]="selected || multipleSelection ? 'true' : null"
       >
-        @if (selected) {
+        @if (multipleSelection) {
+          <span class="truncate">{{ multipleSelection }}</span>
+        } @else if (selected) {
           @if (optionTemplate(); as template) {
             <ng-container
               *ngTemplateOutlet="
@@ -141,34 +122,38 @@
             <span class="truncate">{{ selected.label }}</span>
           }
         } @else {
-          <span
-            class="searchable-picker-placeholder truncate text-lg text-gray-500 [line-height:normal]"
-            >{{ placeholder() }}</span
-          >
+          <span class="searchable-picker-placeholder truncate text-gray-500">{{
+            placeholder()
+          }}</span>
         }
       </div>
+    }
 
-      <hr
-        class="my-2"
-        [class]="isInline() ? 'border-s300' : 'border-[var(--rail-line)]'"
+    @if (isSearchEnabled()) {
+      <input
+        #searchInput
+        type="search"
+        [attr.data-cy]="isInline() ? testId() : null"
+        [attr.aria-label]="'Search ' + label()"
+        placeholder="Search"
+        [disabled]="isDisabled()"
+        autocomplete="off"
+        class="search-popup-input form-input mb-2 block shrink-0"
+        [class]="isDialogSized ? '!border transition-[border-color]' : ''"
+        (input)="search({ term: searchInput.value })"
       />
     }
 
     @let isTwoColumnLayout = !!rightColumnGroup() && visibleGroups().length > 1;
     <div
       #searchResults
-      class="relative min-h-0 text-sm"
+      class="relative min-h-0 gap-y-[var(--picker-group-gap)]"
       style="
         --picker-option-row-height: calc(var(--rail-item-min-height) + 2px);
-      "
-      [style.--picker-group-gap]="
-        isCompact() ? '14px' : 'var(--picker-option-row-height)'
+        --picker-group-gap: 14px;
       "
       [class.grid]="visibleGroups().length > 1"
       [class.gap-x-6]="visibleGroups().length > 1"
-      [style.row-gap]="
-        visibleGroups().length > 1 ? 'var(--picker-group-gap)' : null
-      "
       [class]="
         (isTwoColumnLayout
           ? 'sm:grid-cols-[1fr_1.3fr] sm:grid-rows-[auto_1fr]'
@@ -180,6 +165,7 @@
       [class.flex-1]="isInline()"
       [class.max-h-72]="!isDialogSized && isResultListScrollable()"
       [class.overflow-y-auto]="isResultListScrollable()"
+      [style.height]="isResultListScrollable() ? resultListHeight() : null"
     >
       @if (isTwoColumnLayout) {
         <div
@@ -217,8 +203,7 @@
 
           @if (group.label) {
             <div
-              class="text-s1 flex min-h-[var(--picker-option-row-height)] items-center px-2 text-sm font-semibold"
-              [class.cursor-default]="isCompact()"
+              class="searchable-picker-group-label text-s1 flex min-h-[var(--picker-option-row-height)] cursor-default items-center font-semibold"
             >
               @if (groupTemplate(); as template) {
                 <ng-container
@@ -243,11 +228,7 @@
           }
         </div>
       } @empty {
-        <div
-          class="px-2 py-1"
-          [class]="isDialogSized ? 'text-base/5' : 'text-sm'"
-          role="status"
-        >
+        <div class="searchable-picker-empty" role="status">
           {{ emptyMessage() }}
         </div>
       }
@@ -260,12 +241,9 @@
         <button
           type="button"
           class="rail-item"
-          [class]="isDialogSized ? 'text-base/5' : ''"
           [disabled]="isDisabled() || option.isDisabled"
-          [style.margin-bottom]="isDialogSized || isCompact() ? '0' : null"
           [attr.aria-current]="!isMultiple() && isSelected ? 'true' : null"
           [attr.aria-pressed]="isMultiple() ? isSelected : null"
-          [attr.aria-disabled]="!isMultiple() && isSelected ? 'true' : null"
           [attr.tabindex]="i === activeIndex ? 0 : -1"
           (focus)="activeIndex = i"
           (click)="select({ value: option.value })"
@@ -279,15 +257,7 @@
             ></ng-container>
           } @else {
             @if (option.iconPath) {
-              @if (isSelected) {
-                <span
-                  class="bg-m500 size-5 shrink-0 [mask-repeat:no-repeat] [mask-size:contain]"
-                  [style.mask-image]="'url(' + option.iconPath + ')'"
-                  aria-hidden="true"
-                ></span>
-              } @else {
-                <img class="size-5 shrink-0" [src]="option.iconPath" alt="" />
-              }
+              <img class="size-5 shrink-0" [src]="option.iconPath" alt="" />
             }
 
             <span class="truncate">{{ option.label }}</span>

@@ -1,4 +1,5 @@
-@let selectionPlaceholder = placeholder() || 'Select';
+@let emptySelectionLabel =
+  multiple() || clearable() ? 'None' : selectionPlaceholder();
 
 <div
   class="light-toolbar-hover inline-flex min-w-0 max-w-full items-center gap-1"
@@ -7,20 +8,23 @@
   <m-searchable-picker
     class="inline-flex min-w-0"
     [options]="options()"
+    [popupWidth]="popupWidth()"
+    [compact]="compact()"
+    [resultListHeight]="resultListHeight()"
     [value]="multiple() ? undefined : selectedValues()[0]"
     [isMultiple]="multiple()"
     [closeOnSelect]="false"
     [selectedValues]="selectedValues()"
+    [selectedLabels]="multiple() ? selectedLabels() : undefined"
     [isDisabled]="isDisabled()"
     [isSearchEnabled]="searchable()"
     [searchFilter]="searchFn() || typeahead() ? filterOption : undefined"
-    [showSelectedInList]="!hideSelectedOption()"
-    [showSelectedSummary]="false"
+    [showSelectedSummary]="multiple()"
     [useToolbarTextStyle]="true"
     align="start"
     [isSidePlacementPreferred]="sidePlacement()"
     [label]="label() || placeholder() || 'Option'"
-    [placeholder]="selectionPlaceholder"
+    [placeholder]="emptySelectionLabel"
     [emptyMessage]="loading() ? 'Loading…' : notFoundText()"
     triggerClass="form-picker-trigger"
     [triggerTemplate]="selection"
@@ -52,14 +56,12 @@
   >
     @if (multiple()) {
       @for (option of selected(); track option.modelValue) {
-        <span
-          class="bg-s100 text-s500 max-w-full shrink-0 truncate rounded-md px-1.5 text-sm"
-        >
+        <span class="bg-s100 max-w-full shrink-0 truncate rounded-md px-1.5">
           {{ option.label }}
         </span>
       } @empty {
         <span class="form-picker-placeholder text-s400 truncate">{{
-          selectionPlaceholder
+          emptySelectionLabel
         }}</span>
       }
     } @else if (selected()[0]; as option) {
@@ -68,13 +70,13 @@
           *ngTemplateOutlet="labelTemplate(); context: { item: option.item }"
         ></ng-container>
       } @else {
-        <span class="truncate">{{ option.label }}</span>
+        <span class="truncate">{{ option.label || emptySelectionLabel }}</span>
       }
     } @else if (placeholderTemplate(); as template) {
       <ng-container *ngTemplateOutlet="template"></ng-container>
     } @else {
       <span class="form-picker-placeholder text-s400 truncate">{{
-        selectionPlaceholder
+        emptySelectionLabel
       }}</span>
     }
   </span>

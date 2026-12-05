@@ -144,7 +144,7 @@ export const EMPTY_MCONFIG_FIELD: MconfigField = {
   suggestModelDimension: undefined,
   sqlName: undefined,
   topId: undefined,
-  topLabel: 'Empty',
+  topLabel: 'None',
   description: undefined,
   type: undefined,
   groupId: undefined,

@@ -62,10 +62,11 @@
         >
 
         <m-searchable-picker
-          class="light-toolbar-hover inline-flex min-w-0 [&_.list-toolbar-action]:gap-3 [&_.list-toolbar-action]:text-lg/5"
+          class="light-toolbar-hover inline-flex min-w-0 [&_.list-toolbar-action]:gap-3"
           label="Group by"
+          compact
           testId="groupMetricBySelect"
-          popupWidth="40rem"
+          popupWidth="var(--field-picker-popup-width)"
           align="start"
           [emptyMessage]="
             fieldsListLoading
@@ -102,9 +103,7 @@
               [class.translate-y-px]="isTrigger"
             ></m-field-label>
           } @else {
-            <span class="truncate" [class.ps-9]="!isTrigger">{{
-              option.label
-            }}</span>
+            <span class="truncate">{{ option.label }}</span>
           }
         </ng-template>
       </div>

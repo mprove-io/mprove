@@ -20,10 +20,34 @@ body {
   }
 }
 
+:root {
+  --field-picker-popup-width: 40rem;
+  --field-picker-results-height: min(12rem, 32dvh);
+  --popup-list-row-height: 32px;
+  --popup-list-padding-inline: 10px;
+  --popup-list-row-padding: 4px var(--popup-list-padding-inline);
+  --popup-list-font-size: calc(1.125rem * 2 / 3);
+  --popup-list-line-height: calc(1.5rem * 2 / 3);
+}
+
+.popup-list-row,
+:is(.tippy-variation-menu, .tippy-variation-menuRow)
+  .tippy-content
+  :is(button, a).w-full {
+  min-height: var(--popup-list-row-height);
+  padding: var(--popup-list-row-padding);
+  font-size: var(--popup-list-font-size);
+  line-height: var(--popup-list-line-height);
+
+  &:is([aria-current='true'], [aria-current='page'], [aria-pressed='true']) {
+    font-weight: 600;
+  }
+}
+
 // Keep the rail menus, search popups, and auth cards at a shared density.
 :where(
     .rail,
-    .rail-popup:not(.searchable-picker-dialog-sized),
+    .rail-popup:not(.searchable-picker-popup),
     .catalog-search-dialog,
     m-auth-card
   ) {
@@ -51,7 +75,37 @@ body {
   --search-popup-padding: 10px;
 }
 
-body:has(m-chart-dialog) .cdk-overlay-container {
+.searchable-picker-compact {
+  --popup-list-row-height: 26px;
+  --popup-list-padding-inline: 8px;
+  --popup-list-row-padding: 2px var(--popup-list-padding-inline);
+  --popup-list-font-size: calc(1rem * 2 / 3);
+  --popup-list-line-height: calc(1.25rem * 2 / 3);
+}
+
+.searchable-picker-trigger.list-toolbar-action,
+.rail-popup.searchable-picker-popup,
+.searchable-picker-inline {
+  font-size: var(--popup-list-font-size);
+  line-height: var(--popup-list-line-height);
+}
+
+.searchable-picker-trigger.list-toolbar-action,
+:is(.searchable-picker-popup, .searchable-picker-inline) .search-popup-input {
+  padding-inline: var(--popup-list-padding-inline);
+}
+
+:is(.searchable-picker-popup, .searchable-picker-inline) .search-popup-input {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.searchable-picker-empty,
+.searchable-picker-group-label {
+  padding: var(--popup-list-row-padding);
+}
+
+body:has(ngneat-dialog) .cdk-overlay-container {
   z-index: 1100;
 }
 
@@ -670,7 +724,7 @@ ngneat-dialog {
   display: grid;
   grid-template-columns: fit-content(40%) minmax(0, 1fr);
   align-content: start;
-  column-gap: theme('spacing.2');
+  column-gap: theme('spacing.4');
 }
 
 .aligned-field-group,
@@ -691,6 +745,7 @@ ngneat-dialog {
 
 .aligned-field-row {
   > :first-child {
+    @apply font-semibold;
     justify-self: end;
     text-align: end;
   }
@@ -798,13 +853,14 @@ ngneat-dialog {
   .list-toolbar-action {
     @apply h-9;
 
-    &:enabled:hover:not(:where(.form-picker *)) {
+    &:enabled:hover:not([aria-expanded='true']) {
       background-color: var(--parameter-toolbar-hover-background);
     }
   }
 }
 
-.fraction-ts-field-controls .list-toolbar-action {
+.fraction-ts-field-controls
+  .list-toolbar-action:not(.searchable-picker-trigger) {
   @apply text-base;
 }
 
@@ -874,7 +930,7 @@ ngneat-dialog {
   }
 
   .form-picker-trigger.list-toolbar-action {
-    @apply h-9 px-1.5 text-base;
+    @apply h-9;
   }
 }
 
@@ -936,8 +992,7 @@ ngneat-dialog {
     .list-toolbar-action:enabled:hover:not(
       [aria-current='page'],
       [aria-expanded='true'],
-      [aria-pressed='true'],
-      :where(.form-picker *)
+      [aria-pressed='true']
     ) {
     @apply bg-s300;
   }

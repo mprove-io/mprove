@@ -18,6 +18,7 @@
 
   <ng-template
     cdkConnectedOverlay
+    mPopupDismissal
     [cdkConnectedOverlayOrigin]="origin"
     [cdkConnectedOverlayOpen]="!!edit()"
     [cdkConnectedOverlayPositions]="positions"
@@ -77,7 +78,7 @@
                 >
                   <button
                     type="button"
-                    class="text-s500 enabled:hover:bg-s100 aria-pressed:text-m600 block min-h-8 w-full truncate rounded-md px-2 text-start text-sm enabled:cursor-pointer disabled:opacity-50"
+                    class="popup-list-row text-s500 enabled:hover:bg-s100 aria-pressed:text-m600 block w-full truncate rounded-md text-start enabled:cursor-pointer disabled:opacity-50"
                     [disabled]="suggestion.disabled === true"
                     [attr.aria-pressed]="
                       currentEdit.control.value === suggestion.name

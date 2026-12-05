@@ -18,10 +18,12 @@ import {
 } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
+import { DialogService } from '@ngneat/dialog';
 import { enableElfProdMode } from '@ngneat/elf';
 import {
-  provideTippyConfig,
-  provideTippyLoader
+  provideTippyLoader,
+  TIPPY_CONFIG,
+  type TippyConfig
 } from '@ngneat/helipopper/config';
 import { NgxImageCompressService } from 'ngx-image-compress';
 import { NgxSpinnerModule } from 'ngx-spinner';
@@ -44,8 +46,10 @@ import { ReportsModule } from './app/modules/reports/reports.module';
 import { ServerUsersModule } from './app/modules/server-users/server-users.module';
 import { SharedModule } from './app/modules/shared/shared.module';
 import { SpecialModule } from './app/modules/special/special.module';
+import { DismissibleDialogService } from './app/services/dismissible-dialog.service';
 import { ErrorHandlerService } from './app/services/error-handler.service';
 import { HighLightService } from './app/services/highlight.service';
+import { PopupDismissalService } from './app/services/popup-dismissal.service';
 import { environment } from './environments/environment';
 import { initTelemetry } from './init-telemetry';
 
@@ -88,48 +92,53 @@ bootstrapApplication(AppComponent, {
       UiSwitchModule
     ),
     provideRouter(appRoutes),
+    { provide: DialogService, useClass: DismissibleDialogService },
     provideTippyLoader(() => tippy),
-    provideTippyConfig({
-      defaultVariation: 'tooltip',
-      variations: {
-        tooltip: {
-          delay: 500,
-          theme: undefined,
-          arrow: false,
-          animation: 'scale',
-          trigger: 'mouseenter',
-          offset: [0, 5]
-        },
-        popper: {
-          theme: 'light',
-          arrow: true,
-          offset: [0, 10],
-          animation: undefined,
-          trigger: 'click',
-          interactive: true
-        },
-        menu: {
-          theme: undefined,
-          placement: 'bottom-end',
-          animation: undefined,
-          trigger: 'click manual',
-          interactive: true,
-          appendTo: (ref: Element) => document.body,
-          arrow: false,
-          offset: [0, 7]
-        },
-        menuRow: {
-          theme: undefined,
-          placement: 'bottom-end',
-          animation: undefined,
-          trigger: 'click manual',
-          interactive: true,
-          appendTo: (ref: Element) => document.body,
-          arrow: false,
-          offset: [0, 7]
+    {
+      provide: TIPPY_CONFIG,
+      useFactory: (): TippyConfig => ({
+        plugins: [inject(PopupDismissalService).tippyPlugin],
+        defaultVariation: 'tooltip',
+        variations: {
+          tooltip: {
+            delay: 500,
+            theme: undefined,
+            arrow: false,
+            animation: 'scale',
+            trigger: 'mouseenter',
+            offset: [0, 5]
+          },
+          popper: {
+            theme: 'light',
+            arrow: true,
+            offset: [0, 10],
+            animation: undefined,
+            trigger: 'click',
+            interactive: true
+          },
+          menu: {
+            theme: undefined,
+            placement: 'bottom-end',
+            animation: undefined,
+            trigger: 'click manual',
+            interactive: true,
+            appendTo: (ref: Element) => document.body,
+            arrow: false,
+            offset: [0, 7]
+          },
+          menuRow: {
+            theme: undefined,
+            placement: 'bottom-end',
+            animation: undefined,
+            trigger: 'click manual',
+            interactive: true,
+            appendTo: (ref: Element) => document.body,
+            arrow: false,
+            offset: [0, 7]
+          }
         }
-      }
-    }),
+      })
+    },
     NgxImageCompressService,
     Title,
     {

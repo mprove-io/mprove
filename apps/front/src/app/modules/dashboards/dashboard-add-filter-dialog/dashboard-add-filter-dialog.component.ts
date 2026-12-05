@@ -183,7 +183,6 @@ export class DashboardAddFilterDialogComponent implements OnInit {
   emptySuggestField = Object.assign({}, makeCopy(EMPTY_MCONFIG_FIELD), {
     modelFieldRef: undefined,
     connectionType: undefined,
-    topLabel: 'Empty',
     partNodeLabel: undefined,
     partFieldLabel: undefined,
     partLabel: undefined,
@@ -289,7 +288,9 @@ export class DashboardAddFilterDialogComponent implements OnInit {
 
       this.storeFilterForm.controls['storeFilter'].setValue(undefined);
       this.fieldResultForm.controls['fieldResult'].setValue(undefined);
-      this.suggestFieldForm.controls['suggestField'].setValue(undefined);
+      this.suggestFieldForm.controls['suggestField'].setValue(
+        this.emptySuggestField
+      );
 
       if (this.storeModelsLoaded === false) {
         this.loadStoreModels();
@@ -777,10 +778,6 @@ export class DashboardAddFilterDialogComponent implements OnInit {
       isQueryCache: false,
       cachedQueryMconfigIds: []
     });
-  }
-
-  suggestFieldChange() {
-    (document.activeElement as HTMLElement).blur();
   }
 
   searchFn(term: string, suggestField: SuggestField) {
