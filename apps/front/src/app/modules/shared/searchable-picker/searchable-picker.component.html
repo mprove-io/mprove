@@ -1,6 +1,6 @@
 @if (isInline()) {
   <div
-    class="searchable-picker-inline h-full"
+    class="searchable-picker-inline searchable-picker-dialog-sized h-full"
     [style.--rail-item-min-height]="isCompact() ? '26px' : null"
   >
     <ng-container *ngTemplateOutlet="pickerContent"></ng-container>
@@ -68,6 +68,7 @@
   >
     <div
       class="rail-popup searchable-picker-popup"
+      [class.searchable-picker-dialog-sized]="useDialogSizing()"
       [style.--searchable-picker-width]="popupWidth()"
       [style.--rail-item-min-height]="isCompact() ? '26px' : null"
       [style.padding-block]="isCompact() ? '6px' : null"
@@ -86,6 +87,7 @@
 }
 
 <ng-template #pickerContent>
+  @let isDialogSized = isInline() || useDialogSizing();
   <div
     [class]="isInline() ? 'flex h-full flex-col' : ''"
     (keydown)="moveFocus({ event: $event, resultList: searchResults })"
@@ -102,15 +104,22 @@
         [disabled]="isDisabled()"
         autocomplete="off"
         class="search-popup-input form-input mb-2 block shrink-0"
-        [class.text-lg]="isInline()"
+        [class]="
+          isDialogSized ? '!border text-lg transition-[border-color]' : ''
+        "
         (input)="search({ term: searchInput.value })"
       />
     }
 
     @let selected = selectedOption();
-    @if (!showSelectedInList() && (selected || (isInline() && placeholder()))) {
+    @if (
+      showSelectedSummary() &&
+      !showSelectedInList() &&
+      (selected || (isInline() && placeholder()))
+    ) {
       <div
-        class="searchable-picker-selection flex min-h-[var(--rail-item-min-height)] items-center gap-2 px-[var(--rail-item-padding-inline)] text-sm text-[var(--rail-muted)]"
+        class="searchable-picker-selection flex min-h-[var(--rail-item-min-height)] items-center gap-2 px-[var(--rail-item-padding-inline)] text-[var(--rail-muted)]"
+        [class]="isDialogSized ? 'text-base/5' : 'text-sm'"
         [attr.aria-current]="selected ? 'true' : null"
       >
         @if (selected) {
@@ -158,12 +167,15 @@
         visibleGroups().length > 1 ? 'var(--picker-group-gap)' : null
       "
       [class]="
-        isTwoColumnLayout
+        (isTwoColumnLayout
           ? 'sm:grid-cols-[1fr_1.3fr] sm:grid-rows-[auto_1fr]'
-          : ''
+          : '') +
+        (!isInline() && useDialogSizing() && isResultListScrollable()
+          ? ' max-h-[min(32rem,65dvh)]'
+          : '')
       "
       [class.flex-1]="isInline()"
-      [class.max-h-72]="!isInline() && isResultListScrollable()"
+      [class.max-h-72]="!isDialogSized && isResultListScrollable()"
       [class.overflow-y-auto]="isResultListScrollable()"
     >
       @if (isTwoColumnLayout) {
@@ -219,7 +231,12 @@
           }
         </div>
       } @empty {
-        <div class="px-2 py-1 text-sm">{{ emptyMessage() }}</div>
+        <div
+          class="px-2 py-1"
+          [class]="isDialogSized ? 'text-base/5' : 'text-sm'"
+        >
+          {{ emptyMessage() }}
+        </div>
       }
 
       <ng-template #optionRow let-option="option" let-i="index">
@@ -227,8 +244,9 @@
         <button
           type="button"
           class="rail-item"
+          [class]="isDialogSized ? 'text-base/5' : ''"
           [disabled]="isDisabled()"
-          [style.margin-bottom]="isCompact() ? '0' : null"
+          [style.margin-bottom]="isDialogSized || isCompact() ? '0' : null"
           [attr.aria-current]="isSelected ? 'true' : null"
           [attr.aria-disabled]="isSelected ? 'true' : null"
           [attr.tabindex]="i === activeIndex ? 0 : -1"

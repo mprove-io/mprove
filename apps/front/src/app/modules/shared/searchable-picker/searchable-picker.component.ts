@@ -57,6 +57,7 @@ export class SearchablePickerComponent {
   readonly placeholder = input('');
   readonly popupWidth = input<string>();
   readonly isInline = input(false);
+  readonly useDialogSizing = input(false);
   readonly isCompact = input(false);
   readonly rightColumnGroup = input<string>();
   readonly useToolbarTextStyle = input(false);
@@ -65,6 +66,7 @@ export class SearchablePickerComponent {
   readonly emptyMessage = input.required<string>();
   readonly isSearchEnabled = input(true);
   readonly isResultListScrollable = input(true);
+  readonly showSelectedSummary = input(true);
   readonly showSelectedInList = input(false);
   readonly isTriggerToggleEnabled = input(false);
   readonly testId = input.required<string>();

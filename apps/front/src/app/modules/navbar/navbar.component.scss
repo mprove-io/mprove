@@ -650,6 +650,20 @@
   padding: var(--search-popup-padding);
 }
 
+.searchable-picker-dialog-sized {
+  :is(.rail-item, .searchable-picker-selection) {
+    @apply min-h-11 gap-3 pe-5;
+  }
+
+  :is(.rail-item, .searchable-picker-selection[aria-current]) {
+    @apply ps-6;
+  }
+
+  .searchable-picker-placeholder {
+    @apply ps-px;
+  }
+}
+
 .ng-dropdown-panel.rail-picker-select {
   min-width: min(12rem, calc(100vw - 1rem)) !important;
   margin-block: 0;

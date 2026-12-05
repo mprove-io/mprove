@@ -23,7 +23,7 @@ body {
 // Keep the rail menus, search popups, and auth cards at a shared density.
 :where(
     .rail,
-    .rail-popup,
+    .rail-popup:not(.searchable-picker-dialog-sized),
     .ng-dropdown-panel.rail-picker-select,
     .catalog-search-dialog,
     m-auth-card

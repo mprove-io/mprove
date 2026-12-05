@@ -18,22 +18,52 @@
 
   <div
     *ngIf="isShowInit === false && showNav === true"
-    class="text-s1 mb-3 flex w-full flex-row items-center justify-start"
+    class="text-s1 mb-7 flex w-full flex-col gap-y-2 lg:flex-row lg:items-center"
   >
     <div
       *ngIf="!!ref.data.metricId"
-      class="flex min-w-0 flex-1 flex-row items-center justify-start"
+      class="flex min-w-0 flex-1 flex-wrap items-center gap-x-5 gap-y-2"
     >
       <div
-        class="flex h-11 min-w-0 max-w-[850px] flex-1 flex-row items-center gap-5"
+        class="flex flex-wrap items-center gap-2"
+        role="group"
+        aria-label="Chart type"
       >
+        <button
+          type="button"
+          class="text-s500 hover:bg-s100 hover:text-m600 aria-pressed:text-m600 flex h-10 items-center gap-2 rounded-md px-2.5 text-base"
+          [attr.aria-pressed]="groupMetricChartType === 'line'"
+          (click)="groupMetricChartTypeChange({ newChartType: 'line' })"
+        >
+          <m-chart-line-icon
+            class="size-6"
+            aria-hidden="true"
+          ></m-chart-line-icon>
+          <span>Line chart</span>
+        </button>
+
+        <button
+          type="button"
+          class="text-s500 hover:bg-s100 hover:text-m600 aria-pressed:text-m600 flex h-10 items-center gap-2 rounded-md px-2.5 text-base"
+          [attr.aria-pressed]="groupMetricChartType === 'pivot_table'"
+          (click)="groupMetricChartTypeChange({ newChartType: 'pivot_table' })"
+        >
+          <m-chart-pivot-table-icon
+            class="size-6"
+            aria-hidden="true"
+          ></m-chart-pivot-table-icon>
+          <span>Pivot table</span>
+        </button>
+      </div>
+
+      <div class="flex h-11 min-w-0 max-w-full items-center gap-2">
         <div
           class="text-s1 flex flex-shrink-0 select-none items-center text-lg font-semibold"
           >Group by</div
         >
 
         <m-searchable-picker
-          class="light-toolbar-hover inline-flex min-w-0"
+          class="light-toolbar-hover inline-flex min-w-0 [&_.list-toolbar-action]:text-base/5"
           label="Group by"
           testId="groupMetricBySelect"
           popupWidth="40rem"
@@ -46,15 +76,18 @@
           [options]="groupByOptions"
           [optionTemplate]="groupByOption"
           [value]="groupByFieldId"
+          [showSelectedSummary]="false"
+          [useDialogSizing]="true"
           [useToolbarTextStyle]="true"
           (opened)="openGroupMetricBy()"
           (valueChange)="groupMetricByChange({ fieldId: $event })"
         ></m-searchable-picker>
 
-        <ng-template #groupByOption let-option>
+        <ng-template #groupByOption let-option let-isTrigger="isTrigger">
           @if (dimensionById.get(option.value); as field) {
             <m-field-result
-              class="size-5 shrink-0"
+              class="flex shrink-0 items-center justify-center"
+              [class]="isTrigger ? 'size-5' : 'size-6'"
               [size]="2"
               [fieldClass]="field.fieldClass"
               [result]="field.result"
@@ -62,13 +95,15 @@
 
             <m-field-label [column]="field" class="min-w-0"></m-field-label>
           } @else {
-            <span class="truncate">{{ option.label }}</span>
+            <span class="truncate" [class.ps-9]="!isTrigger">{{
+              option.label
+            }}</span>
           }
         </ng-template>
       </div>
     </div>
 
-    <div class="flex flex-1 flex-row items-center justify-end">
+    <div class="ml-auto flex flex-row items-center justify-end">
       <div *ngIf="!!query" class="ml-5 flex flex-row items-center justify-end">
         <m-query-status
           [query]="query"
@@ -148,36 +183,6 @@
         </button>
       </div></div
     >
-  </div>
-
-  <div
-    *ngIf="isShowInit === false && showNav === true && !!ref.data.metricId"
-    class="light-toolbar-hover mb-4 flex shrink-0 flex-wrap items-center justify-center gap-2"
-    role="group"
-    aria-label="Chart type"
-  >
-    <button
-      type="button"
-      class="list-toolbar-action text-s500 aria-pressed:bg-s100 aria-pressed:text-m600 flex items-center gap-2 text-base"
-      [attr.aria-pressed]="groupMetricChartType === 'line'"
-      (click)="groupMetricChartTypeChange({ newChartType: 'line' })"
-    >
-      <m-chart-line-icon class="size-6" aria-hidden="true"></m-chart-line-icon>
-      <span>Line chart</span>
-    </button>
-
-    <button
-      type="button"
-      class="list-toolbar-action text-s500 aria-pressed:bg-s100 aria-pressed:text-m600 flex items-center gap-2 text-base"
-      [attr.aria-pressed]="groupMetricChartType === 'pivot_table'"
-      (click)="groupMetricChartTypeChange({ newChartType: 'pivot_table' })"
-    >
-      <m-chart-pivot-table-icon
-        class="size-6"
-        aria-hidden="true"
-      ></m-chart-pivot-table-icon>
-      <span>Pivot table</span>
-    </button>
   </div>
 
   <div
@@ -305,14 +310,16 @@
       ></ui-switch>
     </label>
 
-    <div
-      class="ml-10 cursor-pointer select-none text-lg focus:outline-none"
+    <button
+      type="button"
+      class="chart-setting-disclosure ml-10 w-auto text-lg"
+      [attr.aria-expanded]="isGivens"
       (click)="toggleGivens()"
       [ngClass]="{
         'text-s400': isGivens === false,
         'text-green-600': isGivens === true
       }"
-      >GIVENS</div
+      >GIVENS</button
     >
 
     <div class="ml-10 flex flex-row items-center">
