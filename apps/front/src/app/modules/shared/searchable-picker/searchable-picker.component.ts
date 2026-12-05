@@ -56,6 +56,7 @@ export class SearchablePickerComponent {
   readonly label = input.required<string>();
   readonly placeholder = input('');
   readonly popupWidth = input<string>();
+  readonly isInline = input(false);
   readonly isCompact = input(false);
   readonly rightColumnGroup = input<string>();
   readonly useToolbarTextStyle = input(false);
@@ -70,6 +71,7 @@ export class SearchablePickerComponent {
   readonly align = input<'start' | 'end'>('end');
   readonly isSidePlacementPreferred = input(false);
   readonly restoreTriggerFocus = input(true);
+  readonly opened = output<void>();
   readonly valueChange = output<string>();
   readonly isTriggerFocusRestored = signal(false);
 
@@ -215,6 +217,10 @@ export class SearchablePickerComponent {
   }
 
   open(): void {
+    if (this.isOpen) {
+      return;
+    }
+
     if (!this.restoreTriggerFocus()) {
       this.trigger()?.nativeElement.blur();
     }
@@ -222,6 +228,7 @@ export class SearchablePickerComponent {
     this.term.set('');
     this.activeIndex = 0;
     this.isOpen = true;
+    this.opened.emit();
   }
 
   toggle(): void {
@@ -274,7 +281,10 @@ export class SearchablePickerComponent {
       return;
     }
 
-    this.close();
+    if (!this.isInline()) {
+      this.close();
+    }
+
     this.valueChange.emit(value);
   }
 

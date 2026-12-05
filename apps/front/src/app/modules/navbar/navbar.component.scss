@@ -1,5 +1,6 @@
 .mprove-shell,
 .rail-popup,
+.searchable-picker-inline,
 .catalog-search-dialog,
 .ng-dropdown-panel.rail-picker-select {
   --rail-line: rgba(24, 24, 27, 0.09);
@@ -543,6 +544,7 @@
 :is(
     .mprove-shell,
     .rail-popup,
+    .searchable-picker-inline,
     .catalog-search-dialog,
     :where(.ng-dropdown-panel.rail-picker-select)
   )
@@ -564,6 +566,7 @@
 :is(
     .mprove-shell,
     .rail-popup,
+    .searchable-picker-inline,
     .catalog-search-dialog,
     :where(.ng-dropdown-panel.rail-picker-select)
   ) {
@@ -637,6 +640,7 @@
 }
 
 .rail-popup.searchable-picker-popup,
+.searchable-picker-inline,
 .catalog-search-dialog {
   --rail-item-min-height: 32px;
 }

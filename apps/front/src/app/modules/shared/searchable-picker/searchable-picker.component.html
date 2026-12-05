@@ -1,71 +1,93 @@
-<span
-  cdkOverlayOrigin
-  #origin="cdkOverlayOrigin"
-  class="inline-flex min-w-0 max-w-full flex-auto"
-  [tp]="disabledTooltip()"
-  [tpIsEnabled]="isDisabled() && !!disabledTooltip()"
->
-  <button
-    type="button"
-    #trigger
-    class="list-toolbar-action aria-expanded:text-m600 flex min-w-0 flex-auto items-center gap-2 disabled:cursor-default disabled:opacity-50 aria-expanded:shadow-none"
-    [class]="useToolbarTextStyle() ? 'text-s500 text-lg' : 'text-s1 text-base'"
-    [style.box-shadow]="isTriggerFocusRestored() ? 'none' : null"
-    [style.background-color]="isTriggerFocusRestored() ? 'transparent' : null"
-    [attr.data-cy]="testId()"
-    [attr.aria-label]="
-      label() + ': ' + (selectedOption()?.label ?? placeholder())
-    "
-    aria-haspopup="dialog"
-    [attr.aria-expanded]="isOpen && !isDisabled()"
-    [disabled]="isDisabled()"
-    (blur)="isTriggerFocusRestored.set(false)"
-    (click)="toggle()"
-    (keydown.arrowdown)="$event.preventDefault(); open()"
-  >
-    @if (optionTemplate() && selectedOption(); as selected) {
-      <ng-container
-        *ngTemplateOutlet="
-          optionTemplate();
-          context: { $implicit: selected, isTrigger: true }
-        "
-      ></ng-container>
-    } @else {
-      @if (selectedOption()?.iconPath; as iconPath) {
-        <img class="size-6 shrink-0" [src]="iconPath" alt="" />
-      }
-
-      <span class="truncate">{{
-        selectedOption()?.name ?? selectedOption()?.label ?? placeholder()
-      }}</span>
-    }
-  </button>
-</span>
-
-<ng-template
-  cdkConnectedOverlay
-  [cdkConnectedOverlayOrigin]="origin"
-  [cdkConnectedOverlayOpen]="isOpen && !isDisabled()"
-  [cdkConnectedOverlayPositions]="positions()"
-  [cdkConnectedOverlayViewportMargin]="8"
-  [cdkConnectedOverlayPush]="true"
-  [cdkConnectedOverlayHasBackdrop]="!isTriggerToggleEnabled()"
-  cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
-  (backdropClick)="close()"
-  (overlayOutsideClick)="closeOnOutsideClick({ event: $event })"
-  (detach)="isOpen = false"
-  (overlayKeydown)="$event.key === 'Escape' && close()"
->
+@if (isInline()) {
   <div
-    class="rail-popup searchable-picker-popup"
-    [style.--searchable-picker-width]="popupWidth()"
+    class="searchable-picker-inline h-full"
     [style.--rail-item-min-height]="isCompact() ? '26px' : null"
-    [style.padding-block]="isCompact() ? '6px' : null"
-    role="dialog"
-    [attr.aria-label]="label()"
-    [attr.aria-modal]="isTriggerToggleEnabled() ? null : 'true'"
-    cdkTrapFocus
-    [cdkTrapFocusAutoCapture]="!!headerTemplate()"
+  >
+    <ng-container *ngTemplateOutlet="pickerContent"></ng-container>
+  </div>
+} @else {
+  <span
+    cdkOverlayOrigin
+    #origin="cdkOverlayOrigin"
+    class="inline-flex min-w-0 max-w-full flex-auto"
+    [tp]="disabledTooltip()"
+    [tpIsEnabled]="isDisabled() && !!disabledTooltip()"
+  >
+    <button
+      type="button"
+      #trigger
+      class="list-toolbar-action aria-expanded:text-m600 flex min-w-0 flex-auto items-center gap-2 disabled:cursor-default disabled:opacity-50 aria-expanded:shadow-none"
+      [class]="
+        useToolbarTextStyle() ? 'text-s500 text-lg' : 'text-s1 text-base'
+      "
+      [style.box-shadow]="isTriggerFocusRestored() ? 'none' : null"
+      [style.background-color]="isTriggerFocusRestored() ? 'transparent' : null"
+      [attr.data-cy]="testId()"
+      [attr.aria-label]="
+        label() + ': ' + (selectedOption()?.label ?? placeholder())
+      "
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="isOpen && !isDisabled()"
+      [disabled]="isDisabled()"
+      (blur)="isTriggerFocusRestored.set(false)"
+      (click)="toggle()"
+      (keydown.arrowdown)="$event.preventDefault(); open()"
+    >
+      @if (optionTemplate() && selectedOption(); as selected) {
+        <ng-container
+          *ngTemplateOutlet="
+            optionTemplate();
+            context: { $implicit: selected, isTrigger: true }
+          "
+        ></ng-container>
+      } @else {
+        @if (selectedOption()?.iconPath; as iconPath) {
+          <img class="size-6 shrink-0" [src]="iconPath" alt="" />
+        }
+
+        <span class="truncate">{{
+          selectedOption()?.name ?? selectedOption()?.label ?? placeholder()
+        }}</span>
+      }
+    </button>
+  </span>
+
+  <ng-template
+    cdkConnectedOverlay
+    [cdkConnectedOverlayOrigin]="origin"
+    [cdkConnectedOverlayOpen]="isOpen && !isDisabled()"
+    [cdkConnectedOverlayPositions]="positions()"
+    [cdkConnectedOverlayViewportMargin]="8"
+    [cdkConnectedOverlayPush]="true"
+    [cdkConnectedOverlayHasBackdrop]="!isTriggerToggleEnabled()"
+    cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+    (backdropClick)="close()"
+    (overlayOutsideClick)="closeOnOutsideClick({ event: $event })"
+    (detach)="isOpen = false"
+    (overlayKeydown)="$event.key === 'Escape' && close()"
+  >
+    <div
+      class="rail-popup searchable-picker-popup"
+      [style.--searchable-picker-width]="popupWidth()"
+      [style.--rail-item-min-height]="isCompact() ? '26px' : null"
+      [style.padding-block]="isCompact() ? '6px' : null"
+      role="dialog"
+      [attr.aria-label]="label()"
+      [attr.aria-modal]="isTriggerToggleEnabled() ? null : 'true'"
+      cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="!!headerTemplate()"
+      (keydown.escape)="
+        $event.preventDefault(); $event.stopPropagation(); close()
+      "
+    >
+      <ng-container *ngTemplateOutlet="pickerContent"></ng-container>
+    </div>
+  </ng-template>
+}
+
+<ng-template #pickerContent>
+  <div
+    [class]="isInline() ? 'flex h-full flex-col' : ''"
     (keydown)="moveFocus({ event: $event, resultList: searchResults })"
   >
     <ng-container *ngTemplateOutlet="headerTemplate()"></ng-container>
@@ -74,33 +96,56 @@
       <input
         #searchInput
         type="search"
+        [attr.data-cy]="isInline() ? testId() : null"
         [attr.aria-label]="'Search ' + label()"
         [placeholder]="'Search ' + label()"
+        [disabled]="isDisabled()"
         autocomplete="off"
-        class="search-popup-input form-input mb-2 block"
+        class="search-popup-input form-input mb-2 block shrink-0"
+        [class.text-lg]="isInline()"
         (input)="search({ term: searchInput.value })"
       />
     }
 
-    @if (!showSelectedInList() && selectedOption(); as selected) {
+    @let selected = selectedOption();
+    @if (!showSelectedInList() && (selected || (isInline() && placeholder()))) {
       <div
-        class="flex min-h-[var(--rail-item-min-height)] items-center gap-2 px-[var(--rail-item-padding-inline)] text-sm text-[var(--rail-muted)]"
-        aria-current="true"
+        class="searchable-picker-selection flex min-h-[var(--rail-item-min-height)] items-center gap-2 px-[var(--rail-item-padding-inline)] text-sm text-[var(--rail-muted)]"
+        [attr.aria-current]="selected ? 'true' : null"
       >
-        @if (selected.iconPath) {
-          <img class="size-5 shrink-0" [src]="selected.iconPath" alt="" />
-        }
+        @if (selected) {
+          @if (optionTemplate(); as template) {
+            <ng-container
+              *ngTemplateOutlet="
+                template;
+                context: { $implicit: selected, isTrigger: false }
+              "
+            ></ng-container>
+          } @else {
+            @if (selected.iconPath) {
+              <img class="size-5 shrink-0" [src]="selected.iconPath" alt="" />
+            }
 
-        <span>{{ selected.label }}</span>
+            <span class="truncate">{{ selected.label }}</span>
+          }
+        } @else {
+          <span
+            class="searchable-picker-placeholder truncate text-lg text-gray-500 [line-height:normal]"
+            >{{ placeholder() }}</span
+          >
+        }
       </div>
 
-      <hr class="my-2 border-[var(--rail-line)]" />
+      <hr
+        class="my-2"
+        [class]="isInline() ? 'border-s300' : 'border-[var(--rail-line)]'"
+      />
     }
 
     @let isTwoColumnLayout = !!rightColumnGroup() && visibleGroups().length > 1;
     <div
       #searchResults
-      class="relative text-sm"
+      class="relative min-h-0 text-sm"
       style="
         --picker-option-row-height: calc(var(--rail-item-min-height) + 2px);
       "
@@ -117,7 +162,8 @@
           ? 'sm:grid-cols-[1fr_1.3fr] sm:grid-rows-[auto_1fr]'
           : ''
       "
-      [class.max-h-72]="isResultListScrollable()"
+      [class.flex-1]="isInline()"
+      [class.max-h-72]="!isInline() && isResultListScrollable()"
       [class.overflow-y-auto]="isResultListScrollable()"
     >
       @if (isTwoColumnLayout) {
@@ -181,6 +227,7 @@
         <button
           type="button"
           class="rail-item"
+          [disabled]="isDisabled()"
           [style.margin-bottom]="isCompact() ? '0' : null"
           [attr.aria-current]="isSelected ? 'true' : null"
           [attr.aria-disabled]="isSelected ? 'true' : null"

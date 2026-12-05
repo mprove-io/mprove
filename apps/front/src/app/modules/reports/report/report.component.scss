@@ -45,6 +45,13 @@
   height: var(--report-grid-scrollbar-size);
 }
 
+:host ::ng-deep .ag-body-horizontal-scroll.ag-scrollbar-invisible {
+  position: relative;
+  bottom: auto;
+  opacity: 1;
+  visibility: visible;
+}
+
 :host ::ng-deep ::-webkit-scrollbar-thumb {
   border-radius: 3px;
   background-color: rgba(0, 0, 0, 0.15);
@@ -58,4 +65,17 @@
 :host ::ng-deep .ag-root-wrapper {
   scrollbar-width: thin;
   scrollbar-color: rgb(0 0 0 / 15%) transparent;
+}
+
+@media (hover: hover) {
+  :host
+    ::ng-deep
+    .ag-root-wrapper:not(:hover)
+    .ag-body-vertical-scroll-viewport {
+    scrollbar-color: transparent transparent;
+
+    &::-webkit-scrollbar-thumb {
+      background-color: transparent;
+    }
+  }
 }

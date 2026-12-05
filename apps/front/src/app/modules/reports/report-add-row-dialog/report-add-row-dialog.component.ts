@@ -1,18 +1,10 @@
-import {
-  ChangeDetectorRef,
-  Component,
-  HostListener,
-  OnInit,
-  ViewChild
-} from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener } from '@angular/core';
 import {
   FormBuilder,
   type FormControl,
   type FormGroup,
   Validators
 } from '@angular/forms';
-import uFuzzy from '@leeoniya/ufuzzy';
-import { NgSelectComponent } from '@ng-select/ng-select';
 import { DialogRef } from '@ngneat/dialog';
 import { combineLatest } from 'rxjs';
 import { tap } from 'rxjs/operators';
@@ -27,6 +19,7 @@ import { ReportQuery } from '#front/app/queries/report.query';
 import { StructQuery } from '#front/app/queries/struct.query';
 import { ApiService } from '#front/app/services/api.service';
 import { ReportService } from '#front/app/services/report.service';
+import type { SearchablePickerOption } from '../../shared/searchable-picker/searchable-picker.component';
 
 export type ReportAddRowDialogData = {
   apiService: ApiService;
@@ -37,14 +30,11 @@ export type ReportAddRowDialogData = {
   selector: 'm-report-add-row-dialog',
   templateUrl: './report-add-row-dialog.component.html'
 })
-export class ReportAddRowDialogComponent implements OnInit {
+export class ReportAddRowDialogComponent {
   readonly namedRowTypes: RowType[] = ['header', 'formula'];
 
-  @ViewChild('newMetricSelect', { static: false })
-  newMetricSelectElement: NgSelectComponent;
-
-  @HostListener('window:keyup.esc')
-  onEscKeyUp() {
+  @HostListener('window:keydown.esc')
+  onEscape() {
     this.ref.close();
   }
 
@@ -62,10 +52,24 @@ export class ReportAddRowDialogComponent implements OnInit {
     formula: this.fb.control<string>(undefined, [Validators.required])
   });
 
-  metrics: ModelMetricX[];
+  metricOptions: SearchablePickerOption[] = [];
+
+  metricById = new Map<string, ModelMetricX>();
+
   metricsHasAccess$ = combineLatest([this.structQuery.metrics$]).pipe(
     tap(([metrics]: [ModelMetricX[]]) => {
-      this.metrics = metrics.filter(metric => metric.hasAccessToModel === true);
+      let accessibleMetrics: ModelMetricX[] = metrics.filter(
+        metric => metric.hasAccessToModel === true
+      );
+
+      this.metricById = new Map(
+        accessibleMetrics.map(metric => [metric.metricId, metric])
+      );
+      this.metricOptions = accessibleMetrics.map(metric => ({
+        value: metric.metricId,
+        label: `${metric.topLabel} ${metric.partNodeLabel} ${metric.partFieldLabel} by ${metric.timeNodeLabel} ${metric.timeFieldLabel} ${metric.connectionType}`
+      }));
+
       this.cd.detectChanges();
     })
   );
@@ -82,12 +86,6 @@ export class ReportAddRowDialogComponent implements OnInit {
     private reportQuery: ReportQuery,
     private cd: ChangeDetectorRef
   ) {}
-
-  ngOnInit() {
-    setTimeout(() => {
-      (document.activeElement as HTMLElement).blur();
-    }, 0);
-  }
 
   emptyOnClick() {
     this.rowType = 'empty';
@@ -112,10 +110,6 @@ export class ReportAddRowDialogComponent implements OnInit {
 
     this.newNameForm.controls['name'].setValue(undefined);
     this.newNameForm.controls['name'].markAsUntouched();
-  }
-
-  newMetricChange() {
-    (document.activeElement as HTMLElement).blur();
   }
 
   save() {
@@ -191,17 +185,5 @@ export class ReportAddRowDialogComponent implements OnInit {
 
   cancel() {
     this.ref.close();
-  }
-
-  newMetricSearchFn(term: string, metric: ModelMetricX) {
-    let haystack = [
-      `${metric.topLabel} ${metric.partNodeLabel} ${metric.partFieldLabel} by ${metric.timeNodeLabel} ${metric.timeFieldLabel} ${metric.connectionType}`
-    ];
-
-    let opts = {};
-    let uf = new uFuzzy(opts);
-    let idxs = uf.filter(haystack, term);
-
-    return idxs != null && idxs.length > 0;
   }
 }

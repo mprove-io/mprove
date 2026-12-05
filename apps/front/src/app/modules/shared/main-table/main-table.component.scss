@@ -11,3 +11,9 @@
     cursor: grabbing;
   }
 }
+
+@media (hover: hover) {
+  .main-table-scroll:not(:hover)::-webkit-scrollbar-thumb:vertical {
+    background-color: transparent;
+  }
+}

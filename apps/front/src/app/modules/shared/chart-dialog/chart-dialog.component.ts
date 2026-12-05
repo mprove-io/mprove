@@ -7,14 +7,6 @@ import {
   OnDestroy,
   OnInit
 } from '@angular/core';
-import {
-  FormBuilder,
-  type FormControl,
-  type FormGroup,
-  ReactiveFormsModule
-} from '@angular/forms';
-import uFuzzy from '@leeoniya/ufuzzy';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { DialogRef } from '@ngneat/dialog';
 import { TippyDirective } from '@ngneat/helipopper';
 import { NgScrollbarModule } from 'ngx-scrollbar';
@@ -29,7 +21,6 @@ import {
   tap
 } from 'rxjs/operators';
 import { EMPTY_CHART_ID, TRIPLE_UNDERSCORE } from '#common/constants/top';
-import { EMPTY_MCONFIG_FIELD } from '#common/constants/top-front';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isDefinedAndNotEmpty } from '#common/functions/is-defined-and-not-empty/is-defined-and-not-empty';
 import { makeCopy } from '#common/functions/make-copy/make-copy';
@@ -47,8 +38,7 @@ import type { ToBackendGetQueryRequest } from '#common/types/backend/routes/quer
 import type { ToBackendRunQueriesOutput } from '#common/types/backend/routes/queries/run-queries/run-queries-output';
 import type { ToBackendRunQueriesRequest } from '#common/types/backend/routes/queries/run-queries/run-queries-request';
 import type { ChartType } from '#common/types/blockml/parts/chart/chart-type';
-import type { Model } from '#common/types/blockml/parts/model/model';
-import type { ModelFieldY } from '#common/types/blockml/parts/model/model-field-y';
+import type { ModelField } from '#common/types/blockml/parts/model/model-field';
 import type { Query } from '#common/types/blockml/parts/query/query';
 import type { Timeframe } from '#common/types/shared/time/timeframe';
 import { MemberQuery } from '#front/app/queries/member.query';
@@ -59,6 +49,10 @@ import { ChartService } from '#front/app/services/chart.service';
 import { DataService, QDataRow } from '#front/app/services/data.service';
 import { NavigateService } from '#front/app/services/navigate.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
+import {
+  SearchablePickerComponent,
+  type SearchablePickerOption
+} from '../searchable-picker/searchable-picker.component';
 import { SharedModule } from '../shared.module';
 
 export type ChartDialogData = {
@@ -82,8 +76,7 @@ export type ChartDialogData = {
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [
     CommonModule,
-    ReactiveFormsModule,
-    NgSelectModule,
+    SearchablePickerComponent,
     UiSwitchModule,
     TippyDirective,
     SharedModule,
@@ -91,20 +84,23 @@ export type ChartDialogData = {
   ]
 })
 export class ChartDialogComponent implements OnInit, OnDestroy {
-  @HostListener('window:keyup.esc')
-  onEscKeyUp() {
+  @HostListener('window:keydown.esc')
+  onEscape() {
     this.ref.close();
   }
 
   title: string;
 
-  groupByFieldForm: FormGroup<{
-    groupByField: FormControl<string>;
-  }>;
+  groupByFieldId = '';
 
-  dimensionsPlusEmpty: ModelFieldY[] = [];
+  readonly noGroupingOption: SearchablePickerOption = {
+    value: '',
+    label: 'None'
+  };
+
+  groupByOptions: SearchablePickerOption[] = [this.noGroupingOption];
+  dimensionById = new Map<string, ModelField>();
   fieldsListLoading = false;
-  model: Model;
 
   spinnerNameChartDialogRun: string = 'ChartDialogRun';
 
@@ -140,7 +136,6 @@ export class ChartDialogComponent implements OnInit, OnDestroy {
   constructor(
     private spinnerService: SpinnerService,
     public ref: DialogRef<ChartDialogData>,
-    private fb: FormBuilder,
     private cd: ChangeDetectorRef,
     private dataService: DataService,
     private chartService: ChartService,
@@ -162,10 +157,6 @@ export class ChartDialogComponent implements OnInit, OnDestroy {
     let nav = this.navQuery.getValue();
 
     this.title = this.ref.data.mconfig.chart?.title;
-
-    this.groupByFieldForm = this.fb.group({
-      groupByField: this.fb.control<string>(undefined)
-    });
 
     this.canAccessModel = this.ref.data.canAccessModel;
     this.showNav = this.ref.data.showNav;
@@ -432,7 +423,11 @@ export class ChartDialogComponent implements OnInit, OnDestroy {
       .subscribe();
   }
 
-  openGroupMetricBy() {
+  openGroupMetricBy(): void {
+    if (this.fieldsListLoading) {
+      return;
+    }
+
     let nav = this.navQuery.getValue();
 
     let metric = this.structQuery
@@ -476,10 +471,6 @@ export class ChartDialogComponent implements OnInit, OnDestroy {
 
     let apiService = this.ref.data.apiService;
 
-    let emptyField = Object.assign({}, makeCopy(EMPTY_MCONFIG_FIELD), {
-      partLabel: 'Empty'
-    } as ModelFieldY);
-
     apiService
       .req({
         route: 'api/ToBackendGetModel',
@@ -493,32 +484,29 @@ export class ChartDialogComponent implements OnInit, OnDestroy {
 
           let output: ToBackendGetModelOutput = resp.output;
 
-          this.dimensionsPlusEmpty = [
-            emptyField,
-            ...output.model.fields
-              .filter(
-                x =>
-                  x.result !== 'ts' &&
-                  x.fieldClass === 'dimension' &&
-                  restrictedFilterFieldIds.indexOf(x.id) < 0
-              )
-              .map(x =>
-                Object.assign({}, x, {
-                  partLabel: isDefined(x.groupLabel)
-                    ? `${x.topLabel} ${x.groupLabel} ${x.label}`
-                    : `${x.topLabel} ${x.label}`
-                } as ModelFieldY)
-              )
-              .sort((a, b) =>
-                a.partLabel > b.partLabel
-                  ? 1
-                  : b.partLabel > a.partLabel
-                    ? -1
-                    : 0
-              )
-          ];
+          let dimensions: ModelField[] = output.model.fields.filter(
+            field =>
+              field.result !== 'ts' &&
+              field.fieldClass === 'dimension' &&
+              restrictedFilterFieldIds.indexOf(field.id) < 0
+          );
 
-          this.model = output.model;
+          let dimensionOptions: SearchablePickerOption[] = dimensions.map(
+            field => ({
+              value: field.id,
+              label: isDefinedAndNotEmpty(field.groupLabel)
+                ? `${field.topLabel} ${field.groupLabel} - ${field.label}`
+                : `${field.topLabel} ${field.label}`
+            })
+          );
+
+          this.dimensionById = new Map(
+            dimensions.map(field => [field.id, field])
+          );
+          this.groupByOptions = [
+            this.noGroupingOption,
+            ...dimensionOptions.sort((a, b) => a.label.localeCompare(b.label))
+          ];
         }),
         take(1),
         finalize(() => {
@@ -530,14 +518,14 @@ export class ChartDialogComponent implements OnInit, OnDestroy {
       .subscribe();
   }
 
-  groupMetricByChange() {
-    (document.activeElement as HTMLElement).blur();
+  groupMetricByChange(item: { fieldId: string }): void {
+    let { fieldId } = item;
+
+    this.groupByFieldId = fieldId;
 
     let nav = this.navQuery.getValue();
 
-    let groupByFieldId = this.groupByFieldForm.controls['groupByField'].value;
-
-    if (isDefined(groupByFieldId)) {
+    if (fieldId !== '') {
       let payload: ToBackendGroupMetricByDimensionRequest['input'] = {
         projectId: nav.projectId,
         repoId: nav.repoId,
@@ -545,7 +533,7 @@ export class ChartDialogComponent implements OnInit, OnDestroy {
         envId: nav.envId,
         timezone: this.emptyGroupMconfig.timezone,
         mconfigId: this.emptyGroupMconfig.mconfigId,
-        groupByFieldId: groupByFieldId,
+        groupByFieldId: fieldId,
         cellMetricsStartDateMs: undefined,
         cellMetricsEndDateMs: undefined
       };
@@ -681,19 +669,5 @@ export class ChartDialogComponent implements OnInit, OnDestroy {
     newMconfig.chart.series.forEach(s => (s.type = newChartType));
 
     return newMconfig;
-  }
-
-  filterMetricBySearchFn(term: string, modelFieldY: ModelFieldY) {
-    let haystack = [
-      isDefinedAndNotEmpty(modelFieldY.groupLabel)
-        ? `${modelFieldY.topLabel} ${modelFieldY.groupLabel} - ${modelFieldY.label}`
-        : `${modelFieldY.topLabel} ${modelFieldY.label}`
-    ];
-
-    let opts = {};
-    let uf = new uFuzzy(opts);
-    let idxs = uf.filter(haystack, term);
-
-    return idxs != null && idxs.length > 0;
   }
 }

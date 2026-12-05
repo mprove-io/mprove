@@ -668,7 +668,6 @@ export class ChartPivotTableComponent implements OnChanges {
 
       .tbw-scroll-area,
       .faux-vscroll {
-        scrollbar-color: transparent transparent;
         scrollbar-width: thin;
       }
 
@@ -683,12 +682,8 @@ export class ChartPivotTableComponent implements OnChanges {
         background: transparent !important;
       }
 
-      .tbw-scroll-area:hover,
-      .tbw-grid-root:hover .faux-vscroll,
-      .faux-vscroll:hover,
-      .tbw-scroll-area:focus-within,
-      .tbw-grid-root:focus-within .faux-vscroll,
-      .faux-vscroll:focus-within {
+      .tbw-scroll-area,
+      .faux-vscroll {
         scrollbar-color: var(--tbw-color-border, #d1d5db) transparent;
       }
 
@@ -700,16 +695,17 @@ export class ChartPivotTableComponent implements OnChanges {
 
       .tbw-scroll-area::-webkit-scrollbar-thumb,
       .faux-vscroll::-webkit-scrollbar-thumb {
-        background: transparent;
+        background: var(--tbw-color-border, #d1d5db);
       }
 
-      .tbw-scroll-area:hover::-webkit-scrollbar-thumb,
-      .tbw-grid-root:hover .faux-vscroll::-webkit-scrollbar-thumb,
-      .faux-vscroll:hover::-webkit-scrollbar-thumb,
-      .tbw-scroll-area:focus-within::-webkit-scrollbar-thumb,
-      .tbw-grid-root:focus-within .faux-vscroll::-webkit-scrollbar-thumb,
-      .faux-vscroll:focus-within::-webkit-scrollbar-thumb {
-        background: var(--tbw-color-border, #d1d5db);
+      @media (hover: hover) {
+        .tbw-grid-root:not(:hover) .faux-vscroll {
+          scrollbar-color: transparent transparent;
+
+          &::-webkit-scrollbar-thumb {
+            background: transparent;
+          }
+        }
       }
 
       .tbw-scroll-area::-webkit-scrollbar-track,

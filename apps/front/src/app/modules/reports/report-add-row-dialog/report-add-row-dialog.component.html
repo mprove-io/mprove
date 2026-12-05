@@ -5,203 +5,154 @@
     >Add Row</div
   >
 
-  <div
-    data-cy="reportAddRowDialogMetricCheckbox"
-    class="flex h-9 w-[150px] cursor-pointer flex-row items-center"
-    (click)="metricOnClick()"
-  >
+  <div class="flex flex-col gap-6">
     <div
-      class="border-m600 text-m0 flex h-6 w-6 items-center justify-center rounded-full border-2 focus:outline-none"
-      [ngClass]="{
-        'bg-m600': rowType === 'metric'
-      }"
+      class="flex flex-wrap items-center gap-2"
+      role="group"
+      aria-label="Row type"
     >
-      <m-check-icon *ngIf="rowType === 'metric'"></m-check-icon>
-    </div>
-
-    <div class="ml-5 text-base">Metric</div>
-  </div>
-
-  <div
-    data-cy="reportAddRowDialogFormulaCheckbox"
-    class="mt-3 flex h-9 w-[150px] cursor-pointer flex-row items-center"
-    (click)="formulaOnClick()"
-  >
-    <div
-      class="border-m600 text-m0 flex h-6 w-6 items-center justify-center rounded-full border-2 focus:outline-none"
-      [ngClass]="{
-        'bg-m600': rowType === 'formula'
-      }"
-    >
-      <m-check-icon *ngIf="rowType === 'formula'"></m-check-icon>
-    </div>
-
-    <div class="ml-5 text-base">Formula</div>
-  </div>
-
-  <div
-    data-cy="reportAddRowDialogHeaderCheckbox"
-    class="mt-3 flex h-9 w-[150px] cursor-pointer flex-row items-center"
-    (click)="headerOnClick()"
-  >
-    <div
-      class="border-m600 text-m0 flex h-6 w-6 items-center justify-center rounded-full border-2 focus:outline-none"
-      [ngClass]="{
-        'bg-m600': rowType === 'header'
-      }"
-    >
-      <m-check-icon *ngIf="rowType === 'header'"></m-check-icon>
-    </div>
-
-    <div class="ml-5 text-base">Header</div>
-  </div>
-
-  <div
-    data-cy="reportAddRowDialogEmptyCheckbox"
-    class="mt-3 flex h-9 w-[150px] cursor-pointer flex-row items-center"
-    (click)="emptyOnClick()"
-  >
-    <div
-      class="border-m600 text-m0 flex h-6 w-6 items-center justify-center rounded-full border-2 focus:outline-none"
-      [ngClass]="{
-        'bg-m600': rowType === 'empty'
-      }"
-    >
-      <m-check-icon *ngIf="rowType === 'empty'"></m-check-icon>
-    </div>
-
-    <div class="ml-5 text-base">Empty</div>
-  </div>
-
-  <div class="mt-9 flex h-[150px] flex-col justify-start">
-    <div
-      *ngIf="rowType === 'metric'"
-      class="flex h-11 min-w-[2px] max-w-[1000px] flex-row items-center space-x-5"
-    >
-      <div
-        class="text-s1 flex flex-shrink-0 select-none items-center font-semibold"
-        >Metric</div
+      <button
+        type="button"
+        data-cy="reportAddRowDialogMetricCheckbox"
+        class="text-s500 hover:text-m600 aria-pressed:text-m600 h-10 rounded-md px-2.5 text-lg aria-pressed:underline aria-pressed:underline-offset-4"
+        [attr.aria-pressed]="rowType === 'metric'"
+        (click)="metricOnClick()"
       >
+        Metric
+      </button>
 
-      <ng-select
-        #newMetricSelect
-        [fixNgSelectBottom]="newMetricSelect"
-        data-cy="newMetricSelect"
-        class="new-metric-select w-full min-w-[2px] text-base"
-        [items]="metrics"
-        [clearable]="false"
-        [searchable]="true"
-        [searchFn]="newMetricSearchFn"
-        [(ngModel)]="newMetricId"
-        (change)="newMetricChange()"
-        (keyup.esc)="$event.stopImmediatePropagation(); newMetricSelect.blur()"
-        (keyup.enter)="
-          $event.stopImmediatePropagation(); newMetricSelect.blur()
-        "
-        appendTo="body"
-        placeholder="Select Metric"
-        bindLabel="label"
-        bindValue="metricId"
+      <button
+        type="button"
+        data-cy="reportAddRowDialogFormulaCheckbox"
+        class="text-s500 hover:text-m600 aria-pressed:text-m600 h-10 rounded-md px-2.5 text-lg aria-pressed:underline aria-pressed:underline-offset-4"
+        [attr.aria-pressed]="rowType === 'formula'"
+        (click)="formulaOnClick()"
       >
-        <ng-template ng-label-tmp let-item="item">
-          <div class="ml-1 flex flex-row items-center">
+        Formula
+      </button>
+
+      <button
+        type="button"
+        data-cy="reportAddRowDialogHeaderCheckbox"
+        class="text-s500 hover:text-m600 aria-pressed:text-m600 h-10 rounded-md px-2.5 text-lg aria-pressed:underline aria-pressed:underline-offset-4"
+        [attr.aria-pressed]="rowType === 'header'"
+        (click)="headerOnClick()"
+      >
+        Header
+      </button>
+
+      <button
+        type="button"
+        data-cy="reportAddRowDialogEmptyCheckbox"
+        class="text-s500 hover:text-m600 aria-pressed:text-m600 h-10 rounded-md px-2.5 text-lg aria-pressed:underline aria-pressed:underline-offset-4"
+        [attr.aria-pressed]="rowType === 'empty'"
+        (click)="emptyOnClick()"
+      >
+        Empty
+      </button>
+    </div>
+
+    <div class="flex h-[min(24rem,45dvh)] min-w-0 flex-col overflow-y-auto">
+      @if (rowType === 'metric') {
+        <m-searchable-picker
+          class="block h-full min-h-0 [&_.search-popup-input]:!border [&_.search-popup-input]:transition-[border-color] [&_.searchable-picker-inline_:is(.rail-item,.searchable-picker-selection)]:min-h-11 [&_.searchable-picker-inline_:is(.rail-item,.searchable-picker-selection)]:gap-3 [&_.searchable-picker-inline_:is(.rail-item,.searchable-picker-selection)]:pe-5 [&_.searchable-picker-inline_:is(.rail-item,.searchable-picker-selection[aria-current])]:ps-6 [&_.searchable-picker-placeholder]:ps-px"
+          label="metrics"
+          placeholder="Metric not selected"
+          emptyMessage="No metrics found"
+          testId="newMetricSelect"
+          [isInline]="true"
+          [isCompact]="true"
+          [options]="metricOptions"
+          [optionTemplate]="metricOption"
+          [value]="newMetricId"
+          (valueChange)="newMetricId = $event"
+        ></m-searchable-picker>
+
+        <ng-template #metricOption let-option>
+          @if (metricById.get(option.value); as metric) {
             <m-field-result
-              class="h-5 w-5"
+              class="flex size-6 shrink-0 items-center justify-center"
               [size]="2"
-              [fieldClass]="item.fieldClass"
-              [result]="item.fieldResult"
+              [fieldClass]="metric.fieldClass"
+              [result]="metric.fieldResult"
             ></m-field-result>
 
             <m-metric-field-label
-              [metric]="item"
+              [metric]="metric"
               [isShowTop]="true"
               [isShowTime]="true"
-              class="ml-3 flex"
+              class="text-s1 min-w-0 text-base/5"
             ></m-metric-field-label>
-          </div>
+          } @else {
+            <span class="text-s1 truncate ps-9 text-base/5">{{
+              option.label
+            }}</span>
+          }
         </ng-template>
+      }
 
-        <ng-template ng-option-tmp let-item="item">
-          <div class="ml-1 flex flex-row items-center">
-            <m-field-result
-              class="h-5 w-5"
-              [size]="2"
-              [fieldClass]="item.fieldClass"
-              [result]="item.fieldResult"
-            ></m-field-result>
+      <div
+        *ngIf="namedRowTypes.includes(rowType)"
+        class="grid w-full max-w-[600px] shrink-0 grid-cols-[85px_minmax(0,1fr)] items-start gap-y-1 px-2.5"
+      >
+        <label
+          for="report-add-row-name"
+          class="text-s1 flex h-11 items-center font-semibold"
+          >Name</label
+        >
 
-            <m-metric-field-label
-              [metric]="item"
-              [isShowTop]="true"
-              [isShowTime]="true"
-              class="ml-3 flex"
-            ></m-metric-field-label>
+        <div [formGroup]="newNameForm" class="flex min-w-0 flex-col">
+          <input
+            id="report-add-row-name"
+            autocomplete="off"
+            data-cy="newNameInput"
+            class="form-input border-s3 focus:border-m600 w-full rounded-md border text-lg transition-[border-color] focus:!border"
+            [ngClass]="{
+              'border-r600':
+                newNameForm.controls['name'].invalid &&
+                newNameForm.controls['name'].touched
+            }"
+            formControlName="name"
+          />
+
+          <m-validation [control]="newNameForm.controls['name']"></m-validation>
+        </div>
+
+        @if (rowType === 'formula') {
+          <label
+            for="report-add-row-formula"
+            class="text-s1 flex h-11 items-center font-semibold"
+            >Formula</label
+          >
+
+          <div [formGroup]="newFormulaForm" class="flex min-w-0 flex-col">
+            <textarea
+              id="report-add-row-formula"
+              data-cy="newFormulaInput"
+              class="form-input border-s3 focus:border-m600 placeholder-s400 h-[95px] w-full resize-none rounded-md border font-mono text-lg transition-[border-color] focus:!border"
+              [ngClass]="{
+                'border-r600':
+                  newFormulaForm.controls['formula'].invalid &&
+                  newFormulaForm.controls['formula'].touched
+              }"
+              formControlName="formula"
+              placeholder="$A + $B"
+            ></textarea>
+
+            <m-validation
+              class="mt-1"
+              [control]="newFormulaForm.controls['formula']"
+            ></m-validation>
           </div>
-        </ng-template>
-      </ng-select>
-    </div>
-
-    <div
-      *ngIf="namedRowTypes.includes(rowType)"
-      class="flex h-11 max-w-[600px] flex-row items-center"
-    >
-      <div
-        class="text-s1 flex w-[85px] flex-shrink-0 select-none items-center font-semibold"
-        >Name</div
-      >
-
-      <div [formGroup]="newNameForm" class="relative flex w-full">
-        <input
-          autocomplete="off"
-          data-cy="newNameInput"
-          class="form-input border-s3 focus:border-m600 w-full min-w-[100px] resize-none rounded"
-          [ngClass]="{
-            'border-r600':
-              newNameForm.controls['name'].invalid &&
-              newNameForm.controls['name'].touched
-          }"
-          formControlName="name"
-          placeholder=""
-        />
-
-        <m-validation
-          class="absolute -bottom-[22px] left-0"
-          [control]="newNameForm.controls['name']"
-        ></m-validation>
-      </div>
-    </div>
-
-    <div
-      *ngIf="rowType === 'formula'"
-      class="mt-5 flex flex-1 flex-row items-start"
-    >
-      <div
-        class="text-s1 mt-3 flex w-[85px] flex-shrink-0 select-none items-center font-semibold"
-        >Formula</div
-      >
-
-      <div [formGroup]="newFormulaForm" class="relative flex w-full">
-        <textarea
-          data-cy="newFormulaInput"
-          class="form-input border-s3 focus:border-m600 placeholder-s400 h-[95px] w-full resize-none rounded font-mono"
-          [ngClass]="{
-            'border-r600':
-              newFormulaForm.controls['formula'].invalid &&
-              newFormulaForm.controls['formula'].touched
-          }"
-          formControlName="formula"
-          placeholder="$A + $B"
-        ></textarea>
-
-        <m-validation
-          class="absolute -bottom-[22px] left-0"
-          [control]="newFormulaForm.controls['formula']"
-        ></m-validation>
+        }
       </div>
     </div>
   </div>
 
-  <div class="mt-14 flex flex-row items-center">
+  <div
+    class="mt-2 flex flex-row items-center border-t pt-5"
+    [class]="rowType === 'metric' ? 'border-s300' : 'border-transparent'"
+  >
     <button
       data-cy="reportAddRowDialogSaveButton"
       class="bg-m600 text-m0 w-28 select-none rounded py-3 text-base font-medium focus:outline-none"

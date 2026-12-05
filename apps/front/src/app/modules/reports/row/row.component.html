@@ -30,18 +30,18 @@
       class="ml-8 flex h-11 flex-row items-center"
       *ngIf="row.rowType !== 'empty' && row.rowType !== 'header'"
     >
-      <button
-        type="button"
-        data-cy="rowFormatButton"
-        class="text-s500 hover:bg-m0 flex h-10 items-center justify-center rounded border px-5 text-base focus:outline-none"
-        [ngClass]="{
-          'border-p500 bg-m0 border-2': isShowFormatOptions === true,
-          'border-s400': isShowFormatOptions === false
-        }"
-        (click)="toggleShowFormatOptions()"
-      >
-        Format #
-      </button>
+      <label class="chart-setting-switch">
+        <span class="chart-setting-label">Format #</span>
+
+        <ui-switch
+          data-cy="rowFormatButton"
+          class="flex items-center"
+          ariaLabel="Format number"
+          color="#64BD63"
+          [checked]="isShowFormatOptions"
+          (change)="toggleShowFormatOptions()"
+        ></ui-switch>
+      </label>
     </div>
   </div>
 

@@ -18,121 +18,53 @@
 
   <div
     *ngIf="isShowInit === false && showNav === true"
-    class="text-s1 mb-10 flex w-full flex-row items-center justify-start"
+    class="text-s1 mb-3 flex w-full flex-row items-center justify-start"
   >
     <div
       *ngIf="!!ref.data.metricId"
-      class="flex flex-1 flex-row items-center justify-start"
+      class="flex min-w-0 flex-1 flex-row items-center justify-start"
     >
       <div
-        class="flex h-11 max-w-[850px] flex-1 flex-row items-center space-x-5"
+        class="flex h-11 min-w-0 max-w-[850px] flex-1 flex-row items-center gap-5"
       >
         <div
           class="text-s1 flex flex-shrink-0 select-none items-center text-lg font-semibold"
           >Group by</div
         >
 
-        <form [formGroup]="groupByFieldForm" class="min-w-0 flex-1">
-          <ng-select
-            #groupMetricBySelect
-            [fixNgSelectBottom]="groupMetricBySelect"
-            data-cy="groupMetricBySelect"
-            class="group-metric-by-select w-full min-w-[2px] text-base"
-            [items]="dimensionsPlusEmpty"
-            (open)="openGroupMetricBy()"
-            [loading]="fieldsListLoading"
-            [searchable]="true"
-            [searchFn]="filterMetricBySearchFn"
-            [clearable]="false"
-            (change)="groupMetricByChange()"
-            (keyup.esc)="
-              $event.stopImmediatePropagation(); groupMetricBySelect.blur()
-            "
-            (keyup.enter)="
-              $event.stopImmediatePropagation(); groupMetricBySelect.blur()
-            "
-            [dropdownPosition]="'bottom'"
-            appendTo="body"
-            bindLabel="partLabel"
-            bindValue="id"
-            formControlName="groupByField"
-          >
-            <ng-template ng-label-tmp let-item="item">
-              <div
-                *ngIf="item.partLabel === 'Empty' && item.topLabel === 'Empty'"
-              ></div>
+        <m-searchable-picker
+          class="light-toolbar-hover inline-flex min-w-0"
+          label="Group by"
+          testId="groupMetricBySelect"
+          popupWidth="40rem"
+          align="start"
+          [emptyMessage]="
+            fieldsListLoading
+              ? 'Loading dimensions…'
+              : 'No other dimensions found'
+          "
+          [options]="groupByOptions"
+          [optionTemplate]="groupByOption"
+          [value]="groupByFieldId"
+          [useToolbarTextStyle]="true"
+          (opened)="openGroupMetricBy()"
+          (valueChange)="groupMetricByChange({ fieldId: $event })"
+        ></m-searchable-picker>
 
-              <div class="ml-1 flex flex-row items-center">
-                <m-field-result
-                  *ngIf="
-                    item.partLabel !== 'Empty' || item.topLabel !== 'Empty'
-                  "
-                  class="h-5 w-5"
-                  [size]="2"
-                  [fieldClass]="item.fieldClass"
-                  [result]="item.result"
-                ></m-field-result>
+        <ng-template #groupByOption let-option>
+          @if (dimensionById.get(option.value); as field) {
+            <m-field-result
+              class="size-5 shrink-0"
+              [size]="2"
+              [fieldClass]="field.fieldClass"
+              [result]="field.result"
+            ></m-field-result>
 
-                <m-field-label
-                  *ngIf="
-                    item.partLabel !== 'Empty' || item.topLabel !== 'Empty'
-                  "
-                  [column]="item"
-                  class="ml-3 flex"
-                ></m-field-label>
-              </div>
-            </ng-template>
-
-            <ng-template ng-option-tmp let-item="item">
-              <div class="ml-1 flex flex-row items-center">
-                <m-field-result
-                  *ngIf="
-                    item.partLabel !== 'Empty' || item.topLabel !== 'Empty'
-                  "
-                  class="h-5 w-5"
-                  [size]="2"
-                  [fieldClass]="item.fieldClass"
-                  [result]="item.result"
-                ></m-field-result>
-
-                <m-field-label
-                  [column]="item"
-                  class="flex"
-                  [ngClass]="{
-                    'ml-[32px]':
-                      item.partLabel === 'Empty' && item.topLabel === 'Empty',
-                    'ml-3':
-                      item.partLabel !== 'Empty' || item.topLabel !== 'Empty'
-                  }"
-                ></m-field-label>
-              </div>
-            </ng-template>
-          </ng-select>
-        </form>
-
-        <div class="flex flex-shrink-0 flex-row items-center space-x-5">
-          <m-chart-line-icon
-            class="h-6 w-6 cursor-pointer"
-            [ngClass]="{
-              'text-m500': groupMetricChartType === 'line',
-              'text-s500': groupMetricChartType !== 'line'
-            }"
-            (click)="groupMetricChartTypeChange({ newChartType: 'line' })"
-          ></m-chart-line-icon>
-
-          <m-chart-pivot-table-icon
-            class="h-6 w-6 cursor-pointer"
-            [ngClass]="{
-              'text-m500': groupMetricChartType === 'pivot_table',
-              'text-s500': groupMetricChartType !== 'pivot_table'
-            }"
-            (click)="
-              groupMetricChartTypeChange({
-                newChartType: 'pivot_table'
-              })
-            "
-          ></m-chart-pivot-table-icon>
-        </div>
+            <m-field-label [column]="field" class="min-w-0"></m-field-label>
+          } @else {
+            <span class="truncate">{{ option.label }}</span>
+          }
+        </ng-template>
       </div>
     </div>
 
@@ -216,6 +148,36 @@
         </button>
       </div></div
     >
+  </div>
+
+  <div
+    *ngIf="isShowInit === false && showNav === true && !!ref.data.metricId"
+    class="light-toolbar-hover mb-4 flex shrink-0 flex-wrap items-center justify-center gap-2"
+    role="group"
+    aria-label="Chart type"
+  >
+    <button
+      type="button"
+      class="list-toolbar-action text-s500 aria-pressed:bg-s100 aria-pressed:text-m600 flex items-center gap-2 text-base"
+      [attr.aria-pressed]="groupMetricChartType === 'line'"
+      (click)="groupMetricChartTypeChange({ newChartType: 'line' })"
+    >
+      <m-chart-line-icon class="size-6" aria-hidden="true"></m-chart-line-icon>
+      <span>Line chart</span>
+    </button>
+
+    <button
+      type="button"
+      class="list-toolbar-action text-s500 aria-pressed:bg-s100 aria-pressed:text-m600 flex items-center gap-2 text-base"
+      [attr.aria-pressed]="groupMetricChartType === 'pivot_table'"
+      (click)="groupMetricChartTypeChange({ newChartType: 'pivot_table' })"
+    >
+      <m-chart-pivot-table-icon
+        class="size-6"
+        aria-hidden="true"
+      ></m-chart-pivot-table-icon>
+      <span>Pivot table</span>
+    </button>
   </div>
 
   <div
@@ -328,21 +290,20 @@
     class="mt-7 flex w-full cursor-default flex-row items-center justify-end"
     *ngIf="isShowInit === false"
   >
-    <div
+    <label
       *ngIf="isData === true && mconfig?.fields?.length > 0"
-      class="flex h-11 cursor-pointer flex-row items-center"
-      (click)="toggleFormat()"
+      class="chart-setting-switch w-auto"
     >
-      <div class="text-s1 flex h-11 select-none items-center text-base"
-        >Format
-      </div>
+      <span class="chart-setting-label">Format</span>
 
       <ui-switch
-        class="mb-1 ml-5 flex flex-row items-center"
+        class="flex items-center"
+        ariaLabel="Format"
         [checked]="isFormat"
         color="#64BD63"
+        (change)="toggleFormat()"
       ></ui-switch>
-    </div>
+    </label>
 
     <div
       class="ml-10 cursor-pointer select-none text-lg focus:outline-none"

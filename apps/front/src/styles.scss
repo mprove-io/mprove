@@ -52,6 +52,10 @@ body {
   --search-popup-padding: 10px;
 }
 
+body:has(m-chart-dialog) .cdk-overlay-container {
+  z-index: 1100;
+}
+
 :where(.catalog-search-dialog) {
   --search-popup-padding: 16px;
 }
@@ -726,8 +730,6 @@ ngneat-dialog {
 }
 
 .ng-select.ng-select-single:is(
-    .group-metric-by-select,
-    .new-metric-select,
     .filter-metric-by-select,
     .charts-add-parameter-select,
     .charts-add-column-select,
@@ -1044,10 +1046,6 @@ ngneat-dialog {
 }
 
 .ng-dropdown-panel.charts-add-parameter-select .scroll-host {
-  max-height: 45vh;
-}
-
-.ng-dropdown-panel.group-metric-by-select .scroll-host {
   max-height: 45vh;
 }
 
