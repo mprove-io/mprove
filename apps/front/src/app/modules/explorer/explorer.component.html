@@ -18,7 +18,7 @@
           <button
             data-cy="explorerNewChatButton"
             type="button"
-            class="border-s400 text-s500 hover:bg-s100 flex select-none flex-row items-center rounded border p-4 py-2 focus:outline-none"
+            class="panel-outline-action"
             (click)="newChat()"
           >
             <div>New Chat</div>
@@ -32,11 +32,8 @@
         <button
           data-cy="explorerHistoryButton"
           type="button"
-          class="border-s400 hover:bg-s100 flex select-none flex-row items-center rounded border p-4 py-2 focus:outline-none"
-          [ngClass]="{
-            'text-m500 font-semibold': showHistory,
-            'text-s500': !showHistory
-          }"
+          class="panel-outline-action"
+          [ngClass]="{ 'text-m500 font-semibold': showHistory }"
           (click)="toggleHistory()"
           >History</button
         >

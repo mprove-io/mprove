@@ -136,7 +136,30 @@ body:has(m-chart-dialog) .cdk-overlay-container {
   }
 
   .panel-outline-action {
-    @apply border-s400 text-s500 disabled:border-s300 disabled:text-s400 h-10 shrink-0 select-none rounded border px-4 text-base font-normal enabled:cursor-pointer enabled:hover:bg-[var(--rail-hover)] disabled:cursor-default;
+    @apply bg-m0 shrink-0 select-none rounded-md border font-normal text-[#626978];
+
+    height: 28px;
+    padding: 0 8px;
+    border-color: color-mix(in srgb, currentColor 55%, transparent);
+    font-size: 11px;
+
+    &:enabled {
+      cursor: pointer;
+
+      &:hover:not(:active) {
+        @apply bg-s100;
+      }
+
+      &:focus-visible {
+        outline: 2px solid theme('borderColor.m600');
+        outline-offset: 2px;
+      }
+    }
+
+    &:disabled {
+      @apply border-s300 text-s400;
+      cursor: default;
+    }
   }
 
   .panel-toolbar-section {
@@ -181,7 +204,7 @@ body:has(m-chart-dialog) .cdk-overlay-container {
   }
 
   .chart-setting-switch {
-    @apply cursor-pointer select-none gap-3 text-base;
+    @apply cursor-pointer select-none gap-3 rounded-md text-base;
   }
 
   .chart-setting-disclosure {
@@ -208,6 +231,16 @@ body:has(m-chart-dialog) .cdk-overlay-container {
       }
     }
   }
+}
+
+:where(
+    button,
+    a.bg-m600,
+    a.panel-outline-action,
+    input:is([type='button'], [type='submit'], [type='reset']),
+    [role='button']
+  ):not(.rounded-full, [role='checkbox'], [role='radio'], [role='switch']) {
+  @apply rounded-md;
 }
 
 :where(

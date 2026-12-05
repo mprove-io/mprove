@@ -46,11 +46,7 @@
               >
                 <button
                   data-cy="orgAccountDeleteOrgButton"
-                  class="select-none rounded border px-5 py-3 text-base font-medium shadow-sm focus:outline-none"
-                  [ngClass]="{
-                    'text-s400 cursor-default': isOrgOwner === false,
-                    'border-r1 text-r1': isOrgOwner === true
-                  }"
+                  class="panel-outline-action"
                   [disabled]="isOrgOwner === false"
                   (click)="deleteOrg()"
                   >Delete Organization</button
@@ -66,13 +62,7 @@
                 >
                   <button
                     data-cy="orgAccountEditNameButton"
-                    class="select-none rounded border px-3 py-2 text-base leading-3 shadow-sm focus:outline-none"
-                    [ngClass]="{
-                      'border-s400 text-s500 hover:bg-s100':
-                        isOrgOwner === true,
-                      'border-s300 text-s400 cursor-default':
-                        isOrgOwner === false
-                    }"
+                    class="panel-outline-action"
                     [disabled]="isOrgOwner === false"
                     (click)="editName()"
                     >Edit</button
@@ -87,13 +77,7 @@
                 >
                   <button
                     data-cy="orgAccountEditOwnerButton"
-                    class="select-none rounded border px-3 py-2 text-base leading-3 shadow-sm focus:outline-none"
-                    [ngClass]="{
-                      'border-s400 text-s500 hover:bg-s100':
-                        isOrgOwner === true,
-                      'border-s300 text-s400 cursor-default':
-                        isOrgOwner === false
-                    }"
+                    class="panel-outline-action"
                     [disabled]="isOrgOwner === false"
                     (click)="editOwner()"
                     >Edit</button

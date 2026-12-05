@@ -13,12 +13,7 @@
     <button
       *ngIf="!dataItem.columnName"
       type="button"
-      class="ml-20 flex flex-shrink-0 select-none items-center rounded border px-4 py-2 text-base focus:outline-none"
-      [ngClass]="
-        hasMore
-          ? 'border-s400 text-s500 hover:bg-s100'
-          : 'border-s300 text-s400'
-      "
+      class="panel-outline-action ml-20"
       [disabled]="!hasMore"
       (click)="loadNext()"
     >

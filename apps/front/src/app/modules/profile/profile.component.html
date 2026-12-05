@@ -137,11 +137,7 @@
                 >
                   <button
                     data-cy="profileChangePasswordButton"
-                    class="select-none rounded border px-4 py-2 text-base font-medium shadow-sm focus:outline-none"
-                    [ngClass]="{
-                      'text-s400 cursor-default': alias === restrictedUserAlias,
-                      'border-s3 text-s1': alias !== restrictedUserAlias
-                    }"
+                    class="panel-outline-action"
                     (click)="changePassword()"
                     [disabled]="alias === restrictedUserAlias"
                     >Change Password
@@ -156,11 +152,7 @@
                 >
                   <button
                     data-cy="profileDeleteUserButton"
-                    class="select-none rounded border px-4 py-3 text-base font-medium shadow-sm focus:outline-none"
-                    [ngClass]="{
-                      'text-s400 cursor-default': alias === restrictedUserAlias,
-                      'border-r1 text-r1': alias !== restrictedUserAlias
-                    }"
+                    class="panel-outline-action"
                     (click)="deleteUser()"
                     [disabled]="alias === restrictedUserAlias"
                     >Delete User</button
@@ -177,11 +169,7 @@
                 >
                   <button
                     data-cy="profileEditPhotoButton"
-                    class="select-none rounded border px-4 py-2 text-base font-medium leading-3 shadow-sm focus:outline-none"
-                    [ngClass]="{
-                      'text-s400 cursor-default': alias === restrictedUserAlias,
-                      'border-s3 text-s1': alias !== restrictedUserAlias
-                    }"
+                    class="panel-outline-action"
                     (click)="editPhoto()"
                     [disabled]="alias === restrictedUserAlias"
                     >Edit</button
@@ -196,11 +184,7 @@
                 >
                   <button
                     data-cy="profileEditNameButton"
-                    class="select-none rounded border px-4 py-2 text-base font-medium leading-3 shadow-sm focus:outline-none"
-                    [ngClass]="{
-                      'text-s400 cursor-default': alias === restrictedUserAlias,
-                      'border-s3 text-s1': alias !== restrictedUserAlias
-                    }"
+                    class="panel-outline-action"
                     (click)="editName()"
                     [disabled]="alias === restrictedUserAlias"
                     >Edit</button
@@ -215,11 +199,7 @@
                 >
                   <button
                     data-cy="profileGenerateApiKeyButton"
-                    class="select-none rounded border px-4 py-2 text-base font-medium leading-3 shadow-sm focus:outline-none"
-                    [ngClass]="{
-                      'text-s400 cursor-default': alias === restrictedUserAlias,
-                      'border-s3 text-s1': alias !== restrictedUserAlias
-                    }"
+                    class="panel-outline-action"
                     (click)="generateApiKey()"
                     [disabled]="alias === restrictedUserAlias"
                     >{{ apiKeyPrefix ? 'Rotate' : 'Generate' }}</button
@@ -253,11 +233,7 @@
                   [tpIsEnabled]="alias === restrictedUserAlias"
                 >
                   <button
-                    class="select-none rounded border px-4 py-3 text-base font-medium leading-3 shadow-sm focus:outline-none"
-                    [ngClass]="{
-                      'text-s400 cursor-default': alias === restrictedUserAlias,
-                      'border-s3 text-s1': alias !== restrictedUserAlias
-                    }"
+                    class="panel-outline-action"
                     (click)="setCodexAuth()"
                     [disabled]="alias === restrictedUserAlias"
                     >Sign In with ChatGPT</button

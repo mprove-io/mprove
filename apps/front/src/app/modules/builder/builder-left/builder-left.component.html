@@ -61,17 +61,7 @@
           <button
             type="button"
             data-cy="filesAddFileButton"
-            class="flex select-none flex-row items-center rounded border p-4 py-2 focus:outline-none"
-            [ngClass]="{
-              'border-s400 text-s500 hover:bg-s100':
-                isEditor === true &&
-                nav?.repoType !== 'production' &&
-                needSave === false,
-              'border-s300 text-s400 cursor-default':
-                isEditor === false ||
-                nav?.repoType === 'production' ||
-                needSave === true
-            }"
+            class="panel-outline-action flex items-center"
             (click)="newFileClick.emit()"
             [disabled]="
               isEditor === false ||

@@ -60,13 +60,7 @@
       *ngIf="nav?.needValidate === false && nav?.repoType !== 'production'"
       type="button"
       data-cy="filesRightRevalidateButton"
-      class="mt-5 h-11 flex-shrink-0 select-none rounded border px-5 py-2 text-lg focus:outline-none"
-      [ngClass]="{
-        'border-s400 text-s500 hover:bg-gray-50':
-          isEditor === true && needSave === false,
-        'border-s300 text-s400 cursor-default':
-          isEditor === false || needSave === true
-      }"
+      class="panel-outline-action mt-5"
       (click)="validate()"
       [disabled]="isEditor === false || needSave === true"
       >Validate Files</button

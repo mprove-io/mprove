@@ -31,7 +31,7 @@
       >
         <button
           type="button"
-          class="text-s500 hover:bg-s100 hover:text-m600 aria-pressed:text-m600 flex h-10 items-center gap-2 rounded-md px-2.5 text-base"
+          class="text-s500 hover:bg-s100 hover:text-m600 aria-pressed:text-m600 flex h-10 items-center gap-2 rounded-md px-2.5 text-lg/5"
           [attr.aria-pressed]="groupMetricChartType === 'line'"
           (click)="groupMetricChartTypeChange({ newChartType: 'line' })"
         >
@@ -44,7 +44,7 @@
 
         <button
           type="button"
-          class="text-s500 hover:bg-s100 hover:text-m600 aria-pressed:text-m600 flex h-10 items-center gap-2 rounded-md px-2.5 text-base"
+          class="text-s500 hover:bg-s100 hover:text-m600 aria-pressed:text-m600 flex h-10 items-center gap-2 rounded-md px-2.5 text-lg/5"
           [attr.aria-pressed]="groupMetricChartType === 'pivot_table'"
           (click)="groupMetricChartTypeChange({ newChartType: 'pivot_table' })"
         >
@@ -56,14 +56,13 @@
         </button>
       </div>
 
-      <div class="flex h-11 min-w-0 max-w-full items-center gap-2">
-        <div
-          class="text-s1 flex flex-shrink-0 select-none items-center text-lg font-semibold"
+      <div class="flex h-10 min-w-0 max-w-full items-center gap-2">
+        <div class="text-s1 shrink-0 select-none text-lg/5 font-semibold"
           >Group by</div
         >
 
         <m-searchable-picker
-          class="light-toolbar-hover inline-flex min-w-0 [&_.list-toolbar-action]:text-base/5"
+          class="light-toolbar-hover inline-flex min-w-0 [&_.list-toolbar-action]:gap-3 [&_.list-toolbar-action]:text-lg/5"
           label="Group by"
           testId="groupMetricBySelect"
           popupWidth="40rem"
@@ -86,14 +85,22 @@
         <ng-template #groupByOption let-option let-isTrigger="isTrigger">
           @if (dimensionById.get(option.value); as field) {
             <m-field-result
-              class="flex shrink-0 items-center justify-center"
-              [class]="isTrigger ? 'size-5' : 'size-6'"
+              class="flex size-6 shrink-0 items-center justify-center"
+              [class]="
+                isTrigger && field.result === 'string'
+                  ? 'translate-y-[0.5px]'
+                  : ''
+              "
               [size]="2"
               [fieldClass]="field.fieldClass"
               [result]="field.result"
             ></m-field-result>
 
-            <m-field-label [column]="field" class="min-w-0"></m-field-label>
+            <m-field-label
+              [column]="field"
+              class="min-w-0 text-left"
+              [class.translate-y-px]="isTrigger"
+            ></m-field-label>
           } @else {
             <span class="truncate" [class.ps-9]="!isTrigger">{{
               option.label
@@ -126,7 +133,7 @@
 
       <button
         data-cy="chartDialogRunButton"
-        class="text-m0 ml-5 flex h-12 w-24 flex-shrink-0 select-none items-center justify-center rounded text-base font-medium focus:outline-none"
+        class="text-m0 ml-5 flex h-12 w-24 flex-shrink-0 select-none items-center justify-center rounded-md text-base font-medium focus:outline-none"
         [ngClass]="{
           'bg-s400 cursor-default':
             isRunButtonPressed === true || query?.status === 'Running',

@@ -214,7 +214,7 @@
                 <button
                   type="button"
                   data-cy="modelRunButton"
-                  class="text-m0 flex h-12 w-24 select-none items-center justify-center rounded text-base font-medium focus:outline-none"
+                  class="text-m0 flex h-12 w-24 select-none items-center justify-center rounded-md text-base font-medium focus:outline-none"
                   [ngClass]="{
                     'bg-m600': mconfig?.select.length > 0,
                     'cursor-default':
@@ -861,7 +861,7 @@
                 <button
                   type="button"
                   data-cy="chartSaveAsButton"
-                  class="panel-outline-action"
+                  class="panel-outline-action ms-2"
                   (click)="chartSaveAs({ event: $event })"
                   [disabled]="
                     canAccessChartModel === false ||
@@ -941,7 +941,7 @@
 
           <hr class="border-s300 mx-5 mt-6 shrink-0 border-t" />
 
-          <div class="panel-toolbar-section light-toolbar-hover gap-x-7 pb-5">
+          <div class="panel-toolbar-section light-toolbar-hover gap-x-4 pb-5">
             <h2
               class="text-s1 flex h-10 shrink-0 select-none items-center text-xl font-semibold"
               >Parameters</h2
@@ -953,7 +953,7 @@
               "
               type="button"
               data-cy="chartsAddParameterButton"
-              class="panel-outline-action"
+              class="panel-outline-action mx-2"
               (click)="addParameter()"
             >
               Add Filter

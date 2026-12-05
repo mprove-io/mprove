@@ -68,13 +68,7 @@
                     <div class="ml-5 flex">
                       <button
                         data-cy="projectInfoShowValueButton"
-                        class="w-[140px] rounded border py-2 text-base font-normal leading-3 shadow-sm focus:outline-none"
-                        [ngClass]="{
-                          'border-s400 text-s500 hover:bg-s100':
-                            isAdmin === true,
-                          'border-s300 text-s400 cursor-default':
-                            isAdmin === false
-                        }"
+                        class="panel-outline-action w-[140px]"
                         (click)="toggleShowValues()"
                         [disabled]="isAdmin === false"
                         >{{ isShowValues ? 'Hide values' : 'Show values' }}
