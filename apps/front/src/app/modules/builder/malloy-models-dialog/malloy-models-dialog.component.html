@@ -1,4 +1,4 @@
-<div class="bg-m0 flex h-[700px] select-none flex-col p-9">
+<div class="bg-m0 flex max-h-[80dvh] select-none flex-col p-9">
   <div
     data-cy="malloyModelsDialogTitle"
     class="text-s2 mt-5 text-left text-2xl font-semibold"
@@ -36,7 +36,7 @@
     </div>
   </div>
 
-  <div class="overflow-y-auto" *ngIf="!!models">
+  <div class="min-h-0 overflow-y-auto" *ngIf="models?.length > 0">
     <div
       class="text-s1 rounded py-[10px] pl-5 text-base"
       [ngClass]="{

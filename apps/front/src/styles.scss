@@ -734,8 +734,126 @@ cdk-virtual-scroll-viewport {
 }
 
 ngneat-dialog {
+  $heading: "[class~='text-s2'][class~='text-2xl'][class~='font-semibold']";
+  $preview-header: ".ngneat-dialog-content > * > [class~='flex-col'] > [class~='border-b']:first-child";
+  $surface: ".ngneat-dialog-content > * > :is([class~='bg-m0'], .dialog-surface)";
+  $primary-action: "button:is([class~='bg-m600'], [class~='panel-outline-action'])";
+  $secondary-action: "button[class~='border-m600'][class~='text-m600']";
+
+  --dialog-inset: clamp(16px, 3vw, 24px);
+  --dialog-section-gap: #{theme('spacing.9')};
+
   :where(button, a[href]).text-m0:is(.bg-m600, .bg-r1, .bg-s400) {
     @apply border border-transparent;
+  }
+
+  m-validation {
+    display: block;
+
+    > div {
+      height: auto;
+    }
+
+    &:not(.ng-submitted *, .validation-attempted *),
+    &:not(:has(.validation-message)) {
+      display: none;
+    }
+
+    + :is(input, textarea, m-form-picker, p) {
+      margin-block-start: theme('spacing.6');
+    }
+  }
+
+  // Keep the normal gutter between labeled rows that relied on the error slot.
+  div:has(> label + div > m-validation:last-child):not([class*='mb-'])
+    + div:has(> label + div, > div > label + div):not([class*='mt-']) {
+    margin-block-start: theme('spacing.6');
+  }
+
+  #{$surface} {
+    padding: var(--dialog-inset);
+
+    > form {
+      max-inline-size: 100%;
+    }
+
+    // Form dialogs use either a direct title or a title inside their first group.
+    > :is(.dialog-heading, #{$heading}),
+    > :first-child > #{$heading}:first-child {
+      align-self: stretch;
+      margin-block: 0 var(--dialog-section-gap);
+      text-align: start;
+
+      & + *,
+      & + :is(form, [class~='flex-col']) > :first-child {
+        margin-block-start: 0;
+      }
+    }
+
+    > [class~='text-base'][class~='font-semibold']:first-child:has(
+        + #{$heading}
+      ) {
+      margin-block: 0 theme('spacing.2');
+    }
+
+    // The footer owns the gap after the last field, including grouped fields.
+    > :has(+ :last-child > #{$primary-action}),
+    :has(+ .dialog-actions),
+    :has(+ :where(div, form) > #{$secondary-action}) {
+      margin-block-end: 0;
+
+      &:is(.aligned-fields, .aligned-field-group) > :last-child,
+      &:is(.aligned-fields, .aligned-field-group) > :last-child > :last-child {
+        margin-block-end: 0;
+      }
+    }
+  }
+
+  .dialog-actions,
+  #{$surface} > :last-child:has(> #{$primary-action}),
+  #{$surface} :where(div, form):has(> #{$secondary-action}) {
+    display: flex;
+    flex-wrap: wrap;
+    align-self: stretch;
+    gap: theme('spacing.3');
+    margin-block: 0;
+    padding-block-start: var(--dialog-section-gap);
+
+    > :where(button, a[href]):not([class~='ml-auto'], [class~='mr-auto']) {
+      margin-inline: 0;
+    }
+  }
+
+  // Preview dialogs keep their edge-to-edge content and divided header rows.
+  #{$preview-header},
+  .dialog-header {
+    padding-block: var(--dialog-inset) var(--dialog-section-gap);
+    padding-inline: var(--dialog-inset);
+  }
+
+  .dialog-heading,
+  #{$preview-header}
+    > :is(span:first-child, [class~='flex-col']:first-child > span:first-child),
+  m-auth-card.auth-dialog .auth-card > h1 {
+    color: theme('textColor.s2');
+    font-family: theme('fontFamily.ms');
+    font-size: theme('fontSize.2xl[0]');
+    font-weight: theme('fontWeight.semibold');
+    line-height: theme('fontSize.2xl[1]');
+  }
+
+  m-auth-card.auth-dialog .auth-card {
+    padding: var(--dialog-inset);
+
+    > h1 {
+      --mprove-font-2xl: initial;
+      --mprove-leading-2xl: initial;
+      margin-block: 0 var(--dialog-section-gap);
+    }
+
+    > .auth-status-action {
+      margin-block-start: var(--dialog-section-gap);
+    }
   }
 
   &.catalog-search-dialog .ngneat-dialog-backdrop {
@@ -813,7 +931,7 @@ ngneat-dialog {
   }
 }
 
-:is(m-add-connection-dialog, m-edit-connection-dialog) .aligned-fields {
+ngneat-dialog .aligned-fields {
   column-gap: 20px;
 
   .aligned-field-row > :first-child {
@@ -822,17 +940,47 @@ ngneat-dialog {
     text-align: start;
   }
 
-  :is(input, textarea) {
-    max-inline-size: min(100%, 300px);
+  .aligned-field-row:has(> :nth-child(2) > m-validation)
+    > [class~='mb-6']:first-child {
+    align-content: center;
+    align-self: start;
+    min-block-size: 30px;
+    margin-block-end: 0;
+  }
 
-    &::placeholder {
-      color: #767676;
-    }
+  // Some field groups used the validation slot as their only row separator.
+  .aligned-field-row:has(> :nth-child(2) > m-validation:last-child):not(
+      [class~='mb-6']
+    )
+    + .aligned-field-row:where(
+      :not([class*='mt-']),
+      [class~='mt-1'],
+      [class~='mt-2']
+    ),
+  .aligned-field-group:has(
+      > .aligned-field-row:last-child > :nth-child(2) > m-validation:last-child
+    )
+    + .aligned-field-row:where(
+      :not([class*='mt-']),
+      [class~='mt-1'],
+      [class~='mt-2']
+    ) {
+    margin-block-start: theme('spacing.6');
+  }
+
+  :is(input, textarea)::placeholder {
+    color: #767676;
   }
 
   ui-switch {
     display: flex;
     margin-inline-start: var(--popup-list-padding-inline);
+  }
+}
+
+:is(m-add-connection-dialog, m-edit-connection-dialog) .aligned-fields {
+  :is(input, textarea) {
+    max-inline-size: min(100%, 300px);
   }
 }
 

@@ -6,21 +6,21 @@
   >
 
   <form
-    class="aligned-fields w-[700px]"
+    class="aligned-fields text-base"
     [formGroup]="addRoleGivenForm"
     (ngSubmit)="add()"
   >
-    <div class="aligned-field-row mt-9 items-center text-base">
-      <div class="shrink-0 font-semibold">Role</div>
-      <div class="break-all">{{ dataItem.role.roleId }}</div>
+    <div class="aligned-field-row mb-6 min-h-[30px] items-center">
+      <div>Role</div>
+      <div class="break-words px-[10px] text-lg">{{
+        dataItem.role.roleId
+      }}</div>
     </div>
 
-    <div class="aligned-field-row mt-8 items-start">
-      <div class="flex h-10 shrink-0 items-center text-base font-semibold"
-        >Given</div
-      >
+    <div class="aligned-field-row mb-6 items-center">
+      <div class="mb-6">Given</div>
 
-      <div class="flex w-[400px] flex-col">
+      <div class="flex w-[300px] max-w-full flex-col">
         <m-form-picker
           #addRoleGivenDialogGivenSelect
           data-cy="addRoleGivenDialogGivenSelect"
@@ -56,18 +56,12 @@
       </div>
     </div>
 
-    <div class="aligned-field-row mt-2 min-h-[220px] items-start">
-      <div
-        class="mt-3 shrink-0 text-base font-semibold"
-        [ngClass]="{ invisible: !selectedGivenType }"
-      >
+    <div *ngIf="selectedGivenType" class="aligned-field-row items-center">
+      <div class="mb-6">
         {{ selectedGivenIsMultiple ? 'Values' : 'Value' }}
       </div>
 
-      <div
-        class="flex w-[500px] flex-col"
-        [ngClass]="{ invisible: !selectedGivenType }"
-      >
+      <div class="flex w-[300px] max-w-full flex-col">
         <input
           *ngIf="!selectedGivenIsMultiple"
           autocomplete="off"
@@ -88,7 +82,8 @@
           autocomplete="off"
           spellcheck="false"
           data-cy="addRoleGivenDialogValuesInput"
-          class="form-textarea border-s3 focus:border-m600 h-48 resize-none rounded"
+          rows="7"
+          class="form-textarea border-s3 focus:border-m600 resize-none rounded"
           [ngClass]="{
             'border-r600':
               addRoleGivenForm.controls['values'].invalid &&

@@ -27,7 +27,7 @@
     }}</span>
   </div>
 
-  <div class="mt-6 h-[200px]">
+  <div class="mt-6 h-[min(200px,32dvh)]" [class.hidden]="!showCropper">
     <image-cropper
       [imageChangedEvent]="imageChangedEvent"
       [maintainAspectRatio]="true"
@@ -37,7 +37,6 @@
       [canvasRotation]="0"
       [alignImage]="'left'"
       [resizeToWidth]="480"
-      [style.display]="showCropper ? null : 'none'"
       output="base64"
       format="png"
       (imageCropped)="imageCropped($event)"
@@ -47,8 +46,8 @@
     ></image-cropper>
   </div>
 
-  <div class="mt-6 h-20 w-20">
-    <img *ngIf="croppedImage" class="rounded-full" [src]="croppedImage" />
+  <div *ngIf="croppedImage" class="mt-6 h-20 w-20">
+    <img class="rounded-full" [src]="croppedImage" />
   </div>
 
   <div class="mt-6 flex flex-wrap items-center gap-3">

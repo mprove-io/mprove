@@ -1,20 +1,13 @@
 <div
-  class="flex w-[66vw] flex-col p-10"
+  class="dialog-surface flex w-[66vw] flex-col"
   [ngClass]="{
     'h-[87vh]': showNav === true,
     'h-[77vh]': showNav === false
   }"
 >
-  <div class="mb-5 flex min-h-9 flex-1 flex-row justify-center text-xl">
-    <div class="flex w-1/4 flex-1 flex-row items-center justify-start"> </div>
-
-    <div
-      class="text-s1 mx-5 line-clamp-2 flex h-14 max-w-prose flex-shrink-0 flex-grow select-none flex-row flex-wrap justify-center text-center font-semibold"
-      >{{ title }}
-    </div>
-
-    <div class="flex w-1/4 flex-1 flex-row items-center justify-end"> </div>
-  </div>
+  <div class="dialog-heading line-clamp-2 shrink-0 select-none">{{
+    title
+  }}</div>
 
   <div
     *ngIf="isShowInit === false && showNav === true"

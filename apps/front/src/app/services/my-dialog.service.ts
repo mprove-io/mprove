@@ -347,7 +347,7 @@ export type ErrorDialogData = {
   isThrow: boolean;
 };
 
-const connectionDialogWidth = 'min(100%, 560px)';
+const compactFormDialogWidth = 'min(100%, 560px)';
 
 @Injectable({ providedIn: 'root' })
 export class MyDialogService {
@@ -785,7 +785,7 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: connectionDialogWidth
+      width: compactFormDialogWidth
     });
   }
 
@@ -794,7 +794,7 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: connectionDialogWidth
+      width: compactFormDialogWidth
     });
   }
 
@@ -932,7 +932,7 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: 800
+      width: compactFormDialogWidth
     });
   }
 
@@ -941,7 +941,7 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: 800
+      width: compactFormDialogWidth
     });
   }
 
@@ -974,7 +974,7 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: 800
+      width: compactFormDialogWidth
     });
   }
 
@@ -983,7 +983,7 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: 800
+      width: compactFormDialogWidth
     });
   }
 

@@ -6,14 +6,14 @@
   >
 
   <form
-    class="aligned-fields w-[700px]"
+    class="aligned-fields text-base"
     [formGroup]="addGivenForm"
     (ngSubmit)="add()"
   >
-    <div class="aligned-field-row mt-9 items-start">
-      <div class="mt-3 shrink-0 text-base font-semibold">Name</div>
+    <div class="aligned-field-row mb-6 items-center">
+      <div class="mb-6">Name</div>
 
-      <div class="flex w-[400px] flex-col">
+      <div class="flex w-[300px] max-w-full flex-col">
         <input
           autocomplete="off"
           spellcheck="false"
@@ -32,8 +32,8 @@
       </div>
     </div>
 
-    <div class="aligned-field-row mt-2 items-center">
-      <div class="shrink-0 text-base font-semibold">Type</div>
+    <div class="aligned-field-row mb-6 items-center">
+      <div>Type</div>
 
       <div class="flex flex-col">
         <m-form-picker
@@ -56,8 +56,8 @@
       </div>
     </div>
 
-    <div class="aligned-field-row mt-8 items-center">
-      <div class="shrink-0 text-base font-semibold">Array</div>
+    <div class="aligned-field-row mb-6 items-center">
+      <div>Array</div>
 
       <div
         class="flex max-w-min cursor-pointer flex-row items-center"
@@ -70,8 +70,8 @@
       </div>
     </div>
 
-    <div class="aligned-field-row mt-8 min-h-[220px] items-start">
-      <div class="mt-3 shrink-0 text-base font-semibold">
+    <div class="aligned-field-row items-center">
+      <div class="mb-6">
         {{
           addGivenForm.controls['isMultiple'].value === true
             ? 'Values'
@@ -79,7 +79,7 @@
         }}
       </div>
 
-      <div class="flex w-[400px] flex-col">
+      <div class="flex w-[300px] max-w-full flex-col">
         <input
           *ngIf="addGivenForm.controls['isMultiple'].value !== true"
           autocomplete="off"
@@ -100,7 +100,8 @@
           autocomplete="off"
           spellcheck="false"
           data-cy="addGivenDialogValuesInput"
-          class="form-textarea border-s3 focus:border-m600 h-48 resize-none rounded"
+          rows="7"
+          class="form-textarea border-s3 focus:border-m600 resize-none rounded"
           [ngClass]="{
             'border-r600':
               addGivenForm.controls['values'].invalid &&
@@ -115,7 +116,7 @@
       </div>
     </div>
 
-    <div class="mt-6">
+    <div class="dialog-actions">
       <button
         data-cy="addGivenDialogAddButton"
         class="bg-m600 text-m0 w-28 rounded py-3 text-base font-medium focus:outline-none"
@@ -125,7 +126,7 @@
 
       <button
         data-cy="addGivenDialogCancelButton"
-        class="border-m600 text-m600 ml-3 w-28 rounded border py-3 text-base font-medium focus:outline-none"
+        class="border-m600 text-m600 w-28 rounded border py-3 text-base font-medium focus:outline-none"
         type="button"
         (click)="cancel()"
         >Cancel</button

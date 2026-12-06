@@ -22,10 +22,7 @@
       <div class="text-s500">{{ ref.data.provider.providerId }}</div>
     </div>
 
-    <div
-      class="flex flex-col sm:flex-row sm:items-start"
-      [class.mb-6]="ref.data.provider.type !== 'OpenAICompatible'"
-    >
+    <div class="mb-6 flex flex-col sm:flex-row sm:items-start">
       <label class="mb-2 w-[200px] flex-shrink-0 font-semibold sm:mb-0 sm:mt-3">
         Name
       </label>
@@ -53,7 +50,7 @@
 
     <div
       *ngIf="ref.data.provider.type === 'OpenAICompatible'"
-      class="mt-1 flex flex-col sm:flex-row sm:items-start"
+      class="mb-6 flex flex-col sm:flex-row sm:items-start"
     >
       <label class="mb-2 w-[200px] flex-shrink-0 font-semibold sm:mb-0 sm:mt-3">
         Base URL
@@ -81,7 +78,6 @@
     <div
       *ngIf="ref.data.provider.type !== 'OpenAICodex'"
       class="mb-6 flex flex-col sm:flex-row sm:items-start"
-      [class.mt-1]="ref.data.provider.type === 'OpenAICompatible'"
     >
       <label class="mb-2 w-[200px] flex-shrink-0 font-semibold sm:mb-0 sm:mt-3">
         API Key

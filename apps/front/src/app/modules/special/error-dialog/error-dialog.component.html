@@ -1,12 +1,6 @@
-<div
-  class="bg-m0 flex max-h-[90vh] flex-col items-center p-9"
-  [ngClass]="{
-    'h-[640px]': displayData,
-    'h-[460px]': !displayData
-  }"
->
+<div class="bg-m0 flex max-h-[85dvh] flex-col p-9">
   <div class="text-s2 mb-8 text-2xl font-semibold">Error</div>
-  <div class="min-h-0 flex-grow">
+  <div class="min-h-0 flex-grow overflow-y-auto">
     <div class="text-s1 grid grid-cols-4 gap-4 text-base">
       <div class="font-semibold">Message</div>
       <div data-cy="errorDialogMessage" class="col-span-3 break-words">{{

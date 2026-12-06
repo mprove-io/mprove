@@ -467,10 +467,10 @@
 
     <!-- Right side: tree panel -->
     <div class="border-s200 flex w-[420px] flex-shrink-0 flex-col border-l">
-      <div class="my-5 ml-8 flex flex-shrink-0 items-center">
-        <span class="text-s1 text-lg font-semibold">Relationships Graph</span>
+      <div class="dialog-header flex flex-shrink-0 items-center gap-3">
+        <span class="dialog-heading">Relationships Graph</span>
         <div
-          class="ml-5 flex h-9 w-9 flex-shrink-0 items-center justify-center"
+          class="flex h-9 w-9 flex-shrink-0 items-center justify-center"
           [tp]="
             showQuestionMarks
               ? 'Show Descriptions: ON'
@@ -493,7 +493,7 @@
           </button>
         </div>
         <div
-          class="ml-3 flex h-9 w-9 flex-shrink-0 items-center justify-center"
+          class="flex h-9 w-9 flex-shrink-0 items-center justify-center"
           [tp]="showIndexes ? 'Show Indexes: ON' : 'Show Indexes: OFF'"
           tpPlacement="top"
         >
