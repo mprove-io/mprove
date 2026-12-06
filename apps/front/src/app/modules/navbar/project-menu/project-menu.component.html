@@ -1,32 +1,59 @@
 @let isSideMenu = isSideMenu$ | async;
 
-<button
-  type="button"
-  class="rail-popup-trigger rail-context-trigger"
-  data-cy="projectSelect"
-  [disabled]="!nav?.orgId || needSave"
-  [cdkMenuTriggerFor]="projectMenu"
-  mPopupDismissal
-  [cdkMenuPosition]="popupPositions"
->
-  <span class="rail-label">Project</span>
-  <span
-    class="rail-context-value truncate capitalize"
-    [attr.title]="nav?.projectName"
-    >{{ nav?.projectName || 'Select' }}</span
+<div class="rail-context-controls">
+  <button
+    type="button"
+    class="rail-popup-trigger rail-label"
+    data-cy="projectSelect"
+    aria-label="Project menu"
+    [disabled]="!nav?.projectId || needSave"
+    [cdkMenuTriggerFor]="projectMenu"
+    mPopupDismissal
+    [cdkMenuPosition]="popupPositions"
   >
-</button>
+    <m-settings-icon
+      class="shrink-0 text-inherit [&>svg]:size-5"
+      aria-hidden="true"
+    ></m-settings-icon>
+    Project
+  </button>
+
+  <button
+    type="button"
+    class="rail-popup-trigger min-w-0"
+    data-cy="projectNameSelect"
+    [attr.aria-label]="
+      nav?.projectName ? 'Switch project: ' + nav.projectName : 'Select project'
+    "
+    [disabled]="!nav?.orgId || needSave"
+    [cdkMenuTriggerFor]="projectPicker"
+    mPopupDismissal
+    [cdkMenuPosition]="popupPositions"
+    (cdkMenuOpened)="openProjectMenu()"
+  >
+    <span
+      class="rail-context-value min-w-0 truncate capitalize"
+      [attr.title]="nav?.projectName"
+      >{{ nav?.projectName || 'Select' }}</span
+    >
+  </button>
+
+  <span
+    *ngIf="isProjectsListLoading"
+    class="rail-picker-spinner"
+    role="status"
+    aria-label="Loading projects"
+  >
+    <span
+      class="size-4 animate-spin rounded-full border-2 border-sky-600/20 border-t-sky-600 motion-reduce:animate-none"
+      aria-hidden="true"
+    ></span>
+  </span>
+</div>
 
 <ng-template #projectPicker>
-  <div
-    class="rail-popup rail-submenu rail-submenu--projects"
-    cdkMenu
-    aria-label="Switch project"
-  >
+  <div class="rail-popup" cdkMenu aria-label="Switch project">
     <div class="max-h-40 overflow-y-auto" role="group" aria-label="Projects">
-      <div *ngIf="isProjectsListLoading" class="px-2 py-1 text-xs" role="status"
-        >Loading projects…</div
-      >
       @for (project of projectsList; track project.projectId) {
         <button
           type="button"
@@ -84,32 +111,23 @@
 
 <ng-template #projectMenu>
   <div class="rail-popup" cdkMenu aria-label="Project menu">
-    <button
-      type="button"
-      class="rail-item"
-      cdkMenuItem
-      [cdkMenuTriggerFor]="projectPicker"
-      mPopupDismissal
-      [cdkMenuPosition]="submenuPositions"
-      (cdkMenuOpened)="openProjectMenu()"
-    >
-      Projects
-      <m-chevron-right-icon
-        class="text-s500 shrink-0 [&>svg]:size-4"
-        aria-hidden="true"
-      ></m-chevron-right-icon>
-    </button>
+    @if (nav?.projectName; as projectName) {
+      <div
+        class="text-s1 mb-1 select-none truncate border-b border-black/10 p-[var(--popup-list-row-padding)] text-sm font-semibold capitalize"
+        [attr.title]="projectName + ' Project'"
+        >{{ projectName }} Project</div
+      >
+    }
 
     @if (nav?.projectId) {
-      <div class="my-1 border-t border-black/10" role="separator"></div>
       <button
         type="button"
         class="rail-item"
         cdkMenuItem
-        [attr.aria-current]="lastUrl === pathInfo ? 'page' : null"
-        [cdkMenuItemDisabled]="needSave || lastUrl === pathInfo"
-        (cdkMenuItemTriggered)="navigateInfo()"
-        >Project Info</button
+        [attr.aria-current]="lastUrl === pathProjectSettings ? 'page' : null"
+        [cdkMenuItemDisabled]="needSave || lastUrl === pathProjectSettings"
+        (cdkMenuItemTriggered)="navigateSettings()"
+        >Settings</button
       >
 
       <div
@@ -244,18 +262,9 @@
             (isAdmin === false && isEditor === false)
           "
           (cdkMenuItemTriggered)="navigateGivens()"
-          >Project Givens</button
+          >Givens</button
         >
       </div>
-
-      <button
-        type="button"
-        class="rail-item"
-        cdkMenuItem
-        [cdkMenuItemDisabled]="needSave"
-        (cdkMenuItemTriggered)="showSelectedGivens()"
-        >Selected Givens</button
-      >
     }
   </div>
 </ng-template>

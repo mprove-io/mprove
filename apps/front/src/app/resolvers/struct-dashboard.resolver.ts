@@ -9,9 +9,9 @@ import { Observable, of } from 'rxjs';
 import { map, take, tap } from 'rxjs/operators';
 import {
   PARAMETER_DASHBOARD_ID,
-  PATH_INFO,
   PATH_ORG,
-  PATH_PROJECT
+  PATH_PROJECT,
+  PATH_PROJECT_SETTINGS
 } from '#common/constants/top';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import type { ToBackendGetDashboardOutput } from '#common/types/backend/routes/dashboards/get-dashboard/get-dashboard-output';
@@ -159,7 +159,7 @@ export class StructDashboardResolver implements Resolve<Observable<boolean>> {
               nav.orgId,
               PATH_PROJECT,
               nav.projectId,
-              PATH_INFO
+              PATH_PROJECT_SETTINGS
             ]);
 
             return false;

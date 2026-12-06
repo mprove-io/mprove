@@ -14,7 +14,7 @@ export const NEW_PASSWORD_WAS_SET_PAGE_TITLE = 'New Password Was Set!';
 
 export const PROFILE_PAGE_TITLE = 'Profile';
 
-export const ORGANIZATION_ACCOUNT_PAGE_TITLE = 'Organization - Account';
+export const ORGANIZATION_SETTINGS_PAGE_TITLE = 'Organization - Settings';
 export const ORGANIZATION_USERS_PAGE_TITLE = 'Organization - Users';
 export const SERVER_USERS_PAGE_TITLE = 'Server - Users';
 
@@ -23,7 +23,7 @@ export const PROJECT_GIVENS_PAGE_TITLE = 'Project - Givens';
 export const PROJECT_ROLES_PAGE_TITLE = 'Project - Access Roles';
 export const PROJECT_CONNECTIONS_PAGE_TITLE = 'Project - Connections';
 export const PROJECT_PROVIDERS_PAGE_TITLE = 'Project - LLM Providers';
-export const PROJECT_INFO_PAGE_TITLE = 'Project - Info';
+export const PROJECT_SETTINGS_PAGE_TITLE = 'Project - Settings';
 export const PROJECT_TEAM_PAGE_TITLE = 'Project - Team';
 export const PROJECT_SANDBOX_PROVIDER_PAGE_TITLE = 'Project - Sandbox Provider';
 

@@ -183,6 +183,10 @@ body:has(ngneat-dialog) .cdk-overlay-container {
     border-color: color-mix(in srgb, currentColor 55%, transparent);
     font-size: 11px;
 
+    &.panel-outline-action-compact {
+      height: 24px;
+    }
+
     &:enabled {
       cursor: pointer;
 

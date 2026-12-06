@@ -26,6 +26,8 @@ import { isDefined } from '#common/functions/is-defined/is-defined';
 import type { Member } from '#common/types/backend/parts/member';
 import type { ToBackendCheckLastNavOutput } from '#common/types/backend/routes/nav/check-last-nav/check-last-nav-output';
 import type { ToBackendCheckLastNavRequest } from '#common/types/backend/routes/nav/check-last-nav/check-last-nav-request';
+import type { ToBackendGetUserGivensOutput } from '#common/types/backend/routes/users/get-user-givens/get-user-givens-output';
+import type { ToBackendGetUserGivensRequest } from '#common/types/backend/routes/users/get-user-givens/get-user-givens-request';
 import type { BuilderRight } from '#common/types/front/builder/builder-right';
 import { MemberQuery } from '#front/app/queries/member.query';
 import { NavQuery, NavState } from '#front/app/queries/nav.query';
@@ -35,7 +37,9 @@ import { SessionBundleQuery } from '#front/app/queries/session-bundle.query';
 import { SessionEventsQuery } from '#front/app/queries/session-events.query';
 import { StructQuery, StructState } from '#front/app/queries/struct.query';
 import { UiQuery } from '#front/app/queries/ui.query';
+import { UserQuery } from '#front/app/queries/user.query';
 import { ApiService } from '#front/app/services/api.service';
+import { MyDialogService } from '#front/app/services/my-dialog.service';
 import { NavigateService } from '#front/app/services/navigate.service';
 import { PopupDismissalService } from '#front/app/services/popup-dismissal.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
@@ -219,7 +223,9 @@ export class NavbarComponent implements OnInit {
     private apiService: ApiService,
     private cd: ChangeDetectorRef,
     private destroyRef: DestroyRef,
-    private dismissal: PopupDismissalService
+    private dismissal: PopupDismissalService,
+    private userQuery: UserQuery,
+    private myDialogService: MyDialogService
   ) {
     this.destroyRef.onDestroy(() => this.dismissal.closed({ popup: this }));
 
@@ -314,6 +320,47 @@ export class NavbarComponent implements OnInit {
     }
   }
 
+  showSelectedGivens(item: { projectId: string }): void {
+    let { projectId } = item;
+
+    let payload: ToBackendGetUserGivensRequest['input'] = {
+      projectId: projectId
+    };
+
+    this.apiService
+      .req({
+        route: 'api/ToBackendGetUserGivens',
+        payload: payload
+      })
+      .pipe(
+        tap(resp => {
+          if (resp.type !== 'Success') {
+            return;
+          }
+
+          let output: ToBackendGetUserGivensOutput = resp.output;
+
+          let user = output.user;
+
+          this.userQuery.update(user);
+          this.uiQuery.updatePart({ ...user.ui });
+
+          if (this.isTopNavOverflowOpen) {
+            this.closeTopNavOverflow();
+          }
+
+          this.myDialogService.showSelectedGivens({
+            projectId: projectId,
+            userId: user.userId,
+            memberGivens: output.memberGivens
+          });
+        }),
+        take(1),
+        this.spinnerService.appTrack()
+      )
+      .subscribe();
+  }
+
   private closeTopNavOverflow(): void {
     this.isTopNavOverflowOpen = false;
 
@@ -363,10 +410,8 @@ export class NavbarComponent implements OnInit {
 
       let mainWidth: number =
         pinnedWidth +
-        (isDefined(branch)
-          ? branch.getBoundingClientRect().width +
-            parseFloat(getComputedStyle(branch).marginInlineEnd) +
-            gap
+        (isDefined(branch) && !pages?.contains(branch)
+          ? branch.getBoundingClientRect().width + gap
           : 0) +
         (isDefined(pages) ? pages.getBoundingClientRect().width + gap : 0);
 

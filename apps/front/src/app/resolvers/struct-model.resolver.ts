@@ -10,9 +10,9 @@ import { map, take, tap } from 'rxjs/operators';
 import {
   PARAMETER_MODEL_ID,
   PATH_CHART,
-  PATH_INFO,
   PATH_ORG,
-  PATH_PROJECT
+  PATH_PROJECT,
+  PATH_PROJECT_SETTINGS
 } from '#common/constants/top';
 import type { ToBackendGetModelOutput } from '#common/types/backend/routes/models/get-model/get-model-output';
 import type { ToBackendGetModelRequest } from '#common/types/backend/routes/models/get-model/get-model-request';
@@ -131,7 +131,7 @@ export class StructModelResolver implements Resolve<Observable<boolean>> {
               nav.orgId,
               PATH_PROJECT,
               nav.projectId,
-              PATH_INFO
+              PATH_PROJECT_SETTINGS
             ]);
 
             return false;

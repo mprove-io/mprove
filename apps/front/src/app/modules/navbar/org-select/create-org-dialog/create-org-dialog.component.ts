@@ -18,8 +18,8 @@ import { Router } from '@angular/router';
 import { DialogRef } from '@ngneat/dialog';
 import { take, tap } from 'rxjs/operators';
 import {
-  PATH_ACCOUNT,
   PATH_ORG,
+  PATH_ORGANIZATION_SETTINGS,
   PROD_REPO_ID,
   PROJECT_ENV_PROD
 } from '#common/constants/top';
@@ -105,7 +105,11 @@ export class CreateOrgDialogComponent implements OnInit {
 
           let output: ToBackendCreateOrgOutput = resp.output;
 
-          this.router.navigate([PATH_ORG, output.org.orgId, PATH_ACCOUNT]);
+          this.router.navigate([
+            PATH_ORG,
+            output.org.orgId,
+            PATH_ORGANIZATION_SETTINGS
+          ]);
 
           this.navQuery.updatePart({
             projectId: undefined,

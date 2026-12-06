@@ -8,8 +8,8 @@ import {
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, finalize, take, tap } from 'rxjs/operators';
 import {
-  PATH_ACCOUNT,
   PATH_ORG,
+  PATH_ORGANIZATION_SETTINGS,
   PATH_USERS,
   PROJECT_ENV_PROD,
   RESTRICTED_USER_ALIAS
@@ -23,7 +23,6 @@ import { UserQuery, UserState } from '#front/app/queries/user.query';
 import { ApiService } from '#front/app/services/api.service';
 import { MyDialogService } from '#front/app/services/my-dialog.service';
 import { railMenuTooltip } from '../rail-menu-tooltip';
-import { railSubmenuPositions } from '../rail-submenu-positions';
 
 @Component({
   standalone: false,
@@ -33,8 +32,6 @@ import { railSubmenuPositions } from '../rail-submenu-positions';
 export class OrgMenuComponent implements OnInit {
   @Input({ required: true })
   popupPositions: ConnectedPosition[];
-
-  readonly submenuPositions = railSubmenuPositions;
 
   readonly menuTooltip = railMenuTooltip;
 
@@ -46,7 +43,7 @@ export class OrgMenuComponent implements OnInit {
 
   isOrgsListLoading = false;
 
-  pathAccount = PATH_ACCOUNT;
+  pathOrganizationSettings = PATH_ORGANIZATION_SETTINGS;
   pathUsers = PATH_USERS;
 
   lastUrl: string;
@@ -132,7 +129,7 @@ export class OrgMenuComponent implements OnInit {
   orgChange(item: { orgId: string }): void {
     let { orgId } = item;
 
-    void this.router.navigate([PATH_ORG, orgId, PATH_ACCOUNT]);
+    void this.router.navigate([PATH_ORG, orgId, PATH_ORGANIZATION_SETTINGS]);
 
     this.navQuery.updatePart({
       projectId: undefined,
@@ -148,8 +145,12 @@ export class OrgMenuComponent implements OnInit {
     localStorage.removeItem(LOCAL_STORAGE_PROJECT_ID);
   }
 
-  navigateAccount() {
-    this.router.navigate([PATH_ORG, this.nav.orgId, PATH_ACCOUNT]);
+  navigateSettings() {
+    this.router.navigate([
+      PATH_ORG,
+      this.nav.orgId,
+      PATH_ORGANIZATION_SETTINGS
+    ]);
   }
 
   navigateUsers() {

@@ -5,9 +5,9 @@ import { map, take } from 'rxjs/operators';
 import {
   PARAMETER_BRANCH_ID,
   PARAMETER_ENV_ID,
-  PATH_INFO,
   PATH_ORG,
-  PATH_PROJECT
+  PATH_PROJECT,
+  PATH_PROJECT_SETTINGS
 } from '#common/constants/top';
 import type { ToBackendGetRepoOutput } from '#common/types/backend/routes/repos/get-repo/get-repo-output';
 import type { ToBackendGetRepoRequest } from '#common/types/backend/routes/repos/get-repo/get-repo-request';
@@ -89,7 +89,7 @@ export class RepoStructFilesResolver implements Resolve<Observable<boolean>> {
               nav.orgId,
               PATH_PROJECT,
               nav.projectId,
-              PATH_INFO
+              PATH_PROJECT_SETTINGS
             ]);
 
             return false;

@@ -7,7 +7,11 @@ import {
 } from '@angular/router';
 import { Observable } from 'rxjs';
 import { map, take, tap } from 'rxjs/operators';
-import { PATH_INFO, PATH_ORG, PATH_PROJECT } from '#common/constants/top';
+import {
+  PATH_ORG,
+  PATH_PROJECT,
+  PATH_PROJECT_SETTINGS
+} from '#common/constants/top';
 import type { ToBackendGetDashboardsOutput } from '#common/types/backend/routes/dashboards/get-dashboards/get-dashboards-output';
 import type { ToBackendGetDashboardsRequest } from '#common/types/backend/routes/dashboards/get-dashboards/get-dashboards-request';
 import { checkNavOrgProjectRepoBranchEnv } from '../functions/check-nav-org-project-repo-branch-env';
@@ -101,7 +105,7 @@ export class StructDashboardsResolver implements Resolve<Observable<boolean>> {
               nav.orgId,
               PATH_PROJECT,
               nav.projectId,
-              PATH_INFO
+              PATH_PROJECT_SETTINGS
             ]);
 
             return false;

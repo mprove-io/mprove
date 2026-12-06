@@ -16,7 +16,9 @@ import { OrgQuery } from '../queries/org.query';
 import { ApiService } from '../services/api.service';
 
 @Injectable({ providedIn: 'root' })
-export class OrgAccountResolver implements Resolve<Observable<boolean>> {
+export class OrganizationSettingsResolver
+  implements Resolve<Observable<boolean>>
+{
   constructor(
     private navQuery: NavQuery,
     private orgQuery: OrgQuery,

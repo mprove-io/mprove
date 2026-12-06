@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { tap } from 'rxjs/operators';
-import { PROJECT_INFO_PAGE_TITLE } from '#common/constants/page-titles';
+import { PROJECT_SETTINGS_PAGE_TITLE } from '#common/constants/page-titles';
 
 import type { Project } from '#common/types/backend/parts/project/project';
 import { MemberQuery } from '#front/app/queries/member.query';
@@ -12,11 +12,11 @@ import { MyDialogService } from '#front/app/services/my-dialog.service';
 
 @Component({
   standalone: false,
-  selector: 'm-project-info',
-  templateUrl: './project-info.component.html'
+  selector: 'm-project-settings',
+  templateUrl: './project-settings.component.html'
 })
-export class ProjectInfoComponent implements OnInit {
-  pageTitle = PROJECT_INFO_PAGE_TITLE;
+export class ProjectSettingsComponent implements OnInit {
+  pageTitle = PROJECT_SETTINGS_PAGE_TITLE;
 
   project: Project;
   project$ = this.projectQuery.select().pipe(

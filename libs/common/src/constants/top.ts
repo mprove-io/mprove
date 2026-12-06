@@ -181,7 +181,7 @@ export const PATH_SELECT_FILE = 'select-file';
 export const PARAMETER_SESSION_ID = 'sessionId';
 
 export const PATH_ORG = 'org';
-export const PATH_ACCOUNT = 'account';
+export const PATH_ORGANIZATION_SETTINGS = 'settings';
 export const PATH_USERS = 'users';
 export const PATH_SERVER_USERS = 'server-users';
 
@@ -214,7 +214,7 @@ export const PATH_REPO = 'repo';
 export const PATH_BRANCH = 'branch';
 export const PATH_ENV = 'env';
 
-export const PATH_INFO = 'info';
+export const PATH_PROJECT_SETTINGS = 'settings';
 export const PATH_CONNECTIONS = 'connections';
 export const PATH_PROVIDERS = 'providers';
 export const PATH_ENVIRONMENTS = 'environments';

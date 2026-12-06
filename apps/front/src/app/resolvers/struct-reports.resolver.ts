@@ -6,7 +6,11 @@ import {
 } from '@angular/router';
 import { type Observable, of } from 'rxjs';
 import { map, take, tap } from 'rxjs/operators';
-import { PATH_INFO, PATH_ORG, PATH_PROJECT } from '#common/constants/top';
+import {
+  PATH_ORG,
+  PATH_PROJECT,
+  PATH_PROJECT_SETTINGS
+} from '#common/constants/top';
 import type { ToBackendGetReportsOutput } from '#common/types/backend/routes/reports/get-reports/get-reports-output';
 import { checkNavOrgProjectRepoBranchEnv } from '../functions/check-nav-org-project-repo-branch-env';
 import { MemberQuery } from '../queries/member.query';
@@ -110,7 +114,7 @@ export class StructReportsResolver implements Resolve<Observable<boolean>> {
               nav.orgId,
               PATH_PROJECT,
               nav.projectId,
-              PATH_INFO
+              PATH_PROJECT_SETTINGS
             ]);
           }
 

@@ -1,35 +1,66 @@
 @let isSideMenu = isSideMenu$ | async;
 
-<button
-  type="button"
-  class="rail-popup-trigger rail-context-trigger"
-  data-cy="orgSelect"
-  [disabled]="needSave"
-  [cdkMenuTriggerFor]="orgMenu"
-  mPopupDismissal
-  [cdkMenuPosition]="popupPositions"
->
-  <span class="rail-label">
+<div class="rail-context-controls">
+  <button
+    type="button"
+    class="rail-popup-trigger rail-label"
+    data-cy="orgSelect"
+    aria-label="Organization menu"
+    [disabled]="!nav?.orgId || needSave"
+    [cdkMenuTriggerFor]="orgMenu"
+    mPopupDismissal
+    [cdkMenuPosition]="popupPositions"
+  >
+    <m-settings-icon
+      class="shrink-0 text-inherit [&>svg]:size-5"
+      aria-hidden="true"
+    ></m-settings-icon>
     <span class="rail-label-long">Organization</span>
     <span class="rail-label-short" title="Organization">Org</span>
-  </span>
-  <span
-    class="rail-context-value truncate capitalize"
-    [attr.title]="nav?.orgName"
-    >{{ nav?.orgName || 'Select' }}</span
+  </button>
+
+  <button
+    type="button"
+    class="rail-popup-trigger min-w-0"
+    data-cy="orgNameSelect"
+    [attr.aria-label]="
+      nav?.orgName
+        ? 'Switch organization: ' + nav.orgName
+        : 'Select organization'
+    "
+    [disabled]="needSave"
+    [cdkMenuTriggerFor]="orgPicker"
+    mPopupDismissal
+    [cdkMenuPosition]="popupPositions"
+    (cdkMenuOpened)="openOrgMenu()"
   >
-</button>
+    <span
+      class="rail-context-value min-w-0 truncate capitalize"
+      [attr.title]="nav?.orgName"
+      >{{ nav?.orgName || 'Select' }}</span
+    >
+  </button>
+
+  <span
+    *ngIf="isOrgsListLoading"
+    class="rail-picker-spinner"
+    role="status"
+    aria-label="Loading organizations"
+  >
+    <span
+      class="size-4 animate-spin rounded-full border-2 border-sky-600/20 border-t-sky-600 motion-reduce:animate-none"
+      aria-hidden="true"
+    ></span>
+  </span>
+</div>
 
 <ng-template #orgPicker>
-  <div class="rail-popup rail-submenu" cdkMenu aria-label="Switch organization">
+  <div class="rail-popup" cdkMenu aria-label="Switch organization">
     <div
       class="max-h-40 overflow-y-auto"
       role="group"
       aria-label="Organizations"
     >
-      <div *ngIf="isOrgsListLoading" class="px-2 py-1 text-xs" role="status"
-        >Loading organizations…</div
-      >
       @for (org of orgsList; track org.orgId) {
         <button
           type="button"
@@ -67,32 +98,25 @@
 
 <ng-template #orgMenu>
   <div class="rail-popup" cdkMenu aria-label="Organization menu">
-    <button
-      type="button"
-      class="rail-item"
-      cdkMenuItem
-      [cdkMenuTriggerFor]="orgPicker"
-      mPopupDismissal
-      [cdkMenuPosition]="submenuPositions"
-      (cdkMenuOpened)="openOrgMenu()"
-    >
-      Organizations
-      <m-chevron-right-icon
-        class="text-s500 shrink-0 [&>svg]:size-4"
-        aria-hidden="true"
-      ></m-chevron-right-icon>
-    </button>
+    @if (nav?.orgName; as orgName) {
+      <div
+        class="text-s1 mb-1 select-none truncate border-b border-black/10 p-[var(--popup-list-row-padding)] text-sm font-semibold capitalize"
+        [attr.title]="orgName + ' Organization'"
+        >{{ orgName }} Organization</div
+      >
+    }
 
     @if (nav?.orgId) {
-      <div class="my-1 border-t border-black/10" role="separator"></div>
       <button
         type="button"
         class="rail-item"
         cdkMenuItem
-        [attr.aria-current]="lastUrl === pathAccount ? 'page' : null"
-        [cdkMenuItemDisabled]="needSave || lastUrl === pathAccount"
-        (cdkMenuItemTriggered)="navigateAccount()"
-        >Account</button
+        [attr.aria-current]="
+          lastUrl === pathOrganizationSettings ? 'page' : null
+        "
+        [cdkMenuItemDisabled]="needSave || lastUrl === pathOrganizationSettings"
+        (cdkMenuItemTriggered)="navigateSettings()"
+        >Settings</button
       >
 
       <div

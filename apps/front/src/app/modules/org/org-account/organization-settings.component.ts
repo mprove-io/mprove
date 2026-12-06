@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { tap } from 'rxjs/operators';
-import { ORGANIZATION_ACCOUNT_PAGE_TITLE } from '#common/constants/page-titles';
+import { ORGANIZATION_SETTINGS_PAGE_TITLE } from '#common/constants/page-titles';
 import type { Org } from '#common/types/backend/parts/org';
 import { NavQuery } from '#front/app/queries/nav.query';
 import { OrgQuery } from '#front/app/queries/org.query';
@@ -10,11 +10,11 @@ import { MyDialogService } from '#front/app/services/my-dialog.service';
 
 @Component({
   standalone: false,
-  selector: 'm-org-account',
-  templateUrl: './org-account.component.html'
+  selector: 'm-organization-settings',
+  templateUrl: './organization-settings.component.html'
 })
-export class OrgAccountComponent implements OnInit {
-  pageTitle = ORGANIZATION_ACCOUNT_PAGE_TITLE;
+export class OrganizationSettingsComponent implements OnInit {
+  pageTitle = ORGANIZATION_SETTINGS_PAGE_TITLE;
 
   org: Org;
   org$ = this.orgQuery.select().pipe(

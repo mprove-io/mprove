@@ -10,9 +10,9 @@ import { map, take, tap } from 'rxjs/operators';
 import {
   EMPTY_CHART_ID,
   PARAMETER_CHART_ID,
-  PATH_INFO,
   PATH_ORG,
-  PATH_PROJECT
+  PATH_PROJECT,
+  PATH_PROJECT_SETTINGS
 } from '#common/constants/top';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import type { ToBackendGetChartOutput } from '#common/types/backend/routes/charts/get-chart/get-chart-output';
@@ -151,7 +151,7 @@ export class StructChartResolver implements Resolve<Observable<boolean>> {
               nav.orgId,
               PATH_PROJECT,
               nav.projectId,
-              PATH_INFO
+              PATH_PROJECT_SETTINGS
             ]);
 
             return false;

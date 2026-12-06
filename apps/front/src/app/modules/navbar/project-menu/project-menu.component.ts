@@ -14,9 +14,9 @@ import {
   PATH_ENV,
   PATH_ENVIRONMENTS,
   PATH_GIVENS,
-  PATH_INFO,
   PATH_ORG,
   PATH_PROJECT,
+  PATH_PROJECT_SETTINGS,
   PATH_PROVIDERS,
   PATH_REPO,
   PATH_REPORT,
@@ -34,8 +34,6 @@ import type { ProjectReportLink } from '#common/types/backend/parts/project-repo
 import type { ProjectsItem } from '#common/types/backend/parts/projects-item';
 import type { ToBackendGetProjectsListOutput } from '#common/types/backend/routes/projects/get-projects-list/get-projects-list-output';
 import type { ToBackendGetProjectsListRequest } from '#common/types/backend/routes/projects/get-projects-list/get-projects-list-request';
-import type { ToBackendGetUserGivensOutput } from '#common/types/backend/routes/users/get-user-givens/get-user-givens-output';
-import type { ToBackendGetUserGivensRequest } from '#common/types/backend/routes/users/get-user-givens/get-user-givens-request';
 import { MemberQuery } from '#front/app/queries/member.query';
 import { NavQuery, type NavState } from '#front/app/queries/nav.query';
 import { UiQuery } from '#front/app/queries/ui.query';
@@ -43,9 +41,7 @@ import { UserQuery, type UserState } from '#front/app/queries/user.query';
 import { ApiService } from '#front/app/services/api.service';
 import { MyDialogService } from '#front/app/services/my-dialog.service';
 import { NavigateService } from '#front/app/services/navigate.service';
-import { SpinnerService } from '#front/app/services/spinner.service';
 import { railMenuTooltip } from '../rail-menu-tooltip';
-import { railSubmenuPositions } from '../rail-submenu-positions';
 
 @Component({
   standalone: false,
@@ -55,8 +51,6 @@ import { railSubmenuPositions } from '../rail-submenu-positions';
 export class ProjectMenuComponent implements OnInit {
   @Input({ required: true })
   popupPositions: ConnectedPosition[];
-
-  readonly submenuPositions = railSubmenuPositions;
 
   readonly menuTooltip = railMenuTooltip;
 
@@ -70,7 +64,7 @@ export class ProjectMenuComponent implements OnInit {
 
   isProjectsListLoading = false;
 
-  pathInfo = PATH_INFO;
+  pathProjectSettings = PATH_PROJECT_SETTINGS;
   pathSandboxProvider = PATH_SANDBOX_PROVIDER;
   pathProviders = PATH_PROVIDERS;
   pathConnections = PATH_CONNECTIONS;
@@ -125,7 +119,6 @@ export class ProjectMenuComponent implements OnInit {
   );
 
   constructor(
-    private spinnerService: SpinnerService,
     private uiQuery: UiQuery,
     private userQuery: UserQuery,
     private memberQuery: MemberQuery,
@@ -230,13 +223,13 @@ export class ProjectMenuComponent implements OnInit {
     void this.navigateService.navigateTo({ navParts: navParts });
   }
 
-  navigateInfo() {
+  navigateSettings() {
     this.router.navigate([
       PATH_ORG,
       this.nav.orgId,
       PATH_PROJECT,
       this.nav.projectId,
-      PATH_INFO
+      PATH_PROJECT_SETTINGS
     ]);
   }
 
@@ -308,40 +301,5 @@ export class ProjectMenuComponent implements OnInit {
       this.nav.projectId,
       PATH_SANDBOX_PROVIDER
     ]);
-  }
-
-  showSelectedGivens() {
-    let payload: ToBackendGetUserGivensRequest['input'] = {
-      projectId: this.nav.projectId
-    };
-
-    this.apiService
-      .req({
-        route: 'api/ToBackendGetUserGivens',
-        payload: payload
-      })
-      .pipe(
-        tap(resp => {
-          if (resp.type !== 'Success') {
-            return;
-          }
-
-          let output: ToBackendGetUserGivensOutput = resp.output;
-
-          let user = output.user;
-
-          this.userQuery.update(user);
-          this.uiQuery.updatePart({ ...user.ui });
-
-          this.myDialogService.showSelectedGivens({
-            projectId: this.nav.projectId,
-            userId: user.userId,
-            memberGivens: output.memberGivens
-          });
-        }),
-        take(1),
-        this.spinnerService.appTrack()
-      )
-      .subscribe();
   }
 }

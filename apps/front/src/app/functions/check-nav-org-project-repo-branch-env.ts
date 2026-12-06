@@ -6,11 +6,11 @@ import {
   PARAMETER_ORG_ID,
   PARAMETER_PROJECT_ID,
   PARAMETER_REPO_ID,
-  PATH_ACCOUNT,
-  PATH_INFO,
   PATH_ORG,
+  PATH_ORGANIZATION_SETTINGS,
   PATH_PROFILE,
   PATH_PROJECT,
+  PATH_PROJECT_SETTINGS,
   PROD_REPO_ID
 } from '#common/constants/top';
 
@@ -37,7 +37,7 @@ export function checkNavOrgProjectRepoBranchEnv(item: {
   }
 
   if (isDefined(parametersProjectId) && nav.projectId !== parametersProjectId) {
-    router.navigate([PATH_ORG, nav.orgId, PATH_ACCOUNT]);
+    router.navigate([PATH_ORG, nav.orgId, PATH_ORGANIZATION_SETTINGS]);
     return of(false);
   }
 
@@ -52,7 +52,7 @@ export function checkNavOrgProjectRepoBranchEnv(item: {
         nav.orgId,
         PATH_PROJECT,
         nav.projectId,
-        PATH_INFO
+        PATH_PROJECT_SETTINGS
       ]);
       return of(false);
     }

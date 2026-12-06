@@ -2,6 +2,7 @@
 @let popupPositions = isSideMenu ? sidePopupPositions : topPopupPositions;
 @let selectorPopupPositions =
   isSideMenu ? sidePopupPositions : topSelectorPopupPositions;
+@let isBranchPinned = !isSideMenu && topNavOverflowStage === 'pages';
 @let isWorkspacePage =
   activePage === pathBuilder ||
   activePage === pathExplorer ||
@@ -68,13 +69,9 @@
         class="top-nav-branch-overflow"
         cdkScrollable
       >
-        <section
-          *ngIf="!!nav?.projectId"
-          class="rail-branch-slot"
-          aria-label="Branch"
-        >
-          <m-branch-select class="rail-picker"></m-branch-select>
-        </section>
+        @if (isBranchPinned) {
+          <ng-container *ngTemplateOutlet="branchSelector"></ng-container>
+        }
 
         <div
           id="mprove-navigation-overflow"
@@ -86,29 +83,9 @@
             class="top-nav-pages"
             aria-label="Pages"
           >
-            <button
-              type="button"
-              class="rail-item"
-              [attr.aria-current]="selectedPage === pathBuilder ? 'page' : null"
-              (click)="navigateBuilder()"
-              [disabled]="needSave"
-            >
-              <span data-page-label="Builder">Builder</span>
-              <span *ngIf="nav.needValidate === true" class="rail-status"
-                >Validation needed</span
-              >
-              <span
-                *ngIf="
-                  nav.needValidate === false &&
-                  (struct?.errors.length > 0 || repo?.conflicts.length > 0)
-                "
-                class="rail-status"
-                >Issues</span
-              >
-            </button>
-
             <div
               *ngIf="explorerEnabled"
+              class="rail-page-section-start"
               tp="Explorer role required"
               [tpPlacement]="isSideMenu ? 'right' : 'bottom'"
               [tpIsEnabled]="member?.isExplorer === false"
@@ -165,12 +142,47 @@
             >
               <span data-page-label="Dashboards">Dashboards</span>
             </button>
+
+            <button
+              type="button"
+              class="rail-item rail-page-section-start"
+              [attr.aria-current]="selectedPage === pathBuilder ? 'page' : null"
+              (click)="navigateBuilder()"
+              [disabled]="needSave"
+            >
+              <span data-page-label="Builder">Builder</span>
+              <span *ngIf="nav.needValidate === true" class="rail-status"
+                >Validation needed</span
+              >
+              <span
+                *ngIf="
+                  nav.needValidate === false &&
+                  (struct?.errors.length > 0 || repo?.conflicts.length > 0)
+                "
+                class="rail-status"
+                >Issues</span
+              >
+            </button>
+
+            @if (!isBranchPinned) {
+              <ng-container *ngTemplateOutlet="branchSelector"></ng-container>
+            }
           </nav>
           <div
             id="mprove-navigation-selectors"
             class="top-nav-selectors"
             cdkScrollable
           >
+            @if (nav?.projectId; as projectId) {
+              <button
+                type="button"
+                class="rail-item rail-givens-trigger"
+                [disabled]="needSave"
+                (click)="showSelectedGivens({ projectId: projectId })"
+                >Givens</button
+              >
+            }
+
             <m-org-menu [popupPositions]="selectorPopupPositions"></m-org-menu>
             <m-project-menu
               [popupPositions]="selectorPopupPositions"
@@ -200,6 +212,16 @@
     <router-outlet></router-outlet>
   </div>
 </div>
+
+<ng-template #branchSelector>
+  <section
+    *ngIf="!!nav?.projectId"
+    class="rail-branch-slot"
+    aria-label="Branch"
+  >
+    <m-branch-select class="rail-picker"></m-branch-select>
+  </section>
+</ng-template>
 
 <div *ngIf="nav$ | async"></div>
 <div *ngIf="repo$ | async"></div>

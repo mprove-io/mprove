@@ -16,7 +16,7 @@
           [appearance]="'compact'"
         >
           <div class="ml-32 mt-16 flex flex-row">
-            <div class="flex flex-col text-base">
+            <div class="text-s1 flex flex-col text-[11px]/7">
               <div
                 class="flex h-16 select-none items-center justify-end font-semibold"
                 >Project Name</div
@@ -42,11 +42,11 @@
               <div class="flex items-center justify-end font-semibold"></div>
             </div>
 
-            <div class="ml-6 flex flex-col">
+            <div class="ml-6 flex flex-col text-[0.75rem]/[1.0625rem]">
               <div class="flex flex-row">
                 <div
                   data-cy="projectInfoName"
-                  class="flex h-16 max-w-xl items-center truncate text-base"
+                  class="flex h-16 max-w-xl items-center truncate pl-3"
                   >{{ project?.name | capitalize }}</div
                 >
 
@@ -57,7 +57,7 @@
                 >
                   <button
                     data-cy="projectInfoEditNameButton"
-                    class="panel-outline-action"
+                    class="panel-outline-action panel-outline-action-compact"
                     [disabled]="isAdmin === false"
                     (click)="editName()"
                     >Edit</button
@@ -67,12 +67,12 @@
 
               <!-- <div
                 data-cy="projectInfoRemoteType"
-                class="flex h-16 max-w-xl items-center truncate text-base"
+                class="flex h-16 max-w-xl items-center truncate"
                 >{{ project?.remoteType | capitalize }}</div
               > -->
               <div
                 data-cy="projectInfoRemoteType"
-                class="flex h-16 max-w-xl items-center truncate text-base"
+                class="flex h-16 max-w-xl items-center truncate pl-3"
                 >{{ project?.defaultBranch }}</div
               >
 
@@ -87,7 +87,7 @@
                 >
                   <button
                     data-cy="projectInfoShowValueButton"
-                    class="panel-outline-action w-[49px]"
+                    class="panel-outline-action panel-outline-action-compact w-[49px]"
                     [disabled]="isAdmin === false"
                     (click)="toggleShowGitUrl()"
                     >{{ isGitUrlVisible ? 'Hide' : 'Show' }}
@@ -97,7 +97,7 @@
                 <div
                   *ngIf="isGitUrlVisible === true"
                   data-cy="projectInfoGitUrl"
-                  class="ml-5 flex max-w-xl items-center text-base"
+                  class="ml-5 flex max-w-xl items-center"
                   style="word-break: break-all"
                 >
                   {{ project?.gitUrl }}
@@ -105,17 +105,17 @@
               </div>
 
               <div
-                class="flex min-h-16 flex-row items-start pt-[18px]"
+                class="flex flex-row items-baseline"
                 *ngIf="project?.remoteType === 'GitClone'"
               >
                 <div
-                  class="flex items-center"
+                  class="flex h-16 items-center"
                   tp="Admin role required"
                   [tpIsEnabled]="isAdmin === false"
                 >
                   <button
                     data-cy="projectInfoShowValueButton"
-                    class="panel-outline-action w-[49px]"
+                    class="panel-outline-action panel-outline-action-compact w-[49px]"
                     [disabled]="isAdmin === false"
                     (click)="toggleShowPublicKey()"
                     >{{ isPublicKeyVisible ? 'Hide' : 'Show' }}
@@ -125,7 +125,7 @@
                 <div
                   *ngIf="isPublicKeyVisible === true"
                   data-cy="projectInfoPublicKey"
-                  class="ml-5 flex max-w-xl items-center text-base"
+                  class="ml-5 flex max-w-xl items-center"
                   style="word-break: break-all"
                 >
                   {{ project?.publicKey }}

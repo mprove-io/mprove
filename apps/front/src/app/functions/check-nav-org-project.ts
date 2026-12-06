@@ -3,8 +3,8 @@ import { of } from 'rxjs';
 import {
   PARAMETER_ORG_ID,
   PARAMETER_PROJECT_ID,
-  PATH_ACCOUNT,
   PATH_ORG,
+  PATH_ORGANIZATION_SETTINGS,
   PATH_PROFILE
 } from '#common/constants/top';
 import { isDefined } from '#common/functions/is-defined/is-defined';
@@ -26,7 +26,7 @@ export function checkNavOrgProject(item: {
   }
 
   if (isDefined(parametersProjectId) && nav.projectId !== parametersProjectId) {
-    router.navigate([PATH_ORG, nav.orgId, PATH_ACCOUNT]);
+    router.navigate([PATH_ORG, nav.orgId, PATH_ORGANIZATION_SETTINGS]);
     return of(false);
   }
 }

@@ -12,7 +12,6 @@ import {
   PARAMETER_REPO_ID,
   PARAMETER_REPORT_ID,
   PARAMETER_SESSION_ID,
-  PATH_ACCOUNT,
   PATH_BRANCH,
   PATH_BUILDER,
   PATH_CHART,
@@ -30,7 +29,6 @@ import {
   PATH_FILE,
   PATH_FORGOT_PASSWORD,
   PATH_GIVENS,
-  PATH_INFO,
   PATH_LOGIN,
   PATH_LOGIN_SUCCESS,
   PATH_MODEL,
@@ -41,11 +39,13 @@ import {
   PATH_ORG,
   PATH_ORG_DELETED,
   PATH_ORG_OWNER_CHANGED,
+  PATH_ORGANIZATION_SETTINGS,
   PATH_PASSWORD_RESET_SENT,
   PATH_PASSWORD_RESET_SENT_AUTH,
   PATH_PROFILE,
   PATH_PROJECT,
   PATH_PROJECT_DELETED,
+  PATH_PROJECT_SETTINGS,
   PATH_PROVIDERS,
   PATH_REGISTER,
   PATH_REPO,
@@ -94,13 +94,13 @@ import { ModelsComponent } from './modules/models/models.component';
 import { ModelsListComponent } from './modules/models/models-list/models-list.component';
 import { NavComponent } from './modules/nav/nav.component';
 import { NavbarComponent } from './modules/navbar/navbar.component';
-import { OrgAccountComponent } from './modules/org/org-account/org-account.component';
+import { OrganizationSettingsComponent } from './modules/org/org-account/organization-settings.component';
 import { OrgUsersComponent } from './modules/org/org-users/org-users.component';
 import { ProfileComponent } from './modules/profile/profile.component';
 import { ProjectConnectionsComponent } from './modules/project/project-connections/project-connections.component';
 import { ProjectEnvironmentsComponent } from './modules/project/project-environments/project-environments.component';
 import { ProjectGivensComponent } from './modules/project/project-givens/project-givens.component';
-import { ProjectInfoComponent } from './modules/project/project-info/project-info.component';
+import { ProjectSettingsComponent } from './modules/project/project-info/project-settings.component';
 import { ProjectProvidersComponent } from './modules/project/project-providers/project-providers.component';
 import { ProjectRolesComponent } from './modules/project/project-roles/project-roles.component';
 import { ProjectSandboxProviderComponent } from './modules/project/project-sandbox-provider/project-sandbox-provider.component';
@@ -115,8 +115,8 @@ import { OrgDeletedComponent } from './modules/special/org-deleted/org-deleted.c
 import { OrgOwnerChangedComponent } from './modules/special/org-owner-changed/org-owner-changed.component';
 import { ProjectDeletedComponent } from './modules/special/project-deleted/project-deleted.component';
 import { OrgResolver } from './resolvers/org.resolver';
-import { OrgAccountResolver } from './resolvers/org-account.resolver';
 import { OrgUsersResolver } from './resolvers/org-users.resolver';
+import { OrganizationSettingsResolver } from './resolvers/organization-settings.resolver';
 import { FileResolver } from './resolvers/part/file.resolver';
 import { NavBarResolver } from './resolvers/part/navbar.resolver';
 import { ProfileResolver } from './resolvers/part/profile.resolver';
@@ -124,9 +124,9 @@ import { ProjectResolver } from './resolvers/project.resolver';
 import { ProjectConnectionsResolver } from './resolvers/project-connections.resolver';
 import { ProjectEnvironmentsResolver } from './resolvers/project-environments.resolver';
 import { ProjectGivensResolver } from './resolvers/project-givens.resolver';
-import { ProjectInfoResolver } from './resolvers/project-info.resolver';
 import { ProjectProvidersResolver } from './resolvers/project-providers.resolver';
 import { ProjectRolesResolver } from './resolvers/project-roles.resolver';
+import { ProjectSettingsResolver } from './resolvers/project-settings.resolver';
 import { ProjectTeamResolver } from './resolvers/project-team.resolver';
 import { RepoIdResolver } from './resolvers/repo-id.resolver';
 import { RepoStructResolver } from './resolvers/repo-struct.resolver';
@@ -239,9 +239,14 @@ export const appRoutes: Routes = [
         resolve: [OrgResolver],
         children: [
           {
-            component: OrgAccountComponent,
-            path: PATH_ACCOUNT,
-            resolve: [OrgAccountResolver]
+            component: OrganizationSettingsComponent,
+            path: PATH_ORGANIZATION_SETTINGS,
+            resolve: [OrganizationSettingsResolver]
+          },
+          {
+            path: 'account',
+            pathMatch: 'full',
+            redirectTo: PATH_ORGANIZATION_SETTINGS
           },
           {
             component: OrgUsersComponent,
@@ -253,9 +258,14 @@ export const appRoutes: Routes = [
             resolve: [ProjectResolver],
             children: [
               {
-                component: ProjectInfoComponent,
-                path: PATH_INFO,
-                resolve: [ProjectInfoResolver]
+                component: ProjectSettingsComponent,
+                path: PATH_PROJECT_SETTINGS,
+                resolve: [ProjectSettingsResolver]
+              },
+              {
+                path: 'info',
+                pathMatch: 'full',
+                redirectTo: PATH_PROJECT_SETTINGS
               },
               {
                 component: ProjectConnectionsComponent,
@@ -290,7 +300,7 @@ export const appRoutes: Routes = [
               {
                 component: ProjectSandboxProviderComponent,
                 path: PATH_SANDBOX_PROVIDER,
-                resolve: [ProjectInfoResolver]
+                resolve: [ProjectSettingsResolver]
               },
               {
                 path: PATH_REPO + `/:${PARAMETER_REPO_ID}`,

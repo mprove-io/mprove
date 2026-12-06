@@ -5,9 +5,9 @@ import { Observable, of } from 'rxjs';
 import { map, take, tap } from 'rxjs/operators';
 import {
   PARAMETER_REPORT_ID,
-  PATH_INFO,
   PATH_ORG,
-  PATH_PROJECT
+  PATH_PROJECT,
+  PATH_PROJECT_SETTINGS
 } from '#common/constants/top';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import type { ToBackendGetReportOutput } from '#common/types/backend/routes/reports/get-report/get-report-output';
@@ -158,7 +158,7 @@ export class StructReportResolver implements Resolve<Observable<boolean>> {
               nav.orgId,
               PATH_PROJECT,
               nav.projectId,
-              PATH_INFO
+              PATH_PROJECT_SETTINGS
             ]);
 
             return false;
