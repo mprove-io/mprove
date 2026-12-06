@@ -29,10 +29,6 @@ button.calendar-set {
   @apply text-m0 h-8 justify-self-center rounded px-4 text-sm disabled:cursor-default disabled:opacity-50;
 }
 
-.calendar-today {
-  @apply px-2 py-1;
-}
-
 .calendar-columns {
   display: flex;
   gap: var(--calendar-column-gap);
@@ -101,7 +97,7 @@ button.calendar-set {
   }
 }
 
-button {
+button:not(:where(.panel-outline-action)) {
   @apply hover:bg-s100 cursor-pointer rounded;
 
   &[aria-pressed='true'] {

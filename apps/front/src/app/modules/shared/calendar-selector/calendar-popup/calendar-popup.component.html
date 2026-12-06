@@ -3,7 +3,11 @@
   [class.calendar-popup-quarter]="unit() === 'quarter'"
 >
   <div class="calendar-header">
-    <button type="button" class="calendar-today" (click)="selectToday()">
+    <button
+      type="button"
+      class="panel-outline-action panel-outline-action-compact"
+      (click)="selectToday()"
+    >
       Today
     </button>
     <output class="calendar-selection" aria-label="Selected date">

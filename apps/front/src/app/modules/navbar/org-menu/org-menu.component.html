@@ -78,6 +78,7 @@
     </div>
 
     <div
+      class="mt-3 flex min-h-[var(--popup-list-row-height)] items-center ps-[var(--popup-list-padding-inline)]"
       tp="Sign in with your own account to create an organization"
       [tpPlacement]="isSideMenu ? 'right' : 'top'"
       [tpAppendTo]="menuTooltip.appendTo"
@@ -86,7 +87,7 @@
       <button
         type="button"
         data-cy="orgSelectCreateOrgButton"
-        class="rail-item"
+        class="panel-outline-action panel-outline-action-compact aria-disabled:pointer-events-none aria-disabled:opacity-50"
         cdkMenuItem
         [cdkMenuItemDisabled]="needSave || user?.alias === restrictedUserAlias"
         (cdkMenuItemTriggered)="createNewOrg()"
@@ -100,7 +101,7 @@
   <div class="rail-popup" cdkMenu aria-label="Organization menu">
     @if (nav?.orgName; as orgName) {
       <div
-        class="text-s1 mb-1 select-none truncate border-b border-black/10 p-[var(--popup-list-row-padding)] text-sm font-semibold capitalize"
+        class="text-s1 mb-1 select-none truncate p-[var(--popup-list-row-padding)] text-sm font-semibold capitalize"
         [attr.title]="orgName + ' Organization'"
         >{{ orgName }} Organization</div
       >

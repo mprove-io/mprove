@@ -37,6 +37,7 @@ export type MergeBranchDialogData = {
   fileId: string;
   currentBranchId: string;
   currentBranchExtraName: string;
+  sourceBranchExtraId: string;
   envId: string;
   branchesList: BranchItem[];
 };
@@ -79,15 +80,19 @@ export class MergeBranchDialogComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    let branchId: string;
-
-    this.mergeForm = this.fb.group({
-      branch: this.fb.control<string>(undefined, [Validators.required])
-    });
-
     this.branchesList = this.branchesList.filter(
       x => x.extraName !== this.ref.data.currentBranchExtraName
     );
+
+    this.selectedBranchItem = this.branchesList.find(
+      branch => branch.extraId === this.ref.data.sourceBranchExtraId
+    );
+
+    this.mergeForm = this.fb.group({
+      branch: this.fb.control<string>(this.selectedBranchItem?.extraId, [
+        Validators.required
+      ])
+    });
 
     setTimeout(() => {
       (document.activeElement as HTMLElement).blur();

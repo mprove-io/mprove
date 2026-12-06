@@ -29,6 +29,7 @@
     triggerClass="form-picker-trigger"
     [triggerTemplate]="selection"
     [optionTemplate]="optionTemplate() ? optionRow : undefined"
+    [optionActionTemplate]="optionActionTemplate() ? optionActions : undefined"
     [groupTemplate]="groupTemplate() ? groupRow : undefined"
     [footerTemplate]="footerTemplate()"
     (opened)="onOpen()"
@@ -106,5 +107,14 @@
 <ng-template #groupRow let-group>
   <ng-container
     *ngTemplateOutlet="groupTemplate(); context: { group: group }"
+  ></ng-container>
+</ng-template>
+
+<ng-template #optionActions let-option>
+  <ng-container
+    *ngTemplateOutlet="
+      optionActionTemplate();
+      context: { item: getEntry({ value: option.value }).item }
+    "
   ></ng-container>
 </ng-template>

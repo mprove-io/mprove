@@ -73,6 +73,9 @@ export class FormPickerComponent<T = unknown> implements ControlValueAccessor {
 
   readonly optionTemplate =
     contentChild<FormPickerItemTemplate>('pickerOption');
+  readonly optionActionTemplate = contentChild<FormPickerItemTemplate>(
+    'pickerOptionActions'
+  );
   readonly labelTemplate = contentChild<FormPickerItemTemplate>('pickerLabel');
   readonly groupTemplate =
     contentChild<TemplateRef<{ group: string }>>('pickerGroup');

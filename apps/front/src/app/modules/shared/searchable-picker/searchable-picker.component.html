@@ -233,6 +233,35 @@
       }
 
       <ng-template #optionRow let-option="option" let-i="index">
+        @if (optionActionTemplate(); as actions) {
+          <div
+            class="searchable-picker-action-row group/picker-option flex min-w-0 items-center gap-1 rounded-md pe-[var(--popup-list-padding-inline)]"
+          >
+            <ng-container
+              *ngTemplateOutlet="
+                optionButton;
+                context: { option: option, index: i }
+              "
+            ></ng-container>
+            <div
+              class="shrink-0 opacity-0 group-hover/picker-option:opacity-100 has-[[aria-expanded=true]]:opacity-100 group-has-[:focus-visible]/picker-option:opacity-100 [@media(hover:none)]:opacity-100"
+            >
+              <ng-container
+                *ngTemplateOutlet="actions; context: { $implicit: option }"
+              ></ng-container>
+            </div>
+          </div>
+        } @else {
+          <ng-container
+            *ngTemplateOutlet="
+              optionButton;
+              context: { option: option, index: i }
+            "
+          ></ng-container>
+        }
+      </ng-template>
+
+      <ng-template #optionButton let-option="option" let-i="index">
         @let isSelected =
           isMultiple()
             ? selectedValues().includes(option.value)
@@ -240,6 +269,8 @@
         <button
           type="button"
           class="rail-item"
+          [class.min-w-0]="!!optionActionTemplate()"
+          data-picker-option
           [disabled]="isDisabled() || option.isDisabled"
           [attr.aria-current]="!isMultiple() && isSelected ? 'true' : null"
           [attr.aria-pressed]="isMultiple() ? isSelected : null"

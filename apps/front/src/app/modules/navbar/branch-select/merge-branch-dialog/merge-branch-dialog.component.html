@@ -1,36 +1,43 @@
-<div class="bg-m0 flex select-none flex-col p-9">
+<div class="bg-m0 select-none p-[clamp(16px,3vw,24px)]">
   <div
     data-cy="mergeDialogTitle"
-    class="text-s2 mt-5 flex-grow text-left text-2xl font-semibold"
-    >Merge Branch</div
+    class="text-s2 mb-9 text-left text-2xl font-semibold"
+    >Merge</div
   >
 
-  <form class="mt-9 flex flex-col" [formGroup]="mergeForm" (ngSubmit)="merge()">
-    <m-form-picker
-      #mergeBranchSelect
-      data-cy="mergeBranchSelect"
-      class="mt-2 text-base"
-      [items]="branchesList"
-      [clearable]="false"
-      [searchable]="false"
-      (change)="branchChange($event)"
-      formControlName="branch"
-      placeholder="Branch"
-      bindLabel="extraName"
-      bindValue="extraId"
-    >
-      <ng-template #pickerLabel let-item="item">
-        <div class="ml-1 truncate">{{ item.extraName }}</div>
-      </ng-template>
+  <form class="aligned-fields" [formGroup]="mergeForm" (ngSubmit)="merge()">
+    <div class="aligned-field-row items-center">
+      <div>Branch</div>
 
-      <ng-template #pickerOption let-item="item">
-        <div class="ml-1 truncate">{{ item.extraName }}</div>
-      </ng-template>
-    </m-form-picker>
+      <div class="flex min-w-0 flex-col">
+        <m-form-picker
+          #mergeBranchSelect
+          data-cy="mergeBranchSelect"
+          class="text-base"
+          [items]="branchesList"
+          [clearable]="false"
+          [searchable]="false"
+          (change)="branchChange($event)"
+          formControlName="branch"
+          label="Branch"
+          placeholder="Select"
+          bindLabel="extraName"
+          bindValue="extraId"
+        >
+          <ng-template #pickerLabel let-item="item">
+            <div class="truncate">{{ item.extraName }}</div>
+          </ng-template>
 
-    <div class="mt-5 flex items-center justify-start text-base">
+          <ng-template #pickerOption let-item="item">
+            <div class="ml-1 truncate">{{ item.extraName }}</div>
+          </ng-template>
+        </m-form-picker>
+      </div>
+    </div>
+
+    <div class="mt-5 flex items-center justify-start text-lg">
       <span>To the current branch</span>
-      <span class="ml-2 font-semibold">{{
+      <span class="ml-2 min-w-0 break-words font-semibold">{{
         ref.data.currentBranchExtraName
       }}</span>
     </div>

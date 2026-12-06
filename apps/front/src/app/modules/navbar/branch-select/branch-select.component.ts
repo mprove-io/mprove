@@ -42,6 +42,7 @@ import { ApiService } from '#front/app/services/api.service';
 import { FileService } from '#front/app/services/file.service';
 import { MyDialogService } from '#front/app/services/my-dialog.service';
 import { NavigateService } from '#front/app/services/navigate.service';
+import { railMenuTooltip } from '../rail-menu-tooltip';
 
 @Component({
   standalone: false,
@@ -49,6 +50,8 @@ import { NavigateService } from '#front/app/services/navigate.service';
   templateUrl: './branch-select.component.html'
 })
 export class BranchSelectComponent {
+  readonly menuTooltip = railMenuTooltip;
+
   readonly isSideMenu$ = this.uiQuery.isSideMenu$;
 
   @ViewChild('branchSelect', { static: false })
@@ -266,8 +269,12 @@ export class BranchSelectComponent {
     });
   }
 
-  mergeBranch(branchSelect: any, event: MouseEvent) {
-    event.stopPropagation();
+  mergeBranch(item: {
+    branchSelect: FormPickerComponent<BranchItem>;
+    branch: BranchItem;
+  }): void {
+    let { branchSelect, branch } = item;
+
     branchSelect.close();
 
     this.myDialogService.showMergeBranch({
@@ -279,12 +286,17 @@ export class BranchSelectComponent {
       envId: this.nav.envId,
       currentBranchId: this.selectedBranchItem.branchId,
       currentBranchExtraName: this.selectedBranchItem.extraName,
+      sourceBranchExtraId: branch.extraId,
       branchesList: this.branchesList
     });
   }
 
-  deleteBranch(branchSelect: any, event: MouseEvent) {
-    event.stopPropagation();
+  deleteBranch(item: {
+    branchSelect: FormPickerComponent<BranchItem>;
+    branch: BranchItem;
+  }): void {
+    let { branchSelect, branch } = item;
+
     branchSelect.close();
 
     let alias: string;
@@ -300,10 +312,10 @@ export class BranchSelectComponent {
       orgId: this.selectedOrgId,
       projectId: this.selectedProjectId,
       defaultBranch: this.defaultBranch,
-      branchId: this.selectedBranchItem.branchId,
+      branchId: branch.branchId,
       envId: this.nav.envId,
-      repoId: this.selectedBranchItem.repoId,
-      repoType: this.selectedBranchItem.repoType,
+      repoId: branch.repoId,
+      repoType: branch.repoType,
       alias: alias
     });
   }

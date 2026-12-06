@@ -64,6 +64,8 @@ export class SearchablePickerComponent {
       }>
     >();
   readonly headerTemplate = input<TemplateRef<unknown>>();
+  readonly optionActionTemplate =
+    input<TemplateRef<{ $implicit: SearchablePickerOption }>>();
   readonly footerTemplate = input<TemplateRef<unknown>>();
   readonly triggerTemplate = input<TemplateRef<unknown>>();
   readonly groupTemplate = input<TemplateRef<{ $implicit: string }>>();
@@ -263,7 +265,7 @@ export class SearchablePickerComponent {
       } else if (isUndefined(this.headerTemplate())) {
         this.searchResults()
           ?.nativeElement.querySelector<HTMLButtonElement>(
-            'button:not(:disabled)'
+            '[data-picker-option]:not(:disabled)'
           )
           ?.focus();
       }
@@ -323,23 +325,15 @@ export class SearchablePickerComponent {
   select(item: { value: string }): void {
     let { value } = item;
 
-    if (this.isDisabled()) {
+    if (this.isDisabled() || (!this.isMultiple() && value === this.value())) {
       return;
     }
 
-    let isCurrentValue: boolean = !this.isMultiple() && value === this.value();
-
-    if (
-      !this.isInline() &&
-      !this.isMultiple() &&
-      (this.closeOnSelect() || isCurrentValue)
-    ) {
+    if (!this.isInline() && !this.isMultiple() && this.closeOnSelect()) {
       this.close();
     }
 
-    if (!isCurrentValue) {
-      this.valueChange.emit(value);
-    }
+    this.valueChange.emit(value);
   }
 
   moveFocus(item: { event: KeyboardEvent; resultList: HTMLDivElement }): void {
@@ -364,7 +358,7 @@ export class SearchablePickerComponent {
     }
 
     let buttons: HTMLButtonElement[] = Array.from(
-      resultList.querySelectorAll('button:not(:disabled)')
+      resultList.querySelectorAll('[data-picker-option]:not(:disabled)')
     );
 
     if (event.target === input) {

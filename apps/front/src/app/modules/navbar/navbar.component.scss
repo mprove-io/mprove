@@ -423,8 +423,12 @@
   }
 
   &.side-menu .rail-context-controls {
+    --rail-context-bottom-padding: 2px;
+    --rail-context-value-height: 22px;
+
     // Keep both text baselines in place as the label gains padding.
-    padding-block: calc(var(--rail-context-padding-top) - 2px) 2px;
+    padding-block: calc(var(--rail-context-padding-top) - 2px)
+      var(--rail-context-bottom-padding);
 
     > .rail-label {
       padding-block: 2px;
@@ -435,13 +439,19 @@
     }
 
     .rail-context-value {
-      line-height: 22px;
+      line-height: var(--rail-context-value-height);
+    }
+
+    &:has(> .rail-picker-spinner) > .rail-popup-trigger:not(.rail-label) {
+      padding-inline-end: calc(
+        var(--rail-context-button-inset) + var(--rail-picker-spinner-space)
+      );
     }
 
     .rail-picker-spinner {
-      inset-block-start: calc(var(--rail-context-padding-top) - 2px);
+      inset-block: auto var(--rail-context-bottom-padding);
       inset-inline-end: var(--rail-item-padding-inline);
-      block-size: 20px;
+      block-size: var(--rail-context-value-height);
       transform: none;
     }
   }
@@ -655,14 +665,14 @@
 
   .rail-popup-trigger:hover:not(:disabled, [aria-expanded='true']),
   .rail-item:hover:not(:disabled, [aria-disabled='true'], [aria-current]) {
-    background: var(--rail-hover);
+    background: var(--rail-control-hover, var(--rail-hover));
     color: var(--rail-text);
   }
 
   .rail-item:focus-visible:not([aria-expanded='true']),
   .rail-popup-trigger:focus-visible:not([aria-expanded='true']) {
     outline: none;
-    background: var(--rail-hover);
+    background: var(--rail-control-hover, var(--rail-hover));
   }
 
   :is(.rail-popup-trigger, .rail-item)[aria-expanded='true'] {
@@ -726,9 +736,30 @@
 }
 
 .rail-popup.searchable-picker-popup {
-  width: min(var(--searchable-picker-width, 18rem), calc(100vw - 1rem));
+  width: var(--searchable-picker-width, 18rem);
+  max-width: calc(100vw - 1rem);
   padding-block: 6px;
   padding-inline: var(--search-popup-padding);
+}
+
+.searchable-picker-action-row {
+  &:is(:hover, :has(:focus-visible, [aria-expanded='true'])) {
+    background: var(--rail-hover);
+  }
+
+  > .rail-item {
+    --rail-control-hover: transparent;
+  }
+}
+
+.branch-picker-actions-trigger {
+  > m-dots-vertical-icon {
+    @apply grid size-[24px] place-items-center rounded;
+  }
+
+  &:is(:hover, :focus-visible, [aria-expanded='true']) > m-dots-vertical-icon {
+    @apply bg-s200;
+  }
 }
 
 .rail-popup[role='menu']:focus {
@@ -736,6 +767,8 @@
 }
 
 .rail-popup .rail-picker-note {
+  contain: inline-size;
+  overflow-wrap: anywhere;
   padding: 4px var(--rail-item-padding-inline);
   color: var(--rail-muted);
 }
