@@ -6,7 +6,8 @@ import {
   type OnInit
 } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
-import { filter, finalize, take, tap } from 'rxjs/operators';
+import { defer, EMPTY, type Observable } from 'rxjs';
+import { filter, tap } from 'rxjs/operators';
 import {
   DEMO_ORG_NAME,
   PATH_BRANCH,
@@ -23,7 +24,6 @@ import {
   PATH_REPORTS,
   PATH_REPORTS_LIST,
   PATH_ROLES,
-  PATH_SANDBOX_PROVIDER,
   PATH_TEAM,
   PROD_REPO_ID,
   PROJECT_ENV_PROD
@@ -62,10 +62,42 @@ export class ProjectMenuComponent implements OnInit {
 
   private projectsOrgId?: string;
 
-  isProjectsListLoading = false;
+  readonly loadMenuItems$: Observable<unknown> = defer(
+    (): Observable<unknown> => {
+      let orgId: string = this.nav?.orgId;
+
+      if (isUndefined(orgId)) {
+        return EMPTY;
+      }
+
+      if (this.projectsOrgId !== orgId) {
+        this.projectsOrgId = orgId;
+        this.projectsList = [];
+      }
+
+      let payload: ToBackendGetProjectsListRequest['input'] = {
+        orgId: orgId
+      };
+
+      return this.apiService
+        .req({
+          route: 'api/ToBackendGetProjectsList',
+          payload: payload
+        })
+        .pipe(
+          filter(() => orgId === this.nav?.orgId),
+          tap(resp => {
+            if (resp.type === 'Success') {
+              let output: ToBackendGetProjectsListOutput = resp.output;
+
+              this.projectsList = output.projectsList;
+            }
+          })
+        );
+    }
+  );
 
   pathProjectSettings = PATH_PROJECT_SETTINGS;
-  pathSandboxProvider = PATH_SANDBOX_PROVIDER;
   pathProviders = PATH_PROVIDERS;
   pathConnections = PATH_CONNECTIONS;
   pathEnvironments = PATH_ENVIRONMENTS;
@@ -132,55 +164,6 @@ export class ProjectMenuComponent implements OnInit {
 
   ngOnInit() {
     this.lastUrl = this.router.url.split('/')[5];
-  }
-
-  openProjectMenu(): void {
-    let orgId: string = this.nav.orgId;
-
-    if (isUndefined(orgId)) {
-      return;
-    }
-
-    if (this.projectsOrgId !== orgId) {
-      this.projectsOrgId = orgId;
-      this.projectsList = [];
-      this.isProjectsListLoading = false;
-    }
-
-    if (this.isProjectsListLoading) {
-      return;
-    }
-
-    this.isProjectsListLoading = true;
-
-    let payload: ToBackendGetProjectsListRequest['input'] = {
-      orgId: orgId
-    };
-
-    this.apiService
-      .req({
-        route: 'api/ToBackendGetProjectsList',
-        payload: payload
-      })
-      .pipe(
-        tap(resp => {
-          if (resp.type !== 'Success' || orgId !== this.nav.orgId) {
-            return;
-          }
-
-          let output: ToBackendGetProjectsListOutput = resp.output;
-
-          this.projectsList = output.projectsList;
-        }),
-        take(1),
-        finalize(() => {
-          if (orgId === this.projectsOrgId) {
-            this.isProjectsListLoading = false;
-            this.cd.detectChanges();
-          }
-        })
-      )
-      .subscribe();
   }
 
   createNewProject(): void {
@@ -290,16 +273,6 @@ export class ProjectMenuComponent implements OnInit {
       PATH_PROJECT,
       this.nav.projectId,
       PATH_TEAM
-    ]);
-  }
-
-  navigateSandboxProvider() {
-    this.router.navigate([
-      PATH_ORG,
-      this.nav.orgId,
-      PATH_PROJECT,
-      this.nav.projectId,
-      PATH_SANDBOX_PROVIDER
     ]);
   }
 }

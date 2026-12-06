@@ -6,7 +6,8 @@ import {
   type OnInit
 } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
-import { filter, finalize, take, tap } from 'rxjs/operators';
+import type { Observable } from 'rxjs';
+import { filter, tap } from 'rxjs/operators';
 import {
   PATH_ORG,
   PATH_ORGANIZATION_SETTINGS,
@@ -41,7 +42,20 @@ export class OrgMenuComponent implements OnInit {
 
   orgsList: OrgsItem[] = [];
 
-  isOrgsListLoading = false;
+  readonly loadMenuItems$: Observable<unknown> = this.apiService
+    .req({
+      route: 'api/ToBackendGetOrgsList',
+      payload: {}
+    })
+    .pipe(
+      tap(resp => {
+        if (resp.type === 'Success') {
+          let output: ToBackendGetOrgsListOutput = resp.output;
+
+          this.orgsList = output.orgsList;
+        }
+      })
+    );
 
   pathOrganizationSettings = PATH_ORGANIZATION_SETTINGS;
   pathUsers = PATH_USERS;
@@ -87,37 +101,6 @@ export class OrgMenuComponent implements OnInit {
 
   ngOnInit() {
     this.lastUrl = this.router.url.split('/')[3];
-  }
-
-  openOrgMenu(): void {
-    if (this.isOrgsListLoading) {
-      return;
-    }
-
-    this.isOrgsListLoading = true;
-
-    this.apiService
-      .req({
-        route: 'api/ToBackendGetOrgsList',
-        payload: {}
-      })
-      .pipe(
-        tap(resp => {
-          if (resp.type !== 'Success') {
-            return;
-          }
-
-          let output: ToBackendGetOrgsListOutput = resp.output;
-
-          this.orgsList = output.orgsList;
-        }),
-        take(1),
-        finalize(() => {
-          this.isOrgsListLoading = false;
-          this.cd.detectChanges();
-        })
-      )
-      .subscribe();
   }
 
   createNewOrg(): void {

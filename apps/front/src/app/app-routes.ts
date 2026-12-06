@@ -103,7 +103,6 @@ import { ProjectGivensComponent } from './modules/project/project-givens/project
 import { ProjectSettingsComponent } from './modules/project/project-info/project-settings.component';
 import { ProjectProvidersComponent } from './modules/project/project-providers/project-providers.component';
 import { ProjectRolesComponent } from './modules/project/project-roles/project-roles.component';
-import { ProjectSandboxProviderComponent } from './modules/project/project-sandbox-provider/project-sandbox-provider.component';
 import { ProjectTeamComponent } from './modules/project/project-team/project-team.component';
 import { ReportComponent } from './modules/reports/report/report.component';
 import { ReportsComponent } from './modules/reports/reports.component';
@@ -298,9 +297,9 @@ export const appRoutes: Routes = [
                 resolve: [ProjectTeamResolver]
               },
               {
-                component: ProjectSandboxProviderComponent,
                 path: PATH_SANDBOX_PROVIDER,
-                resolve: [ProjectSettingsResolver]
+                pathMatch: 'full',
+                redirectTo: PATH_PROJECT_SETTINGS
               },
               {
                 path: PATH_REPO + `/:${PARAMETER_REPO_ID}`,

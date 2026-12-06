@@ -393,23 +393,19 @@
     text-align: start;
   }
 
-  .rail-context-controls {
-    --rail-context-button-inset: var(--rail-item-padding-inline);
-
-    display: flex;
+  .rail-context-trigger {
+    position: relative;
     align-items: stretch;
     flex-direction: column;
     width: 100%;
-    padding-top: var(--rail-context-padding-top);
-    position: relative;
-
-    > .rail-popup-trigger {
-      padding-inline: var(--rail-context-button-inset);
-    }
+    padding: var(--rail-context-padding-top) var(--rail-item-padding-inline) 0;
 
     > .rail-label {
-      min-height: 0;
-      gap: theme('spacing.1');
+      padding-inline: 0;
+    }
+
+    > .rail-picker-spinner {
+      inset-inline-end: var(--rail-item-padding-inline);
     }
   }
 
@@ -422,36 +418,10 @@
     line-height: 26px;
   }
 
-  &.side-menu .rail-context-controls {
-    --rail-context-bottom-padding: 2px;
-    --rail-context-value-height: 22px;
-
-    // Keep both text baselines in place as the label gains padding.
-    padding-block: calc(var(--rail-context-padding-top) - 2px)
-      var(--rail-context-bottom-padding);
-
-    > .rail-label {
-      padding-block: 2px;
-
-      > m-settings-icon {
-        order: 1;
-      }
-    }
-
-    .rail-context-value {
-      line-height: var(--rail-context-value-height);
-    }
-
-    &:has(> .rail-picker-spinner) > .rail-popup-trigger:not(.rail-label) {
-      padding-inline-end: calc(
-        var(--rail-context-button-inset) + var(--rail-picker-spinner-space)
-      );
-    }
-
-    .rail-picker-spinner {
-      inset-block: auto var(--rail-context-bottom-padding);
-      inset-inline-end: var(--rail-item-padding-inline);
-      block-size: var(--rail-context-value-height);
+  &.side-menu .rail-context-trigger {
+    > .rail-picker-spinner {
+      inset-block-start: var(--rail-context-padding-top);
+      block-size: 20px;
       transform: none;
     }
   }
@@ -513,11 +483,11 @@
       )
       .top-nav-pages {
       > .rail-page-section-start {
-        margin-inline-start: 12px;
+        margin-inline-start: 20px;
       }
 
       > .rail-item.rail-page-section-start {
-        margin-inline-end: 12px;
+        margin-inline-end: 20px;
 
         &:has(.rail-status) {
           flex-direction: row;
@@ -550,8 +520,7 @@
       display: inline;
     }
 
-    .rail-picker .form-picker-trigger,
-    .rail-context-controls {
+    .rail-picker .form-picker-trigger {
       height: var(--rail-item-min-height);
       padding-block: var(--top-nav-selector-padding-block);
     }
@@ -575,38 +544,34 @@
           )
       )
       .top-nav-selectors {
-      .rail-context-controls {
-        padding-inline-end: var(--rail-context-outer-inset);
-      }
-
       .rail-picker > m-env-select {
         padding-inline-end: 0;
       }
 
-      :is(.rail-context-controls, m-env-select) > .rail-picker-spinner {
+      m-env-select > .rail-picker-spinner {
         inset-inline-end: calc(var(--rail-picker-spinner-size) / -2);
       }
     }
 
-    .rail-context-controls {
-      // Split the 6px gap between the two controls without shifting their text.
-      --rail-context-button-inset: 3px;
-      --rail-context-outer-inset: calc(
-        var(--rail-item-padding-inline) - var(--rail-context-button-inset)
-      );
-
+    .rail-context-trigger {
+      display: grid;
+      grid-template-columns: auto minmax(var(--rail-picker-spinner-size), 1fr);
       align-items: center;
-      flex-direction: row;
-      padding-inline: var(--rail-context-outer-inset)
-        calc(var(--rail-context-outer-inset) + var(--rail-picker-spinner-space));
+      column-gap: 6px;
+      padding: 2px 6px;
 
-      > .rail-label {
-        padding-block: 5px;
+      > :is(.rail-context-value, .rail-picker-spinner) {
+        grid-area: 1 / 2;
       }
 
-      > .rail-popup-trigger:not(.rail-label) {
-        min-height: 0;
-        padding-block: 1px;
+      // Use the value's space for the spinner so opening never resizes the nav.
+      &[aria-busy='true'] > .rail-context-value {
+        visibility: hidden;
+      }
+
+      > .rail-picker-spinner {
+        position: static;
+        transform: none;
       }
     }
 
@@ -719,6 +684,43 @@
   border-radius: 8px;
   background: #fff;
   box-shadow: var(--rail-popup-shadow);
+}
+
+.rail-context-popup {
+  display: grid;
+  gap: 6px;
+
+  .rail-item[aria-current='true'] {
+    --rail-active: var(--rail-muted);
+  }
+
+  .rail-context-section {
+    min-width: 0;
+  }
+
+  .rail-context-section + .rail-context-section {
+    padding-block-start: 6px;
+    border-block-start: 1px solid var(--rail-line);
+  }
+
+  .rail-context-heading {
+    @apply text-s400 mb-1 select-none truncate text-sm font-semibold;
+    padding: var(--popup-list-row-padding);
+  }
+
+  @media (min-width: 36rem) {
+    &:has(.rail-context-section + .rail-context-section) {
+      width: min(24rem, calc(100vw - 1rem));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .rail-context-section + .rail-context-section {
+      padding-block-start: 0;
+      padding-inline-start: 6px;
+      border-block-start: 0;
+      border-inline-start: 1px solid var(--rail-line);
+    }
+  }
 }
 
 .rail-popup.searchable-picker-popup,

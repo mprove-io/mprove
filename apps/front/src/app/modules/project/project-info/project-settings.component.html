@@ -39,6 +39,10 @@
                 *ngIf="project?.remoteType === 'GitClone'"
                 >Remote Repo Deploy Public Key</div
               >
+              <div
+                class="flex h-16 select-none items-center justify-end font-semibold"
+                >Sandbox Provider (E2B)</div
+              >
               <div class="flex items-center justify-end font-semibold"></div>
             </div>
 
@@ -132,8 +136,50 @@
                 </div>
               </div>
 
+              <div class="flex h-16 items-center">
+                <div
+                  data-cy="projectSandboxProviderE2bApiKeyStatus"
+                  class="text-s500 pl-3"
+                >
+                  {{
+                    project?.isE2bApiKeySet
+                      ? 'API key is set'
+                      : 'API key is not set'
+                  }}
+                </div>
+
+                <div
+                  class="ml-10 flex items-center"
+                  tp="Admin role required"
+                  [tpIsEnabled]="isAdmin === false"
+                >
+                  <button
+                    data-cy="projectSandboxProviderEditE2bApiKeyButton"
+                    class="panel-outline-action panel-outline-action-compact"
+                    [disabled]="isAdmin === false"
+                    (click)="editE2bApiKey()"
+                    >Edit</button
+                  >
+                </div>
+
+                <div
+                  class="ml-4 flex items-center"
+                  tp="Admin role required"
+                  [tpIsEnabled]="isAdmin === false"
+                >
+                  <button
+                    data-cy="projectSandboxProviderDeleteE2bApiKeyButton"
+                    class="text-s500 enabled:hover:bg-s100 disabled:text-s400 flex h-9 w-9 items-center justify-center rounded focus:outline-none disabled:cursor-default"
+                    [disabled]="isAdmin === false"
+                    (click)="deleteE2bApiKey()"
+                    aria-label="Delete E2B API key"
+                    ><m-trash-icon></m-trash-icon
+                  ></button>
+                </div>
+              </div>
+
               <div
-                class="mb-5 mt-[50px] flex items-center"
+                class="mb-5 mt-10 flex items-center"
                 tp="Admin role required"
                 [tpIsEnabled]="isAdmin === false"
               >

@@ -28,7 +28,7 @@
               >
               <div
                 class="flex h-16 select-none items-center justify-end font-semibold"
-                >MPROVE_CLI_API_KEY</div
+                >Mprove CLI Api Key</div
               >
               <div
                 class="flex h-16 select-none items-center justify-end font-semibold"
@@ -131,7 +131,7 @@
                 >
                   <button
                     data-cy="profileEditPhotoButton"
-                    class="panel-outline-action"
+                    class="panel-outline-action panel-outline-action-compact"
                     (click)="editPhoto()"
                     [disabled]="alias === restrictedUserAlias"
                     >Edit</button
@@ -146,7 +146,7 @@
                 >
                   <button
                     data-cy="profileEditNameButton"
-                    class="panel-outline-action"
+                    class="panel-outline-action panel-outline-action-compact"
                     (click)="editName()"
                     [disabled]="alias === restrictedUserAlias"
                     >Edit</button
@@ -161,7 +161,7 @@
                 >
                   <button
                     data-cy="profileGenerateApiKeyButton"
-                    class="panel-outline-action"
+                    class="panel-outline-action panel-outline-action-compact"
                     (click)="generateApiKey()"
                     [disabled]="alias === restrictedUserAlias"
                     >{{ apiKeyPrefix ? 'Rotate' : 'Generate' }}</button
@@ -234,7 +234,7 @@
                 </div>
               </div>
 
-              <div class="mb-5 mt-28 flex items-center">
+              <div class="mb-5 mt-10 flex items-center">
                 <div
                   tp="Sign in with your own account to delete it"
                   [tpIsEnabled]="alias === restrictedUserAlias"

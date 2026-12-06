@@ -183,7 +183,11 @@
               >
             }
 
-            <m-org-menu [popupPositions]="selectorPopupPositions"></m-org-menu>
+            <m-org-menu
+              [popupPositions]="
+                isSideMenu ? sideOrgPopupPositions : selectorPopupPositions
+              "
+            ></m-org-menu>
             <m-project-menu
               [popupPositions]="selectorPopupPositions"
             ></m-project-menu>

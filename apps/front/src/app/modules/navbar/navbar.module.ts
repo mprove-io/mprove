@@ -8,6 +8,7 @@ import { TippyDirective } from '@ngneat/helipopper';
 import { PopupDismissalDirective } from '#front/app/modules/shared/popup-dismissal.directive';
 import { SharedModule } from '#front/app/modules/shared/shared.module';
 import { BranchSelectComponent } from './branch-select/branch-select.component';
+import { DeferredMenuTriggerDirective } from './deferred-menu-trigger.directive';
 import { EnvSelectComponent } from './env-select/env-select.component';
 import { NavbarComponent } from './navbar.component';
 import { OrgMenuComponent } from './org-menu/org-menu.component';
@@ -30,6 +31,7 @@ import { UserMenuComponent } from './user-menu/user-menu.component';
     RouterModule,
     SharedModule,
     CdkMenuModule,
+    DeferredMenuTriggerDirective,
     PopupDismissalDirective,
     ScrollingModule,
     TippyDirective

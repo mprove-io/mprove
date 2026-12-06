@@ -130,6 +130,11 @@ export class NavbarComponent implements OnInit {
     }
   ];
 
+  readonly sideOrgPopupPositions: ConnectedPosition[] = [
+    this.sidePopupPositions[1],
+    this.sidePopupPositions[0]
+  ];
+
   nav: NavState;
   nav$ = this.navQuery.select().pipe(
     tap(x => {
