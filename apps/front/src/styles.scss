@@ -734,6 +734,10 @@ cdk-virtual-scroll-viewport {
 }
 
 ngneat-dialog {
+  :where(button, a[href]).text-m0:is(.bg-m600, .bg-r1, .bg-s400) {
+    @apply border border-transparent;
+  }
+
   &.catalog-search-dialog .ngneat-dialog-backdrop {
     --catalog-search-top: max(30px, 10dvh);
     --catalog-search-bottom: clamp(8px, 2vw, 16px);

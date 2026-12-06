@@ -3,7 +3,9 @@ import {
   Component,
   CUSTOM_ELEMENTS_SCHEMA,
   HostListener,
-  OnInit
+  OnInit,
+  signal,
+  type WritableSignal
 } from '@angular/core';
 import { DialogRef } from '@ngneat/dialog';
 import { NgxImageCompressService } from 'ngx-image-compress';
@@ -33,9 +35,11 @@ export class EditPhotoDialogComponent implements OnInit {
   }
 
   imageChangedEvent: any = '';
-  croppedImage: any = '';
-  compressedImage: any = '';
+  croppedImage = '';
+  readonly compressedImage: WritableSignal<string> = signal('');
   showCropper = false;
+
+  readonly avatarSmall$ = this.navQuery.avatarSmall$;
 
   constructor(
     private spinnerService: SpinnerService,
@@ -51,27 +55,31 @@ export class EditPhotoDialogComponent implements OnInit {
   }
 
   fileChangeEvent(event: any): void {
+    this.croppedImage = '';
+    this.compressedImage.set('');
     this.imageChangedEvent = event;
   }
 
-  async imageCropped(event: any) {
-    this.croppedImage = event.base64;
+  async imageCropped(item: { base64?: string }): Promise<void> {
+    let { base64 } = item;
 
-    let croppedImageSize = this.imageCompressService.byteCount(
-      this.croppedImage
+    if (!base64) {
+      return;
+    }
+
+    this.croppedImage = base64;
+    this.compressedImage.set('');
+
+    let compressedImage: string = await this.imageCompressService.compressFile(
+      base64,
+      -2,
+      25,
+      100
     );
-    // console.log('croppedImageSize:', croppedImageSize);
 
-    await this.imageCompressService
-      .compressFile(this.croppedImage, -2, 25, 100)
-      .then(result => {
-        this.compressedImage = result;
-
-        let compressedImageSize = this.imageCompressService.byteCount(
-          this.compressedImage
-        );
-        // console.log('compressedImageSize:', compressedImageSize);
-      });
+    if (this.croppedImage === base64) {
+      this.compressedImage.set(compressedImage);
+    }
   }
 
   imageLoaded() {
@@ -84,11 +92,13 @@ export class EditPhotoDialogComponent implements OnInit {
     console.log('Image load failed');
   }
 
-  save() {
+  save(item: { avatarSmall: string }): void {
+    let { avatarSmall } = item;
+
     this.ref.close();
 
     let payload: ToBackendSetAvatarRequest['input'] = {
-      avatarSmall: this.compressedImage,
+      avatarSmall: avatarSmall,
       avatarBig: undefined
     };
 

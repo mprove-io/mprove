@@ -5,13 +5,26 @@
     >Edit Photo</div
   >
 
-  <div class="mt-6">
+  <div class="mt-6 flex items-center gap-3">
     <input
+      #photoInput
       autocomplete="off"
       spellcheck="false"
       type="file"
+      hidden
       (change)="fileChangeEvent($event)"
     />
+
+    <button
+      class="panel-outline-action"
+      type="button"
+      (click)="photoInput.click()"
+      >Choose File</button
+    >
+
+    <span class="truncate" aria-live="polite">{{
+      photoInput.files?.item(0)?.name || 'No file chosen'
+    }}</span>
   </div>
 
   <div class="mt-6 h-[200px]">
@@ -38,20 +51,31 @@
     <img *ngIf="croppedImage" class="rounded-full" [src]="croppedImage" />
   </div>
 
-  <div class="mt-6">
+  <div class="mt-6 flex flex-wrap items-center gap-3">
     <button
       data-cy="editPhotoDialogSaveButton"
-      class="bg-m600 text-m0 w-28 rounded py-3 text-base font-medium focus:outline-none"
-      (click)="save()"
+      class="bg-m600 text-m0 w-28 rounded py-3 text-base font-medium focus:outline-none disabled:opacity-50"
+      type="button"
+      [disabled]="!compressedImage()"
+      (click)="save({ avatarSmall: compressedImage() })"
       >Save</button
     >
 
     <button
       data-cy="editPhotoDialogCancelButton"
-      class="border-m600 text-m600 ml-3 w-28 rounded border py-3 text-base font-medium focus:outline-none"
+      class="border-m600 text-m600 w-28 rounded border py-3 text-base font-medium focus:outline-none"
       type="button"
       (click)="cancel()"
       >Cancel</button
+    >
+
+    <button
+      data-cy="editPhotoDialogDeleteButton"
+      class="panel-outline-action ml-auto"
+      type="button"
+      [disabled]="!(avatarSmall$ | async)"
+      (click)="save({ avatarSmall: '' })"
+      >Delete Photo</button
     >
   </div>
 </div>
