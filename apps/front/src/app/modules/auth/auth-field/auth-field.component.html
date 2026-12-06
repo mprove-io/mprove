@@ -1,19 +1,22 @@
 <label class="sr-only" [for]="fieldId">{{ label }}</label>
 <input
-  class="form-input border-s3 focus:border-m600 rounded-md text-sm"
+  class="form-input-tall"
   [id]="fieldId"
   [type]="autocomplete === 'email' ? 'email' : 'password'"
   [formControl]="control"
   [attr.data-cy]="fieldId"
-  [attr.data-1p-ignore]="isPasswordManagerIgnored ? '' : null"
   [attr.autocomplete]="autocomplete"
   [placeholder]="label"
   spellcheck="false"
   [attr.aria-describedby]="
-    !isEntry || (control.invalid && control.touched) ? fieldId + '-error' : null
+    !isEntry || (form.submitted && control.invalid) ? fieldId + '-error' : null
   "
-  [attr.aria-invalid]="control.invalid && control.touched"
+  [attr.aria-invalid]="form.submitted && control.invalid"
 />
 @if (!isEntry) {
-  <m-auth-validation [control]="control" [messageId]="fieldId + '-error'" />
+  <m-auth-validation
+    [control]="control"
+    [messageId]="fieldId + '-error'"
+    [isShown]="form.submitted"
+  />
 }

@@ -1,5 +1,5 @@
 <m-auth-card [title]="pageTitle" entry="login" [isBusy]="isBusy()">
-  <form [formGroup]="loginForm" (ngSubmit)="login()">
+  <form #form="ngForm" [formGroup]="loginForm" (ngSubmit)="login()">
     <m-auth-field
       fieldId="loginEmailInput"
       label="Email"
@@ -25,16 +25,14 @@
     </button>
   </form>
   <div class="auth-entry-feedback">
-    @if (loginForm.controls.email.invalid && loginForm.controls.email.touched) {
+    @if (form.submitted && loginForm.controls.email.invalid) {
       <m-auth-validation
         [control]="loginForm.controls.email"
         messageId="loginEmailInput-error"
         label="Email"
       />
     }
-    @if (
-      loginForm.controls.password.invalid && loginForm.controls.password.touched
-    ) {
+    @if (form.submitted && loginForm.controls.password.invalid) {
       <m-auth-validation
         [control]="loginForm.controls.password"
         messageId="loginPasswordInput-error"

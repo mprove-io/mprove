@@ -1,4 +1,8 @@
-<div class="bg-m0 flex select-none flex-col p-9">
+<div
+  mValidationScope
+  #validation="mValidationScope"
+  class="bg-m0 flex select-none flex-col p-9"
+>
   <div
     data-cy="dashboardAddFilterDialogTitle"
     class="text-s2 mb-9 mt-5 text-left text-2xl font-semibold"
@@ -385,7 +389,7 @@
   <form
     class="mt-2 flex flex-row items-center pt-5"
     [formGroup]="labelForm"
-    (ngSubmit)="save()"
+    (ngSubmit)="validation.show(); save()"
   >
     <button
       data-cy="dashboardAddFilterDialogSaveButton"

@@ -1,5 +1,9 @@
-import { Component, Input } from '@angular/core';
-import { type FormControl, ReactiveFormsModule } from '@angular/forms';
+import { Component, Input, inject } from '@angular/core';
+import {
+  type FormControl,
+  FormGroupDirective,
+  ReactiveFormsModule
+} from '@angular/forms';
 import { AuthValidationComponent } from '../auth-validation/auth-validation.component';
 
 @Component({
@@ -21,5 +25,5 @@ export class AuthFieldComponent {
 
   @Input() isEntry = false;
 
-  @Input() isPasswordManagerIgnored = false;
+  protected readonly form = inject(FormGroupDirective);
 }

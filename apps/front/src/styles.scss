@@ -10,7 +10,7 @@ body {
 
 body {
   @apply text-base;
-  color: rgba(0, 0, 0, 0.85);
+  color: var(--mprove-text-color);
   font-feature-settings: 'tnum';
 
   &.force-cursor-grabbing {
@@ -21,6 +21,7 @@ body {
 }
 
 :root {
+  --mprove-text-color: rgb(0 0 0 / 85%);
   --field-picker-popup-width: 40rem;
   --field-picker-results-height: min(12rem, 32dvh);
   --popup-list-row-height: 32px;
@@ -90,14 +91,8 @@ body {
   line-height: var(--popup-list-line-height);
 }
 
-.searchable-picker-trigger.list-toolbar-action,
-:is(.searchable-picker-popup, .searchable-picker-inline) .search-popup-input {
+.searchable-picker-trigger.list-toolbar-action {
   padding-inline: var(--popup-list-padding-inline);
-}
-
-:is(.searchable-picker-popup, .searchable-picker-inline) .search-popup-input {
-  font-size: inherit;
-  line-height: inherit;
 }
 
 .searchable-picker-empty,
@@ -152,7 +147,6 @@ body:has(ngneat-dialog) .cdk-overlay-container {
 }
 
 @layer components {
-  .form-input,
   .form-select,
   .form-textarea,
   .form-multiselect {
@@ -164,7 +158,7 @@ body:has(ngneat-dialog) .cdk-overlay-container {
   }
 
   .search-popup-input {
-    @apply border-s3 focus:border-m600 h-11 w-full rounded-md border-[1.5px] px-[var(--rail-item-padding-inline)] text-sm;
+    @apply w-full;
   }
 
   .catalog-section-heading {
@@ -293,6 +287,58 @@ body:has(ngneat-dialog) .cdk-overlay-container {
   }
 }
 
+// Match the login email field across single-line inputs and density contexts.
+input:is(
+    :not([type]),
+    [type='text'],
+    [type='email'],
+    [type='password'],
+    [type='search'],
+    [type='number'],
+    [type='tel'],
+    [type='url']
+  ) {
+  @apply form-input border-s3 focus:border-m600 font-ms rounded-md font-normal;
+
+  height: 30px;
+  padding: 0 10px;
+  color: var(--mprove-text-color);
+  font-size: 0.75rem;
+  line-height: 1.0625rem;
+  transition: border-color 150ms cubic-bezier(0.2, 0, 0, 1);
+
+  &.form-input-tall {
+    height: 34px;
+  }
+
+  &.border-r600:not(:focus) {
+    border-color: theme('borderColor.r600');
+  }
+
+  @media (forced-colors: none) {
+    &:focus {
+      box-shadow: none;
+    }
+  }
+
+  @media (pointer: coarse) {
+    font-size: 1rem;
+  }
+}
+
+// Most forms use Angular's submitted state; multi-form dialogs opt in as a unit.
+m-validation:not(.ng-submitted *, .validation-attempted *) {
+  visibility: hidden;
+}
+
+:is(input, textarea).ng-invalid.border-r600:not(
+    :focus,
+    .ng-submitted *,
+    .validation-attempted *
+  ) {
+  border-color: theme('borderColor.s3');
+}
+
 :where(
     button,
     a.bg-m600,
@@ -313,7 +359,7 @@ body:has(ngneat-dialog) .cdk-overlay-container {
 }
 
 @media (forced-colors: none) {
-  :is(.form-input, .form-textarea):focus {
+  .form-textarea:focus {
     border-width: 1.5px;
     --tw-ring-offset-shadow: 0 0 transparent;
     --tw-ring-shadow: 0 0 transparent;
@@ -368,7 +414,6 @@ body:has(ngneat-dialog) .cdk-overlay-container {
 }
 
 @media (pointer: coarse) {
-  .form-input,
   .form-select,
   .form-textarea,
   .form-multiselect {
@@ -757,6 +802,29 @@ ngneat-dialog {
 
   :where(input, textarea) {
     max-inline-size: 100%;
+  }
+}
+
+:is(m-add-connection-dialog, m-edit-connection-dialog) .aligned-fields {
+  column-gap: 20px;
+
+  .aligned-field-row > :first-child {
+    @apply text-s1 text-[11px]/7;
+    justify-self: start;
+    text-align: start;
+  }
+
+  :is(input, textarea) {
+    max-inline-size: min(100%, 300px);
+
+    &::placeholder {
+      color: #767676;
+    }
+  }
+
+  ui-switch {
+    display: flex;
+    margin-inline-start: var(--popup-list-padding-inline);
   }
 }
 

@@ -172,6 +172,7 @@ import { SearchablePickerComponent } from './searchable-picker/searchable-picker
 import { SuggestFieldLabelComponent } from './suggest-field-label/suggest-field-label.component';
 import { TimezonePickerComponent } from './timezone-picker/timezone-picker.component';
 import { ValidationComponent } from './validation/validation.component';
+import { ValidationScopeDirective } from './validation/validation-scope.directive';
 
 let pipesArray = [
   GoFromFileExtPipe,
@@ -342,6 +343,7 @@ let sharedComponents = [
     CommonModule,
     ReactiveFormsModule,
     FormsModule,
+    ValidationScopeDirective,
     DragDropModule,
     OverlayModule,
     PopupDismissalDirective,
@@ -365,6 +367,7 @@ let sharedComponents = [
     ...sharedComponents,
     ...pipesArray,
     CatalogSearchComponent,
+    ValidationScopeDirective,
     AutoRunPickerComponent,
     FormPickerComponent,
     TimezonePickerComponent

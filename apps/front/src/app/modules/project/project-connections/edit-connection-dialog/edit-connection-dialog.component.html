@@ -1,28 +1,32 @@
-<div class="bg-m0 flex-grow select-none flex-col overflow-y-auto p-9">
+<div class="bg-m0 select-none p-[clamp(16px,3vw,24px)]">
   <div
     data-cy="editConnectionDialogTitle"
-    class="text-s2 mt-5 flex-grow text-left text-2xl font-semibold"
+    class="text-s2 mb-9 text-left text-2xl font-semibold"
     >Edit Connection</div
   >
 
-  <div class="aligned-fields text-base">
-    <div class="aligned-field-row mt-9">
-      <div class="mb-6 font-semibold">Name</div>
-      <div>
+  <div
+    mValidationScope
+    #validation="mValidationScope"
+    class="aligned-fields text-base"
+  >
+    <div class="aligned-field-row mb-6 min-h-[30px] items-center">
+      <div>Name</div>
+      <div class="break-words px-[10px] text-lg">
         {{ ref.data.connection.connectionId }}
       </div>
     </div>
 
-    <div class="aligned-field-row">
-      <div class="mb-6 font-semibold">Env</div>
-      <div>
+    <div class="aligned-field-row mb-6 min-h-[30px] items-center">
+      <div>Environment</div>
+      <div class="break-words px-[10px] text-lg">
         {{ ref.data.connection.envId }}
       </div>
     </div>
 
-    <div class="aligned-field-row">
-      <div class="mb-6 font-semibold">Type</div>
-      <div>
+    <div class="aligned-field-row mb-6 min-h-[30px] items-center">
+      <div>Type</div>
+      <div class="break-words px-[10px] text-lg">
         {{ ref.data.connection.type }}
       </div>
     </div>
@@ -1279,7 +1283,10 @@
 
       <div>
         <div class="mb-6 flex flex-row items-center">
-          <div class="flex w-[200px] flex-shrink-0 font-semibold">Headers</div>
+          <div
+            class="text-s1 flex w-[200px] flex-shrink-0 text-[11px]/7 font-semibold"
+            >Headers</div
+          >
         </div>
 
         <div formArrayName="headers">
@@ -1287,7 +1294,7 @@
             <div *ngFor="let header of apiGetHeaders().controls; let i = index">
               <div
                 [formGroupName]="i"
-                class="mb-6 flex w-[700px] flex-row items-center"
+                class="mb-6 grid max-w-[500px] grid-cols-[auto_auto_minmax(0,1fr)_auto_minmax(0,2fr)] items-center gap-3"
               >
                 <button
                   class="text-s500 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
@@ -1296,20 +1303,20 @@
                   <m-trash-icon></m-trash-icon>
                 </button>
 
-                <div class="ml-5 select-none">Key</div>
+                <div class="text-s1 text-[11px]/7">Key</div>
 
                 <input
-                  class="form-input border-s3 focus:border-m600 ml-5 w-[160px] rounded"
+                  class="form-input border-s3 focus:border-m600 w-full min-w-0 rounded"
                   autocomplete="off"
                   spellcheck="false"
                   data-cy="editConnectionApiHeaderKeyInput"
                   formControlName="key"
                 />
 
-                <div class="ml-5 select-none">Value</div>
+                <div class="text-s1 text-[11px]/7">Value</div>
 
                 <input
-                  class="form-input border-s3 focus:border-m600 ml-5 w-full rounded"
+                  class="form-input border-s3 focus:border-m600 w-full min-w-0 rounded"
                   autocomplete="off"
                   spellcheck="false"
                   data-cy="editConnectionApiHeaderValueInput"
@@ -1324,7 +1331,7 @@
         <button
           type="button"
           data-cy="editConnectionDialogApiAddHeaderButton"
-          class="panel-outline-action"
+          class="panel-outline-action mb-6 block"
           (click)="apiAddHeader()"
           >Add Header</button
         >
@@ -1386,7 +1393,10 @@
 
       <div>
         <div class="mb-6 flex flex-row items-center">
-          <div class="flex w-[200px] flex-shrink-0 font-semibold">Scopes</div>
+          <div
+            class="text-s1 flex w-[200px] flex-shrink-0 text-[11px]/7 font-semibold"
+            >Scopes</div
+          >
         </div>
 
         <div formArrayName="scopes">
@@ -1394,7 +1404,7 @@
             <div *ngFor="let scopes of getScopes().controls; let i = index">
               <div
                 [formGroupName]="i"
-                class="mb-6 flex w-[700px] flex-row items-center"
+                class="mb-6 grid max-w-[500px] grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-3"
               >
                 <button
                   class="text-s500 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
@@ -1403,10 +1413,10 @@
                   <m-trash-icon></m-trash-icon>
                 </button>
 
-                <div class="ml-5 select-none">Scope</div>
+                <div class="text-s1 text-[11px]/7">Scope</div>
 
                 <input
-                  class="form-input border-s3 focus:border-m600 ml-5 w-full rounded"
+                  class="form-input border-s3 focus:border-m600 w-full min-w-0 rounded"
                   autocomplete="off"
                   spellcheck="false"
                   data-cy="editConnectionDialogGoogleApiScope"
@@ -1429,10 +1439,13 @@
 
       <div>
         <div class="mb-6 mt-6 flex flex-row items-center">
-          <div class="flex w-[200px] flex-shrink-0 font-semibold">Headers</div>
+          <div
+            class="text-s1 flex w-[200px] flex-shrink-0 text-[11px]/7 font-semibold"
+            >Headers</div
+          >
         </div>
 
-        <div class="text-s400 mb-6 w-[628px]"
+        <div class="text-s400 mb-6 max-w-[628px]"
           >No need to add more headers for this connection type. Authorization
           (Bearer token) and Content-Type (application/json) headers will be
           auto added. Authorization token will be obtained using the Service
@@ -1449,7 +1462,7 @@
             >
               <div
                 [formGroupName]="i"
-                class="mb-6 flex w-[700px] flex-row items-center"
+                class="mb-6 grid max-w-[500px] grid-cols-[auto_auto_minmax(0,1fr)_auto_minmax(0,2fr)] items-center gap-3"
               >
                 <button
                   class="text-s500 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
@@ -1458,20 +1471,20 @@
                   <m-trash-icon></m-trash-icon>
                 </button>
 
-                <div class="ml-5 select-none">Key</div>
+                <div class="text-s1 text-[11px]/7">Key</div>
 
                 <input
-                  class="form-input border-s3 focus:border-m600 ml-5 w-[160px] rounded"
+                  class="form-input border-s3 focus:border-m600 w-full min-w-0 rounded"
                   autocomplete="off"
                   spellcheck="false"
                   data-cy="editConnectionDialogGoogleApiHeaderKeyInput"
                   formControlName="key"
                 />
 
-                <div class="ml-5 select-none">Value</div>
+                <div class="text-s1 text-[11px]/7">Value</div>
 
                 <input
-                  class="form-input border-s3 focus:border-m600 ml-5 w-full rounded"
+                  class="form-input border-s3 focus:border-m600 w-full min-w-0 rounded"
                   autocomplete="off"
                   spellcheck="false"
                   data-cy="editConnectionDialogGoogleApiHeaderValueInput"
@@ -1486,39 +1499,37 @@
         <button
           type="button"
           data-cy="editConnectionDialogGoogleApiAddHeaderButton"
-          class="panel-outline-action"
+          class="panel-outline-action mb-6 block"
           (click)="googleApiAddHeader()"
           >Add Header</button
         >
       </div>
     </form>
 
-    <div class="mt-9 flex flex-row items-start">
+    <div class="mt-6 flex flex-wrap items-start gap-3">
       <button
         data-cy="editConnectionDialogSaveButton"
         class="bg-m600 text-m0 w-28 rounded py-3 text-base font-medium focus:outline-none"
-        (click)="save()"
+        (click)="validation.show(); save()"
         >Save</button
       >
 
       <button
         data-cy="editConnectionDialogCancelButton"
-        class="border-m600 text-m600 ml-3 w-28 rounded border py-3 text-base font-medium focus:outline-none"
+        class="border-m600 text-m600 w-28 rounded border py-3 text-base font-medium focus:outline-none"
         type="button"
         (click)="cancel()"
         >Cancel</button
       >
-
-      <div class="flex flex-1"></div>
 
       <div
         *ngIf="
           ref.data.connection.type !== 'GoogleApi' &&
           ref.data.connection.type !== 'Api'
         "
-        class="ml-5 flex flex-shrink-0 flex-col items-end gap-2"
+        class="ml-auto flex max-w-full flex-col items-end gap-2"
       >
-        <div class="flex h-[50px] flex-row items-center">
+        <div class="flex flex-wrap items-center justify-end gap-2">
           <div
             *ngIf="testConnectionResult?.isSuccess === true"
             class="flex flex-shrink-0 items-center px-3 font-semibold text-green-600"
@@ -1544,14 +1555,14 @@
 
           <button
             data-cy="editConnectionDialogTestConnectionButton"
-            class="bg-m600 text-m0 ml-3 w-60 rounded py-3 text-base font-medium focus:outline-none"
+            class="bg-m600 text-m0 w-60 rounded py-3 text-base font-medium focus:outline-none"
             type="button"
-            (click)="testConnection()"
+            (click)="validation.show(); testConnection()"
             >Test Connection</button
           >
         </div>
 
-        <div class="flex h-[50px] flex-row items-center">
+        <div class="flex flex-wrap items-center justify-end gap-2">
           <div
             *ngIf="testInternalHostResult?.isSuccess === true"
             class="flex flex-shrink-0 items-center px-3 font-semibold text-green-600"
@@ -1577,26 +1588,24 @@
 
           <button
             data-cy="editConnectionDialogTestInternalHostButton"
-            class="text-m0 ml-3 w-60 rounded py-3 text-base font-medium focus:outline-none"
+            class="text-m0 w-60 rounded py-3 text-base font-medium focus:outline-none"
             [ngClass]="
               isInternalFieldsComplete() ? 'bg-m600' : 'bg-s400 cursor-default'
             "
             type="button"
             [disabled]="!isInternalFieldsComplete()"
-            (click)="testInternalHost()"
+            (click)="validation.show(); testInternalHost()"
             >Test Internal Connection</button
           >
         </div>
       </div>
     </div>
 
-    <div class="mt-2 flex h-6 flex-row items-center justify-end">
-      <div
-        *ngIf="isCurrentInternalPairInvalid()"
-        class="text-sm font-semibold text-red-500"
-      >
-        {{ getInternalPairErrorMessage() }}
-      </div>
+    <div
+      *ngIf="validation.isValidationAttempted && isCurrentInternalPairInvalid()"
+      class="mt-2 text-right text-sm font-semibold text-red-500"
+    >
+      {{ getInternalPairErrorMessage() }}
     </div>
   </div>
 </div>

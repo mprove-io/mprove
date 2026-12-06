@@ -1,11 +1,10 @@
 <m-auth-card [title]="pageTitle" entry="register" [isBusy]="isBusy()">
-  <form [formGroup]="registerForm" (ngSubmit)="register()">
+  <form #form="ngForm" [formGroup]="registerForm" (ngSubmit)="register()">
     <m-auth-field
       fieldId="registerEmailInput"
       label="Email"
       autocomplete="email"
       [control]="registerForm.controls.email"
-      [isPasswordManagerIgnored]="true"
       [isEntry]="true"
     />
     <m-auth-field
@@ -13,7 +12,6 @@
       label="Password"
       autocomplete="new-password"
       [control]="registerForm.controls.password"
-      [isPasswordManagerIgnored]="true"
       [isEntry]="true"
     />
     <button type="submit" class="auth-primary" data-cy="registerSignUpButton">
@@ -21,19 +19,14 @@
     </button>
   </form>
   <div class="auth-entry-feedback">
-    @if (
-      registerForm.controls.email.invalid && registerForm.controls.email.touched
-    ) {
+    @if (form.submitted && registerForm.controls.email.invalid) {
       <m-auth-validation
         [control]="registerForm.controls.email"
         messageId="registerEmailInput-error"
         label="Email"
       />
     }
-    @if (
-      registerForm.controls.password.invalid &&
-      registerForm.controls.password.touched
-    ) {
+    @if (form.submitted && registerForm.controls.password.invalid) {
       <m-auth-validation
         [control]="registerForm.controls.password"
         messageId="registerPasswordInput-error"

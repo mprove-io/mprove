@@ -4,7 +4,9 @@ import { ValidationService } from '#front/app/services/validation.service';
 
 @Component({
   selector: 'm-auth-validation',
-  template: `<div class="auth-error" [id]="messageId" aria-live="polite">{{ message }}</div>`
+  template: `<div class="auth-error" [id]="messageId" aria-live="polite">{{
+    message
+  }}</div>`
 })
 export class AuthValidationComponent {
   @Input({ required: true }) control: AbstractControl;
@@ -13,8 +15,10 @@ export class AuthValidationComponent {
 
   @Input() label?: string;
 
+  @Input() isShown = true;
+
   get message(): string {
-    if (!this.control.touched || !this.control.invalid) {
+    if (!this.isShown || !this.control.invalid) {
       return '';
     }
 

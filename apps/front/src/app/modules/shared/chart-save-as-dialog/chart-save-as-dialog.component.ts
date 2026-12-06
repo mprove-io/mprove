@@ -349,7 +349,6 @@ export class ChartSaveAsDialogComponent implements OnInit, OnDestroy {
   }
 
   isSaveDisabled() {
-    let titleInvalid = this.titleForm.controls['title'].invalid;
     let dashboardNotSelected = this.selectedDashboardId === undefined;
     let dashboardNotLoaded = this.selectedDashboardLoaded === false;
     let tileNotSelected = this.selectedTileTitle === undefined;
@@ -357,11 +356,10 @@ export class ChartSaveAsDialogComponent implements OnInit, OnDestroy {
     let tileOfDashboard = this.chartSaveAs === 'TILE_OF_DASHBOARD';
 
     return (
-      titleInvalid ||
-      (tileOfDashboard &&
-        (dashboardNotSelected ||
-          dashboardNotLoaded ||
-          (replaceExistingTile && tileNotSelected)))
+      tileOfDashboard &&
+      (dashboardNotSelected ||
+        dashboardNotLoaded ||
+        (replaceExistingTile && tileNotSelected))
     );
   }
 

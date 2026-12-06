@@ -1,4 +1,8 @@
-<div class="aligned-fields bg-m0 select-none p-9">
+<div
+  mValidationScope
+  #validation="mValidationScope"
+  class="aligned-fields bg-m0 select-none p-9"
+>
   <div
     data-cy="dashboardSaveAsDialogTitle"
     class="text-s2 mt-5 flex-grow text-left text-base font-semibold"
@@ -262,7 +266,7 @@
           saveAs === 'REPLACE_EXISTING_DASHBOARD' &&
           selectedDashboardId === undefined
       }"
-      (click)="save()"
+      (click)="validation.show(); save()"
       [disabled]="
         saveAs === 'REPLACE_EXISTING_DASHBOARD' &&
         selectedDashboardId === undefined

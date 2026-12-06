@@ -347,6 +347,8 @@ export type ErrorDialogData = {
   isThrow: boolean;
 };
 
+const connectionDialogWidth = 'min(100%, 560px)';
+
 @Injectable({ providedIn: 'root' })
 export class MyDialogService {
   constructor(private dialogService: DialogService) {}
@@ -783,7 +785,7 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: 800
+      width: connectionDialogWidth
     });
   }
 
@@ -792,7 +794,7 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: 800
+      width: connectionDialogWidth
     });
   }
 

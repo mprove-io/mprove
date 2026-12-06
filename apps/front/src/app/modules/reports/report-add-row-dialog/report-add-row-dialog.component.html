@@ -1,4 +1,8 @@
-<div class="bg-m0 flex select-none flex-col p-9">
+<div
+  mValidationScope
+  #validation="mValidationScope"
+  class="bg-m0 flex select-none flex-col p-9"
+>
   <div
     data-cy="reportAddRowDialogTitle"
     class="text-s2 mb-9 mt-5 flex-grow text-left text-2xl font-semibold"
@@ -106,7 +110,7 @@
             id="report-add-row-name"
             autocomplete="off"
             data-cy="newNameInput"
-            class="form-input border-s3 focus:border-m600 w-full rounded-md border text-lg transition-[border-color] focus:!border"
+            class="w-full"
             [ngClass]="{
               'border-r600':
                 newNameForm.controls['name'].invalid &&
@@ -155,7 +159,7 @@
       data-cy="reportAddRowDialogSaveButton"
       class="bg-m600 text-m0 w-28 select-none rounded py-3 text-base font-medium focus:outline-none"
       type="button"
-      (click)="save()"
+      (click)="validation.show(); save()"
       >Add</button
     >
 

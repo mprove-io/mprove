@@ -20,6 +20,7 @@
   --rail-picker-spinner-size: 1rem;
   --rail-picker-spinner-gap: 6px;
   --rail-picker-popup-gap: 3px;
+  --rail-account-padding: 4px;
   --top-nav-selector-width: 7rem;
   --top-nav-selector-padding-block: 3px;
   --nav-padding-block-start: 4px;
@@ -113,7 +114,7 @@
       padding: calc(
           (1.5rem + 2.75rem / 2) * 2 / 3 - var(--top-nav-row-height) / 2
         )
-        var(--nav-logo-inset) 12px;
+        var(--nav-logo-inset) calc(12px - var(--rail-account-padding));
     }
 
     .top-nav-content,
@@ -126,6 +127,7 @@
     .top-nav-content {
       min-height: 0;
       gap: 12px;
+      padding-block-end: var(--rail-account-padding);
       overflow-x: hidden;
       overflow-y: auto;
       overscroll-behavior-y: contain;
@@ -142,6 +144,25 @@
 
     .rail-branch-slot {
       margin-block-start: calc(12px - var(--rail-context-padding-top) / 2);
+    }
+
+    .rail-picker-select,
+    .rail-picker-select > div,
+    .rail-picker-select m-searchable-picker {
+      inline-size: 100%;
+    }
+
+    .top-nav-account > nav {
+      display: flex;
+    }
+
+    .rail-account-trigger {
+      inline-size: 100%;
+      // Extend the hover area by the padding without shifting the avatar.
+      margin-block: calc(-1 * var(--rail-account-padding));
+      margin-inline-start: 0;
+      padding-block: var(--rail-account-padding);
+      padding-inline: var(--rail-item-padding-inline);
     }
 
     m-branch-select.rail-picker,
@@ -178,7 +199,29 @@
     }
   }
 
+  .rail-account-trigger {
+    block-size: auto;
+    align-items: center;
+    border-radius: 6px;
+  }
+
+  .rail-account-trigger,
+  &.side-menu .rail-picker-select .form-picker-trigger {
+    transition: background-color 120ms ease;
+
+    &:is(:hover, :focus-visible):not(:disabled, [aria-expanded='true']) {
+      background: var(--rail-hover);
+    }
+  }
+
   &:not(.side-menu) {
+    .rail-account-trigger {
+      inline-size: auto;
+      margin-inline: calc(theme('spacing.2') - var(--rail-account-padding))
+        calc(-1 * var(--rail-account-padding));
+      padding: var(--rail-account-padding);
+    }
+
     .top-nav:not(.top-nav-measuring):is(
         .top-nav-selectors-collapsed,
         .top-nav-pages-collapsed,

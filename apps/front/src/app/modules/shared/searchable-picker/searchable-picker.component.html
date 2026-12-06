@@ -139,7 +139,6 @@
         [disabled]="isDisabled()"
         autocomplete="off"
         class="search-popup-input form-input mb-2 block shrink-0"
-        [class]="isDialogSized ? '!border transition-[border-color]' : ''"
         (input)="search({ term: searchInput.value })"
       />
     }

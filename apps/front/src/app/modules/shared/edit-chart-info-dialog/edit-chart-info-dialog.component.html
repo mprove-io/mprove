@@ -1,4 +1,8 @@
-<div class="aligned-fields bg-m0 select-none p-9">
+<div
+  mValidationScope
+  #validation="mValidationScope"
+  class="aligned-fields bg-m0 select-none p-9"
+>
   <div
     data-cy="editChartInfoDialogTitle"
     class="text-s2 mb-9 mt-5 flex-grow text-left text-2xl font-semibold"
@@ -135,7 +139,7 @@
       data-cy="editChartInfoDialogCreateButton"
       class="bg-m600 text-m0 w-28 rounded py-3 text-base font-medium focus:outline-none"
       type="button"
-      (click)="save()"
+      (click)="validation.show(); save()"
       >Save</button
     >
 
