@@ -268,12 +268,16 @@ export class GetExplorerChartTabService {
 
             rebuiltChart.title = v.originalChart.title;
 
+            let isRepair: boolean =
+              v.chartAtCurrent?.chartFullId === rebuiltChart.chartFullId;
+
             let persistenceResult: Result.Result<void, WriteError> =
               await this.db.write({
                 insert: {
-                  charts: [rebuiltChart],
+                  charts: isRepair ? [] : [rebuiltChart],
                   mconfigs: [rebuiltMconfig]
                 },
+                update: isRepair ? { charts: [rebuiltChart] } : undefined,
                 insertOrDoNothing: {
                   queries: [rebuiltQuery]
                 }

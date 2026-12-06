@@ -340,7 +340,10 @@ import {
   ReportSaveAsDialogComponent,
   ReportSaveAsDialogData
 } from '../modules/shared/report-save-as-dialog/report-save-as-dialog.component';
-import { ErrorDialogComponent } from '../modules/special/error-dialog/error-dialog.component';
+import {
+  ErrorDialogComponent,
+  errorDialogWidth
+} from '../modules/special/error-dialog/error-dialog.component';
 
 export type ErrorDialogData = {
   errorData: ErrorData;
@@ -361,7 +364,7 @@ export class MyDialogService {
         enableClose: false,
         closeButton: false,
         data: errorData,
-        width: 900
+        width: errorDialogWidth
       });
     }
 

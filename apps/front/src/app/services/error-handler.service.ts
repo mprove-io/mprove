@@ -2,7 +2,10 @@ import { ErrorHandler, Injectable, Injector, NgZone } from '@angular/core';
 import { DialogService } from '@ngneat/dialog';
 import { SPECIAL_ERROR } from '#common/constants/top-front';
 import type { ErrorData } from '#common/types/front/ui/error-data';
-import { ErrorDialogComponent } from '../modules/special/error-dialog/error-dialog.component';
+import {
+  ErrorDialogComponent,
+  errorDialogWidth
+} from '../modules/special/error-dialog/error-dialog.component';
 
 @Injectable()
 export class ErrorHandlerService extends ErrorHandler {
@@ -27,7 +30,7 @@ export class ErrorHandlerService extends ErrorHandler {
           dialogService.open(ErrorDialogComponent, {
             data: errorData,
             enableClose: false,
-            width: 650
+            width: errorDialogWidth
           });
         }
       });

@@ -1,35 +1,32 @@
-<div class="bg-m0 flex max-h-[85dvh] flex-col p-9">
+<div class="bg-m0 flex max-h-[85dvh] flex-col p-5 sm:p-9">
   <div class="text-s2 mb-8 text-2xl font-semibold">Error</div>
   <div class="min-h-0 flex-grow overflow-y-auto">
-    <div class="text-s1 grid grid-cols-4 gap-4 text-base">
+    <div
+      class="text-s1 grid grid-cols-[fit-content(40%)_minmax(0,1fr)] gap-4 break-words text-base"
+    >
       <div class="font-semibold">Message</div>
-      <div data-cy="errorDialogMessage" class="col-span-3 break-words">{{
-        message
-      }}</div>
+      <div data-cy="errorDialogMessage">{{ message }}</div>
 
       <div *ngIf="description" class="font-semibold">Description</div>
-      <div
-        *ngIf="description"
-        data-cy="errorDialogDescription"
-        class="col-span-3 break-words"
-        >{{ description }}</div
-      >
+      <div *ngIf="description" data-cy="errorDialogDescription">{{
+        description
+      }}</div>
 
       <div *ngIf="originalErrorMessage" class="font-semibold">Info</div>
-      <div class="col-span-3 break-words" *ngIf="originalErrorMessage">
+      <div *ngIf="originalErrorMessage">
         {{ originalErrorMessage }}
       </div>
 
       <div *ngIf="path" class="font-semibold">Path</div>
-      <div class="col-span-3 break-words">{{ path }}</div>
+      <div *ngIf="path">{{ path }}</div>
 
       <div *ngIf="traceId" class="font-semibold">TraceId</div>
-      <div class="col-span-3 break-words">{{ traceId }}</div>
+      <div *ngIf="traceId">{{ traceId }}</div>
 
       <div
         *ngIf="displayData"
         data-cy="errorDialogDisplayData"
-        class="bg-m1 border-s300 col-span-4 max-h-[260px] overflow-auto whitespace-pre-wrap break-words rounded border p-3"
+        class="bg-m1 border-s300 col-span-full max-h-[260px] overflow-auto whitespace-pre-wrap rounded border p-3"
         >{{ displayData }}</div
       >
     </div>

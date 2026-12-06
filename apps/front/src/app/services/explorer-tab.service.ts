@@ -23,9 +23,11 @@ export class ExplorerTabService {
   openTab(item: { sessionId: string; tabId: string; chartId: string }) {
     let { sessionId, tabId, chartId } = item;
 
-    this.stopPolling({ tabId: tabId });
+    if (this.initialFetchByTabId.has(tabId)) {
+      return;
+    }
 
-    this.initialFetchByTabId.get(tabId)?.unsubscribe();
+    this.stopPolling({ tabId: tabId });
 
     this.explorerTabsQuery.setContent({
       tabId: tabId,
@@ -42,7 +44,10 @@ export class ExplorerTabService {
       })
       .pipe(
         tap(resp => {
-          if (resp.type !== 'Success') {
+          if (
+            resp.type !== 'Success' ||
+            this.explorerTabsQuery.getValue().sessionId !== sessionId
+          ) {
             return;
           }
 
@@ -58,9 +63,11 @@ export class ExplorerTabService {
         finalize(() => {
           this.initialFetchByTabId.delete(tabId);
 
+          let state = this.explorerTabsQuery.getValue();
+
           if (
-            this.explorerTabsQuery.getValue().contents[tabId]?.status ===
-            'loading'
+            state.sessionId === sessionId &&
+            state.contents[tabId]?.status === 'loading'
           ) {
             this.explorerTabsQuery.setContent({
               tabId: tabId,

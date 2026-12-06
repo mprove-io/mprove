@@ -12,6 +12,8 @@ import type { ErrorData } from '#common/types/front/ui/error-data';
 import type { Er } from '#common/types/shared/errors/er';
 import { UiService } from '#front/app/services/ui.service';
 
+export const errorDialogWidth = 'min(100%, 560px)';
+
 @Component({
   selector: 'm-error-dialog',
   templateUrl: './error-dialog.component.html',
