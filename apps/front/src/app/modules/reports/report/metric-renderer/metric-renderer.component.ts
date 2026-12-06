@@ -97,8 +97,7 @@ export class MetricRendererComponent implements ICellRendererAngularComp {
     this.dialogService.open(RowComponent, {
       data: data,
       width: 'min(1100px, 95vw)',
-      maxHeight: '90vh',
-      closeButton: true
+      maxHeight: '90vh'
     });
   }
 

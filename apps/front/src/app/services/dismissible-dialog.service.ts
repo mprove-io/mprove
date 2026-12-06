@@ -20,6 +20,7 @@ export class DismissibleDialogService extends DialogService {
 
     let options: Partial<DialogConfig> = {
       ...config,
+      closeButton: false,
       // Route dismissal through the shared stack, including backdrop clicks.
       enableClose: false
     };

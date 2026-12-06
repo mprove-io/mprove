@@ -381,7 +381,6 @@ export class MyDialogService {
   showPhoto(item: PhotoDialogData): void {
     this.dialogService.open(PhotoDialogComponent, {
       enableClose: false,
-      closeButton: true,
       data: item,
       width: 200,
       height: 200
@@ -407,7 +406,6 @@ export class MyDialogService {
   showGeneratedApiKey(item: ShowKeyDialogData): void {
     this.dialogService.open(ShowKeyDialogComponent, {
       enableClose: false,
-      closeButton: true,
       data: item,
       width: 1064
     });
@@ -450,7 +448,6 @@ export class MyDialogService {
   showSelectedGivens(item: SelectedGivensDialogData): void {
     this.dialogService.open(SelectedGivensDialogComponent, {
       enableClose: true,
-      closeButton: true,
       data: item,
       width: 1100
     });
@@ -467,7 +464,6 @@ export class MyDialogService {
   showChart(item: ChartDialogData): void {
     this.dialogService.open(ChartDialogComponent, {
       enableClose: false,
-      closeButton: true,
       data: item,
       width: '66vw',
       height: item.showNav === true ? '87vh' : '77vh'
@@ -513,7 +509,6 @@ export class MyDialogService {
   showChartFormula(item: ChartFormulaDialogData): void {
     this.dialogService.open(ChartFormulaDialogComponent, {
       enableClose: false,
-      closeButton: true,
       data: item,
       width: '66vw',
       height: '60vh'
@@ -559,7 +554,6 @@ export class MyDialogService {
   showMalloyModels(item: MalloyModelsDialogData): void {
     this.dialogService.open(MalloyModelsDialogComponent, {
       enableClose: false,
-      closeButton: true,
       data: item,
       width: 640
     });
@@ -568,7 +562,6 @@ export class MyDialogService {
   showDashboardAddTile(item: DashboardAddTileDialogData): void {
     this.dialogService.open(DashboardAddTileDialogComponent, {
       enableClose: false,
-      closeButton: true,
       data: item,
       width: 640
     });
@@ -774,7 +767,6 @@ export class MyDialogService {
   showGetMemberGivens(item: GetMemberGivensDialogData): void {
     this.dialogService.open(GetMemberGivensDialogComponent, {
       enableClose: true,
-      closeButton: true,
       data: item,
       width: '90vw'
     });
@@ -861,7 +853,6 @@ export class MyDialogService {
   showViewCachedUniqueValues(item: ViewCachedUniqueValuesDialogData): void {
     this.dialogService.open(ViewCachedUniqueValuesDialogComponent, {
       enableClose: false,
-      closeButton: true,
       data: item,
       width: '66vw',
       height: '77vh'
@@ -1084,7 +1075,6 @@ export class MyDialogService {
   showToolOutput(item: ToolOutputDialogData): void {
     this.dialogService.open(ToolOutputDialogComponent, {
       enableClose: false,
-      closeButton: true,
       data: item,
       width: '50vw'
     });
@@ -1093,7 +1083,6 @@ export class MyDialogService {
   showFileDiffs(item: FileDiffsDialogData): void {
     this.dialogService.open(FileDiffsDialogComponent, {
       enableClose: false,
-      closeButton: true,
       data: item,
       width: '80vw'
     });
@@ -1102,7 +1091,6 @@ export class MyDialogService {
   showSchemaGraphDialog(item: SchemaGraphDialogData): void {
     this.dialogService.open(SchemaGraphDialogComponent, {
       enableClose: false,
-      closeButton: true,
       data: item,
       width: '90vw',
       height: '85vh'
@@ -1120,7 +1108,6 @@ export class MyDialogService {
 
     this.dialogService.open(SampleDialogComponent, {
       enableClose: false,
-      closeButton: true,
       data: item,
       width: Math.min(calculatedWidth, maxWidth)
     });
