@@ -326,6 +326,10 @@ input:is(
   }
 }
 
+:is(input, textarea)::placeholder {
+  font-size: 0.875em;
+}
+
 // Most forms use Angular's submitted state; multi-form dialogs opt in as a unit.
 m-validation:not(.ng-submitted *, .validation-attempted *) {
   visibility: hidden;

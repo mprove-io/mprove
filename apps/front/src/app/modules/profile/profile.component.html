@@ -14,8 +14,10 @@
           [visibility]="'hover'"
           [appearance]="'compact'"
         >
-          <div class="ml-32 mt-16 flex flex-row">
-            <div class="flex flex-col text-base">
+          <div
+            class="ml-32 mt-16 grid grid-cols-[max-content_max-content_max-content_1fr]"
+          >
+            <div class="text-s1 flex flex-col text-[11px]/7">
               <div
                 class="flex h-24 select-none items-center justify-end font-semibold"
                 >Profile Photo</div
@@ -74,7 +76,7 @@
               <div class="flex items-center"></div>
             </div>
 
-            <div class="ml-6 flex min-w-[250px] flex-col">
+            <div class="ml-6 flex flex-col text-[0.75rem]/[1.0625rem]">
               <div class="flex h-24 items-center">
                 <div class="flex flex-row">
                   <button
@@ -99,69 +101,29 @@
               </div>
               <div
                 data-cy="profileFullName"
-                class="flex h-16 max-w-xl items-center truncate text-base"
+                class="flex h-16 max-w-xl items-center truncate"
                 >{{ userFullName }}</div
               >
 
-              <div
-                class="flex h-16 items-center text-base"
-                [ngClass]="{ 'text-green-600': apiKeyPrefix }"
-                >{{
-                  apiKeyPrefix
-                    ? apiKeyTypePK + '-' + apiKeyPrefix + '-..........'
-                    : 'No API key'
-                }}</div
-              >
+              <div class="flex h-16 items-center">{{
+                apiKeyPrefix
+                  ? apiKeyTypePK + '-' + apiKeyPrefix + '-..........'
+                  : 'No API key'
+              }}</div>
 
-              <div
-                class="flex h-16 items-center text-base"
-                [ngClass]="{ 'text-green-600': isCodexAuthSet }"
-                >{{ isCodexAuthSet ? 'Auth Set' : 'Auth Not Set' }}</div
-              >
+              <div class="flex h-16 items-center">{{
+                isCodexAuthSet ? 'Auth Set' : 'Auth Not Set'
+              }}</div>
 
-              <div
-                data-cy="profileEmail"
-                class="flex h-16 items-center text-base"
-                >{{ user?.email }}</div
-              >
-              <div
-                data-cy="profileAlias"
-                class="flex h-16 items-center text-base"
-                >{{ user?.alias }}</div
-              >
-
-              <div class="mt-7 flex items-center">
-                <div
-                  tp="Sign in with your own account to change your password"
-                  [tpIsEnabled]="alias === restrictedUserAlias"
-                >
-                  <button
-                    data-cy="profileChangePasswordButton"
-                    class="panel-outline-action"
-                    (click)="changePassword()"
-                    [disabled]="alias === restrictedUserAlias"
-                    >Change Password
-                  </button>
-                </div>
-              </div>
-
-              <div class="mb-5 mt-28 flex items-center">
-                <div
-                  tp="Sign in with your own account to delete it"
-                  [tpIsEnabled]="alias === restrictedUserAlias"
-                >
-                  <button
-                    data-cy="profileDeleteUserButton"
-                    class="panel-outline-action panel-outline-action-danger"
-                    (click)="deleteUser()"
-                    [disabled]="alias === restrictedUserAlias"
-                    >Delete User</button
-                  >
-                </div>
-              </div>
+              <div data-cy="profileEmail" class="flex h-16 items-center">{{
+                user?.email
+              }}</div>
+              <div data-cy="profileAlias" class="flex h-16 items-center">{{
+                user?.alias
+              }}</div>
             </div>
 
-            <div class="ml-6 flex flex-col">
+            <div class="ml-8 flex flex-col">
               <div class="flex h-24 items-center">
                 <div
                   tp="Sign in with your own account to change your profile photo"
@@ -213,18 +175,13 @@
                 >
                   <button
                     data-cy="profileDeleteApiKeyButton"
-                    class="select-none focus:outline-none"
-                    [ngClass]="{
-                      'text-s400 cursor-default': alias === restrictedUserAlias,
-                      'text-s500 hover:text-r1': alias !== restrictedUserAlias
-                    }"
+                    class="text-s500 enabled:hover:bg-s100 disabled:text-s400 flex h-9 w-9 items-center justify-center rounded focus:outline-none disabled:cursor-default"
                     (click)="deleteApiKey()"
                     [disabled]="alias === restrictedUserAlias"
                   >
-                    <div class="ml-3 flex justify-center">
-                      <m-trash-icon></m-trash-icon>
-                    </div> </button
-                ></div>
+                    <m-trash-icon></m-trash-icon>
+                  </button>
+                </div>
               </div>
 
               <div class="flex h-16 items-center gap-2">
@@ -246,24 +203,51 @@
                   [tpIsEnabled]="alias === restrictedUserAlias"
                 >
                   <button
-                    class="select-none focus:outline-none"
-                    [ngClass]="{
-                      'text-s400 cursor-default': alias === restrictedUserAlias,
-                      'text-s500 hover:text-r1': alias !== restrictedUserAlias
-                    }"
+                    class="text-s500 enabled:hover:bg-s100 disabled:text-s400 flex h-9 w-9 items-center justify-center rounded focus:outline-none disabled:cursor-default"
                     (click)="deleteCodexAuth()"
                     [disabled]="alias === restrictedUserAlias"
                   >
-                    <div class="ml-3 flex justify-center">
-                      <m-trash-icon></m-trash-icon>
-                    </div> </button
-                ></div>
+                    <m-trash-icon></m-trash-icon>
+                  </button>
+                </div>
               </div>
 
               <div class="flex h-16 items-center"></div>
               <div class="flex h-16 items-center"></div>
               <div class="flex items-center"></div>
               <div class="flex items-center"></div>
+            </div>
+
+            <div class="col-span-2 col-start-3 ml-6">
+              <div class="mt-7 flex items-center">
+                <div
+                  tp="Sign in with your own account to change your password"
+                  [tpIsEnabled]="alias === restrictedUserAlias"
+                >
+                  <button
+                    data-cy="profileChangePasswordButton"
+                    class="panel-outline-action"
+                    (click)="changePassword()"
+                    [disabled]="alias === restrictedUserAlias"
+                    >Change Password
+                  </button>
+                </div>
+              </div>
+
+              <div class="mb-5 mt-28 flex items-center">
+                <div
+                  tp="Sign in with your own account to delete it"
+                  [tpIsEnabled]="alias === restrictedUserAlias"
+                >
+                  <button
+                    data-cy="profileDeleteUserButton"
+                    class="panel-outline-action panel-outline-action-danger"
+                    (click)="deleteUser()"
+                    [disabled]="alias === restrictedUserAlias"
+                    >Delete User</button
+                  >
+                </div>
+              </div>
             </div>
           </div>
         </ng-scrollbar>
