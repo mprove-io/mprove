@@ -151,9 +151,14 @@
               [disabled]="needSave"
             >
               <span data-page-label="Builder">Builder</span>
-              <span *ngIf="nav.needValidate === true" class="rail-status"
-                >Validation needed</span
-              >
+              <m-exclamation-icon
+                *ngIf="nav.needValidate === true"
+                class="text-a500 shrink-0 [&>svg]:size-6"
+                role="img"
+                aria-label="Validation needed"
+                tp="Validation needed"
+                [tpPlacement]="isSideMenu ? 'right' : 'bottom'"
+              ></m-exclamation-icon>
               <span
                 *ngIf="
                   nav.needValidate === false &&
