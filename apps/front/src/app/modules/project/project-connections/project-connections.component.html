@@ -1,25 +1,17 @@
 <div class="bg-m1 flex h-full cursor-default flex-col">
-  <div class="mx-6 mb-6 mt-6 flex h-2 flex-grow flex-col">
-    <div class="flex h-11 flex-row items-center justify-start">
+  <div class="m-6 flex min-h-0 flex-1 flex-col gap-6">
+    <div class="flex min-h-11 shrink-0 flex-wrap items-center gap-x-8 gap-y-2">
       <div
         data-cy="projectConnectionsTitle"
-        class="text-s1 flex select-none text-2xl font-semibold"
-        >{{ pageTitle }}
-      </div>
-
-      <div
-        class="ml-10"
-        tp="Admin role required"
-        [tpIsEnabled]="isAdmin === false"
+        class="text-s1 select-none text-2xl font-semibold"
+        >{{ pageTitle }}</div
       >
+
+      <div tp="Admin role required" [tpIsEnabled]="isAdmin === false">
         <button
           data-cy="projectConnectionsAddConnectionButton"
-          class="text-m0 h-11 flex-shrink-0 select-none rounded px-5 py-2 text-base font-medium focus:outline-none"
-          type="submit"
-          [ngClass]="{
-            'bg-m600': isAdmin === true,
-            'bg-s400 cursor-default': isAdmin === false
-          }"
+          class="bg-m600 text-m0 disabled:bg-s400 h-11 w-full select-none truncate rounded px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
+          type="button"
           (click)="addConnection()"
           [disabled]="isAdmin === false"
           >Add Connection</button
@@ -27,37 +19,47 @@
       </div>
     </div>
 
-    <div class="bg-m0 mt-6 flex-grow overflow-auto rounded shadow">
+    <div
+      class="bg-m0 flex min-h-0 flex-1 flex-col overflow-hidden rounded shadow"
+    >
       <ng-scrollbar
+        class="mt-6 min-h-0 flex-1 sm:mt-8"
+        [style.--_vertical-inset-block-start.px]="headerHeight()"
         [orientation]="'auto'"
         [visibility]="'hover'"
         [appearance]="'compact'"
         *ngIf="connections?.length > 0"
       >
-        <div class="text-s1 mx-5 mt-8">
-          <table class="divide-s500 min-w-full divide-y">
-            <thead>
-              <tr class="h-12 text-sm">
-                <th class="select-none text-left"></th>
-                <th class="select-none text-left"></th>
-                <th class="select-none text-left">Connection Name</th>
-                <th class="select-none text-left">Environment</th>
-                <th class="select-none text-left">Type</th>
-                <th class="select-none text-left">SSL</th>
+        <div class="text-s1 px-6 pb-6 sm:px-8">
+          <table
+            class="w-full min-w-[900px] table-fixed border-separate border-spacing-0"
+          >
+            <thead #connectionsHeader class="bg-m0 sticky top-0 z-10 text-base">
+              <tr
+                class="[&>th]:border-s500 [&>th]:border-b [&>th]:px-3 [&>th]:py-3 [&>th]:font-semibold"
+              >
+                <th class="w-14"></th>
+                <th class="w-20"></th>
+                <th class="w-[14%] select-none text-left">Connection Name</th>
+                <th class="w-[10%] select-none text-left">Environment</th>
+                <th class="w-36 select-none text-left">Type</th>
+                <th class="w-16 select-none text-left">SSL</th>
                 <th class="select-none text-left">Host / API Base URL</th>
-                <th class="select-none text-left">Port</th>
-                <th class="select-none text-left">Database</th>
-                <th class="select-none text-left">User</th>
+                <th class="w-20 select-none text-left">Port</th>
+                <th class="w-[9%] select-none text-left">Database</th>
+                <th class="w-[9%] select-none text-left">User</th>
                 <th class="select-none text-left">Extra</th>
-                <th></th>
               </tr>
             </thead>
 
-            <tbody class="divide-s300 divide-y text-base">
-              <tr *ngIf="connections?.length === 0"> </tr>
-
-              <tr *ngFor="let connection of connections" class="h-16">
-                <td class="w-[100px]">
+            <tbody
+              class="text-ui-17 [&>tr+tr>td]:border-s300 leading-6 [&>tr+tr>td]:border-t"
+            >
+              <tr
+                *ngFor="let connection of connections"
+                class="[&>td:first-child]:pr-1.5 [&>td]:px-3 [&>td]:py-3"
+              >
+                <td>
                   <div
                     class="w-fit"
                     tp="Admin role required"
@@ -65,7 +67,7 @@
                   >
                     <button
                       data-cy="projectConnectionsDeleteButton"
-                      class="ml-5 h-9 w-9 rounded focus:outline-none"
+                      class="h-9 w-9 rounded focus:outline-none"
                       [ngClass]="{
                         'text-s1 hover:bg-m-basic-hover': isAdmin === true,
                         'text-s400 cursor-default': isAdmin === false
@@ -80,7 +82,7 @@
                   </div>
                 </td>
 
-                <td class="w-24">
+                <td>
                   <div
                     class="w-fit"
                     tp="Admin role required"
@@ -89,21 +91,41 @@
                     <button
                       data-cy="projectConnectionsEditButton"
                       (click)="editConnection(connection)"
-                      class="panel-outline-action"
+                      class="panel-outline-action panel-outline-action-compact"
                       [disabled]="isAdmin === false"
                       >Edit</button
                     >
                   </div>
                 </td>
 
-                <td class="w-48">{{ connection.connectionId }}</td>
+                <td>
+                  <div
+                    class="truncate"
+                    tp
+                    tpUseTextContent
+                    tpOnlyTextOverflow
+                    tpClassName="[overflow-wrap:anywhere]"
+                  >
+                    {{ connection.connectionId }}
+                  </div>
+                </td>
 
-                <td class="w-48">{{ connection.envId }}</td>
+                <td>
+                  <div
+                    class="truncate"
+                    tp
+                    tpUseTextContent
+                    tpOnlyTextOverflow
+                    tpClassName="[overflow-wrap:anywhere]"
+                  >
+                    {{ connection.envId }}
+                  </div>
+                </td>
 
-                <td class="w-48">{{ connection.type }} </td>
+                <td class="whitespace-nowrap">{{ connection.type }}</td>
 
                 <td
-                  class="w-48"
+                  class="whitespace-nowrap"
                   [ngClass]="{
                     'text-s400':
                       (connection.type === 'Api' &&
@@ -125,7 +147,10 @@
                   }}
                 </td>
 
-                <td data-cy="projectConnectionsHost" class="w-96">
+                <td
+                  data-cy="projectConnectionsHost"
+                  class="[overflow-wrap:anywhere]"
+                >
                   {{
                     (connection.type === 'PostgreSQL'
                       ? connection.options.postgres?.host
@@ -157,7 +182,7 @@
                       (connection.type === 'Databricks' &&
                         connection.options.databricks?.internalHost)
                     "
-                    class="text-s400 ml-2"
+                    class="text-s400 block"
                     >{{
                       connection.type === 'PostgreSQL'
                         ? connection.options.postgres?.internalHost
@@ -174,7 +199,7 @@
                   >
                 </td>
 
-                <td class="w-48">
+                <td class="whitespace-nowrap">
                   {{
                     connection.type === 'PostgreSQL'
                       ? connection.options.postgres?.port
@@ -193,7 +218,7 @@
                       (connection.type === 'Presto' &&
                         connection.options.presto?.internalPort)
                     "
-                    class="text-s400 ml-2"
+                    class="text-s400 block"
                     >{{
                       connection.type === 'PostgreSQL'
                         ? connection.options.postgres?.internalPort
@@ -206,46 +231,61 @@
                   >
                 </td>
 
-                <td class="w-48"
-                  >{{
-                    connection.type === 'PostgreSQL'
-                      ? connection.options.postgres?.database
-                      : connection.type === 'MySQL'
-                        ? connection.options.mysql?.database
-                        : connection.type === 'Trino'
-                          ? connection.options.trino?.catalog
-                          : connection.type === 'Presto'
-                            ? connection.options.presto?.catalog
-                            : connection.type === 'SnowFlake'
-                              ? connection.options.snowflake?.database
-                              : connection.type === 'MotherDuck'
-                                ? connection.options.motherduck?.database
-                                : connection.type === 'Databricks'
-                                  ? connection.options.databricks
-                                      ?.defaultCatalog
-                                  : undefined
-                  }}
-                </td>
-
-                <td class="w-48"
-                  >{{
-                    connection.type === 'PostgreSQL'
-                      ? connection.options.postgres?.username
-                      : connection.type === 'MySQL'
-                        ? connection.options.mysql?.user
-                        : connection.type === 'Trino'
-                          ? connection.options.trino?.user
-                          : connection.type === 'Presto'
-                            ? connection.options.presto?.user
-                            : connection.type === 'SnowFlake'
-                              ? connection.options.snowflake?.username
-                              : undefined
-                  }}
+                <td>
+                  <div
+                    class="truncate"
+                    tp
+                    tpUseTextContent
+                    tpOnlyTextOverflow
+                    tpClassName="[overflow-wrap:anywhere]"
+                  >
+                    {{
+                      connection.type === 'PostgreSQL'
+                        ? connection.options.postgres?.database
+                        : connection.type === 'MySQL'
+                          ? connection.options.mysql?.database
+                          : connection.type === 'Trino'
+                            ? connection.options.trino?.catalog
+                            : connection.type === 'Presto'
+                              ? connection.options.presto?.catalog
+                              : connection.type === 'SnowFlake'
+                                ? connection.options.snowflake?.database
+                                : connection.type === 'MotherDuck'
+                                  ? connection.options.motherduck?.database
+                                  : connection.type === 'Databricks'
+                                    ? connection.options.databricks
+                                        ?.defaultCatalog
+                                    : undefined
+                    }}
+                  </div>
                 </td>
 
                 <td>
                   <div
-                    class="flex-col"
+                    class="truncate"
+                    tp
+                    tpUseTextContent
+                    tpOnlyTextOverflow
+                    tpClassName="[overflow-wrap:anywhere]"
+                  >
+                    {{
+                      connection.type === 'PostgreSQL'
+                        ? connection.options.postgres?.username
+                        : connection.type === 'MySQL'
+                          ? connection.options.mysql?.user
+                          : connection.type === 'Trino'
+                            ? connection.options.trino?.user
+                            : connection.type === 'Presto'
+                              ? connection.options.presto?.user
+                              : connection.type === 'SnowFlake'
+                                ? connection.options.snowflake?.username
+                                : undefined
+                    }}
+                  </div>
+                </td>
+
+                <td class="space-y-2 [overflow-wrap:anywhere]">
+                  <div
                     *ngIf="
                       connection.type === 'BigQuery' ||
                       connection.type === 'GoogleApi'
@@ -279,9 +319,7 @@
                       </span>
                     </div>
                     <div *ngIf="connection.type === 'BigQuery'">
-                      <span class="mt-2 font-medium"
-                        >Query Size Limit, gb:
-                      </span>
+                      <span class="font-medium">Query Size Limit, gb: </span>
                       <span class="text-g700">
                         {{
                           connection.options.bigquery?.bigqueryQuerySizeLimitGb
@@ -290,7 +328,7 @@
                     </div>
                   </div>
 
-                  <div class="flex-col" *ngIf="connection.type === 'SnowFlake'">
+                  <div *ngIf="connection.type === 'SnowFlake'">
                     <div>
                       <span class="font-medium">Account: </span>
                       <span class="text-g700">
@@ -306,7 +344,6 @@
                   </div>
 
                   <div
-                    class="flex-col"
                     *ngIf="
                       connection.type === 'Trino' &&
                       !!connection.options.trino?.schema
@@ -321,7 +358,6 @@
                   </div>
 
                   <div
-                    class="flex-col"
                     *ngIf="
                       connection.type === 'Presto' &&
                       !!connection.options.presto?.schema
@@ -335,10 +371,7 @@
                     </div>
                   </div>
 
-                  <div
-                    class="flex-col"
-                    *ngIf="connection.type === 'Databricks'"
-                  >
+                  <div *ngIf="connection.type === 'Databricks'">
                     <div *ngIf="connection.options.databricks?.authType">
                       <span class="font-medium">Auth Type: </span>
                       <span class="text-g700">
@@ -366,22 +399,13 @@
                   </div>
 
                   <div
-                    class="flex-col"
                     *ngIf="
                       connection.type === 'GoogleApi' &&
                       connection.options.storeGoogleApi?.googleAuthScopes
                         .length > 0
                     "
                   >
-                    <div
-                      class="font-medium"
-                      [ngClass]="{
-                        'mt-2':
-                          !!connection.options.storeGoogleApi
-                            ?.googleCloudClientEmail
-                      }"
-                      >Scopes:</div
-                    >
+                    <div class="font-medium">Scopes:</div>
                     <div
                       *ngFor="
                         let googleAuthScope of connection.options.storeGoogleApi
@@ -395,7 +419,6 @@
                   </div>
 
                   <div
-                    class="flex-col"
                     *ngIf="
                       (connection.type === 'Api' &&
                         connection.options.storeApi?.headers?.length > 0) ||
@@ -403,17 +426,9 @@
                         connection.options.storeGoogleApi?.headers?.length > 0)
                     "
                   >
+                    <div class="font-medium">Headers:</div>
                     <div
-                      class="font-medium"
-                      [ngClass]="{
-                        'mt-2':
-                          connection.type === 'GoogleApi' &&
-                          !!connection.options.storeGoogleApi
-                            .googleCloudClientEmail
-                      }"
-                      >Headers:</div
-                    >
-                    <div
+                      class="pl-2"
                       *ngFor="
                         let header of connection.type === 'Api'
                           ? connection.options.storeApi?.headers
@@ -422,7 +437,7 @@
                             : []
                       "
                     >
-                      <span class="ml-5 font-medium">{{ header.key }}: </span>
+                      <span class="font-medium">{{ header.key }}: </span>
                       <span class="text-g700">
                         {{ header.value }}
                       </span>
@@ -436,7 +451,7 @@
       </ng-scrollbar>
 
       <div
-        class="text-s1 flex h-full w-full select-none items-center justify-center text-xl"
+        class="text-s1 flex h-full select-none items-center justify-center p-4 text-base"
         *ngIf="connections?.length === 0"
         >No connections</div
       >
