@@ -7,21 +7,15 @@
 
   <div class="text-s400 mt-3 text-base">
     Givens available for selection based on your access roles for current
-    project.
+    project
   </div>
 
   <m-standard-table
-    class="standard-table-full-width selected-givens-table shadow-none"
+    class="selected-givens-table shadow-none"
     [isEmpty]="memberGivens.length === 0"
     emptyMessage="No givens"
   >
     <ng-template>
-      <colgroup>
-        <col class="w-[30%]" />
-        <col class="w-1/5" />
-        <col />
-      </colgroup>
-
       <thead>
         <tr>
           <th class="select-none text-left">Given</th>
@@ -31,7 +25,7 @@
       </thead>
       <tbody *ngFor="let given of memberGivens">
         <tr *ngIf="given.memberGivenValues.length === 0" class="align-top">
-          <td class="truncate font-medium" [attr.title]="given.givenId">
+          <td class="font-medium">
             {{ given.givenId }}
           </td>
           <td> {{ given.type }}{{ given.isMultiple ? ' [ ]' : '' }} </td>
@@ -45,10 +39,7 @@
           "
           class="align-top"
         >
-          <td
-            class="truncate font-medium"
-            [attr.title]="isFirst ? given.givenId : null"
-          >
+          <td class="font-medium">
             <span *ngIf="isFirst">{{ given.givenId }}</span>
           </td>
           <td>
@@ -58,7 +49,7 @@
           </td>
           <td>
             <button
-              class="hover:bg-m-basic-hover flex w-full cursor-pointer items-center gap-3 rounded px-2 py-1.5 text-left focus:outline-none"
+              class="hover:bg-m-basic-hover grid w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded px-2 py-1.5 text-left focus:outline-none"
               type="button"
               (click)="
                 !given.isMultiple
@@ -104,7 +95,7 @@
                 ></m-check-icon>
               </div>
 
-              <div class="min-w-0">{{ value }}</div>
+              <div class="min-w-0 whitespace-normal">{{ value }}</div>
             </button>
           </td>
         </tr>

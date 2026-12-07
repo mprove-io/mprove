@@ -290,23 +290,16 @@ dialog.error-dialog-layer {
     }
   }
 
-  :is(.catalog-table, .standard-table-full-width) {
-    > ng-scrollbar {
-      @apply w-full;
-    }
-
-    .standard-table {
-      @apply w-full table-fixed;
-    }
-  }
-
   .catalog-table {
     > ng-scrollbar {
+      $header-height: theme('spacing.11');
+
+      @apply w-full;
+
       // Align the header divider with the divider below the sidebar search.
       margin-top: calc(
-        max(theme('spacing.20'), 2 * theme('spacing.5') + $form-input-height) - theme(
-            'spacing.11'
-          ) + 1px
+        max(theme('spacing.20'), 2 * theme('spacing.5') + $form-input-height) -
+          $header-height + 1px
       );
     }
 
@@ -315,6 +308,8 @@ dialog.error-dialog-layer {
     }
 
     .standard-table {
+      @apply w-full table-fixed;
+
       > tbody {
         @apply text-base;
 
@@ -355,17 +350,26 @@ dialog.error-dialog-layer {
     }
   }
 
-  .selected-givens-table .standard-table {
-    > tbody {
-      @apply text-base;
+  m-standard-table.selected-givens-table {
+    // Let the table contents contribute to the dialog's intrinsic width.
+    container-type: normal;
 
-      > tr + tr > td {
-        border-top: 0;
-      }
+    .standard-table-content {
+      @apply pl-0;
     }
 
-    > tbody + tbody > tr:first-child > td {
-      border-top: 1px solid var(--ui-line-color);
+    .standard-table {
+      > tbody {
+        @apply text-base;
+
+        > tr + tr > td {
+          border-top: 0;
+        }
+      }
+
+      > tbody + tbody > tr:first-child > td {
+        border-top: 1px solid var(--ui-line-color);
+      }
     }
   }
 

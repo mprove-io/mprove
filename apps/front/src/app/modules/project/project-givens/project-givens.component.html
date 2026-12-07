@@ -68,11 +68,11 @@
               </div>
             </td>
 
-            <td class="whitespace-nowrap">{{ given.givenId }}</td>
+            <td>{{ given.givenId }}</td>
             <td>{{ given.type }}{{ given.isMultiple ? ' [ ]' : '' }}</td>
-            <td class="min-w-[360px]">
+            <td>
               <div class="flex flex-col gap-1">
-                <div *ngFor="let value of given.values" class="break-all">
+                <div *ngFor="let value of given.values">
                   {{ value }}
                 </div>
               </div>

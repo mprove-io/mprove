@@ -452,7 +452,8 @@ export class MyDialogService {
     this.dialogService.open(SelectedGivensDialogComponent, {
       enableClose: true,
       data: item,
-      width: 720
+      width: 'max-content',
+      maxWidth: 'min(1100px, 100%)'
     });
   }
 
