@@ -184,9 +184,7 @@
       <div class="mt-[60px] flex items-center">
         <button
           data-cy="editLlmModelDialogSaveButton"
-          class="bg-m600 text-m0 w-28 rounded py-3 text-base font-medium focus:outline-none"
-          [class.cursor-default]="variantsDiscoveryErrorMessage"
-          [class.opacity-60]="variantsDiscoveryErrorMessage"
+          class="bg-m600 text-m0 w-28 rounded py-3 text-base font-medium focus:outline-none disabled:cursor-default"
           [disabled]="!!variantsDiscoveryErrorMessage"
           type="submit"
           >Save</button

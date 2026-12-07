@@ -1,143 +1,128 @@
 <div class="bg-m1 flex h-full cursor-default flex-col">
-  <div class="mx-6 mb-6 mt-6 flex h-2 flex-grow flex-col">
-    <div class="flex h-11 flex-row items-center">
+  <div class="m-6 flex min-h-0 flex-1 flex-col gap-6">
+    <div class="flex min-h-11 shrink-0 flex-wrap items-center gap-x-8 gap-y-2">
       <div
         data-cy="orgUsersTitle"
         class="text-s1 flex select-none text-2xl font-semibold"
         >Organization - Users</div
       >
 
-      <div class="ml-10 flex flex-col font-semibold">
+      <div class="flex min-w-0 flex-col font-semibold">
         <div class="text-s400 flex select-none">
           To manage users and roles, go to the Project Settings >> Team page
         </div>
       </div>
     </div>
 
-    <div class="bg-m0 mb-4 mt-6 flex-grow overflow-auto rounded shadow">
-      <ng-scrollbar
-        [orientation]="'auto'"
-        [visibility]="'hover'"
-        [appearance]="'compact'"
-      >
-        <div class="text-s1 mx-5 mt-8">
-          <table class="divide-s500 min-w-full divide-y">
-            <thead>
-              <tr class="h-12 text-sm">
-                <th class="select-none"></th>
-                <th class="select-none text-left">Email</th>
-                <th class="select-none text-left">Alias</th>
-                <th class="select-none text-left">Name</th>
-                <th class="select-none text-left">Project User</th>
-                <th class="select-none text-left">Project Admin</th>
-                <th class="select-none text-left">Files Editor</th>
-                <th class="select-none text-left">Explorer</th>
-                <th class="select-none"></th>
-              </tr>
-            </thead>
+    @let pagedUsers =
+      users
+        | paginate
+          : {
+              id: 'users',
+              itemsPerPage: perPage,
+              currentPage: currentPage,
+              totalItems: total
+            };
 
-            <tbody class="divide-s300 divide-y">
-              <tr *ngIf="users?.length === 0"> </tr>
+    <m-standard-table
+      [isEmpty]="pagedUsers.length === 0"
+      emptyMessage="No users"
+    >
+      <ng-template>
+        <thead>
+          <tr>
+            <th class="standard-table-action"></th>
+            <th class="select-none text-left">Email</th>
+            <th class="select-none text-left">Alias</th>
+            <th class="select-none text-left">Name</th>
+            <th class="select-none text-left">Project User</th>
+            <th class="select-none text-left">Project Admin</th>
+            <th class="select-none text-left">Files Editor</th>
+            <th class="select-none text-left">Explorer</th>
+          </tr>
+        </thead>
 
-              <tr
-                *ngFor="
-                  let user of users
-                    | paginate
-                      : {
-                          id: 'users',
-                          itemsPerPage: perPage,
-                          currentPage: currentPage,
-                          totalItems: total
-                        };
-                  let i = index
-                "
-                class="h-16"
-              >
-                <td class="w-[80px]">
-                  <div class="flex">
-                    <button
-                      class="bg-m200 ml-5 h-10 w-10 rounded-full text-base tracking-wider focus:outline-none"
-                      [ngClass]="{
-                        'cursor-default': !user.avatarSmall
-                      }"
-                      (click)="
-                        showPhoto({
-                          userId: user.userId,
-                          firstName: user.firstName,
-                          lastName: user.lastName,
-                          alias: user.alias,
-                          avatarSmall: user.avatarSmall
-                        })
-                      "
-                      [disabled]="!user.avatarSmall"
-                    >
-                      <m-avatar
-                        [avatar]="user.avatarSmall"
-                        [initials]="user.initials"
-                      ></m-avatar>
-                    </button>
+        <tbody>
+          <tr *ngFor="let user of pagedUsers">
+            <td class="standard-table-action">
+              <div class="flex">
+                <button
+                  class="bg-m200 h-10 w-10 rounded-full text-base tracking-wider focus:outline-none"
+                  [ngClass]="{
+                    'cursor-default': !user.avatarSmall
+                  }"
+                  (click)="
+                    showPhoto({
+                      userId: user.userId,
+                      firstName: user.firstName,
+                      lastName: user.lastName,
+                      alias: user.alias,
+                      avatarSmall: user.avatarSmall
+                    })
+                  "
+                  [disabled]="!user.avatarSmall"
+                >
+                  <m-avatar
+                    [avatar]="user.avatarSmall"
+                    [initials]="user.initials"
+                  ></m-avatar>
+                </button>
+              </div>
+            </td>
+
+            <td data-cy="orgUsersUserEmailData">
+              {{ user.email }}
+            </td>
+
+            <td>{{ user.alias }}</td>
+
+            <td>{{ user.fullName }}</td>
+
+            <td>
+              <div class="flex flex-col">
+                <div
+                  *ngFor="let projectUserProject of user.projectUserProjects"
+                >
+                  <div class="flex items-center">
+                    <div>{{ projectUserProject | capitalize }} </div>
                   </div>
-                </td>
-
-                <td data-cy="orgUsersUserEmailData" class="w-96 text-base">
-                  {{ user.email }}
-                </td>
-
-                <td class="w-[300px] text-base">{{ user.alias }}</td>
-
-                <td class="w-[300px] text-base">{{ user.fullName }}</td>
-
-                <td class="w-[300px]">
-                  <div class="my-3 flex flex-col">
-                    <div
-                      *ngFor="
-                        let projectUserProject of user.projectUserProjects
-                      "
-                    >
-                      <div class="flex flex-row items-center text-base">
-                        <div>{{ projectUserProject | capitalize }} </div>
-                      </div>
-                    </div>
-                  </div></td
-                >
-                <td class="w-[300px]">
-                  <div class="my-3 flex flex-col">
-                    <div *ngFor="let adminProject of user.adminProjects">
-                      <div class="flex flex-row items-center text-base">
-                        <div>{{ adminProject | capitalize }} </div>
-                      </div>
-                    </div>
-                  </div></td
-                >
-                <td class="w-[300px]">
-                  <div class="my-3 flex flex-col">
-                    <div *ngFor="let editorProject of user.editorProjects">
-                      <div class="flex flex-row items-center text-base">
-                        <div>{{ editorProject | capitalize }} </div>
-                      </div>
-                    </div>
-                  </div></td
-                >
-                <td class="w-[300px]">
-                  <div class="my-3 flex flex-col">
-                    <div *ngFor="let explorerProject of user.explorerProjects">
-                      <div class="flex flex-row items-center text-base">
-                        <div>{{ explorerProject | capitalize }} </div>
-                      </div>
-                    </div>
-                  </div></td
-                >
-
-                <td></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </ng-scrollbar>
-    </div>
+                </div>
+              </div></td
+            >
+            <td>
+              <div class="flex flex-col">
+                <div *ngFor="let adminProject of user.adminProjects">
+                  <div class="flex items-center">
+                    <div>{{ adminProject | capitalize }} </div>
+                  </div>
+                </div>
+              </div></td
+            >
+            <td>
+              <div class="flex flex-col">
+                <div *ngFor="let editorProject of user.editorProjects">
+                  <div class="flex items-center">
+                    <div>{{ editorProject | capitalize }} </div>
+                  </div>
+                </div>
+              </div></td
+            >
+            <td>
+              <div class="flex flex-col">
+                <div *ngFor="let explorerProject of user.explorerProjects">
+                  <div class="flex items-center">
+                    <div>{{ explorerProject | capitalize }} </div>
+                  </div>
+                </div>
+              </div></td
+            >
+          </tr>
+        </tbody>
+      </ng-template>
+    </m-standard-table>
 
     <pagination-controls
-      class="mt-3 flex justify-center"
+      class="flex shrink-0 justify-center"
       (pageChange)="getUsers($event)"
       id="users"
     ></pagination-controls>

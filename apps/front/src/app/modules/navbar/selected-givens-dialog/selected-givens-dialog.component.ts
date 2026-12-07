@@ -6,7 +6,6 @@ import {
   OnInit
 } from '@angular/core';
 import { DialogRef } from '@ngneat/dialog';
-import { NgScrollbarModule } from 'ngx-scrollbar';
 import type { SelectedGiven } from '#common/types/backend/parts/given/selected-given';
 import type { MemberGiven } from '#common/types/backend/parts/members/member-given';
 import type { ProjectSelectedGivenLink } from '#common/types/backend/parts/project-selected-given-link';
@@ -25,7 +24,7 @@ export type SelectedGivensDialogData = {
   templateUrl: './selected-givens-dialog.component.html',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [CommonModule, SharedModule, NgScrollbarModule]
+  imports: [CommonModule, SharedModule]
 })
 export class SelectedGivensDialogComponent implements OnInit {
   @HostListener('window:keyup.esc')

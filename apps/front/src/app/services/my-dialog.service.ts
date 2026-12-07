@@ -452,7 +452,7 @@ export class MyDialogService {
     this.dialogService.open(SelectedGivensDialogComponent, {
       enableClose: true,
       data: item,
-      width: 1100
+      width: 720
     });
   }
 

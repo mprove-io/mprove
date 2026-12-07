@@ -2,6 +2,8 @@
 @use 'tailwindcss/components';
 @use 'tailwindcss/utilities';
 
+$form-input-height: 30px;
+
 html,
 body {
   width: 100%;
@@ -288,6 +290,85 @@ dialog.error-dialog-layer {
     }
   }
 
+  :is(.catalog-table, .standard-table-full-width) {
+    > ng-scrollbar {
+      @apply w-full;
+    }
+
+    .standard-table {
+      @apply w-full table-fixed;
+    }
+  }
+
+  .catalog-table {
+    > ng-scrollbar {
+      // Align the header divider with the divider below the sidebar search.
+      margin-top: calc(
+        max(theme('spacing.20'), 2 * theme('spacing.5') + $form-input-height) - theme(
+            'spacing.11'
+          ) + 1px
+      );
+    }
+
+    .standard-table-content {
+      @apply pr-6;
+    }
+
+    .standard-table {
+      > tbody {
+        @apply text-base;
+
+        > tr + tr > td {
+          border-top: 0;
+        }
+      }
+
+      > :is(thead, tbody) > tr {
+        @apply h-11;
+
+        > :is(th, td) {
+          @apply py-0.5;
+        }
+      }
+
+      > :is(thead, tbody) > tr > :is(th, td):not(.standard-table-action) {
+        padding-inline: min(1.25cqi, theme('spacing.3'));
+      }
+
+      > thead > tr > th,
+      > tbody > tr > td:not(.catalog-table-roles, .standard-table-action) {
+        @apply truncate;
+      }
+
+      > thead > tr > th:nth-child(2) {
+        width: 24%;
+      }
+
+      > :is(thead, tbody) > tr > .standard-table-action {
+        @apply px-4;
+        width: calc(theme('spacing.9') + 2 * theme('spacing.4'));
+
+        + :is(th, td) {
+          @apply ps-0;
+        }
+      }
+    }
+  }
+
+  .selected-givens-table .standard-table {
+    > tbody {
+      @apply text-base;
+
+      > tr + tr > td {
+        border-top: 0;
+      }
+    }
+
+    > tbody + tbody > tr:first-child > td {
+      border-top: 1px solid var(--ui-line-color);
+    }
+  }
+
   .standard-checkbox-box {
     @apply flex h-5 w-5 shrink-0 items-center justify-center rounded border-2;
   }
@@ -429,7 +510,7 @@ input:is(
   ) {
   @apply form-input focus:border-m600 font-ms rounded-md font-normal;
 
-  height: 30px;
+  height: $form-input-height;
   padding: 0 10px;
   border-color: var(--ui-line-color);
   color: var(--mprove-text-color);
@@ -494,6 +575,15 @@ m-validation:not(.ng-submitted *, .validation-attempted *) {
     [role='button']
   ).bg-m600:not(:disabled, [aria-disabled='true']):hover {
   @apply bg-sky-700;
+}
+
+:where(
+    button,
+    a[href],
+    input:is([type='button'], [type='submit'], [type='reset']),
+    [role='button']
+  ):is(.bg-m600, .auth-primary):is(:disabled, [aria-disabled='true']) {
+  background-color: theme('backgroundColor.s400');
 }
 
 @media (forced-colors: none) {

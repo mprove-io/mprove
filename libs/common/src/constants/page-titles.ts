@@ -16,7 +16,7 @@ export const PROFILE_PAGE_TITLE = 'Profile';
 
 export const ORGANIZATION_SETTINGS_PAGE_TITLE = 'Organization - Settings';
 export const ORGANIZATION_USERS_PAGE_TITLE = 'Organization - Users';
-export const SERVER_USERS_PAGE_TITLE = 'Server - Users';
+export const SERVER_USERS_PAGE_TITLE = 'Server Users';
 
 export const PROJECT_ENVIRONMENTS_PAGE_TITLE = 'Project - Environments';
 export const PROJECT_GIVENS_PAGE_TITLE = 'Project - Givens';

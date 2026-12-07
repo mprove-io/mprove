@@ -53,7 +53,7 @@
   <div class="mt-6 flex flex-wrap items-center gap-3">
     <button
       data-cy="editPhotoDialogSaveButton"
-      class="bg-m600 text-m0 w-28 rounded py-3 text-base font-medium focus:outline-none disabled:opacity-50"
+      class="bg-m600 text-m0 w-28 rounded py-3 text-base font-medium focus:outline-none disabled:cursor-default"
       type="button"
       [disabled]="!compressedImage()"
       (click)="save({ avatarSmall: compressedImage() })"

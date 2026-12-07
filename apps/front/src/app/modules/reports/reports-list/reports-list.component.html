@@ -1,114 +1,70 @@
 <div class="flex h-full flex-col">
-  <div class="flex flex-grow overflow-y-auto">
-    <div class="divide-s500 ml-5 mr-5 mt-14 flex w-full flex-col divide-y">
-      <div
-        class="text-s1 mb-3 mr-5 flex h-6 flex-row space-x-5 text-base font-semibold"
-      >
-        <div class="flex w-12"></div>
-        <div class="flex w-1/4">Report</div>
-        <div class="flex flex-1 flex-row space-x-5">
-          <div class="flex flex-1">Report Id</div>
-          <div class="flex flex-1">Space</div>
-          <div class="flex flex-1">Access Roles</div>
-          <div class="flex flex-1">Author</div>
-        </div>
-      </div>
+  <m-standard-table
+    class="catalog-table"
+    [isEmpty]="!filteredReports?.length"
+    emptyMessage="Reports are empty"
+  >
+    <ng-template>
+      <thead>
+        <tr>
+          <th class="standard-table-action"></th>
+          <th class="select-none text-left">Report</th>
+          <th class="select-none text-left">Report Id</th>
+          <th class="select-none text-left">Space</th>
+          <th class="select-none text-left">Access Roles</th>
+          <th class="select-none text-left">Author</th>
+        </tr>
+      </thead>
 
-      <div
-        *ngIf="filteredReports?.length > 0"
-        class="h-2 flex-1 overflow-y-auto"
-      >
-        <div
-          *ngFor="
-            let item of filteredReports;
-            let i = index;
-            trackBy: trackByFn
-          "
-          class="hover:bg-m-basic-hover bg-m0 flex flex-row hover:cursor-pointer"
-          [ngStyle]="
-            item.reportId !==
-              filteredReports[filteredReports.length - 1].reportId && {
-              'border-bottom-width': '1px'
-            }
-          "
-          [ngClass]="{
-            'mt-2': i === 0,
-            'mb-5': i === filteredReports.length - 1,
-            'border-s300':
-              item.reportId !==
-              filteredReports[filteredReports.length - 1].reportId
-          }"
+      <tbody>
+        <tr
+          *ngFor="let item of filteredReports; trackBy: trackByFn"
+          class="hover:bg-m-basic-hover group hover:cursor-pointer"
+          (click)="navigateToReport(item.reportId)"
         >
-          <div class="flex-grow flex-col text-base">
+          <td class="standard-table-action">
             <div
-              class="text-s1 group mr-5 flex w-full flex-row items-start space-x-5 rounded pt-1 focus:outline-none"
-              (click)="navigateToReport(item.reportId)"
+              class="opacity-0 focus-within:opacity-100 group-hover:opacity-100"
             >
-              <div class="flex w-12 pl-3">
-                <div class="invisible flex group-hover:visible">
-                  <m-report-options
-                    [reportUnit]="item"
-                    [isHoverM]="false"
-                  ></m-report-options>
-                </div>
-              </div>
-
-              <div class="flex w-1/4 select-none truncate py-2">
-                <span class="select-none truncate">
-                  {{ !!item.title ? (item.title | capitalize) : item.reportId }}
-                </span>
-              </div>
-
-              <div class="flex flex-1 flex-row space-x-5 text-base">
-                <div
-                  class="flex flex-1 items-start truncate py-2 focus:outline-none"
-                >
-                  <span class="truncate"> {{ item.reportId }} </span>
-                </div>
-
-                <div
-                  class="flex flex-1 items-start truncate py-2 focus:outline-none"
-                >
-                  <span class="truncate">
-                    {{ item.spaceFullTitle }}
-                  </span>
-                </div>
-
-                <div class="flex flex-1 flex-wrap truncate py-2 text-base">
-                  <span
-                    *ngFor="let accessRole of item.accessRolesCombined"
-                    class="mr-2 truncate rounded px-2"
-                    [ngClass]="{
-                      'bg-green-200 text-green-700': accessRole.isDirect,
-                      'bg-slate-200 text-slate-700': !accessRole.isDirect
-                    }"
-                  >
-                    {{ accessRole.role }}
-                  </span>
-                </div>
-
-                <div
-                  class="flex flex-1 items-start truncate py-2 focus:outline-none"
-                >
-                  <span>
-                    {{ item.author }}
-                  </span>
-                </div>
-              </div>
+              <m-report-options
+                [reportUnit]="item"
+                [isHoverM]="false"
+              ></m-report-options>
             </div>
-          </div>
+          </td>
 
-          <div class="h-11"></div>
-        </div>
-      </div>
+          <td>
+            <button
+              type="button"
+              class="block max-w-full select-none truncate text-left"
+            >
+              {{ !!item.title ? (item.title | capitalize) : item.reportId }}
+            </button>
+          </td>
 
-      <div
-        class="text-s1 flex h-full w-full select-none items-center justify-center text-xl"
-        *ngIf="filteredReports?.length === 0"
-        >Reports are empty</div
-      >
-    </div>
-  </div>
+          <td>{{ item.reportId }}</td>
+          <td>{{ item.spaceFullTitle }}</td>
+
+          <td class="catalog-table-roles">
+            <div class="flex flex-wrap gap-2">
+              <span
+                *ngFor="let accessRole of item.accessRolesCombined"
+                class="rounded px-2"
+                [ngClass]="{
+                  'bg-green-200 text-green-700': accessRole.isDirect,
+                  'bg-slate-200 text-slate-700': !accessRole.isDirect
+                }"
+              >
+                {{ accessRole.role }}
+              </span>
+            </div>
+          </td>
+
+          <td>{{ item.author }}</td>
+        </tr>
+      </tbody>
+    </ng-template>
+  </m-standard-table>
 </div>
 
 <div *ngIf="nav$ | async"></div>

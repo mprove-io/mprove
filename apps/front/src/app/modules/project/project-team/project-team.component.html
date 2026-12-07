@@ -1,25 +1,17 @@
 <div class="bg-m1 flex h-full cursor-default flex-col">
-  <div class="mx-6 mb-6 mt-6 flex h-2 flex-grow flex-col">
-    <div class="flex h-11 flex-row items-center justify-start">
+  <div class="m-6 flex min-h-0 flex-1 flex-col gap-6">
+    <div class="flex min-h-11 shrink-0 flex-wrap items-center gap-x-8 gap-y-2">
       <div
         data-cy="projectTeamTitle"
         class="text-s1 flex select-none text-2xl font-semibold"
         >{{ pageTitle }}
       </div>
 
-      <div
-        class="ml-10"
-        tp="Admin role required"
-        [tpIsEnabled]="isAdmin === false"
-      >
+      <div tp="Admin role required" [tpIsEnabled]="isAdmin === false">
         <button
           data-cy="projectTeamInviteMemberButton"
-          class="text-m0 h-11 flex-shrink-0 select-none rounded px-5 py-2 text-base font-medium focus:outline-none"
-          type="submit"
-          [ngClass]="{
-            'bg-m600': isAdmin === true,
-            'bg-s400 cursor-default': isAdmin === false
-          }"
+          class="bg-m600 text-m0 disabled:bg-s400 h-11 w-full select-none truncate rounded px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
+          type="button"
           (click)="inviteMember()"
           [disabled]="isAdmin === false"
           >Invite Member</button
@@ -27,349 +19,311 @@
       </div>
     </div>
 
-    <div class="bg-m0 mb-4 mt-6 flex-grow overflow-auto rounded shadow">
-      <ng-scrollbar
-        [orientation]="'auto'"
-        [visibility]="'hover'"
-        [appearance]="'compact'"
-      >
-        <div class="text-s1 mx-5 mt-8">
-          <table class="divide-s500 min-w-full divide-y">
-            <thead>
-              <tr class="h-12 text-sm">
-                <th class="select-none"></th>
-                <th class="select-none"></th>
-                <th class="select-none text-left">Email</th>
-                <!-- <th class="select-none text-left">Alias</th> -->
-                <th class="select-none text-left">Name</th>
-                <th class="select-none text-center">Project Admin</th>
-                <th class="select-none text-center">Files Editor</th>
-                <th class="select-none text-center">Explorer</th>
-                <th class="select-none"></th>
-                <th class="select-none text-left">Access Roles</th>
-                <th class="select-none text-center">Givens</th>
-                <th class="select-none"></th>
-              </tr>
-            </thead>
+    @let pagedMembers =
+      members
+        | paginate
+          : {
+              id: 'members',
+              itemsPerPage: perPage,
+              currentPage: currentPage,
+              totalItems: total
+            };
 
-            <tbody class="divide-s300 divide-y">
-              <tr *ngIf="members?.length === 0"> </tr>
+    <m-standard-table
+      [isEmpty]="pagedMembers.length === 0"
+      emptyMessage="No members"
+    >
+      <ng-template>
+        <thead>
+          <tr>
+            <th class="standard-table-action"></th>
+            <th class="standard-table-action"></th>
+            <th class="select-none text-left">Email</th>
+            <th class="select-none text-left">Name</th>
+            <th class="select-none text-center">Project Admin</th>
+            <th class="select-none text-center">Files Editor</th>
+            <th class="select-none text-center">Explorer</th>
+            <th class="select-none text-left">Access Roles</th>
+            <th class="standard-table-action select-none text-center"
+              >Givens</th
+            >
+          </tr>
+        </thead>
 
-              <tr
-                *ngFor="
-                  let member of members
-                    | paginate
-                      : {
-                          id: 'members',
-                          itemsPerPage: perPage,
-                          currentPage: currentPage,
-                          totalItems: total
-                        };
-                  let i = index
-                "
-                class="h-16"
+        <tbody>
+          <tr *ngFor="let member of pagedMembers; let i = index">
+            <td class="standard-table-action">
+              <ng-template #templateRemoveMember>
+                <div *ngIf="isAdmin === false">Admin role required</div>
+
+                <div *ngIf="isAdmin === true && member.memberId === userId"
+                  >Only another admin can remove you from project members</div
+                >
+              </ng-template>
+
+              <div
+                [tp]="templateRemoveMember"
+                [tpIsEnabled]="member.memberId === userId || isAdmin === false"
               >
-                <td class="w-[80px]">
-                  <ng-template #templateRemoveMember>
+                <button
+                  data-cy="projectTeamRemoveMemberButton"
+                  class="standard-table-icon-action text-s1"
+                  [ngClass]="{
+                    'cursor-default':
+                      member.memberId === userId || isAdmin === false,
+                    'hover:bg-m-basic-hover':
+                      member.memberId !== userId && isAdmin !== false
+                  }"
+                  [disabled]="member.memberId === userId || isAdmin === false"
+                  (click)="removeMember(member)"
+                >
+                  <div
+                    class="flex justify-center"
+                    [ngClass]="{
+                      'text-s400':
+                        member.memberId === userId || isAdmin === false
+                    }"
+                  >
+                    <m-delete-icon></m-delete-icon>
+                  </div>
+                </button>
+              </div>
+            </td>
+
+            <td class="standard-table-action">
+              <div class="flex">
+                <button
+                  class="bg-m200 h-10 w-10 rounded-full text-base tracking-wider focus:outline-none"
+                  [ngClass]="{
+                    'cursor-default': !member.avatarSmall
+                  }"
+                  (click)="
+                    showPhoto({
+                      memberId: member.memberId,
+                      firstName: member.firstName,
+                      lastName: member.lastName,
+                      alias: member.alias,
+                      avatarSmall: member.avatarSmall
+                    })
+                  "
+                  [disabled]="!member.avatarSmall"
+                >
+                  <m-avatar
+                    [avatar]="member.avatarSmall"
+                    [initials]="member.initials"
+                  ></m-avatar>
+                </button>
+              </div>
+            </td>
+
+            <td data-cy="projectTeamMemberEmailData">
+              {{ member.email }}
+            </td>
+
+            <td>{{ member.fullName }}</td>
+
+            <td>
+              <div class="flex justify-center">
+                <ng-template #templateChangeAdminStatus>
+                  <div *ngIf="isAdmin === false">Admin role required</div>
+
+                  <div *ngIf="isAdmin === true && member.memberId === userId"
+                    >Only another admin can change your admin status</div
+                  >
+                </ng-template>
+
+                <div
+                  class="w-fit"
+                  [tp]="templateChangeAdminStatus"
+                  [tpIsEnabled]="
+                    isAdmin === false || member.memberId === userId
+                  "
+                >
+                  <button
+                    data-cy="projectTeamIsAdminButton"
+                    class="standard-checkbox-button disabled:cursor-default"
+                    role="checkbox"
+                    aria-label="Admin"
+                    [attr.aria-checked]="member.isAdmin"
+                    (click)="isAdminChange($event, i)"
+                    [disabled]="member.memberId === userId || isAdmin === false"
+                  >
+                    <span
+                      class="standard-checkbox-box text-m0"
+                      aria-hidden="true"
+                      [ngClass]="{
+                        'bg-m600':
+                          member.isAdmin === true &&
+                          isAdmin === true &&
+                          member.memberId !== userId,
+                        'bg-s400':
+                          member.isAdmin === true &&
+                          (isAdmin === false || member.memberId === userId),
+                        'border-m600': isAdmin === true,
+                        'border-s400':
+                          member.memberId === userId || isAdmin === false
+                      }"
+                    >
+                      <m-check-icon *ngIf="member.isAdmin"></m-check-icon>
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </td>
+
+            <td>
+              <div class="flex justify-center">
+                <div tp="Admin role required" [tpIsEnabled]="isAdmin === false">
+                  <button
+                    data-cy="projectTeamIsEditorButton"
+                    class="standard-checkbox-button disabled:cursor-default"
+                    role="checkbox"
+                    aria-label="Editor"
+                    [attr.aria-checked]="member.isEditor"
+                    (click)="isEditorChange($event, i)"
+                    [disabled]="isAdmin === false"
+                  >
+                    <span
+                      class="standard-checkbox-box text-m0"
+                      aria-hidden="true"
+                      [ngClass]="{
+                        'bg-m600': member.isEditor === true && isAdmin === true,
+                        'bg-s400':
+                          member.isEditor === true && isAdmin === false,
+                        'border-m600': isAdmin === true,
+                        'border-s400': isAdmin === false
+                      }"
+                    >
+                      <m-check-icon *ngIf="member.isEditor"></m-check-icon>
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </td>
+
+            <td>
+              <div class="flex justify-center">
+                <div tp="Admin role required" [tpIsEnabled]="isAdmin === false">
+                  <button
+                    data-cy="projectTeamIsExplorerButton"
+                    class="standard-checkbox-button disabled:cursor-default"
+                    role="checkbox"
+                    aria-label="Explorer"
+                    [attr.aria-checked]="member.isExplorer"
+                    (click)="isExplorerChange($event, i)"
+                    [disabled]="isAdmin === false"
+                  >
+                    <span
+                      class="standard-checkbox-box text-m0"
+                      aria-hidden="true"
+                      [ngClass]="{
+                        'bg-m600':
+                          member.isExplorer === true && isAdmin === true,
+                        'bg-s400':
+                          member.isExplorer === true && isAdmin === false,
+                        'border-m600': isAdmin === true,
+                        'border-s400': isAdmin === false
+                      }"
+                    >
+                      <m-check-icon *ngIf="member.isExplorer"></m-check-icon>
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </td>
+
+            <td>
+              <div class="flex flex-row items-center">
+                <div
+                  [tp]="templateAddRole"
+                  [tpIsEnabled]="
+                    isAdmin === false || member.roles.length >= roles.length
+                  "
+                >
+                  <ng-template #templateAddRole>
                     <div *ngIf="isAdmin === false">Admin role required</div>
 
-                    <div *ngIf="isAdmin === true && member.memberId === userId"
-                      >Only another admin can remove you from project
-                      members</div
+                    <div
+                      *ngIf="
+                        isAdmin === true && member.roles.length >= roles.length
+                      "
+                      >All project roles are already selected for the current
+                      member (or the Project has no roles)</div
                     >
                   </ng-template>
 
-                  <div
-                    [tp]="templateRemoveMember"
-                    [tpIsEnabled]="
-                      member.memberId === userId || isAdmin === false
+                  <button
+                    data-cy="projectTeamAddRoleButton"
+                    class="flex h-8 w-8 items-center justify-center rounded focus:outline-none"
+                    [ngClass]="{
+                      'text-s400 cursor-default':
+                        isAdmin === false ||
+                        member.roles.length >= roles.length,
+                      'text-m600 hover:bg-m-basic-hover':
+                        isAdmin === true && member.roles.length < roles.length
+                    }"
+                    (click)="addRole(member, i)"
+                    [disabled]="
+                      isAdmin === false || member.roles.length >= roles.length
                     "
                   >
-                    <button
-                      data-cy="projectTeamRemoveMemberButton"
-                      class="text-s1 ml-5 h-9 w-9 rounded focus:outline-none"
-                      [ngClass]="{
-                        'cursor-default':
-                          member.memberId === userId || isAdmin === false,
-                        'hover:bg-m-basic-hover':
-                          member.memberId !== userId && isAdmin !== false
-                      }"
-                      [disabled]="
-                        member.memberId === userId || isAdmin === false
-                      "
-                      (click)="removeMember(member)"
-                    >
+                    <div>
+                      <m-add-icon></m-add-icon>
+                    </div>
+                  </button>
+                </div>
+
+                <div class="my-3 ml-5 flex flex-col">
+                  <div *ngFor="let role of member.roles; let n = index">
+                    <div class="flex items-center">
                       <div
-                        class="flex justify-center"
-                        [ngClass]="{
-                          'text-s400':
-                            member.memberId === userId || isAdmin === false
-                        }"
+                        class="truncate rounded bg-blue-100 px-2 text-blue-800"
+                        >{{ role }}</div
                       >
-                        <m-delete-icon></m-delete-icon>
-                      </div>
-                    </button>
-                  </div>
-                </td>
-
-                <td class="w-[60px]">
-                  <div class="flex">
-                    <button
-                      class="bg-m200 h-10 w-10 rounded-full text-base tracking-wider focus:outline-none"
-                      [ngClass]="{
-                        'cursor-default': !member.avatarSmall
-                      }"
-                      (click)="
-                        showPhoto({
-                          memberId: member.memberId,
-                          firstName: member.firstName,
-                          lastName: member.lastName,
-                          alias: member.alias,
-                          avatarSmall: member.avatarSmall
-                        })
-                      "
-                      [disabled]="!member.avatarSmall"
-                    >
-                      <m-avatar
-                        [avatar]="member.avatarSmall"
-                        [initials]="member.initials"
-                      ></m-avatar>
-                    </button>
-                  </div>
-                </td>
-
-                <td data-cy="projectTeamMemberEmailData" class="w-96 text-base">
-                  {{ member.email }}
-                </td>
-
-                <!-- <td class="w-64 text-base">{{ member.alias }}</td> -->
-
-                <td class="w-[300px] text-base">{{ member.fullName }}</td>
-
-                <td class="w-48">
-                  <div class="flex justify-center">
-                    <ng-template #templateChangeAdminStatus>
-                      <div *ngIf="isAdmin === false">Admin role required</div>
-
                       <div
-                        *ngIf="isAdmin === true && member.memberId === userId"
-                        >Only another admin can change your admin status</div
+                        tp="Admin role required"
+                        [tpIsEnabled]="isAdmin === false"
+                        class="ml-3"
                       >
-                    </ng-template>
-
-                    <div
-                      class="w-fit"
-                      [tp]="templateChangeAdminStatus"
-                      [tpIsEnabled]="
-                        isAdmin === false || member.memberId === userId
-                      "
-                    >
-                      <button
-                        data-cy="projectTeamIsAdminButton"
-                        class="standard-checkbox-button disabled:cursor-default"
-                        role="checkbox"
-                        aria-label="Admin"
-                        [attr.aria-checked]="member.isAdmin"
-                        (click)="isAdminChange($event, i)"
-                        [disabled]="
-                          member.memberId === userId || isAdmin === false
-                        "
-                      >
-                        <span
-                          class="standard-checkbox-box text-m0"
-                          aria-hidden="true"
+                        <button
+                          data-cy="projectTeamRemoveRoleButton"
+                          class="flex h-8 w-8 items-center justify-center rounded focus:outline-none"
                           [ngClass]="{
-                            'bg-m600':
-                              member.isAdmin === true &&
-                              isAdmin === true &&
-                              member.memberId !== userId,
-                            'bg-s400':
-                              member.isAdmin === true &&
-                              (isAdmin === false || member.memberId === userId),
-                            'border-m600': isAdmin === true,
-                            'border-s400':
-                              member.memberId === userId || isAdmin === false
+                            'text-s1 hover:bg-m-basic-hover': isAdmin === true,
+                            'text-s300 cursor-default': isAdmin === false
                           }"
+                          (click)="removeRole(member, i, n)"
+                          [disabled]="isAdmin === false"
                         >
-                          <m-check-icon *ngIf="member.isAdmin"></m-check-icon>
-                        </span>
-                      </button>
-                    </div>
-                  </div>
-                </td>
-
-                <td class="w-48">
-                  <div class="flex justify-center">
-                    <div
-                      tp="Admin role required"
-                      [tpIsEnabled]="isAdmin === false"
-                    >
-                      <button
-                        data-cy="projectTeamIsEditorButton"
-                        class="standard-checkbox-button disabled:cursor-default"
-                        role="checkbox"
-                        aria-label="Editor"
-                        [attr.aria-checked]="member.isEditor"
-                        (click)="isEditorChange($event, i)"
-                        [disabled]="isAdmin === false"
-                      >
-                        <span
-                          class="standard-checkbox-box text-m0"
-                          aria-hidden="true"
-                          [ngClass]="{
-                            'bg-m600':
-                              member.isEditor === true && isAdmin === true,
-                            'bg-s400':
-                              member.isEditor === true && isAdmin === false,
-                            'border-m600': isAdmin === true,
-                            'border-s400': isAdmin === false
-                          }"
-                        >
-                          <m-check-icon *ngIf="member.isEditor"></m-check-icon>
-                        </span>
-                      </button>
-                    </div>
-                  </div>
-                </td>
-
-                <td class="w-48">
-                  <div class="flex justify-center">
-                    <div
-                      tp="Admin role required"
-                      [tpIsEnabled]="isAdmin === false"
-                    >
-                      <button
-                        data-cy="projectTeamIsExplorerButton"
-                        class="standard-checkbox-button disabled:cursor-default"
-                        role="checkbox"
-                        aria-label="Explorer"
-                        [attr.aria-checked]="member.isExplorer"
-                        (click)="isExplorerChange($event, i)"
-                        [disabled]="isAdmin === false"
-                      >
-                        <span
-                          class="standard-checkbox-box text-m0"
-                          aria-hidden="true"
-                          [ngClass]="{
-                            'bg-m600':
-                              member.isExplorer === true && isAdmin === true,
-                            'bg-s400':
-                              member.isExplorer === true && isAdmin === false,
-                            'border-m600': isAdmin === true,
-                            'border-s400': isAdmin === false
-                          }"
-                        >
-                          <m-check-icon
-                            *ngIf="member.isExplorer"
-                          ></m-check-icon>
-                        </span>
-                      </button>
-                    </div>
-                  </div>
-                </td>
-
-                <td class="w-24"></td>
-
-                <td class="w-64">
-                  <div class="flex flex-row items-center">
-                    <div
-                      [tp]="templateAddRole"
-                      [tpIsEnabled]="
-                        isAdmin === false || member.roles.length >= roles.length
-                      "
-                    >
-                      <ng-template #templateAddRole>
-                        <div *ngIf="isAdmin === false">Admin role required</div>
-
-                        <div
-                          *ngIf="
-                            isAdmin === true &&
-                            member.roles.length >= roles.length
-                          "
-                          >All project roles are already selected for the
-                          current member (or the Project has no roles)</div
-                        >
-                      </ng-template>
-
-                      <button
-                        data-cy="projectTeamAddRoleButton"
-                        class="flex h-8 w-8 items-center justify-center rounded focus:outline-none"
-                        [ngClass]="{
-                          'text-s400 cursor-default':
-                            isAdmin === false ||
-                            member.roles.length >= roles.length,
-                          'text-m600 hover:bg-m-basic-hover':
-                            isAdmin === true &&
-                            member.roles.length < roles.length
-                        }"
-                        (click)="addRole(member, i)"
-                        [disabled]="
-                          isAdmin === false ||
-                          member.roles.length >= roles.length
-                        "
-                      >
-                        <div>
-                          <m-add-icon></m-add-icon>
-                        </div>
-                      </button>
-                    </div>
-
-                    <div class="my-3 ml-5 flex flex-col">
-                      <div *ngFor="let role of member.roles; let n = index">
-                        <div class="flex flex-row items-center text-base">
-                          <div
-                            class="truncate rounded bg-blue-100 px-2 text-blue-800"
-                            >{{ role }}</div
-                          >
-                          <div
-                            tp="Admin role required"
-                            [tpIsEnabled]="isAdmin === false"
-                            class="ml-3"
-                          >
-                            <button
-                              data-cy="projectTeamRemoveRoleButton"
-                              class="flex h-8 w-8 items-center justify-center rounded focus:outline-none"
-                              [ngClass]="{
-                                'text-s1 hover:bg-m-basic-hover':
-                                  isAdmin === true,
-                                'text-s300 cursor-default': isAdmin === false
-                              }"
-                              (click)="removeRole(member, i, n)"
-                              [disabled]="isAdmin === false"
-                            >
-                              <div>
-                                <m-delete-icon></m-delete-icon>
-                              </div>
-                            </button>
+                          <div>
+                            <m-delete-icon></m-delete-icon>
                           </div>
-                        </div>
+                        </button>
                       </div>
                     </div>
                   </div>
-                </td>
+                </div>
+              </div>
+            </td>
 
-                <td class="w-32">
-                  <div class="flex justify-center">
-                    <button
-                      data-cy="projectTeamShowGivensButton"
-                      class="panel-outline-action w-[73px]"
-                      type="button"
-                      (click)="getMemberGivens(member)"
-                      >Show</button
-                    >
-                  </div>
-                </td>
-
-                <td></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </ng-scrollbar>
-    </div>
+            <td class="standard-table-action">
+              <div class="flex justify-center">
+                <button
+                  data-cy="projectTeamShowGivensButton"
+                  class="panel-outline-action panel-outline-action-compact"
+                  type="button"
+                  (click)="getMemberGivens(member)"
+                  >Show</button
+                >
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </ng-template>
+    </m-standard-table>
 
     <pagination-controls
-      class="mt-3 flex justify-center"
+      class="flex shrink-0 justify-center"
       (pageChange)="getMembers($event)"
       id="members"
     ></pagination-controls>

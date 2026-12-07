@@ -156,13 +156,7 @@
             <button
               type="button"
               data-cy="filesCommitButton"
-              class="text-m0 ml-3 h-11 select-none rounded px-5 py-2 text-base font-medium focus:outline-none"
-              [ngClass]="{
-                'bg-s400 cursor-default':
-                  repo.repoStatus !== 'NeedCommit' || needSave === true,
-                'bg-m600':
-                  repo.repoStatus === 'NeedCommit' && needSave === false
-              }"
+              class="bg-m600 text-m0 ml-3 h-11 select-none rounded px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
               (click)="commit()"
               [disabled]="repo.repoStatus !== 'NeedCommit' || needSave === true"
               >Commit</button

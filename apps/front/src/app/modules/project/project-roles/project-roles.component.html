@@ -1,25 +1,17 @@
 <div class="bg-m1 flex h-full cursor-default flex-col">
-  <div class="mx-6 mb-6 mt-6 flex h-2 flex-grow flex-col">
-    <div class="flex h-11 flex-row items-center justify-start">
+  <div class="m-6 flex min-h-0 flex-1 flex-col gap-6">
+    <div class="flex min-h-11 shrink-0 flex-wrap items-center gap-x-8 gap-y-2">
       <div
         data-cy="projectRolesTitle"
         class="text-s1 flex select-none text-2xl font-semibold"
         >{{ pageTitle }}
       </div>
 
-      <div
-        class="ml-10"
-        tp="Admin role required"
-        [tpIsEnabled]="isAdmin === false"
-      >
+      <div tp="Admin role required" [tpIsEnabled]="isAdmin === false">
         <button
           data-cy="projectRolesAddRoleButton"
-          class="text-m0 h-11 flex-shrink-0 select-none rounded px-5 py-2 text-base font-medium focus:outline-none"
+          class="bg-m600 text-m0 disabled:bg-s400 h-11 w-full select-none truncate rounded px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
           type="button"
-          [ngClass]="{
-            'bg-m600': isAdmin === true,
-            'bg-s400 cursor-default': isAdmin === false
-          }"
           (click)="addRole()"
           [disabled]="isAdmin === false"
           >Add Role</button
@@ -27,171 +19,148 @@
       </div>
     </div>
 
-    <div class="bg-m0 mt-6 flex-grow overflow-auto rounded shadow">
-      <ng-scrollbar
-        [orientation]="'auto'"
-        [visibility]="'hover'"
-        [appearance]="'compact'"
-        *ngIf="roles?.length > 0"
-      >
-        <div class="text-s1 mx-5 mt-8">
-          <table class="divide-s500 min-w-full divide-y">
-            <thead>
-              <tr class="h-12 text-sm">
-                <th class="select-none text-left"></th>
-                <th class="w-[260px] select-none text-left">Role Name</th>
-                <th class="select-none text-left">Role Givens</th>
-              </tr>
-            </thead>
+    <m-standard-table [isEmpty]="roles.length === 0" emptyMessage="No roles">
+      <ng-template>
+        <thead>
+          <tr>
+            <th class="standard-table-action"></th>
+            <th class="select-none text-left">Role Name</th>
+            <th class="select-none text-left">Role Givens</th>
+          </tr>
+        </thead>
 
-            <tbody class="divide-s300 divide-y text-base">
-              <tr *ngFor="let role of roles" class="h-16 align-top">
-                <td class="w-[100px] py-4">
-                  <div
-                    class="w-fit"
-                    tp="Admin role required"
-                    [tpIsEnabled]="isAdmin === false"
-                  >
-                    <button
-                      data-cy="projectRolesDeleteButton"
-                      class="ml-5 h-9 w-9 rounded focus:outline-none"
-                      [ngClass]="{
-                        'text-s1 hover:bg-m-basic-hover': isAdmin === true,
-                        'text-s400 cursor-default': isAdmin === false
-                      }"
-                      [disabled]="isAdmin === false"
-                      (click)="deleteRole(role)"
-                    >
-                      <div class="flex justify-center">
-                        <m-trash-icon></m-trash-icon>
-                      </div>
-                    </button>
-                  </div>
-                </td>
+        <tbody>
+          <tr *ngFor="let role of roles" class="align-top">
+            <td class="standard-table-action">
+              <div
+                class="w-fit"
+                tp="Admin role required"
+                [tpIsEnabled]="isAdmin === false"
+              >
+                <button
+                  data-cy="projectRolesDeleteButton"
+                  type="button"
+                  aria-label="Delete role"
+                  class="standard-table-icon-action text-s500 disabled:text-s400 disabled:cursor-default"
+                  [disabled]="isAdmin === false"
+                  (click)="deleteRole(role)"
+                >
+                  <m-trash-icon></m-trash-icon>
+                </button>
+              </div>
+            </td>
 
-                <td class="w-[260px] whitespace-nowrap py-6 pr-5">
-                  {{ role.roleId }}
-                </td>
+            <td class="whitespace-nowrap">
+              {{ role.roleId }}
+            </td>
 
-                <td class="min-w-[660px] py-4 pr-5">
-                  <div class="flex flex-row items-start">
+            <td class="min-w-[660px]">
+              <div class="flex flex-row items-start">
+                <div
+                  class="mt-1"
+                  [tp]="templateAddRoleGiven"
+                  [tpIsEnabled]="
+                    isAdmin === false || role.gvs.length >= givens.length
+                  "
+                >
+                  <ng-template #templateAddRoleGiven>
+                    <div *ngIf="isAdmin === false">Admin role required</div>
+
                     <div
-                      class="mt-1"
-                      [tp]="templateAddRoleGiven"
-                      [tpIsEnabled]="
-                        isAdmin === false || role.gvs.length >= givens.length
+                      *ngIf="
+                        isAdmin === true && role.gvs.length >= givens.length
                       "
+                      >All project Givens are already selected for the current
+                      Role (or the Project has no Givens)</div
                     >
-                      <ng-template #templateAddRoleGiven>
-                        <div *ngIf="isAdmin === false">Admin role required</div>
+                  </ng-template>
 
-                        <div
-                          *ngIf="
-                            isAdmin === true && role.gvs.length >= givens.length
-                          "
-                          >All project Givens are already selected for the
-                          current Role (or the Project has no Givens)</div
-                        >
-                      </ng-template>
+                  <button
+                    data-cy="projectRolesAddGivenButton"
+                    class="flex h-8 w-8 items-center justify-center rounded focus:outline-none"
+                    [ngClass]="{
+                      'text-s400 cursor-default':
+                        isAdmin === false || role.gvs.length >= givens.length,
+                      'text-m600 hover:bg-m-basic-hover':
+                        isAdmin === true && role.gvs.length < givens.length
+                    }"
+                    (click)="addRoleGiven(role)"
+                    [disabled]="
+                      isAdmin === false || role.gvs.length >= givens.length
+                    "
+                  >
+                    <div>
+                      <m-add-icon></m-add-icon>
+                    </div>
+                  </button>
+                </div>
 
+                <div class="ml-3 flex flex-col gap-2">
+                  <!-- <div
+                    *ngIf="role.gvs.length === 0"
+                    class="text-s400 mt-1 py-1"
+                  >
+                    No givens
+                  </div> -->
+
+                  <div
+                    *ngFor="let gv of role.gvs"
+                    class="hover:bg-m-basic-hover group -mx-2 flex flex-row items-start rounded px-2 py-2"
+                  >
+                    <div class="w-[360px] break-all font-medium">
+                      {{ gv.givenId }}
+                    </div>
+
+                    <div class="min-w-[240px] max-w-[520px]">
+                      <div class="flex flex-col gap-1">
+                        <div *ngFor="let value of gv.values" class="break-all">
+                          {{ value }}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div
+                      tp="Admin role required"
+                      [tpIsEnabled]="isAdmin === false"
+                      class="ml-5"
+                    >
                       <button
-                        data-cy="projectRolesAddGivenButton"
-                        class="flex h-8 w-8 items-center justify-center rounded focus:outline-none"
+                        data-cy="projectRolesEditGivenButton"
+                        class="panel-outline-action catalog-row-action invisible group-hover:visible"
+                        (click)="editRoleGiven(role, gv)"
+                        [disabled]="isAdmin === false"
+                        >Edit</button
+                      >
+                    </div>
+
+                    <div
+                      tp="Admin role required"
+                      [tpIsEnabled]="isAdmin === false"
+                      class="ml-2"
+                    >
+                      <button
+                        data-cy="projectRolesRemoveGivenButton"
+                        class="catalog-row-action invisible flex h-8 w-8 items-center justify-center rounded focus:outline-none group-hover:visible"
                         [ngClass]="{
-                          'text-s400 cursor-default':
-                            isAdmin === false ||
-                            role.gvs.length >= givens.length,
-                          'text-m600 hover:bg-m-basic-hover':
-                            isAdmin === true && role.gvs.length < givens.length
+                          'text-s400 cursor-default': isAdmin === false,
+                          'text-s1': isAdmin === true
                         }"
-                        (click)="addRoleGiven(role)"
-                        [disabled]="
-                          isAdmin === false || role.gvs.length >= givens.length
-                        "
+                        (click)="deleteRoleGiven(role, gv)"
+                        [disabled]="isAdmin === false"
                       >
                         <div>
-                          <m-add-icon></m-add-icon>
+                          <m-delete-icon></m-delete-icon>
                         </div>
                       </button>
                     </div>
-
-                    <div class="ml-3 flex flex-col gap-2">
-                      <!-- <div
-                        *ngIf="role.gvs.length === 0"
-                        class="text-s400 mt-1 py-1"
-                      >
-                        No givens
-                      </div> -->
-
-                      <div
-                        *ngFor="let gv of role.gvs"
-                        class="hover:bg-m-basic-hover group -mx-2 flex flex-row items-start rounded px-2 py-2"
-                      >
-                        <div class="w-[360px] break-all font-medium">
-                          {{ gv.givenId }}
-                        </div>
-
-                        <div class="min-w-[240px] max-w-[520px]">
-                          <div class="flex flex-col gap-1">
-                            <div
-                              *ngFor="let value of gv.values"
-                              class="break-all"
-                            >
-                              {{ value }}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div
-                          tp="Admin role required"
-                          [tpIsEnabled]="isAdmin === false"
-                          class="ml-5"
-                        >
-                          <button
-                            data-cy="projectRolesEditGivenButton"
-                            class="panel-outline-action catalog-row-action invisible group-hover:visible"
-                            (click)="editRoleGiven(role, gv)"
-                            [disabled]="isAdmin === false"
-                            >Edit</button
-                          >
-                        </div>
-
-                        <div
-                          tp="Admin role required"
-                          [tpIsEnabled]="isAdmin === false"
-                          class="ml-2"
-                        >
-                          <button
-                            data-cy="projectRolesRemoveGivenButton"
-                            class="catalog-row-action invisible flex h-8 w-8 items-center justify-center rounded focus:outline-none group-hover:visible"
-                            [ngClass]="{
-                              'text-s400 cursor-default': isAdmin === false,
-                              'text-s1': isAdmin === true
-                            }"
-                            (click)="deleteRoleGiven(role, gv)"
-                            [disabled]="isAdmin === false"
-                          >
-                            <div>
-                              <m-delete-icon></m-delete-icon>
-                            </div>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
                   </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </ng-scrollbar>
-
-      <div
-        *ngIf="roles?.length === 0"
-        class="text-s1 flex h-full w-full select-none items-center justify-center text-xl"
-        >No roles</div
-      >
-    </div>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </ng-template>
+    </m-standard-table>
   </div>
 </div>
 

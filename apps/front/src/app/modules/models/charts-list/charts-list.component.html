@@ -1,120 +1,75 @@
 <div class="flex h-full flex-col">
-  <div class="bg-m0 flex flex-grow overflow-y-auto rounded shadow">
-    <div class="divide-s500 ml-5 mr-5 mt-14 flex w-full flex-col divide-y">
-      <div
-        class="text-s1 mb-3 mr-5 flex h-6 flex-row space-x-5 text-base font-semibold"
-      >
-        <div class="flex w-12"></div>
-        <div class="flex w-1/4">Chart</div>
-        <div class="flex flex-1 flex-row space-x-5">
-          <div class="flex flex-1">Chart Id</div>
-          <div class="flex flex-1">Model</div>
-          <div class="flex flex-1">Space</div>
-          <div class="flex flex-1">Access Roles</div>
-          <div class="flex flex-1">Author</div>
-        </div>
-      </div>
+  <m-standard-table
+    class="catalog-table"
+    [isEmpty]="!filteredCharts?.length"
+    emptyMessage="No Charts"
+  >
+    <ng-template>
+      <thead>
+        <tr>
+          <th class="standard-table-action"></th>
+          <th class="select-none text-left">Chart</th>
+          <th class="select-none text-left">Chart Id</th>
+          <th class="select-none text-left">Model</th>
+          <th class="select-none text-left">Space</th>
+          <th class="select-none text-left">Access Roles</th>
+          <th class="select-none text-left">Author</th>
+        </tr>
+      </thead>
 
-      <div
-        *ngIf="filteredCharts?.length > 0"
-        class="h-2 flex-1 overflow-y-auto"
-      >
-        <div
-          *ngFor="let item of filteredCharts; let i = index; trackBy: trackByFn"
-          class="hover:bg-m-basic-hover bg-m0 flex flex-row hover:cursor-pointer"
-          [ngStyle]="
-            item.chartId !==
-              filteredCharts[filteredCharts.length - 1].chartId && {
-              'border-bottom-width': '1px'
-            }
-          "
-          [ngClass]="{
-            'mt-2': i === 0,
-            'mb-5': i === filteredCharts.length - 1,
-            'border-s300':
-              item.chartId !== filteredCharts[filteredCharts.length - 1].chartId
-          }"
+      <tbody>
+        <tr
+          *ngFor="let item of filteredCharts; trackBy: trackByFn"
+          class="hover:bg-m-basic-hover group hover:cursor-pointer"
+          (click)="navigateToChart(item)"
         >
-          <div class="flex-grow flex-col text-base">
+          <td class="standard-table-action">
             <div
-              class="text-s1 group mr-5 flex w-full flex-row items-start space-x-5 rounded pt-1 focus:outline-none"
-              (click)="navigateToChart(item)"
+              class="opacity-0 focus-within:opacity-100 group-hover:opacity-100"
             >
-              <div class="flex w-12 pl-3">
-                <div class="invisible flex group-hover:visible">
-                  <m-chart-options
-                    [chart]="item"
-                    [isHoverM]="false"
-                  ></m-chart-options>
-                </div>
-              </div>
-
-              <div
-                class="flex w-1/4 select-none flex-row items-start truncate pb-[calc(5px*2/3)] pt-1.5"
-              >
-                <img class="h-6 w-6" [src]="item.iconPath" />
-
-                <span class="ml-3 select-none truncate pt-[1px]">
-                  {{ !!item.title ? (item.title | capitalize) : item.chartId }}
-                </span>
-              </div>
-
-              <div class="flex flex-1 flex-row space-x-5 text-base">
-                <div
-                  class="flex flex-1 items-start truncate py-2 focus:outline-none"
-                >
-                  <span class="truncate"> {{ item.chartId }} </span>
-                </div>
-
-                <div
-                  class="flex flex-1 items-start truncate py-2 focus:outline-none"
-                >
-                  <span class="truncate">{{ item.modelLabel }}</span>
-                </div>
-
-                <div
-                  class="flex flex-1 items-start truncate py-2 focus:outline-none"
-                >
-                  <span class="truncate">
-                    {{ item.spaceFullTitle }}
-                  </span>
-                </div>
-
-                <div class="flex flex-1 flex-wrap truncate py-2 text-base">
-                  <span
-                    *ngFor="let accessRole of item.accessRolesCombined"
-                    class="mr-2 truncate rounded px-2"
-                    [ngClass]="{
-                      'bg-green-200 text-green-700': accessRole.isDirect,
-                      'bg-slate-200 text-slate-700': !accessRole.isDirect
-                    }"
-                  >
-                    {{ accessRole.role }}
-                  </span>
-                </div>
-
-                <div
-                  class="flex flex-1 items-start truncate py-2 focus:outline-none"
-                >
-                  <span>
-                    {{ item.author }}
-                  </span>
-                </div>
-              </div>
+              <m-chart-options
+                [chart]="item"
+                [isHoverM]="false"
+              ></m-chart-options>
             </div>
-          </div>
+          </td>
 
-          <div class="h-11"></div>
-        </div>
-      </div>
+          <td>
+            <button
+              type="button"
+              class="flex max-w-full select-none items-center gap-2 text-left"
+            >
+              <img class="h-6 w-6 shrink-0" [src]="item.iconPath" alt="" />
+              <span class="min-w-0 truncate">{{
+                !!item.title ? (item.title | capitalize) : item.chartId
+              }}</span>
+            </button>
+          </td>
 
-      <div
-        class="text-s1 flex h-full w-full select-none items-center justify-center text-xl"
-        *ngIf="filteredCharts?.length === 0"
-        >No Charts</div
-      >
-    </div>
-  </div>
+          <td>{{ item.chartId }}</td>
+          <td>{{ item.modelLabel }}</td>
+          <td>{{ item.spaceFullTitle }}</td>
+
+          <td class="catalog-table-roles">
+            <div class="flex flex-wrap gap-2">
+              <span
+                *ngFor="let accessRole of item.accessRolesCombined"
+                class="rounded px-2"
+                [ngClass]="{
+                  'bg-green-200 text-green-700': accessRole.isDirect,
+                  'bg-slate-200 text-slate-700': !accessRole.isDirect
+                }"
+              >
+                {{ accessRole.role }}
+              </span>
+            </div>
+          </td>
+
+          <td>{{ item.author }}</td>
+        </tr>
+      </tbody>
+    </ng-template>
+  </m-standard-table>
 </div>
 
 <div *ngIf="nav$ | async"></div>

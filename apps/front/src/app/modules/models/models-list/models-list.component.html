@@ -1,150 +1,97 @@
 <div class="flex h-full flex-col">
-  <div class="bg-m0 flex flex-grow overflow-y-auto rounded shadow">
-    <div class="ml-5 mr-5 mt-6 flex w-full flex-col">
-      <div class="divide-s500 flex flex-col divide-y">
-        <div
-          class="text-s1 mb-3 mr-5 flex flex-row space-x-5 text-base font-semibold"
-        >
-          <div class="flex w-12"></div>
-          <div class="flex w-1/4">Model</div>
-          <div class="flex flex-1 flex-row space-x-5">
-            <div class="flex flex-1"> Model Id</div>
-            <div class="flex flex-1">Space</div>
-            <div class="flex flex-1">Access Roles</div>
-            <div class="flex flex-1">Connection</div>
-          </div>
-        </div>
-        <div class="flex w-full flex-row"></div>
-      </div>
+  <m-standard-table
+    class="catalog-table"
+    [isEmpty]="!filteredModels?.length"
+    [emptyMessage]="word ? 'Search results are empty' : 'No models'"
+  >
+    <ng-template>
+      <thead>
+        <tr>
+          <th class="standard-table-action"></th>
+          <th class="select-none text-left">Model</th>
+          <th class="select-none text-left">Model Id</th>
+          <th class="select-none text-left">Space</th>
+          <th class="select-none text-left">Access Roles</th>
+          <th class="select-none text-left">Connection</th>
+        </tr>
+      </thead>
 
-      <div
-        class="h-2 flex-1 overflow-y-auto"
-        *ngIf="filteredModels?.length > 0"
-      >
-        <div
-          *ngFor="let item of filteredModels; let i = index; trackBy: trackByFn"
-          class="bg-m0 hover:bg-m-basic-hover flex flex-row hover:cursor-pointer"
-          [ngStyle]="
-            item.modelId !==
-              filteredModels[filteredModels.length - 1].modelId && {
-              'border-bottom-width': '1px'
-            }
-          "
-          [ngClass]="{
-            'mt-2': i === 0,
-            'mb-5': i === filteredModels.length - 1,
-            'border-s300':
-              item.modelId !== filteredModels[filteredModels.length - 1].modelId
-          }"
+      <tbody>
+        <tr
+          *ngFor="let item of filteredModels; trackBy: trackByFn"
+          class="hover:bg-m-basic-hover group hover:cursor-pointer"
+          (click)="navigateToModel(item)"
         >
-          <div class="flex-grow flex-col text-base">
-            <div
-              class="text-s1 group mr-5 flex w-full flex-row items-start space-x-5 rounded pt-1 focus:outline-none"
-              (click)="navigateToModel(item)"
+          <td class="standard-table-action">
+            <button
+              type="button"
+              data-cy="modelOptionsMenuButton"
+              class="catalog-row-action flex h-9 w-9 items-center justify-center rounded opacity-0 focus:outline-none focus-visible:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100"
+              aria-label="Model options"
+              [cdkMenuTriggerFor]="templateModelOptions"
+              mPopupDismissal
+              (click)="rowMenuOnClick($event)"
             >
-              <div class="flex w-12 pl-3">
-                <button
-                  data-cy="modelOptionsMenuButton"
-                  class="catalog-row-action flex h-9 w-9 items-center justify-center rounded opacity-0 focus-visible:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100"
-                  aria-label="Model options"
-                  [cdkMenuTriggerFor]="templateModelOptions"
-                  mPopupDismissal
-                  (click)="rowMenuOnClick($event)"
-                >
-                  <m-dots-vertical-icon></m-dots-vertical-icon>
-                </button>
+              <m-dots-vertical-icon></m-dots-vertical-icon>
+            </button>
 
-                <ng-template #templateModelOptions>
-                  <div
-                    class="rail-popup popup-menu-surface w-64"
-                    cdkMenu
-                    aria-label="Model options"
-                  >
-                    <button
-                      data-cy="modelOptionsGoToFile"
-                      class="rail-item"
-                      cdkMenuItem
-                      (click)="goToFile($event, item)"
-                      >Go to File</button
-                    >
-                  </div>
-                </ng-template>
-              </div>
-
-              <ng-template #templateModelsModel>
-                <div *ngIf="isExplorer === false">Explorer role required</div>
-                <div *ngIf="isExplorer === true">No access to model</div>
-              </ng-template>
-
+            <ng-template #templateModelOptions>
               <div
-                class="flex w-1/4 select-none flex-row py-2"
-                [tp]="templateModelsModel"
-                [tpIsEnabled]="item.hasAccess === false"
+                class="rail-popup popup-menu-surface w-64"
+                cdkMenu
+                aria-label="Model options"
               >
-                <span
-                  class="truncate"
-                  [ngClass]="{
-                    'text-m600 select-none font-semibold':
-                      item.modelId === modelId
-                  }"
+                <button
+                  data-cy="modelOptionsGoToFile"
+                  class="rail-item"
+                  cdkMenuItem
+                  (click)="goToFile($event, item)"
+                  >Go to File</button
                 >
-                  {{ item.label || item.modelId | capitalize }}
-                </span>
               </div>
+            </ng-template>
+          </td>
 
-              <div class="flex flex-1 flex-row space-x-5 text-base">
-                <div
-                  class="flex flex-1 items-start truncate py-2 focus:outline-none"
-                >
-                  <span class="truncate">
-                    {{ item.modelId }}
-                  </span>
-                </div>
+          <td>
+            <ng-template #templateModelsModel>
+              <div *ngIf="isExplorer === false">Explorer role required</div>
+              <div *ngIf="isExplorer === true">No access to model</div>
+            </ng-template>
 
-                <div
-                  class="flex flex-1 items-start truncate py-2 focus:outline-none"
-                >
-                  <span class="truncate">
-                    {{ item.spaceFullTitle }}
-                  </span>
-                </div>
+            <button
+              type="button"
+              class="block max-w-full select-none truncate text-left"
+              [tp]="templateModelsModel"
+              [tpIsEnabled]="item.hasAccess === false"
+              [class.font-semibold]="item.modelId === modelId"
+            >
+              {{ item.label || item.modelId | capitalize }}
+            </button>
+          </td>
 
-                <div class="flex flex-1 flex-wrap truncate py-2 text-base">
-                  <span
-                    *ngFor="let accessRole of item.accessRolesCombined"
-                    class="mr-2 truncate rounded px-2"
-                    [ngClass]="{
-                      'bg-green-200 text-green-700': accessRole.isDirect,
-                      'bg-slate-200 text-slate-700': !accessRole.isDirect
-                    }"
-                  >
-                    {{ accessRole.role }}
-                  </span>
-                </div>
+          <td>{{ item.modelId }}</td>
+          <td>{{ item.spaceFullTitle }}</td>
 
-                <div class="flex flex-1 items-start truncate py-2">
-                  <span class="truncate">
-                    {{ item.connectionId }}
-                  </span>
-                </div>
-              </div>
+          <td class="catalog-table-roles">
+            <div class="flex flex-wrap gap-2">
+              <span
+                *ngFor="let accessRole of item.accessRolesCombined"
+                class="rounded px-2"
+                [ngClass]="{
+                  'bg-green-200 text-green-700': accessRole.isDirect,
+                  'bg-slate-200 text-slate-700': !accessRole.isDirect
+                }"
+              >
+                {{ accessRole.role }}
+              </span>
             </div>
-          </div>
+          </td>
 
-          <div class="h-11"></div>
-        </div>
-      </div>
-
-      <div
-        class="h-2 flex-1 overflow-y-auto"
-        *ngIf="filteredModels?.length === 0"
-        ><div
-          class="text-s1 flex h-full w-full select-none items-center justify-center text-xl"
-          >{{ word ? 'Search results are empty' : 'No models' }}</div
-        >
-      </div>
-    </div>
-  </div>
+          <td>{{ item.connectionId }}</td>
+        </tr>
+      </tbody>
+    </ng-template>
+  </m-standard-table>
 </div>
 
 <div *ngIf="model$ | async"></div>

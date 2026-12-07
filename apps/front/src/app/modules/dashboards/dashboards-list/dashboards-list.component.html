@@ -1,118 +1,70 @@
 <div class="flex h-full flex-col">
-  <div class="bg-m0 flex flex-grow overflow-y-auto rounded shadow">
-    <div class="divide-s500 ml-5 mr-5 mt-14 flex w-full flex-col divide-y">
-      <div
-        class="text-s1 mb-3 mr-5 flex h-6 flex-row space-x-5 text-base font-semibold"
-      >
-        <div class="flex w-12"></div>
-        <div class="flex w-1/4">Dashboard</div>
-        <div class="flex flex-1 flex-row space-x-5">
-          <div class="flex flex-1">Dashboard Id</div>
-          <div class="flex flex-1">Space</div>
-          <div class="flex flex-1">Access Roles</div>
-          <div class="flex flex-1">Author</div>
-        </div>
-      </div>
+  <m-standard-table
+    class="catalog-table"
+    [isEmpty]="!dashboardUnitsFiltered?.length"
+    emptyMessage="Dashboards are empty"
+  >
+    <ng-template>
+      <thead>
+        <tr>
+          <th class="standard-table-action"></th>
+          <th class="select-none text-left">Dashboard</th>
+          <th class="select-none text-left">Dashboard Id</th>
+          <th class="select-none text-left">Space</th>
+          <th class="select-none text-left">Access Roles</th>
+          <th class="select-none text-left">Author</th>
+        </tr>
+      </thead>
 
-      <div
-        *ngIf="dashboardUnitsFiltered?.length > 0"
-        class="h-2 flex-1 overflow-y-auto"
-      >
-        <div
-          *ngFor="
-            let item of dashboardUnitsFiltered;
-            let i = index;
-            trackBy: trackByFn
-          "
-          class="hover:bg-m-basic-hover bg-m0 flex flex-row hover:cursor-pointer"
-          [ngStyle]="
-            item.dashboardId !==
-              dashboardUnitsFiltered[dashboardUnitsFiltered.length - 1]
-                .dashboardId && {
-              'border-bottom-width': '1px'
-            }
-          "
-          [ngClass]="{
-            'mt-2': i === 0,
-            'mb-5': i === dashboardUnitsFiltered.length - 1,
-            'border-s300':
-              item.dashboardId !==
-              dashboardUnitsFiltered[dashboardUnitsFiltered.length - 1]
-                .dashboardId
-          }"
+      <tbody>
+        <tr
+          *ngFor="let item of dashboardUnitsFiltered; trackBy: trackByFn"
+          class="hover:bg-m-basic-hover group hover:cursor-pointer"
+          (click)="navigateToDashboard(item.dashboardId)"
         >
-          <div class="flex-grow flex-col text-base">
+          <td class="standard-table-action">
             <div
-              class="text-s1 group mr-5 flex w-full flex-row items-start space-x-5 rounded pt-1 focus:outline-none"
-              (click)="navigateToDashboard(item.dashboardId)"
+              class="opacity-0 focus-within:opacity-100 group-hover:opacity-100"
             >
-              <div class="flex w-12 pl-3">
-                <div class="invisible flex group-hover:visible">
-                  <m-dashboard-options
-                    [dashboardUnit]="item"
-                    [isHoverM]="false"
-                  ></m-dashboard-options>
-                </div>
-              </div>
-
-              <div class="flex w-1/4 select-none truncate py-2">
-                <span class="select-none truncate">
-                  {{
-                    !!item.title ? (item.title | capitalize) : item.dashboardId
-                  }}
-                </span>
-              </div>
-
-              <div class="flex flex-1 flex-row space-x-5 text-base">
-                <div
-                  class="flex flex-1 items-start truncate py-2 focus:outline-none"
-                >
-                  <span class="truncate"> {{ item.dashboardId }} </span>
-                </div>
-
-                <div
-                  class="flex flex-1 items-start truncate py-2 focus:outline-none"
-                >
-                  <span class="truncate">
-                    {{ item.spaceFullTitle }}
-                  </span>
-                </div>
-
-                <div class="flex flex-1 flex-wrap truncate py-2 text-base">
-                  <span
-                    *ngFor="let accessRole of item.accessRolesCombined"
-                    class="mr-2 truncate rounded px-2"
-                    [ngClass]="{
-                      'bg-green-200 text-green-700': accessRole.isDirect,
-                      'bg-slate-200 text-slate-700': !accessRole.isDirect
-                    }"
-                  >
-                    {{ accessRole.role }}
-                  </span>
-                </div>
-
-                <div
-                  class="flex flex-1 items-start truncate py-2 focus:outline-none"
-                >
-                  <span>
-                    {{ item.author }}
-                  </span>
-                </div>
-              </div>
+              <m-dashboard-options
+                [dashboardUnit]="item"
+                [isHoverM]="false"
+              ></m-dashboard-options>
             </div>
-          </div>
+          </td>
 
-          <div class="h-11"></div>
-        </div>
-      </div>
+          <td>
+            <button
+              type="button"
+              class="block max-w-full select-none truncate text-left"
+            >
+              {{ !!item.title ? (item.title | capitalize) : item.dashboardId }}
+            </button>
+          </td>
 
-      <div
-        class="text-s1 flex h-full w-full select-none items-center justify-center text-xl"
-        *ngIf="dashboardUnitsFiltered?.length === 0"
-        >Dashboards are empty</div
-      >
-    </div>
-  </div>
+          <td>{{ item.dashboardId }}</td>
+          <td>{{ item.spaceFullTitle }}</td>
+
+          <td class="catalog-table-roles">
+            <div class="flex flex-wrap gap-2">
+              <span
+                *ngFor="let accessRole of item.accessRolesCombined"
+                class="rounded px-2"
+                [ngClass]="{
+                  'bg-green-200 text-green-700': accessRole.isDirect,
+                  'bg-slate-200 text-slate-700': !accessRole.isDirect
+                }"
+              >
+                {{ accessRole.role }}
+              </span>
+            </div>
+          </td>
+
+          <td>{{ item.author }}</td>
+        </tr>
+      </tbody>
+    </ng-template>
+  </m-standard-table>
 </div>
 
 <div *ngIf="nav$ | async"></div>

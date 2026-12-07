@@ -44,13 +44,8 @@
     <button
       *ngIf="nav?.needValidate === true"
       data-cy="filesRightValidateButton"
-      class="mt-7 h-11 rounded border px-5 py-2 text-lg focus:outline-none"
+      class="bg-m600 text-m0 mt-7 h-11 rounded border border-transparent px-5 py-2 text-lg focus:outline-none disabled:cursor-default"
       type="button"
-      [ngClass]="{
-        'bg-m600 border-m600 text-m0': isEditor === true && needSave === false,
-        'border-s300 text-s400 cursor-default':
-          isEditor === false || needSave === true
-      }"
       (click)="validate()"
       [disabled]="isEditor === false || needSave === true"
       >Validate Files</button
