@@ -334,7 +334,7 @@
 
               <button
                 type="button"
-                class="text-s1 hover:bg-s100 ml-3 flex h-9 w-9 flex-shrink-0 cursor-pointer select-none flex-row items-center justify-center rounded"
+                class="text-s1 hover:bg-m-basic-hover ml-3 flex h-9 w-9 flex-shrink-0 cursor-pointer select-none flex-row items-center justify-center rounded"
                 aria-label="Flatten time fields"
                 [attr.aria-pressed]="modelTreeLevels === 'FlatTime'"
                 (click)="toggleModelTreeLevels()"
@@ -394,7 +394,7 @@
 
                       <button
                         type="button"
-                        class="hover:bg-s100 text-s500 ml-auto flex h-9 flex-shrink-0 items-center justify-center rounded px-2"
+                        class="hover:bg-m-basic-hover text-s500 ml-auto flex h-9 flex-shrink-0 items-center justify-center rounded px-2"
                         aria-label="Delete drafts"
                         tp="Delete drafts"
                         (click)="deleteDrafts()"
@@ -436,7 +436,7 @@
                   <button
                     tp="by model"
                     type="button"
-                    class="hover:bg-s100 ml-auto flex h-9 w-9 flex-shrink-0 cursor-pointer select-none items-center justify-center rounded focus:outline-none"
+                    class="hover:bg-m-basic-hover ml-auto flex h-9 w-9 flex-shrink-0 cursor-pointer select-none items-center justify-center rounded focus:outline-none"
                     [ngClass]="{
                       'text-m600': chartsByModel === true,
                       'text-s500': chartsByModel === false
@@ -447,7 +447,7 @@
                   </button>
 
                   <button
-                    class="hover:bg-s100 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                    class="hover:bg-m-basic-hover ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
                     type="button"
                     (click)="
                       setFavoritesOnly({
@@ -466,7 +466,7 @@
                   </button>
 
                   <button
-                    class="hover:bg-s100 text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                    class="hover:bg-m-basic-hover text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
                     type="button"
                     aria-label="Collapse folders"
                     tp="Fold"
@@ -493,7 +493,7 @@
                         (click)="chartsTreeNodeOnClick({ node: node })"
                       >
                         <div
-                          class="hover:bg-s100 relative flex w-full flex-row items-center rounded pl-2"
+                          class="hover:bg-m-basic-hover relative flex w-full flex-row items-center rounded pl-2"
                           [style.padding-left.px]="(node.level - 1) * 12"
                         >
                           <div class="ml-4 flex flex-shrink-0">
@@ -600,7 +600,7 @@
                     "
                     [ngClass]="{
                       'bg-selected-row': itemChartId === selectedChartId,
-                      'hover:bg-s100': itemChartId !== selectedChartId,
+                      'hover:bg-m-basic-hover': itemChartId !== selectedChartId,
                       'ml-5': itemIsDraft === true
                     }"
                   >
@@ -1128,7 +1128,7 @@
 
                   <div
                     *ngIf="mconfig?.select.length > 0"
-                    class="hover:bg-s100 ml-5 flex h-10 cursor-pointer flex-row items-center rounded-md px-2.5"
+                    class="hover:bg-m-basic-hover ml-5 flex h-10 cursor-pointer flex-row items-center rounded-md px-2.5"
                     (click)="toggleFormat()"
                   >
                     <div
@@ -1153,7 +1153,7 @@
 
                   <button
                     type="button"
-                    class="hover:bg-s100 flex h-10 shrink-0 cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-md pl-1.5 pr-2.5 text-xl font-semibold"
+                    class="hover:bg-m-basic-hover flex h-10 shrink-0 cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-md pl-1.5 pr-2.5 text-xl font-semibold"
                     [attr.aria-expanded]="rightIsShow"
                     (click)="toggleInfoPanel()"
                   >

@@ -69,7 +69,7 @@
                       data-cy="projectProvidersDeleteButton"
                       class="ml-5 h-9 w-9 rounded focus:outline-none"
                       [ngClass]="{
-                        'text-s1 hover:bg-m200': isAdmin === true,
+                        'text-s1 hover:bg-m-basic-hover': isAdmin === true,
                         'text-s400 cursor-default': isAdmin === false
                       }"
                       [disabled]="isAdmin === false"
@@ -140,7 +140,7 @@
                         class="flex h-8 w-8 items-center justify-center rounded focus:outline-none"
                         [ngClass]="{
                           'text-s400 cursor-default': isAdmin === false,
-                          'text-m600 hover:bg-m200': isAdmin === true
+                          'text-m600 hover:bg-m-basic-hover': isAdmin === true
                         }"
                         [disabled]="isAdmin === false"
                         (click)="addLlmModel({ provider: provider })"
@@ -229,7 +229,7 @@
                             class="flex h-8 w-8 items-center justify-center rounded focus:outline-none"
                             [ngClass]="{
                               'text-s400 cursor-default': isAdmin === false,
-                              'text-s1 hover:bg-m200': isAdmin === true
+                              'text-s1 hover:bg-m-basic-hover': isAdmin === true
                             }"
                             [disabled]="isAdmin === false"
                             (click)="
@@ -254,7 +254,7 @@
                             class="flex h-8 w-8 items-center justify-center rounded focus:outline-none"
                             [ngClass]="{
                               'text-s300 cursor-default': isAdmin === false,
-                              'text-s1 hover:bg-m200': isAdmin === true
+                              'text-s1 hover:bg-m-basic-hover': isAdmin === true
                             }"
                             [disabled]="isAdmin === false"
                             (click)="

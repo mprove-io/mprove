@@ -3,7 +3,7 @@
 .searchable-picker-inline,
 .catalog-search-dialog {
   --rail-line: rgba(24, 24, 27, 0.09);
-  --rail-hover: rgba(24, 24, 27, 0.04);
+  --rail-hover: var(--m-basic-hover);
   --rail-text: #18181b;
   --rail-muted: #52525b;
   --rail-active: #0084d1; // Mprove m600.

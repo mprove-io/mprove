@@ -175,7 +175,7 @@
                 >
                   <button
                     data-cy="profileDeleteApiKeyButton"
-                    class="text-s500 enabled:hover:bg-s100 disabled:text-s400 flex h-9 w-9 items-center justify-center rounded focus:outline-none disabled:cursor-default"
+                    class="text-s500 enabled:hover:bg-m-basic-hover disabled:text-s400 flex h-9 w-9 items-center justify-center rounded focus:outline-none disabled:cursor-default"
                     (click)="deleteApiKey()"
                     [disabled]="alias === restrictedUserAlias"
                   >
@@ -203,7 +203,7 @@
                   [tpIsEnabled]="alias === restrictedUserAlias"
                 >
                   <button
-                    class="text-s500 enabled:hover:bg-s100 disabled:text-s400 flex h-9 w-9 items-center justify-center rounded focus:outline-none disabled:cursor-default"
+                    class="text-s500 enabled:hover:bg-m-basic-hover disabled:text-s400 flex h-9 w-9 items-center justify-center rounded focus:outline-none disabled:cursor-default"
                     (click)="deleteCodexAuth()"
                     [disabled]="alias === restrictedUserAlias"
                   >

@@ -23,7 +23,7 @@
       >
         <div
           *ngFor="let item of filteredModels; let i = index; trackBy: trackByFn"
-          class="bg-m0 hover:bg-m50 flex flex-row hover:cursor-pointer"
+          class="bg-m0 hover:bg-m-basic-hover flex flex-row hover:cursor-pointer"
           [ngStyle]="
             item.modelId !==
               filteredModels[filteredModels.length - 1].modelId && {
@@ -62,7 +62,7 @@
                   >
                     <button
                       data-cy="modelOptionsGoToFile"
-                      class="text-s1 hover:bg-m50 w-full px-4 py-2 text-left text-base focus:outline-none"
+                      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
                       (click)="t1.hide(); goToFile($event, item)"
                       >Go to File</button
                     >

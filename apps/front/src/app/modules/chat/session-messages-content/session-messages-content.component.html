@@ -231,7 +231,7 @@
           <!-- Inline output preview -->
           <div
             *ngIf="getToolOutput(msg.toolPart)"
-            class="border-s200 min-h-[40px] cursor-pointer overflow-hidden rounded-b-lg border-t px-3 pt-2 hover:bg-gray-50"
+            class="border-s200 hover:bg-m-basic-hover min-h-[40px] cursor-pointer overflow-hidden rounded-b-lg border-t px-3 pt-2"
             (click)="openToolOutput(msg.toolPart)"
           >
             <pre
@@ -266,7 +266,7 @@
           class="border-s200 min-w-0 flex-1 overflow-hidden rounded-lg border"
         >
           <button
-            class="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-gray-50 focus:outline-none disabled:hover:bg-transparent"
+            class="hover:bg-m-basic-hover flex w-full items-center gap-2 px-3 py-2 text-left focus:outline-none disabled:hover:bg-transparent"
             [disabled]="!hasToolContent(msg.toolPart)"
             (click)="openToolOutput(msg.toolPart)"
           >
@@ -363,7 +363,7 @@
         </div>
         <div
           *ngFor="let diff of turn.fileDiffs"
-          class="border-s300 flex cursor-pointer items-center justify-between border-t px-3 py-2 hover:bg-gray-50"
+          class="border-s300 hover:bg-m-basic-hover flex cursor-pointer items-center justify-between border-t px-3 py-2"
           (click)="openFileDiff(diff)"
         >
           <span class="text-s500 min-w-0 truncate text-lg">{{
@@ -430,7 +430,7 @@
           class="mt-4 h-2.5 w-2.5 flex-shrink-0 rounded-full bg-red-500"
         ></span>
         <button
-          class="border-s200 max-w-[90%] overflow-hidden rounded-lg border text-left hover:bg-gray-50 focus:outline-none"
+          class="border-s200 hover:bg-m-basic-hover max-w-[90%] overflow-hidden rounded-lg border text-left focus:outline-none"
           (click)="openSessionErrorDialog()"
         >
           <div class="flex items-center gap-2 px-3 py-2">

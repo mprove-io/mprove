@@ -24,7 +24,7 @@
       >
         <button
           type="button"
-          class="text-s500 hover:bg-s100 hover:text-m600 aria-pressed:text-m600 flex h-10 items-center gap-2 rounded-md px-2.5 text-lg/5"
+          class="text-s500 hover:bg-m-basic-hover hover:text-m600 aria-pressed:text-m600 flex h-10 items-center gap-2 rounded-md px-2.5 text-lg/5"
           [attr.aria-pressed]="groupMetricChartType === 'line'"
           (click)="groupMetricChartTypeChange({ newChartType: 'line' })"
         >
@@ -37,7 +37,7 @@
 
         <button
           type="button"
-          class="text-s500 hover:bg-s100 hover:text-m600 aria-pressed:text-m600 flex h-10 items-center gap-2 rounded-md px-2.5 text-lg/5"
+          class="text-s500 hover:bg-m-basic-hover hover:text-m600 aria-pressed:text-m600 flex h-10 items-center gap-2 rounded-md px-2.5 text-lg/5"
           [attr.aria-pressed]="groupMetricChartType === 'pivot_table'"
           (click)="groupMetricChartTypeChange({ newChartType: 'pivot_table' })"
         >

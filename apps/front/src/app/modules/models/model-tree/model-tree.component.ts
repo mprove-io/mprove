@@ -166,7 +166,7 @@ export class ModelTreeComponent implements AfterViewInit {
       node.required === false &&
       this.expandableFieldClasses.includes(node.nodeClass)
     ) {
-      classes.push('hover:bg-s100');
+      classes.push('hover:bg-m-basic-hover');
     }
 
     if (!this.hasFieldSelectionBorder({ node: node })) {

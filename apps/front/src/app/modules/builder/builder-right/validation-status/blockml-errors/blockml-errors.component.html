@@ -52,7 +52,7 @@
                   node.data.isError === false &&
                   !!fileNodeId &&
                   node.data.id === fileNodeId,
-                'hover:bg-m50': node.data.isError === false
+                'hover:bg-m-basic-hover': node.data.isError === false
               }"
               (click)="nodeOnClick(node)"
             >
@@ -95,7 +95,7 @@
 
                     <div
                       *ngFor="let line of node.data.lines"
-                      class="hover:bg-m50 flex pl-5 text-base hover:cursor-pointer"
+                      class="hover:bg-m-basic-hover flex pl-5 text-base hover:cursor-pointer"
                       [ngClass]="{
                         'py-2': line.fileId !== ''
                       }"

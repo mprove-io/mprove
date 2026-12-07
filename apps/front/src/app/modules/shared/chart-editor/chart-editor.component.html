@@ -60,7 +60,7 @@
               *ngFor="let column of pivotRowColumns"
               cdkDrag
               class="drag-handle flex w-full cursor-grab flex-row items-center rounded px-2 py-1"
-              [ngClass]="{ 'hover:bg-s100': isPivotDrag === false }"
+              [ngClass]="{ 'hover:bg-m-basic-hover': isPivotDrag === false }"
               (cdkDragStarted)="pivotDragStart({ section: 'rows' })"
               (cdkDragEnded)="pivotDragEnd({})"
             >
@@ -151,7 +151,7 @@
               *ngFor="let column of pivotColumnColumns"
               cdkDrag
               class="drag-handle flex w-full cursor-grab flex-row items-center rounded px-2 py-1"
-              [ngClass]="{ 'hover:bg-s100': isPivotDrag === false }"
+              [ngClass]="{ 'hover:bg-m-basic-hover': isPivotDrag === false }"
               (cdkDragStarted)="pivotDragStart({ section: 'columns' })"
               (cdkDragEnded)="pivotDragEnd({})"
             >
@@ -243,7 +243,7 @@
               *ngFor="let column of pivotValueColumns"
               cdkDrag
               class="drag-handle flex w-full cursor-grab flex-row items-center rounded px-2 py-1"
-              [ngClass]="{ 'hover:bg-s100': isPivotDrag === false }"
+              [ngClass]="{ 'hover:bg-m-basic-hover': isPivotDrag === false }"
               (cdkDragStarted)="pivotDragStart({ section: 'values' })"
               (cdkDragEnded)="pivotDragEnd({})"
             >

@@ -9,7 +9,7 @@
     <button
       tp="Refresh sessions"
       type="button"
-      class="hover:bg-m200 ml-5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+      class="hover:bg-m-basic-hover ml-5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
       (click)="loadSessions()"
     >
       <m-refresh-icon></m-refresh-icon>
@@ -74,7 +74,7 @@
       <div class="mt-2 h-full w-full pb-6">
         <div
           *ngFor="let session of sessions; trackBy: trackBySessionId"
-          class="hover:bg-m50 group ml-6 mr-6 flex h-11 cursor-pointer select-none flex-row items-center rounded pl-5 pr-2"
+          class="hover:bg-m-basic-hover group ml-6 mr-6 flex h-11 cursor-pointer select-none flex-row items-center rounded pl-5 pr-2"
           (click)="openSession(session)"
         >
           <div
@@ -158,7 +158,7 @@
               <div class="border-s4 bg-m0 w-48 rounded-md border-2 shadow-xl">
                 <button
                   *ngIf="session.status === 'Active'"
-                  class="text-s1 hover:bg-m50 w-full px-4 py-2 text-left text-base focus:outline-none"
+                  class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
                   [ngClass]="{
                     'text-s400 cursor-default': session.type === 'Explorer'
                   }"
@@ -172,7 +172,7 @@
                   >Pause Session</button
                 >
                 <button
-                  class="text-s1 hover:bg-m50 w-full px-4 py-2 text-left text-base focus:outline-none"
+                  class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
                   [ngClass]="{
                     'text-s400 cursor-default': session.status === 'New'
                   }"
@@ -182,7 +182,7 @@
                 >
                 <button
                   *ngIf="session.status !== 'Archived'"
-                  class="text-s1 hover:bg-m50 w-full px-4 py-2 text-left text-base focus:outline-none"
+                  class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
                   [ngClass]="{
                     'text-s400 cursor-default': session.status === 'New'
                   }"
@@ -191,7 +191,7 @@
                   >Archive Session</button
                 >
                 <button
-                  class="text-s1 hover:bg-m50 w-full px-4 py-2 text-left text-base focus:outline-none"
+                  class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
                   [ngClass]="{
                     'text-s400 cursor-default': session.status === 'New'
                   }"

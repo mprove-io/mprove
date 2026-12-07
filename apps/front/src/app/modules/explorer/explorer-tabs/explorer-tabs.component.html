@@ -3,7 +3,7 @@
 >
   <div
     *ngFor="let tab of tabs; trackBy: trackByTabId"
-    class="text-s1 hover:bg-m50 group relative flex min-h-12 min-w-36 max-w-[30rem] flex-shrink-0 cursor-pointer select-none flex-row items-center gap-x-2 px-4 pb-3 pt-4 text-base first:pl-8"
+    class="text-s1 hover:bg-m-basic-hover group relative flex min-h-12 min-w-36 max-w-[30rem] flex-shrink-0 cursor-pointer select-none flex-row items-center gap-x-2 px-4 pb-3 pt-4 text-base first:pl-8"
     (click)="onSelect(tab)"
   >
     <div

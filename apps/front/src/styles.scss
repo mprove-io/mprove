@@ -22,6 +22,7 @@ body {
 
 :root {
   --mprove-text-color: rgb(0 0 0 / 85%);
+  --m-basic-hover: rgb(24 24 27 / 4%); // Default hover fill on white surfaces.
   --field-picker-popup-width: 40rem;
   --field-picker-results-height: min(12rem, 32dvh);
   --popup-list-row-height: 32px;
@@ -166,7 +167,8 @@ body:has(ngneat-dialog) .cdk-overlay-container {
   }
 
   .catalog-row-action {
-    .hover\:bg-s100 &:not(:disabled):hover {
+    .hover\:bg-m-basic-hover:where(:not(.catalog-list-row))
+      &:not(:disabled):hover {
       @apply bg-s200;
     }
 
@@ -191,7 +193,7 @@ body:has(ngneat-dialog) .cdk-overlay-container {
       cursor: pointer;
 
       &:hover:not(:active) {
-        @apply bg-s100;
+        @apply bg-m-basic-hover;
       }
 
       &:focus-visible {
@@ -233,7 +235,7 @@ body:has(ngneat-dialog) .cdk-overlay-container {
   }
 
   :is(.chart-setting-row, .chart-setting-switch, .chart-setting-disclosure) {
-    @apply text-s500 hover:bg-s100 flex h-11 w-full items-center rounded pr-2;
+    @apply text-s500 hover:bg-m-basic-hover flex h-11 w-full items-center rounded pr-2;
     padding-inline-start: calc(
       0.5rem + var(--chart-setting-group-indent, 0px) +
         var(--chart-setting-row-indent, 0px)
@@ -281,7 +283,7 @@ body:has(ngneat-dialog) .cdk-overlay-container {
       @apply bg-s200;
 
       .light-toolbar-hover & {
-        @apply bg-s100;
+        @apply bg-m-basic-hover;
       }
 
       .chart-setting-row & {
@@ -1013,7 +1015,7 @@ ngneat-dialog .aligned-fields {
   grid-template-columns:
     max-content var(--parameter-operator-width, max-content)
     repeat(3, max-content);
-  --parameter-toolbar-hover-background: theme('backgroundColor.s100');
+  --parameter-toolbar-hover-background: var(--m-basic-hover);
   --parameter-toolbar-listener-width: theme('spacing.9');
 
   .parameter-toolbar-listener {

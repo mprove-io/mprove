@@ -113,6 +113,7 @@ module.exports = {
       ...theme('colors'),
       'selected-row': theme('colors.sky.100'),
       'selected-row-hover': m200,
+      'm-basic-hover': 'var(--m-basic-hover)',
       m0,
       m1,
       m150,

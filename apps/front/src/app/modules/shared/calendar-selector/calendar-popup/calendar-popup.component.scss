@@ -98,7 +98,15 @@ button.calendar-set {
 }
 
 button:not(:where(.panel-outline-action)) {
-  @apply hover:bg-s100 cursor-pointer rounded;
+  @apply cursor-pointer rounded;
+
+  &:not(:where(.calendar-set, [aria-pressed='true'])) {
+    @apply hover:bg-m-basic-hover;
+  }
+
+  &:where(.calendar-set, [aria-pressed='true']) {
+    @apply hover:bg-s100;
+  }
 
   &[aria-pressed='true'] {
     @apply bg-m150 font-semibold text-sky-800;

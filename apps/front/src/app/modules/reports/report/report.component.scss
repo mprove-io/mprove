@@ -3,13 +3,13 @@
 }
 
 :host ::ng-deep .ag-root-wrapper:has(.report-row-id-cell:hover) {
-  --ag-row-hover-color: theme('backgroundColor.s100');
+  --ag-row-hover-color: var(--m-basic-hover);
 }
 
 :host ::ng-deep .report-metric-cell-hoverable:hover,
 :host ::ng-deep .report-chart-cell:hover,
 :host ::ng-deep .report-data-cell:hover {
-  @apply bg-s100;
+  @apply bg-m-basic-hover;
 }
 
 :host ::ng-deep .report-row-id-cell {

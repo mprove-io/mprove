@@ -47,7 +47,7 @@
           [topLabel]="params.data.topLabel"
           class="flex rounded"
           [ngClass]="{
-            'hover:bg-s100 min-w-0 cursor-pointer px-3':
+            'hover:bg-m-basic-hover min-w-0 cursor-pointer px-3':
               isMetricNameOnlyClickable
           }"
           (click)="isMetricNameOnlyClickable && showDialog($event)"
@@ -67,7 +67,7 @@
           <button
             type="button"
             data-cy="rowAddParameterButton"
-            class="parameter-toolbar-add-filter text-s500 hover:bg-s100 flex h-8 cursor-pointer items-center whitespace-nowrap rounded px-1.5 text-base"
+            class="parameter-toolbar-add-filter text-s500 hover:bg-m-basic-hover flex h-8 cursor-pointer items-center whitespace-nowrap rounded px-1.5 text-base"
             (click)="addParameter()"
           >
             <span>Add Filter</span>
@@ -79,7 +79,11 @@
 
   <button
     type="button"
-    class="text-s500 hover:bg-s200 absolute end-2.5 top-0.5 flex h-[22px] w-8 cursor-pointer items-center justify-center rounded [&_svg]:size-5"
+    class="text-s500 absolute end-2.5 top-0.5 flex h-[22px] w-8 cursor-pointer items-center justify-center rounded [&_svg]:size-5"
+    [ngClass]="{
+      'hover:bg-m-basic-hover': params.data.showMetricsParameters === true,
+      'hover:bg-s200': params.data.showMetricsParameters !== true
+    }"
     [attr.aria-label]="'Row ' + params.data.rowId + ' options'"
     aria-haspopup="dialog"
     (click)="openRowDetails({ event: $event })"

@@ -61,7 +61,7 @@
 
             <div
               *ngFor="let session of group.sessions; trackBy: trackBySessionId"
-              class="hover:bg-m50 group mx-4 flex h-11 cursor-pointer select-none flex-row items-center rounded pl-3 pr-2"
+              class="hover:bg-m-basic-hover group mx-4 flex h-11 cursor-pointer select-none flex-row items-center rounded pl-3 pr-2"
               (click)="openSession(session)"
             >
               <div class="flex min-w-0 flex-1 flex-row items-center">
@@ -112,12 +112,12 @@
                     class="border-s4 bg-m0 w-48 rounded-md border-2 shadow-xl"
                   >
                     <button
-                      class="text-s1 hover:bg-m50 w-full px-4 py-2 text-left text-base focus:outline-none"
+                      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
                       (click)="tpRef.hide(); renameSession($event, session)"
                       >Rename Session</button
                     >
                     <button
-                      class="text-s1 hover:bg-m50 w-full px-4 py-2 text-left text-base focus:outline-none"
+                      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
                       (click)="tpRef.hide(); deleteSession($event, session)"
                       >Delete Session</button
                     >

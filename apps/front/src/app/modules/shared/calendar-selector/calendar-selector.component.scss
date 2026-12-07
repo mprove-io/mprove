@@ -3,5 +3,9 @@
 }
 
 .calendar-trigger {
-  @apply text-s500 enabled:hover:bg-s100 flex items-center rounded-md px-1.5 text-lg enabled:cursor-pointer disabled:cursor-default disabled:opacity-50 aria-expanded:shadow-none;
+  @apply text-s500 enabled:hover:bg-m-basic-hover flex items-center rounded-md px-1.5 text-lg enabled:cursor-pointer disabled:cursor-default disabled:opacity-50 aria-expanded:shadow-none;
+}
+
+:host-context(.parameter-toolbar-panel) .calendar-trigger {
+  @apply enabled:hover:bg-s100;
 }

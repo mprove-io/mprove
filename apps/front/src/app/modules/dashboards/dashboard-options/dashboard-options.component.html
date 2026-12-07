@@ -4,7 +4,7 @@
   data-cy="dashboardOptionsMenuButton"
   class="catalog-row-action text-s500 flex h-9 w-9 cursor-pointer items-center justify-center rounded focus:outline-none"
   [ngClass]="{
-    'hover:bg-s100': isHoverM === undefined,
+    'hover:bg-m-basic-hover': isHoverM === undefined,
     'hover:bg-m0': isHoverM === true,
     'hover:bg-m200': isHoverM === false
   }"
@@ -23,7 +23,7 @@
   <div class="border-s4 bg-m0 w-64 rounded-md border-2 shadow-xl">
     <button
       data-cy="dashboardOptionsGoToFile"
-      class="text-s1 hover:bg-m50 w-full px-4 py-2 text-left text-base focus:outline-none"
+      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
       (click)="t1.hide(); goToFile($event)"
       >Go to File</button
     >
@@ -35,7 +35,7 @@
     >
       <button
         data-cy="dashboardOptionsEditInfo"
-        class="text-s1 hover:bg-m50 w-full px-4 py-2 text-left text-base focus:outline-none"
+        class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
         [ngClass]="{
           'text-s400 cursor-default':
             currentDashboardUnit.canEditOrDeleteDashboard === false
@@ -53,7 +53,7 @@
     >
       <button
         data-cy="dashboardOptionsDelete"
-        class="text-s1 hover:bg-m50 w-full px-4 py-2 text-left text-base focus:outline-none"
+        class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
         [ngClass]="{
           'text-s400 cursor-default':
             currentDashboardUnit.canEditOrDeleteDashboard === false

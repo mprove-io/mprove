@@ -56,7 +56,7 @@
                       data-cy="projectRolesDeleteButton"
                       class="ml-5 h-9 w-9 rounded focus:outline-none"
                       [ngClass]="{
-                        'text-s1 hover:bg-m200': isAdmin === true,
+                        'text-s1 hover:bg-m-basic-hover': isAdmin === true,
                         'text-s400 cursor-default': isAdmin === false
                       }"
                       [disabled]="isAdmin === false"
@@ -101,7 +101,7 @@
                           'text-s400 cursor-default':
                             isAdmin === false ||
                             role.gvs.length >= givens.length,
-                          'text-m600 hover:bg-m200':
+                          'text-m600 hover:bg-m-basic-hover':
                             isAdmin === true && role.gvs.length < givens.length
                         }"
                         (click)="addRoleGiven(role)"
@@ -125,7 +125,7 @@
 
                       <div
                         *ngFor="let gv of role.gvs"
-                        class="hover:bg-m50 group -mx-2 flex flex-row items-start rounded px-2 py-2"
+                        class="hover:bg-m-basic-hover group -mx-2 flex flex-row items-start rounded px-2 py-2"
                       >
                         <div class="w-[360px] break-all font-medium">
                           {{ gv.givenId }}

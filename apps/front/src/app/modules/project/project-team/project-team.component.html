@@ -91,7 +91,7 @@
                       [ngClass]="{
                         'cursor-default':
                           member.memberId === userId || isAdmin === false,
-                        'hover:bg-m200':
+                        'hover:bg-m-basic-hover':
                           member.memberId !== userId && isAdmin !== false
                       }"
                       [disabled]="
@@ -272,7 +272,7 @@
                           'text-s400 cursor-default':
                             isAdmin === false ||
                             member.roles.length >= roles.length,
-                          'text-m600 hover:bg-m200':
+                          'text-m600 hover:bg-m-basic-hover':
                             isAdmin === true &&
                             member.roles.length < roles.length
                         }"
@@ -304,7 +304,8 @@
                               data-cy="projectTeamRemoveRoleButton"
                               class="flex h-8 w-8 items-center justify-center rounded focus:outline-none"
                               [ngClass]="{
-                                'text-s1 hover:bg-m200': isAdmin === true,
+                                'text-s1 hover:bg-m-basic-hover':
+                                  isAdmin === true,
                                 'text-s300 cursor-default': isAdmin === false
                               }"
                               (click)="removeRole(member, i, n)"

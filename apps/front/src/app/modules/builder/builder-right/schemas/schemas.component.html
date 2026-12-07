@@ -67,7 +67,7 @@
     <button
       tp="Refresh schemas"
       type="button"
-      class="hover:bg-m200 ml-3 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+      class="hover:bg-m-basic-hover ml-3 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
       (click)="loadSchemas({ isRefreshExistingCache: true })"
     >
       <m-refresh-icon></m-refresh-icon>
@@ -134,7 +134,7 @@
               class="group flex h-11 w-full select-none flex-row items-center rounded pr-5"
               [ngClass]="{
                 'cursor-pointer': node.hasChildren,
-                'hover:bg-m50': true
+                'hover:bg-m-basic-hover': true
               }"
               [style.padding-left.px]="(node.level - 1) * 12"
               (click)="nodeOnClick({ node: node })"
@@ -521,7 +521,7 @@
                     class="border-s4 bg-m0 w-72 rounded-md border-2 shadow-xl"
                   >
                     <button
-                      class="text-s1 hover:bg-m50 w-full px-4 py-2 text-left text-base focus:outline-none"
+                      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
                       [ngClass]="{
                         'text-s400 cursor-default': !node.data.cachedColumn
                       }"
@@ -536,7 +536,7 @@
                       >View cached unique values</button
                     >
                     <button
-                      class="text-s1 hover:bg-m50 w-full px-4 py-2 text-left text-base focus:outline-none"
+                      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
                       [ngClass]="{
                         'text-s400 cursor-default': isCachedColumnSpinning({
                           nodeId: node.data.id
@@ -556,7 +556,7 @@
                       >Refresh cache</button
                     >
                     <button
-                      class="text-s1 hover:bg-m50 w-full px-4 py-2 text-left text-base focus:outline-none"
+                      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
                       [ngClass]="{
                         'text-s400 cursor-default': isCachedColumnSpinning({
                           nodeId: node.data.id
@@ -575,7 +575,7 @@
                       >Refresh cache by sample</button
                     >
                     <button
-                      class="text-s1 hover:bg-m50 w-full px-4 py-2 text-left text-base focus:outline-none"
+                      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
                       (click)="
                         cachedColumnTpRef.hide();
                         clearCachedColumn({

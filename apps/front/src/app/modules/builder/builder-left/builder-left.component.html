@@ -98,7 +98,7 @@
                 class="group flex flex-row items-center rounded py-2 pl-3 pr-3 hover:cursor-pointer"
                 [ngClass]="{
                   'bg-selected-row': fileId === fileItem.fileId,
-                  'hover:bg-s100': fileId !== fileItem.fileId
+                  'hover:bg-m-basic-hover': fileId !== fileItem.fileId
                 }"
                 (click)="fileItemOnClick(fileItem.fileId)"
               >
@@ -150,7 +150,7 @@
                     [ngClass]="{
                       'bg-selected-row':
                         !!fileNodeId && node.data.id === fileNodeId,
-                      'hover:bg-s100':
+                      'hover:bg-m-basic-hover':
                         !fileNodeId || node.data.id !== fileNodeId
                     }"
                   >
@@ -337,7 +337,7 @@
               class="ml-6 mr-5 flex flex-row items-center rounded py-2 pl-3 pr-6 hover:cursor-pointer"
               [ngClass]="{
                 'bg-selected-row': fileId === change.fileId,
-                'hover:bg-s100': fileId !== change.fileId
+                'hover:bg-m-basic-hover': fileId !== change.fileId
               }"
               (click)="changeToCommitOnClick(change.fileId)"
             >
@@ -376,7 +376,7 @@
               class="ml-6 mr-5 flex flex-row items-center rounded py-2 pl-3 pr-6 hover:cursor-pointer"
               [ngClass]="{
                 'bg-selected-row': fileId === change.fileId,
-                'hover:bg-s100': fileId !== change.fileId
+                'hover:bg-m-basic-hover': fileId !== change.fileId
               }"
               (click)="changeToPushOnClick(change.fileId)"
             >

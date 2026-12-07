@@ -95,7 +95,7 @@
               class="flex h-8 w-8 items-center justify-center rounded focus:outline-none"
               [ngClass]="{
                 invisible: isDrag === true,
-                'hover:bg-m200 text-m500': canAccessModel !== false,
+                'hover:bg-m-basic-hover text-m500': canAccessModel !== false,
                 'text-s400 cursor-default': canAccessModel === false
               }"
               [disabled]="canAccessModel === false"
@@ -110,7 +110,7 @@
               (click)="sort(column.id, true)"
               [ngClass]="{
                 invisible: isDrag === true,
-                'hover:bg-m200 text-m500': canAccessModel !== false,
+                'hover:bg-m-basic-hover text-m500': canAccessModel !== false,
                 'text-s400 cursor-default': canAccessModel === false
               }"
               [disabled]="canAccessModel === false"
@@ -123,7 +123,7 @@
               class="invisible flex h-8 w-8 items-center justify-center rounded focus:outline-none"
               [ngClass]="{
                 'group-hover:visible': isDrag === false,
-                'hover:bg-m200 text-s500': canAccessModel !== false,
+                'hover:bg-m-basic-hover text-s500': canAccessModel !== false,
                 'text-s400 cursor-default': canAccessModel === false
               }"
               [disabled]="canAccessModel === false"
@@ -145,7 +145,7 @@
                       [fieldClassMeasure, fieldClassCalculation].indexOf(
                         mconfigFields[columnIndex - 1].fieldClass
                       ) < 0),
-                  'hover:bg-m200 text-s500':
+                  'hover:bg-m-basic-hover text-s500':
                     columnIndex !== 0 &&
                     ([fieldClassMeasure, fieldClassCalculation].indexOf(
                       column.fieldClass
@@ -177,7 +177,7 @@
                     (column.fieldClass === fieldClassDimension &&
                       mconfigFields[columnIndex + 1].fieldClass !==
                         fieldClassDimension),
-                  'hover:bg-m200 text-s500':
+                  'hover:bg-m-basic-hover text-s500':
                     columnIndex + 1 !== mconfigFields.length &&
                     (column.fieldClass !== fieldClassDimension ||
                       mconfigFields[columnIndex + 1].fieldClass ===
@@ -206,7 +206,7 @@
                 'group-hover:visible': isDrag === false,
                 'text-s300 cursor-default':
                   canAccessModel === false || column.required === true,
-                'hover:bg-m200 text-s500':
+                'hover:bg-m-basic-hover text-s500':
                   canAccessModel !== false && column.required === false
               }"
               [disabled]="canAccessModel === false || column.required === true"
@@ -226,7 +226,7 @@
                 'group-hover:visible': isDrag === false,
                 'text-s300 cursor-default':
                   canAccessModel === false || column.required === true,
-                'hover:bg-m200 text-s500':
+                'hover:bg-m-basic-hover text-s500':
                   canAccessModel !== false && column.required === false
               }"
               [disabled]="canAccessModel === false || column.required === true"

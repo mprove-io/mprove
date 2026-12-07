@@ -241,7 +241,7 @@
                     [ngClass]="{
                       'bg-green-100':
                         ctx.data().selectedColumnName === col.columnName,
-                      'hover:bg-gray-100':
+                      'hover:bg-m-basic-hover':
                         ctx.data().selectedColumnName !== col.columnName
                     }"
                     (click)="
@@ -529,7 +529,7 @@
           ) {
             <!-- Schema row -->
             <div
-              class="hover:bg-m50 group flex h-11 cursor-pointer select-none flex-row items-center rounded pr-5"
+              class="hover:bg-m-basic-hover group flex h-11 cursor-pointer select-none flex-row items-center rounded pr-5"
               (click)="toggleSchemaExpanded({ schemaNode: schemaNode })"
             >
               <div class="flex flex-row items-center pl-4">
@@ -586,7 +586,8 @@
                   class="group flex h-11 cursor-pointer select-none flex-row items-center rounded pr-5"
                   [ngClass]="{
                     'bg-green-100': selectedTableKey === tableNode.tableFullId,
-                    'hover:bg-m50': selectedTableKey !== tableNode.tableFullId
+                    'hover:bg-m-basic-hover':
+                      selectedTableKey !== tableNode.tableFullId
                   }"
                   [style.padding-left.px]="36"
                   (click)="

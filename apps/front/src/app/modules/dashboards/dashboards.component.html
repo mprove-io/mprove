@@ -375,7 +375,7 @@
                           <button
                             *ngIf="alias !== restrictedUserAlias"
                             type="button"
-                            class="hover:bg-s100 text-s500 ml-auto flex h-9 flex-shrink-0 items-center justify-center rounded px-2"
+                            class="hover:bg-m-basic-hover text-s500 ml-auto flex h-9 flex-shrink-0 items-center justify-center rounded px-2"
                             aria-label="Delete drafts"
                             tp="Delete drafts"
                             (click)="deleteDrafts()"
@@ -394,7 +394,7 @@
                           [ngClass]="{
                             'bg-selected-row':
                               dPart.dashboardId === dashboard?.dashboardId,
-                            'hover:bg-s100':
+                            'hover:bg-m-basic-hover':
                               dPart.dashboardId !== dashboard?.dashboardId
                           }"
                         >
@@ -429,7 +429,7 @@
                         >
 
                         <button
-                          class="hover:bg-s100 ml-auto flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                          class="hover:bg-m-basic-hover ml-auto flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
                           type="button"
                           (click)="
                             setFavoritesOnly({
@@ -448,7 +448,7 @@
                         </button>
 
                         <button
-                          class="hover:bg-s100 text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                          class="hover:bg-m-basic-hover text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
                           type="button"
                           aria-label="Collapse folders"
                           tp="Fold"
@@ -475,7 +475,7 @@
                               (click)="dashboardTreeNodeOnClick({ node: node })"
                             >
                               <div
-                                class="hover:bg-s100 relative flex w-full flex-row items-center rounded pl-2"
+                                class="hover:bg-m-basic-hover relative flex w-full flex-row items-center rounded pl-2"
                                 [style.padding-left.px]="(node.level - 1) * 12"
                               >
                                 <div class="ml-4 flex flex-shrink-0">
@@ -525,7 +525,7 @@
                               [ngClass]="{
                                 'bg-selected-row':
                                   node.data.unitId === dashboard?.dashboardId,
-                                'hover:bg-s100':
+                                'hover:bg-m-basic-hover':
                                   node.data.unitId !== dashboard?.dashboardId
                               }"
                             >

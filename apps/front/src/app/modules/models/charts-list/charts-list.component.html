@@ -21,7 +21,7 @@
       >
         <div
           *ngFor="let item of filteredCharts; let i = index; trackBy: trackByFn"
-          class="hover:bg-m50 bg-m0 flex flex-row hover:cursor-pointer"
+          class="catalog-list-row hover:bg-m-basic-hover bg-m0 flex flex-row hover:cursor-pointer"
           [ngStyle]="
             item.chartId !==
               filteredCharts[filteredCharts.length - 1].chartId && {

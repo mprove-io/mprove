@@ -19,7 +19,7 @@
   <div class="border-s4 bg-m0 w-64 rounded-md border-2 shadow-xl">
     <button
       data-cy="repoOptionsRevertRepoToLastCommitButton"
-      class="text-s1 hover:bg-m50 w-full px-4 py-2 text-left text-base focus:outline-none"
+      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
       [ngClass]="{
         'text-s400 cursor-default': needSave === true
       }"
@@ -34,7 +34,7 @@
     >
       <button
         data-cy="repoOptionsRevertRepoToRemoteButton"
-        class="text-s1 hover:bg-m50 w-full px-4 py-2 text-left text-base focus:outline-none"
+        class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
         [ngClass]="{
           'text-s400 cursor-default':
             needSave === true || nav?.repoType === 'session'
@@ -47,7 +47,7 @@
 
     <button
       data-cy="repoOptionsPullFromRemoteButton"
-      class="text-s1 hover:bg-m50 w-full px-4 py-2 text-left text-base focus:outline-none"
+      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
       [ngClass]="{
         'text-s400 cursor-default':
           needSave === true || repo?.repoStatus === repoStatusNeedCommit
@@ -61,7 +61,7 @@
 
     <button
       data-cy="repoOptionsGitFetchButton"
-      class="text-s1 hover:bg-m50 w-full px-4 py-2 text-left text-base focus:outline-none"
+      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
       [ngClass]="{
         'text-s400 cursor-default': needSave === true
       }"
@@ -72,7 +72,7 @@
 
     <button
       data-cy="repoOptionsValidateButton"
-      class="text-s1 hover:bg-m50 w-full px-4 py-2 text-left text-base focus:outline-none"
+      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
       [ngClass]="{
         'text-s400 cursor-default': needSave === true
       }"

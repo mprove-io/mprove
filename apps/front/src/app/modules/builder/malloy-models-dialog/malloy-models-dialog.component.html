@@ -40,7 +40,7 @@
     <div
       class="text-s1 rounded py-[10px] pl-5 text-base"
       [ngClass]="{
-        'hover:bg-m50 hover:cursor-pointer': model.hasAccess === true
+        'hover:bg-m-basic-hover hover:cursor-pointer': model.hasAccess === true
       }"
       *ngFor="let model of models"
       (click)="navToModel(model.modelId)"

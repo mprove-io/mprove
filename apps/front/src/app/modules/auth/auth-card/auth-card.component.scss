@@ -3,7 +3,7 @@ m-auth-card {
   --auth-inline-gutter: 16px;
   --auth-rise: 32px;
   --auth-surface: #fff;
-  --auth-tab-hover: #f3f4f6; // Mprove s100.
+  --auth-tab-hover: var(--m-basic-hover);
   --auth-text: #18181b;
   --auth-disabled: #8a8a93;
   --auth-accent: #0084d1; // Mprove m600.
