@@ -139,6 +139,7 @@ export function tabToApiProjectConnection(item: {
             baseUrl: options.storeApi.baseUrl,
             headers: options.storeApi.headers?.map(header => ({
               key: header.key,
+              hasValue: !!header.value,
               value: isIncludePasswords === true ? (header.value ?? '') : ''
             }))
           }
@@ -148,6 +149,7 @@ export function tabToApiProjectConnection(item: {
             baseUrl: options.storeGoogleApi.baseUrl,
             headers: options.storeGoogleApi.headers?.map(header => ({
               key: header.key,
+              hasValue: !!header.value,
               value: isIncludePasswords === true ? (header.value ?? '') : ''
             })),
             googleAuthScopes: options.storeGoogleApi.googleAuthScopes,

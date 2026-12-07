@@ -1,13 +1,13 @@
 import { z } from 'zod';
 import { assertTypesEqual } from '#common/functions/assert-types-equal/assert-types-equal';
 import {
-  type ConnectionOptions,
-  zConnectionOptions
-} from '#common/types/backend/parts/connection-parts/connection-options';
-import {
   type ConnectionType,
   zConnectionType
 } from '#common/types/backend/parts/connection-parts/connection-type';
+import {
+  type ProjectConnectionOptions,
+  zProjectConnectionOptions
+} from '#common/types/backend/parts/connection-parts/project-connection-options';
 import {
   type ConnectionRawSchema,
   zConnectionRawSchema
@@ -18,7 +18,7 @@ export type ProjectConnection = {
   connectionId?: string;
   envId?: string;
   type?: ConnectionType;
-  options: ConnectionOptions;
+  options: ProjectConnectionOptions;
   rawSchema?: ConnectionRawSchema;
   serverTs?: number;
 };
@@ -33,7 +33,7 @@ export let zProjectConnection = z
     connectionId: z.string().nullish(),
     envId: z.string().nullish(),
     type: zConnectionType.nullish(),
-    options: zConnectionOptions,
+    options: zProjectConnectionOptions,
     rawSchema: zConnectionRawSchema.nullish(),
     serverTs: z.number().int().nullish()
   })

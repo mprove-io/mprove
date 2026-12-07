@@ -20,34 +20,34 @@
     </div>
 
     <div
-      class="bg-m0 flex min-h-0 flex-1 flex-col overflow-hidden rounded shadow"
+      class="bg-m0 flex min-h-0 flex-1 flex-col overflow-hidden rounded shadow [container-type:inline-size]"
     >
       <ng-scrollbar
-        class="mt-6 min-h-0 flex-1 sm:mt-8"
+        class="mt-6 min-h-0 w-fit max-w-full self-start [--scrollbar-thumb-shape:6px] sm:mt-8"
         [style.--_vertical-inset-block-start.px]="headerHeight()"
         [orientation]="'auto'"
         [visibility]="'hover'"
         [appearance]="'compact'"
         *ngIf="connections?.length > 0"
       >
-        <div class="text-s1 px-6 pb-6 sm:px-8">
+        <div class="text-s1 pb-3 pl-[min(3cqi,theme(spacing.8))] pr-3">
           <table
-            class="w-full min-w-[900px] table-fixed border-separate border-spacing-0"
+            class="max-w-full border-separate border-spacing-0 [overflow-wrap:anywhere]"
           >
             <thead #connectionsHeader class="bg-m0 sticky top-0 z-10 text-base">
               <tr
-                class="[&>th]:border-s500 [&>th]:border-b [&>th]:px-3 [&>th]:py-3 [&>th]:font-semibold"
+                class="[&>th]:border-s500 [&>th]:whitespace-nowrap [&>th]:border-b [&>th]:px-[min(1.25cqi,theme(spacing.3))] [&>th]:py-3 [&>th]:font-semibold [@container(min-width:44rem)]:[&>th:nth-child(n+3)]:px-5"
               >
-                <th class="w-14"></th>
-                <th class="w-20"></th>
-                <th class="w-[14%] select-none text-left">Connection Name</th>
-                <th class="w-[10%] select-none text-left">Environment</th>
-                <th class="w-36 select-none text-left">Type</th>
-                <th class="w-16 select-none text-left">SSL</th>
+                <th></th>
+                <th></th>
+                <th class="select-none text-left">Connection Name</th>
+                <th class="select-none text-left">Environment</th>
+                <th class="select-none text-left">Type</th>
+                <th class="select-none text-left">SSL</th>
                 <th class="select-none text-left">Host / API Base URL</th>
-                <th class="w-20 select-none text-left">Port</th>
-                <th class="w-[9%] select-none text-left">Database</th>
-                <th class="w-[9%] select-none text-left">User</th>
+                <th class="select-none text-left">Port</th>
+                <th class="select-none text-left">Database</th>
+                <th class="select-none text-left">User</th>
                 <th class="select-none text-left">Extra</th>
               </tr>
             </thead>
@@ -57,7 +57,7 @@
             >
               <tr
                 *ngFor="let connection of connections"
-                class="[&>td:first-child]:pr-1.5 [&>td]:px-3 [&>td]:py-3"
+                class="[&>td:first-child]:pr-[min(0.625cqi,theme(spacing[1.5]))] [&>td]:px-[min(1.25cqi,theme(spacing.3))] [&>td]:py-3 [@container(min-width:44rem)]:[&>td:nth-child(n+3)]:px-5"
               >
                 <td>
                   <div
@@ -66,18 +66,18 @@
                     [tpIsEnabled]="isAdmin === false"
                   >
                     <button
+                      type="button"
                       data-cy="projectConnectionsDeleteButton"
-                      class="h-9 w-9 rounded focus:outline-none"
+                      class="flex h-9 shrink-0 items-center justify-center rounded px-2"
+                      aria-label="Delete connection"
                       [ngClass]="{
-                        'text-s1 hover:bg-m-basic-hover': isAdmin === true,
+                        'text-s500 hover:bg-m-basic-hover': isAdmin === true,
                         'text-s400 cursor-default': isAdmin === false
                       }"
                       [disabled]="isAdmin === false"
                       (click)="deleteConnection(connection)"
                     >
-                      <div class="flex justify-center">
-                        <m-trash-icon></m-trash-icon>
-                      </div>
+                      <m-trash-icon></m-trash-icon>
                     </button>
                   </div>
                 </td>
@@ -99,57 +99,31 @@
                 </td>
 
                 <td>
-                  <div
-                    class="truncate"
-                    tp
-                    tpUseTextContent
-                    tpOnlyTextOverflow
-                    tpClassName="[overflow-wrap:anywhere]"
+                  <ng-container
+                    *ngTemplateOutlet="
+                      truncateValue;
+                      context: { $implicit: connection.connectionId }
+                    "
                   >
-                    {{ connection.connectionId }}
-                  </div>
+                  </ng-container>
                 </td>
 
-                <td>
-                  <div
-                    class="truncate"
-                    tp
-                    tpUseTextContent
-                    tpOnlyTextOverflow
-                    tpClassName="[overflow-wrap:anywhere]"
-                  >
-                    {{ connection.envId }}
-                  </div>
-                </td>
+                <td class="whitespace-nowrap">{{ connection.envId }}</td>
 
                 <td class="whitespace-nowrap">{{ connection.type }}</td>
 
-                <td
-                  class="whitespace-nowrap"
-                  [ngClass]="{
-                    'text-s400':
-                      (connection.type === 'Api' &&
-                        !!connection.options.storeApi?.baseUrl) ||
-                      (connection.type === 'GoogleApi' &&
-                        !!connection.options.storeGoogleApi?.baseUrl)
-                  }"
-                >
+                <td class="whitespace-nowrap">
                   {{
-                    (connection.type === 'Api' &&
-                      !!connection.options.storeApi?.baseUrl) ||
-                    (connection.type === 'GoogleApi' &&
-                      !!connection.options.storeGoogleApi?.baseUrl)
-                      ? ''
-                      : ((connection.type === 'PostgreSQL'
-                          ? connection.options.postgres?.isSSL
-                          : ''
-                        ).toString() | capitalize)
+                    connection.type === 'PostgreSQL'
+                      ? (connection.options.postgres?.isSSL?.toString()
+                        | capitalize)
+                      : ''
                   }}
                 </td>
 
                 <td
                   data-cy="projectConnectionsHost"
-                  class="[overflow-wrap:anywhere]"
+                  class="max-w-sm whitespace-normal"
                 >
                   {{
                     (connection.type === 'PostgreSQL'
@@ -209,82 +183,69 @@
                           ? connection.options.presto?.port
                           : undefined
                   }}
-                  <span
-                    *ngIf="
-                      (connection.type === 'PostgreSQL' &&
-                        connection.options.postgres?.internalPort) ||
-                      (connection.type === 'MySQL' &&
-                        connection.options.mysql?.internalPort) ||
-                      (connection.type === 'Presto' &&
-                        connection.options.presto?.internalPort)
-                    "
-                    class="text-s400 block"
-                    >{{
-                      connection.type === 'PostgreSQL'
-                        ? connection.options.postgres?.internalPort
-                        : connection.type === 'MySQL'
-                          ? connection.options.mysql?.internalPort
+                  @let internalPort =
+                    connection.type === 'PostgreSQL'
+                      ? connection.options.postgres?.internalPort
+                      : connection.type === 'MySQL'
+                        ? connection.options.mysql?.internalPort
+                        : connection.type === 'Presto'
+                          ? connection.options.presto?.internalPort
+                          : undefined;
+                  <div *ngIf="internalPort" class="text-s400">
+                    {{ internalPort }}
+                  </div>
+                </td>
+
+                <td>
+                  @let database =
+                    connection.type === 'PostgreSQL'
+                      ? connection.options.postgres?.database
+                      : connection.type === 'MySQL'
+                        ? connection.options.mysql?.database
+                        : connection.type === 'Trino'
+                          ? connection.options.trino?.catalog
                           : connection.type === 'Presto'
-                            ? connection.options.presto?.internalPort
-                            : undefined
-                    }}</span
+                            ? connection.options.presto?.catalog
+                            : connection.type === 'SnowFlake'
+                              ? connection.options.snowflake?.database
+                              : connection.type === 'MotherDuck'
+                                ? connection.options.motherduck?.database
+                                : connection.type === 'Databricks'
+                                  ? connection.options.databricks
+                                      ?.defaultCatalog
+                                  : undefined;
+                  <ng-container
+                    *ngTemplateOutlet="
+                      truncateValue;
+                      context: { $implicit: database }
+                    "
                   >
+                  </ng-container>
                 </td>
 
                 <td>
-                  <div
-                    class="truncate"
-                    tp
-                    tpUseTextContent
-                    tpOnlyTextOverflow
-                    tpClassName="[overflow-wrap:anywhere]"
+                  @let username =
+                    connection.type === 'PostgreSQL'
+                      ? connection.options.postgres?.username
+                      : connection.type === 'MySQL'
+                        ? connection.options.mysql?.user
+                        : connection.type === 'Trino'
+                          ? connection.options.trino?.user
+                          : connection.type === 'Presto'
+                            ? connection.options.presto?.user
+                            : connection.type === 'SnowFlake'
+                              ? connection.options.snowflake?.username
+                              : undefined;
+                  <ng-container
+                    *ngTemplateOutlet="
+                      truncateValue;
+                      context: { $implicit: username }
+                    "
                   >
-                    {{
-                      connection.type === 'PostgreSQL'
-                        ? connection.options.postgres?.database
-                        : connection.type === 'MySQL'
-                          ? connection.options.mysql?.database
-                          : connection.type === 'Trino'
-                            ? connection.options.trino?.catalog
-                            : connection.type === 'Presto'
-                              ? connection.options.presto?.catalog
-                              : connection.type === 'SnowFlake'
-                                ? connection.options.snowflake?.database
-                                : connection.type === 'MotherDuck'
-                                  ? connection.options.motherduck?.database
-                                  : connection.type === 'Databricks'
-                                    ? connection.options.databricks
-                                        ?.defaultCatalog
-                                    : undefined
-                    }}
-                  </div>
+                  </ng-container>
                 </td>
 
-                <td>
-                  <div
-                    class="truncate"
-                    tp
-                    tpUseTextContent
-                    tpOnlyTextOverflow
-                    tpClassName="[overflow-wrap:anywhere]"
-                  >
-                    {{
-                      connection.type === 'PostgreSQL'
-                        ? connection.options.postgres?.username
-                        : connection.type === 'MySQL'
-                          ? connection.options.mysql?.user
-                          : connection.type === 'Trino'
-                            ? connection.options.trino?.user
-                            : connection.type === 'Presto'
-                              ? connection.options.presto?.user
-                              : connection.type === 'SnowFlake'
-                                ? connection.options.snowflake?.username
-                                : undefined
-                    }}
-                  </div>
-                </td>
-
-                <td class="space-y-2 [overflow-wrap:anywhere]">
+                <td class="space-y-2">
                   <div
                     *ngIf="
                       connection.type === 'BigQuery' ||
@@ -439,7 +400,11 @@
                     >
                       <span class="font-medium">{{ header.key }}: </span>
                       <span class="text-g700">
-                        {{ header.value }}
+                        {{
+                          header.hasValue === true
+                            ? 'value is hidden'
+                            : 'no value'
+                        }}
                       </span>
                     </div>
                   </div>
@@ -458,6 +423,24 @@
     </div>
   </div>
 </div>
+
+<ng-template #truncateValue let-value>
+  <div *ngIf="value" class="relative">
+    <!-- Allow the value to size the column without enforcing a single-line minimum width. -->
+    <span aria-hidden="true" class="invisible line-clamp-1 min-w-[1em]">{{
+      value
+    }}</span>
+    <div
+      class="absolute inset-0 truncate"
+      tp
+      tpUseTextContent
+      tpOnlyTextOverflow
+      tpClassName="[overflow-wrap:anywhere]"
+    >
+      {{ value }}
+    </div>
+  </div>
+</ng-template>
 
 <div *ngIf="projectId$ | async"></div>
 <div *ngIf="isAdmin$ | async"></div>
