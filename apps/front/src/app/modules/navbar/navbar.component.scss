@@ -697,7 +697,7 @@
 
   .rail-context-section + .rail-context-section {
     padding-block-start: 6px;
-    border-block-start: 1px solid var(--rail-line);
+    border-block-start: 1px solid var(--ui-line-color);
   }
 
   .rail-context-heading {
@@ -715,7 +715,7 @@
       padding-block-start: 0;
       padding-inline-start: 6px;
       border-block-start: 0;
-      border-inline-start: 1px solid var(--rail-line);
+      border-inline-start: 1px solid var(--ui-line-color);
     }
   }
 }

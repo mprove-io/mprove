@@ -31,7 +31,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--ui-line-color);
   background-color: #fafafa;
   color: #1f2937;
 }
@@ -63,7 +63,7 @@
   display: flex;
   align-items: center;
   padding: 3px 10px;
-  border-bottom: 1px solid #f3f4f6;
+  border-bottom: 1px solid var(--ui-line-color);
   gap: 6px;
   position: relative;
   overflow: hidden;
@@ -157,7 +157,7 @@
 }
 
 ::ng-deep .node-indexes {
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--ui-line-color);
   background-color: #fafafa;
 }
 
@@ -165,7 +165,7 @@
   display: flex;
   align-items: center;
   padding: 3px 10px;
-  border-bottom: 1px solid #f3f4f6;
+  border-bottom: 1px solid var(--ui-line-color);
   gap: 6px;
   overflow: hidden;
   &:last-child {

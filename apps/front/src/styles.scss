@@ -25,6 +25,7 @@ body {
   --m-basic-hover: rgb(24 24 27 / 4%); // Default hover fill on white surfaces.
   --popup-surface-line: rgba(24, 24, 27, 0.09);
   --popup-surface-shadow: 0 3px 10px rgb(24 24 27 / 10%);
+  --ui-line-color: rgb(24 24 27 / 17%);
   --field-picker-popup-width: 40rem;
   --field-picker-results-height: min(12rem, 32dvh);
   --popup-list-row-height: 32px;
@@ -45,6 +46,17 @@ body {
 
 .popup-menu-surface {
   max-width: calc(100vw - 1rem);
+}
+
+hr.border-s300,
+:is(.border-t, .border-b, .border-l, .border-r):is(
+    .border-s4,
+    .border-s200,
+    .border-s300,
+    .border-s500
+  ),
+:is(.divide-s300, .divide-s500) > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--ui-line-color);
 }
 
 .rail-popup:is(.searchable-picker-popup, [role='menu']):not(
@@ -350,10 +362,11 @@ input:is(
     [type='tel'],
     [type='url']
   ) {
-  @apply form-input border-s3 focus:border-m600 font-ms rounded-md font-normal;
+  @apply form-input focus:border-m600 font-ms rounded-md font-normal;
 
   height: 30px;
   padding: 0 10px;
+  border-color: var(--ui-line-color);
   color: var(--mprove-text-color);
   font-size: 0.75rem;
   line-height: 1.0625rem;
@@ -378,6 +391,10 @@ input:is(
   }
 }
 
+textarea:is(.form-input, .form-textarea):not(:focus, .border-r600) {
+  border-color: var(--ui-line-color);
+}
+
 :is(input, textarea)::placeholder {
   font-size: 0.875em;
 }
@@ -392,7 +409,7 @@ m-validation:not(.ng-submitted *, .validation-attempted *) {
     .ng-submitted *,
     .validation-attempted *
   ) {
-  border-color: theme('borderColor.s3');
+  border-color: var(--ui-line-color);
 }
 
 :where(
