@@ -45,12 +45,10 @@
               <div class="flex w-12 pl-3">
                 <button
                   data-cy="modelOptionsMenuButton"
-                  class="hover:bg-m200 invisible flex h-9 w-9 items-center justify-center rounded focus:outline-none group-hover:visible"
-                  #t1="tippy"
-                  [tp]="templateModelOptions"
-                  [tpHideOnEscape]="true"
-                  tpVariation="menu"
-                  className="my-menu"
+                  class="hover:bg-m200 flex h-9 w-9 items-center justify-center rounded opacity-0 focus-visible:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100"
+                  aria-label="Model options"
+                  [cdkMenuTriggerFor]="templateModelOptions"
+                  mPopupDismissal
                   (click)="rowMenuOnClick($event)"
                 >
                   <m-dots-vertical-icon></m-dots-vertical-icon>
@@ -58,12 +56,15 @@
 
                 <ng-template #templateModelOptions>
                   <div
-                    class="border-s4 bg-m0 w-64 rounded-md border-2 shadow-xl"
+                    class="rail-popup popup-menu-surface w-64"
+                    cdkMenu
+                    aria-label="Model options"
                   >
                     <button
                       data-cy="modelOptionsGoToFile"
-                      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
-                      (click)="t1.hide(); goToFile($event, item)"
+                      class="rail-item"
+                      cdkMenuItem
+                      (click)="goToFile($event, item)"
                       >Go to File</button
                     >
                   </div>

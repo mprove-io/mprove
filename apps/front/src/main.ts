@@ -116,17 +116,7 @@ bootstrapApplication(AppComponent, {
             trigger: 'click',
             interactive: true
           },
-          menu: {
-            theme: undefined,
-            placement: 'bottom-end',
-            animation: undefined,
-            trigger: 'click manual',
-            interactive: true,
-            appendTo: (ref: Element) => document.body,
-            arrow: false,
-            offset: [0, 7]
-          },
-          menuRow: {
+          panel: {
             theme: undefined,
             placement: 'bottom-end',
             animation: undefined,

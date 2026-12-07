@@ -8,40 +8,40 @@
     'hover:bg-m0': isHoverM === true,
     'hover:bg-m200': isHoverM === false
   }"
-  #t1="tippy"
-  [tp]="templateReportOptions"
-  [tpHideOnEscape]="true"
-  tpVariation="menu"
-  className="my-menu"
-  [tpOffset]="[0, 4]"
+  [cdkMenuTriggerFor]="templateReportOptions"
+  mPopupDismissal
   (click)="clickMenu($event)"
 >
   <m-dots-vertical-icon></m-dots-vertical-icon>
 </button>
 
 <ng-template #templateReportOptions>
-  <div class="border-s4 bg-m0 w-64 rounded-md border-2 shadow-xl">
+  @let isEditDisabled = currentReportUnit.canEditOrDeleteReport === false;
+  <div
+    class="rail-popup popup-menu-surface w-64"
+    cdkMenu
+    aria-label="Report options"
+  >
     <button
       data-cy="reportOptionsGoToFileButton"
-      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
-      (click)="t1.hide(); goToFile($event)"
+      class="rail-item"
+      cdkMenuItem
+      (click)="goToFile($event)"
       >Go to File</button
     >
 
     <div
       tp="Admin or Editor role required"
       placement="left"
-      [tpIsEnabled]="currentReportUnit.canEditOrDeleteReport === false"
+      [tpIsEnabled]="isEditDisabled"
     >
       <button
         data-cy="reportOptionsEditInfo"
-        class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
-        [ngClass]="{
-          'text-s400 cursor-default':
-            currentReportUnit.canEditOrDeleteReport === false
-        }"
-        (click)="t1.hide(); editReportInfo($event)"
-        [disabled]="currentReportUnit.canEditOrDeleteReport === false"
+        class="rail-item"
+        cdkMenuItem
+        [cdkMenuItemDisabled]="isEditDisabled"
+        [disabled]="isEditDisabled"
+        (click)="editReportInfo($event)"
         >Edit Info</button
       >
     </div>
@@ -49,17 +49,15 @@
     <div
       tp="Admin or Editor role required"
       placement="left"
-      [tpIsEnabled]="currentReportUnit.canEditOrDeleteReport === false"
+      [tpIsEnabled]="isEditDisabled"
     >
       <button
         data-cy="reportOptionsDelete"
-        class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
-        [ngClass]="{
-          'text-s400 cursor-default':
-            currentReportUnit.canEditOrDeleteReport === false
-        }"
-        (click)="t1.hide(); deleteReport($event)"
-        [disabled]="currentReportUnit.canEditOrDeleteReport === false"
+        class="rail-item"
+        cdkMenuItem
+        [cdkMenuItemDisabled]="isEditDisabled"
+        [disabled]="isEditDisabled"
+        (click)="deleteReport($event)"
         >Delete</button
       >
     </div>

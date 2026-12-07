@@ -5,26 +5,30 @@
     class="text-s500 enabled:hover:bg-s200 enabled:hover:text-s1 focus-visible:bg-s200 focus-visible:text-s1 flex size-10 flex-shrink-0 items-center justify-center rounded-md disabled:cursor-default"
     aria-label="Repository options"
     [disabled]="needSave === true"
-    #t1="tippy"
-    [tp]="templateRepoOptions"
-    [tpHideOnEscape]="true"
-    tpVariation="menu"
-    className="my-menu"
+    [cdkMenuTriggerFor]="templateRepoOptions"
+    mPopupDismissal
   >
     <m-dots-vertical-icon></m-dots-vertical-icon>
   </button>
 </div>
 
 <ng-template #templateRepoOptions>
-  <div class="border-s4 bg-m0 w-64 rounded-md border-2 shadow-xl">
+  @let isSaveRequired = needSave === true;
+  @let isRevertRemoteDisabled = isSaveRequired || nav?.repoType === 'session';
+  @let isPullDisabled =
+    isSaveRequired || repo?.repoStatus === repoStatusNeedCommit;
+  <div
+    class="rail-popup popup-menu-surface w-64"
+    cdkMenu
+    aria-label="Repository options"
+  >
     <button
       data-cy="repoOptionsRevertRepoToLastCommitButton"
-      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
-      [ngClass]="{
-        'text-s400 cursor-default': needSave === true
-      }"
-      [disabled]="needSave === true"
-      (click)="t1.hide(); revertToLastCommit($event)"
+      class="rail-item"
+      cdkMenuItem
+      [cdkMenuItemDisabled]="isSaveRequired"
+      [disabled]="isSaveRequired"
+      (click)="revertToLastCommit($event)"
       >Revert to Last Commit</button
     >
 
@@ -34,50 +38,42 @@
     >
       <button
         data-cy="repoOptionsRevertRepoToRemoteButton"
-        class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
-        [ngClass]="{
-          'text-s400 cursor-default':
-            needSave === true || nav?.repoType === 'session'
-        }"
-        [disabled]="needSave === true || nav?.repoType === 'session'"
-        (click)="t1.hide(); revertToRemote($event)"
+        class="rail-item"
+        cdkMenuItem
+        [cdkMenuItemDisabled]="isRevertRemoteDisabled"
+        [disabled]="isRevertRemoteDisabled"
+        (click)="revertToRemote($event)"
         >Revert to Remote</button
       >
     </div>
 
     <button
       data-cy="repoOptionsPullFromRemoteButton"
-      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
-      [ngClass]="{
-        'text-s400 cursor-default':
-          needSave === true || repo?.repoStatus === repoStatusNeedCommit
-      }"
-      [disabled]="
-        needSave === true || repo?.repoStatus === repoStatusNeedCommit
-      "
-      (click)="t1.hide(); pullFromRemote($event)"
+      class="rail-item"
+      cdkMenuItem
+      [cdkMenuItemDisabled]="isPullDisabled"
+      [disabled]="isPullDisabled"
+      (click)="pullFromRemote($event)"
       >Pull from Remote</button
     >
 
     <button
       data-cy="repoOptionsGitFetchButton"
-      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
-      [ngClass]="{
-        'text-s400 cursor-default': needSave === true
-      }"
-      [disabled]="needSave === true"
-      (click)="t1.hide(); gitFetch($event)"
+      class="rail-item"
+      cdkMenuItem
+      [cdkMenuItemDisabled]="isSaveRequired"
+      [disabled]="isSaveRequired"
+      (click)="gitFetch($event)"
       >Refresh (git Fetch)</button
     >
 
     <button
       data-cy="repoOptionsValidateButton"
-      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
-      [ngClass]="{
-        'text-s400 cursor-default': needSave === true
-      }"
-      [disabled]="needSave === true"
-      (click)="t1.hide(); validate($event)"
+      class="rail-item"
+      cdkMenuItem
+      [cdkMenuItemDisabled]="isSaveRequired"
+      [disabled]="isSaveRequired"
+      (click)="validate($event)"
       >Validate Files</button
     >
   </div>

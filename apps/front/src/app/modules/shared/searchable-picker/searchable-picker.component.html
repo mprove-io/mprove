@@ -91,7 +91,11 @@
     [class]="isInline() ? 'flex h-full flex-col' : ''"
     (keydown)="moveFocus({ event: $event, resultList: searchResults })"
   >
-    <ng-container *ngTemplateOutlet="headerTemplate()"></ng-container>
+    @if (headerTemplate(); as header) {
+      <div class="searchable-picker-header">
+        <ng-container *ngTemplateOutlet="header"></ng-container>
+      </div>
+    }
 
     @let selected = selectedOption();
     @let multipleSelection = isMultiple() ? multipleSelectionLabel() : '';
@@ -130,17 +134,19 @@
     }
 
     @if (isSearchEnabled()) {
-      <input
-        #searchInput
-        type="search"
-        [attr.data-cy]="isInline() ? testId() : null"
-        [attr.aria-label]="'Search ' + label()"
-        placeholder="Search"
-        [disabled]="isDisabled()"
-        autocomplete="off"
-        class="search-popup-input form-input mb-2 block shrink-0"
-        (input)="search({ term: searchInput.value })"
-      />
+      <div class="searchable-picker-header shrink-0">
+        <input
+          #searchInput
+          type="search"
+          [attr.data-cy]="isInline() ? testId() : null"
+          [attr.aria-label]="'Search ' + label()"
+          placeholder="Search"
+          [disabled]="isDisabled()"
+          autocomplete="off"
+          class="search-popup-input form-input mb-2 block"
+          (input)="search({ term: searchInput.value })"
+        />
+      </div>
     }
 
     @let isTwoColumnLayout = !!rightColumnGroup() && visibleGroups().length > 1;

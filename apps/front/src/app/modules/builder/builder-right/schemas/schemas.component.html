@@ -284,7 +284,7 @@
                   class="hover:bg-m200 text-s1 mr-2 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded focus:outline-none"
                   [tp]="fkTemplate"
                   [tpHideOnEscape]="true"
-                  tpVariation="menu"
+                  tpVariation="panel"
                   className="my-menu"
                   (click)="$event.stopPropagation()"
                 >
@@ -430,11 +430,9 @@
                         nodeId: node.data.id
                       })
                   }"
-                  [tp]="templateCachedColumnMenu"
-                  [tpHideOnEscape]="true"
-                  tpVariation="menu"
-                  className="my-menu"
-                  #cachedColumnTpRef="tippy"
+                  aria-label="Unique values cache options"
+                  [cdkMenuTriggerFor]="templateCachedColumnMenu"
+                  mPopupDismissal
                   (click)="$event.stopPropagation()"
                 >
                   <m-database-icon></m-database-icon>
@@ -517,17 +515,19 @@
                 </ng-template>
 
                 <ng-template #templateCachedColumnMenu>
+                  @let isCacheRefreshRunning =
+                    isCachedColumnSpinning({ nodeId: node.data.id });
                   <div
-                    class="border-s4 bg-m0 w-72 rounded-md border-2 shadow-xl"
+                    class="rail-popup popup-menu-surface w-72"
+                    cdkMenu
+                    aria-label="Unique values cache options"
                   >
                     <button
-                      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
-                      [ngClass]="{
-                        'text-s400 cursor-default': !node.data.cachedColumn
-                      }"
+                      class="rail-item"
+                      cdkMenuItem
+                      [cdkMenuItemDisabled]="!node.data.cachedColumn"
                       [disabled]="!node.data.cachedColumn"
                       (click)="
-                        cachedColumnTpRef.hide();
                         viewCachedColumn({
                           node: node,
                           event: $event
@@ -536,17 +536,11 @@
                       >View cached unique values</button
                     >
                     <button
-                      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
-                      [ngClass]="{
-                        'text-s400 cursor-default': isCachedColumnSpinning({
-                          nodeId: node.data.id
-                        })
-                      }"
-                      [disabled]="
-                        isCachedColumnSpinning({ nodeId: node.data.id })
-                      "
+                      class="rail-item"
+                      cdkMenuItem
+                      [cdkMenuItemDisabled]="isCacheRefreshRunning"
+                      [disabled]="isCacheRefreshRunning"
                       (click)="
-                        cachedColumnTpRef.hide();
                         refreshCachedColumn({
                           node: node,
                           event: $event,
@@ -556,17 +550,11 @@
                       >Refresh cache</button
                     >
                     <button
-                      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
-                      [ngClass]="{
-                        'text-s400 cursor-default': isCachedColumnSpinning({
-                          nodeId: node.data.id
-                        })
-                      }"
-                      [disabled]="
-                        isCachedColumnSpinning({ nodeId: node.data.id })
-                      "
+                      class="rail-item"
+                      cdkMenuItem
+                      [cdkMenuItemDisabled]="isCacheRefreshRunning"
+                      [disabled]="isCacheRefreshRunning"
                       (click)="
-                        cachedColumnTpRef.hide();
                         refreshCachedColumnSample({
                           node: node,
                           event: $event
@@ -575,9 +563,9 @@
                       >Refresh cache by sample</button
                     >
                     <button
-                      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
+                      class="rail-item"
+                      cdkMenuItem
                       (click)="
-                        cachedColumnTpRef.hide();
                         clearCachedColumn({
                           node: node,
                           event: $event

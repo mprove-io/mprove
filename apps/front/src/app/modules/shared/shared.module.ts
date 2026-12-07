@@ -1,5 +1,6 @@
 import { A11yModule } from '@angular/cdk/a11y';
 import { DragDropModule } from '@angular/cdk/drag-drop';
+import { CdkMenuModule } from '@angular/cdk/menu';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
@@ -340,6 +341,7 @@ let sharedComponents = [
   ],
   imports: [
     A11yModule,
+    CdkMenuModule,
     CommonModule,
     ReactiveFormsModule,
     FormsModule,
@@ -366,6 +368,8 @@ let sharedComponents = [
   exports: [
     ...sharedComponents,
     ...pipesArray,
+    CdkMenuModule,
+    PopupDismissalDirective,
     CatalogSearchComponent,
     ValidationScopeDirective,
     AutoRunPickerComponent,

@@ -8,40 +8,40 @@
     'hover:bg-m0': isHoverM === true,
     'hover:bg-m200': isHoverM === false
   }"
-  #t1="tippy"
-  [tp]="templateDashboardOptions"
-  [tpHideOnEscape]="true"
-  tpVariation="menu"
-  className="my-menu"
-  [tpOffset]="[0, 4]"
+  [cdkMenuTriggerFor]="templateDashboardOptions"
+  mPopupDismissal
   (click)="clickMenu($event)"
 >
   <m-dots-vertical-icon></m-dots-vertical-icon>
 </button>
 
 <ng-template #templateDashboardOptions>
-  <div class="border-s4 bg-m0 w-64 rounded-md border-2 shadow-xl">
+  @let isEditDisabled = currentDashboardUnit.canEditOrDeleteDashboard === false;
+  <div
+    class="rail-popup popup-menu-surface w-64"
+    cdkMenu
+    aria-label="Dashboard options"
+  >
     <button
       data-cy="dashboardOptionsGoToFile"
-      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
-      (click)="t1.hide(); goToFile($event)"
+      class="rail-item"
+      cdkMenuItem
+      (click)="goToFile($event)"
       >Go to File</button
     >
 
     <div
       tp="Admin or Editor role required"
       placement="left"
-      [tpIsEnabled]="currentDashboardUnit.canEditOrDeleteDashboard === false"
+      [tpIsEnabled]="isEditDisabled"
     >
       <button
         data-cy="dashboardOptionsEditInfo"
-        class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
-        [ngClass]="{
-          'text-s400 cursor-default':
-            currentDashboardUnit.canEditOrDeleteDashboard === false
-        }"
-        (click)="t1.hide(); editDashboardInfo($event, currentDashboardUnit)"
-        [disabled]="currentDashboardUnit.canEditOrDeleteDashboard === false"
+        class="rail-item"
+        cdkMenuItem
+        [cdkMenuItemDisabled]="isEditDisabled"
+        [disabled]="isEditDisabled"
+        (click)="editDashboardInfo($event, currentDashboardUnit)"
         >Edit Info</button
       >
     </div>
@@ -49,17 +49,15 @@
     <div
       tp="Admin or Editor role required"
       placement="left"
-      [tpIsEnabled]="currentDashboardUnit.canEditOrDeleteDashboard === false"
+      [tpIsEnabled]="isEditDisabled"
     >
       <button
         data-cy="dashboardOptionsDelete"
-        class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
-        [ngClass]="{
-          'text-s400 cursor-default':
-            currentDashboardUnit.canEditOrDeleteDashboard === false
-        }"
-        (click)="t1.hide(); deleteDashboard($event)"
-        [disabled]="currentDashboardUnit.canEditOrDeleteDashboard === false"
+        class="rail-item"
+        cdkMenuItem
+        [cdkMenuItemDisabled]="isEditDisabled"
+        [disabled]="isEditDisabled"
+        (click)="deleteDashboard($event)"
         >Delete</button
       >
     </div>

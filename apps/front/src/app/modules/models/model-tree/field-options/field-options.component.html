@@ -1,23 +1,25 @@
 <button
   data-cy="fieldOptionsMenuButton"
   class="catalog-row-action hover:bg-m200 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded focus:outline-none"
-  #t1="tippy"
-  [tp]="templateFieldOptions"
-  [tpHideOnEscape]="true"
-  tpVariation="menu"
-  className="my-menu"
-  [tpOffset]="[0, 5]"
+  aria-label="Field options"
+  [cdkMenuTriggerFor]="templateFieldOptions"
+  mPopupDismissal
   (click)="clickMenu($event)"
 >
   <m-dots-vertical-icon></m-dots-vertical-icon>
 </button>
 
 <ng-template #templateFieldOptions>
-  <div class="border-s4 bg-m0 flex w-48 flex-col rounded-md border-2 shadow-xl">
+  <div
+    class="rail-popup popup-menu-surface flex w-48 flex-col"
+    cdkMenu
+    aria-label="Field options"
+  >
     <button
       data-cy="fieldOptionsGoToFileLineButton"
-      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
-      (click)="t1.hide(); goToFileLine($event)"
+      class="rail-item"
+      cdkMenuItem
+      (click)="goToFileLine($event)"
       >Go to File Line</button
     >
 

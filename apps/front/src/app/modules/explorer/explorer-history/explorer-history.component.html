@@ -96,12 +96,10 @@
                 class="ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center"
               >
                 <button
-                  class="hover:bg-m200 invisible flex h-8 w-8 items-center justify-center rounded focus:outline-none group-hover:visible"
-                  [tp]="templateSessionMenu"
-                  [tpHideOnEscape]="true"
-                  tpVariation="menu"
-                  className="my-menu"
-                  #tpRef="tippy"
+                  class="hover:bg-m200 flex h-8 w-8 items-center justify-center rounded opacity-0 focus-visible:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100"
+                  aria-label="Session options"
+                  [cdkMenuTriggerFor]="templateSessionMenu"
+                  mPopupDismissal
                   (click)="$event.stopPropagation()"
                 >
                   <m-dots-vertical-icon></m-dots-vertical-icon>
@@ -109,16 +107,20 @@
 
                 <ng-template #templateSessionMenu>
                   <div
-                    class="border-s4 bg-m0 w-48 rounded-md border-2 shadow-xl"
+                    class="rail-popup popup-menu-surface w-48"
+                    cdkMenu
+                    aria-label="Session options"
                   >
                     <button
-                      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
-                      (click)="tpRef.hide(); renameSession($event, session)"
+                      class="rail-item"
+                      cdkMenuItem
+                      (click)="renameSession($event, session)"
                       >Rename Session</button
                     >
                     <button
-                      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
-                      (click)="tpRef.hide(); deleteSession($event, session)"
+                      class="rail-item"
+                      cdkMenuItem
+                      (click)="deleteSession($event, session)"
                       >Delete Session</button
                     >
                   </div>

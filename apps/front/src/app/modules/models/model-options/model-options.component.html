@@ -5,29 +5,32 @@
     'hover:bg-m0': isHoverM === true,
     'hover:bg-m200': isHoverM === false
   }"
-  #t1="tippy"
-  [tp]="templateModelOptions"
-  [tpHideOnEscape]="true"
-  tpVariation="menu"
-  className="my-menu"
-  [tpOffset]="[0, 4]"
+  aria-label="Model options"
+  [cdkMenuTriggerFor]="templateModelOptions"
+  mPopupDismissal
   (click)="clickMenu($event)"
 >
   <m-dots-vertical-icon></m-dots-vertical-icon>
 </button>
 
 <ng-template #templateModelOptions>
-  <div class="border-s4 bg-m0 w-64 rounded-md border-2 shadow-xl">
+  <div
+    class="rail-popup popup-menu-surface w-64"
+    cdkMenu
+    aria-label="Model options"
+  >
     <button
       data-cy="modelOptionsGoToFile"
-      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
-      (click)="t1.hide(); goToFile($event)"
+      class="rail-item"
+      cdkMenuItem
+      (click)="goToFile($event)"
       >Go to File</button
     >
     <button
       data-cy="modelOptionsGoToFile"
-      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
-      (click)="t1.hide(); showSchema($event)"
+      class="rail-item"
+      cdkMenuItem
+      (click)="showSchema($event)"
       >Schema</button
     >
   </div>

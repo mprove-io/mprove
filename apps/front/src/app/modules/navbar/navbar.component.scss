@@ -2,14 +2,14 @@
 .rail-popup,
 .searchable-picker-inline,
 .catalog-search-dialog {
-  --rail-line: rgba(24, 24, 27, 0.09);
+  --rail-line: var(--popup-surface-line);
   --rail-hover: var(--m-basic-hover);
   --rail-text: #18181b;
   --rail-muted: #52525b;
   --rail-active: #0084d1; // Mprove m600.
   --rail-item-min-height: 30px;
   --rail-item-padding-inline: 8px;
-  --rail-popup-shadow: 0 3px 10px rgb(24 24 27 / 10%);
+  --rail-popup-shadow: var(--popup-surface-shadow);
 }
 
 .mprove-shell {
@@ -676,14 +676,11 @@
 
 .rail-popup {
   @apply text-sm;
-  width: min(12rem, calc(100vw - 1rem));
-  max-height: calc(100dvh - 1rem);
-  overflow-y: auto;
   padding: 6px;
-  border: 1px solid var(--rail-line);
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: var(--rail-popup-shadow);
+
+  &:where(:not(.popup-menu-surface)) {
+    width: min(12rem, calc(100vw - 1rem));
+  }
 }
 
 .rail-context-popup {
@@ -740,8 +737,27 @@
 .rail-popup.searchable-picker-popup {
   width: var(--searchable-picker-width, 18rem);
   max-width: calc(100vw - 1rem);
-  padding-block: 6px;
-  padding-inline: var(--search-popup-padding);
+
+  .searchable-picker-header {
+    padding-block-start: 4px;
+    padding-inline: var(--popup-menu-padding-start);
+  }
+}
+
+.rail-popup:is(.searchable-picker-popup, [role='menu']):not(
+    .rail-context-popup
+  ) {
+  .rail-item,
+  .rail-picker-note,
+  .searchable-picker-empty,
+  .searchable-picker-group-label {
+    padding-inline-start: var(--popup-menu-padding-start);
+  }
+
+  .rail-item,
+  .searchable-picker-action-row {
+    border-radius: 0;
+  }
 }
 
 .searchable-picker-action-row {
@@ -776,7 +792,8 @@
 }
 
 // Catch outside clicks without letting the page underneath react to the pointer.
-body:has(.rail-popup:not(.searchable-picker-popup)) .mprove-shell::after {
+body:has(.rail-popup:not(.searchable-picker-popup, .popup-menu-surface))
+  .mprove-shell::after {
   content: '';
   position: fixed;
   inset: 0;

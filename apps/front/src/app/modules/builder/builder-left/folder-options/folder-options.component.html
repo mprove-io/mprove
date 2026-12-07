@@ -7,11 +7,9 @@
     }"
     [disabled]="needSave === true"
     data-cy="folderOptionsMenuButton"
-    #t1="tippy"
-    [tp]="templateFolderOptions"
-    [tpHideOnEscape]="true"
-    tpVariation="menu"
-    className="my-menu"
+    aria-label="Folder options"
+    [cdkMenuTriggerFor]="templateFolderOptions"
+    mPopupDismissal
     (click)="clickMenu($event)"
   >
     <m-dots-vertical-icon></m-dots-vertical-icon>
@@ -19,34 +17,42 @@
 </div>
 
 <ng-template #templateFolderOptions>
-  <div class="border-s4 bg-m0 w-48 rounded-md border-2 shadow-xl">
+  <div
+    class="rail-popup popup-menu-surface w-48"
+    cdkMenu
+    aria-label="Folder options"
+  >
     <button
       data-cy="folderOptionsNewFolderButton"
-      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
-      (click)="t1.hide(); newFolder(node, $event)"
+      class="rail-item"
+      cdkMenuItem
+      (click)="newFolder(node, $event)"
       >New Folder</button
     >
 
     <button
       data-cy="folderOptionsNewFileButton"
-      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
-      (click)="t1.hide(); newFile(node, $event)"
+      class="rail-item"
+      cdkMenuItem
+      (click)="newFile(node, $event)"
       >New File</button
     >
 
     <button
       *ngIf="!(node.parent === null || node.parent.data.virtual)"
       data-cy="folderOptionsDeleteFolderButton"
-      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
-      (click)="t1.hide(); deleteFolder(node, $event)"
+      class="rail-item"
+      cdkMenuItem
+      (click)="deleteFolder(node, $event)"
       >Delete Folder</button
     >
 
     <button
       *ngIf="!(node.parent === null || node.parent.data.virtual)"
       data-cy="folderOptionsRenameFolderButton"
-      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
-      (click)="t1.hide(); renameFolder(node, $event)"
+      class="rail-item"
+      cdkMenuItem
+      (click)="renameFolder(node, $event)"
       >Rename Folder</button
     >
   </div>

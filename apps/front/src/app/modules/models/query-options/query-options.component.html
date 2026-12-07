@@ -1,22 +1,25 @@
 <button
   data-cy="queryOptionsMenuButton"
   class="hover:bg-m200 flex h-9 w-9 items-center justify-center rounded focus:outline-none"
-  #t1="tippy"
-  [tp]="templateQueryOptions"
-  [tpHideOnEscape]="true"
-  tpVariation="menu"
-  className="my-menu"
+  aria-label="Query options"
+  [cdkMenuTriggerFor]="templateQueryOptions"
+  mPopupDismissal
 >
   <m-dots-vertical-icon></m-dots-vertical-icon>
 </button>
 
 <ng-template #templateQueryOptions>
-  <div class="border-s4 bg-m0 w-64 select-none rounded-md border-2 shadow-xl">
+  <div
+    class="rail-popup popup-menu-surface w-64 select-none"
+    cdkMenu
+    aria-label="Query options"
+  >
     <button
       *ngIf="showRunDryButton === true"
       data-cy="queryOptionsRunDry"
-      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
-      (click)="t1.hide(); runDry($event)"
+      class="rail-item"
+      cdkMenuItem
+      (click)="runDry($event)"
       >Run Dry</button
     >
   </div>

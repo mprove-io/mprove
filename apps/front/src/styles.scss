@@ -23,6 +23,8 @@ body {
 :root {
   --mprove-text-color: rgb(0 0 0 / 85%);
   --m-basic-hover: rgb(24 24 27 / 4%); // Default hover fill on white surfaces.
+  --popup-surface-line: rgba(24, 24, 27, 0.09);
+  --popup-surface-shadow: 0 3px 10px rgb(24 24 27 / 10%);
   --field-picker-popup-width: 40rem;
   --field-picker-results-height: min(12rem, 32dvh);
   --popup-list-row-height: 32px;
@@ -32,10 +34,37 @@ body {
   --popup-list-line-height: calc(1.5rem * 2 / 3);
 }
 
-.popup-list-row,
-:is(.tippy-variation-menu, .tippy-variation-menuRow)
-  .tippy-content
-  :is(button, a).w-full {
+.rail-popup {
+  max-height: calc(100dvh - 1rem);
+  overflow-y: auto;
+  border: 1px solid var(--popup-surface-line);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: var(--popup-surface-shadow);
+}
+
+.popup-menu-surface {
+  max-width: calc(100vw - 1rem);
+}
+
+.rail-popup:is(.searchable-picker-popup, [role='menu']):not(
+    .rail-context-popup
+  ) {
+  padding: 0 0 4px;
+}
+
+:where(
+    .rail-popup:is(.searchable-picker-popup, [role='menu']):not(
+        .rail-context-popup
+      )
+  ) {
+  --popup-list-row-height: 34px;
+  --popup-list-padding-inline: 8px;
+  --popup-list-row-padding: 8px var(--popup-list-padding-inline);
+  --popup-menu-padding-start: 16px;
+}
+
+.popup-list-row {
   min-height: var(--popup-list-row-height);
   padding: var(--popup-list-row-padding);
   font-size: var(--popup-list-font-size);
@@ -49,7 +78,7 @@ body {
 // Keep the rail menus, search popups, and auth cards at a shared density.
 :where(
     .rail,
-    .rail-popup:not(.searchable-picker-popup),
+    .rail-popup:not(.searchable-picker-popup, .popup-menu-surface),
     .catalog-search-dialog,
     m-auth-card
   ) {
@@ -71,10 +100,6 @@ body {
   --mprove-leading-3xl: 2rem;
 
   @apply text-base;
-}
-
-:where(.searchable-picker-popup) {
-  --search-popup-padding: 10px;
 }
 
 .searchable-picker-compact {
@@ -599,19 +624,11 @@ m-mini-charts-icon > svg:where(:not(.rail *, .rail-popup *)) {
 @import 'tippy.js/themes/light.css';
 @import 'tippy.js/animations/scale.css';
 
-.tippy-variation-menu .tippy-box {
+.tippy-variation-panel .tippy-box {
   background-color: transparent;
 }
 
-.tippy-variation-menuRow .tippy-box {
-  background-color: transparent;
-}
-
-.tippy-variation-menu .tippy-box .tippy-content {
-  padding: 0;
-}
-
-.tippy-variation-menuRow .tippy-box .tippy-content {
+.tippy-variation-panel .tippy-box .tippy-content {
   padding: 0;
 }
 

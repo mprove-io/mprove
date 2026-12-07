@@ -8,40 +8,40 @@
     'hover:bg-m0': isHoverM === true,
     'hover:bg-m200': isHoverM === false
   }"
-  #t1="tippy"
-  [tp]="templateChartOptions"
-  [tpHideOnEscape]="true"
-  tpVariation="menu"
-  className="my-menu"
-  [tpOffset]="[0, 4]"
+  [cdkMenuTriggerFor]="templateChartOptions"
+  mPopupDismissal
   (click)="clickMenu($event)"
 >
   <m-dots-vertical-icon></m-dots-vertical-icon>
 </button>
 
 <ng-template #templateChartOptions>
-  <div class="border-s4 bg-m0 w-64 rounded-md border-2 shadow-xl">
+  @let isEditDisabled = currentChartUnit.canEditOrDeleteChart === false;
+  <div
+    class="rail-popup popup-menu-surface w-64"
+    cdkMenu
+    aria-label="Chart options"
+  >
     <button
       data-cy="chartOptionsGoToFile"
-      class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
-      (click)="t1.hide(); goToFile($event)"
+      class="rail-item"
+      cdkMenuItem
+      (click)="goToFile($event)"
       >Go to File</button
     >
 
     <div
       tp="Admin or Editor role required"
       placement="left"
-      [tpIsEnabled]="currentChartUnit.canEditOrDeleteChart === false"
+      [tpIsEnabled]="isEditDisabled"
     >
       <button
         data-cy="chartOptionsEditInfo"
-        class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
-        [ngClass]="{
-          'text-s400 cursor-default':
-            currentChartUnit.canEditOrDeleteChart === false
-        }"
-        (click)="t1.hide(); editChartInfo($event, currentChartUnit)"
-        [disabled]="currentChartUnit.canEditOrDeleteChart === false"
+        class="rail-item"
+        cdkMenuItem
+        [cdkMenuItemDisabled]="isEditDisabled"
+        [disabled]="isEditDisabled"
+        (click)="editChartInfo($event, currentChartUnit)"
         >Edit Info</button
       >
     </div>
@@ -49,17 +49,15 @@
     <div
       tp="Admin or Editor role required"
       placement="left"
-      [tpIsEnabled]="currentChartUnit.canEditOrDeleteChart === false"
+      [tpIsEnabled]="isEditDisabled"
     >
       <button
         data-cy="chartOptionsDelete"
-        class="text-s1 hover:bg-m-basic-hover w-full px-4 py-2 text-left text-base focus:outline-none"
-        [ngClass]="{
-          'text-s400 cursor-default':
-            currentChartUnit.canEditOrDeleteChart === false
-        }"
-        (click)="t1.hide(); deleteChart($event, currentChartUnit)"
-        [disabled]="currentChartUnit.canEditOrDeleteChart === false"
+        class="rail-item"
+        cdkMenuItem
+        [cdkMenuItemDisabled]="isEditDisabled"
+        [disabled]="isEditDisabled"
+        (click)="deleteChart($event, currentChartUnit)"
         >Delete</button
       >
     </div>
