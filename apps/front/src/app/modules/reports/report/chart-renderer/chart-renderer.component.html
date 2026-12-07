@@ -1,14 +1,14 @@
 <button
   type="button"
   role="checkbox"
-  class="absolute inset-0 grid cursor-pointer auto-rows-[var(--ag-row-height)] place-items-center"
+  class="hover:bg-m-basic-hover absolute inset-0 grid cursor-pointer auto-rows-[var(--ag-row-height)] place-items-center rounded-md"
   *ngIf="params.data.rowType !== 'empty' && params.data.rowType !== 'header'"
   aria-label="Show row on chart"
   [attr.aria-checked]="params.data.showChart === true"
   (click)="toggleShowChart({ event: $event })"
 >
   <span
-    class="border-s500 text-m0 flex size-5 items-center justify-center rounded border-[1.5px]"
+    class="standard-checkbox-box border-s500 text-m0"
     [class.bg-s500]="params.data.showChart === true"
     aria-hidden="true"
   >

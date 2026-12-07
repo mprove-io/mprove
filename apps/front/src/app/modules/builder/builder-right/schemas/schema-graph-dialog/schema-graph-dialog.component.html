@@ -541,23 +541,33 @@
                   ></m-chevron-right-icon>
                 }
               </div>
+              @let isAllChecked =
+                isSchemaAllChecked({ schemaNode: schemaNode });
+              @let isSomeChecked =
+                isSchemaSomeChecked({ schemaNode: schemaNode });
               <button
-                class="text-m0 border-m600 ml-2 mr-3 flex h-5 w-5 flex-shrink-0 cursor-pointer items-center justify-center rounded border-2 focus:outline-none"
-                [ngClass]="{
-                  'bg-m600': isSchemaAllChecked({ schemaNode: schemaNode }),
-                  'bg-m300': isSchemaSomeChecked({ schemaNode: schemaNode })
-                }"
+                type="button"
+                role="checkbox"
+                class="standard-checkbox-button ml-2 mr-3 cursor-pointer"
+                [attr.aria-label]="schemaNode.schemaName"
+                [attr.aria-checked]="
+                  isAllChecked ? true : isSomeChecked ? 'mixed' : false
+                "
                 (click)="
                   toggleSchema({ schemaNode: schemaNode });
                   $event.stopPropagation()
                 "
               >
-                <m-check-icon
-                  *ngIf="
-                    isSchemaAllChecked({ schemaNode: schemaNode }) ||
-                    isSchemaSomeChecked({ schemaNode: schemaNode })
-                  "
-                ></m-check-icon>
+                <span
+                  class="standard-checkbox-box border-m600 text-m0"
+                  aria-hidden="true"
+                  [class.bg-m600]="isAllChecked"
+                  [class.bg-m300]="isSomeChecked"
+                >
+                  <m-check-icon
+                    *ngIf="isAllChecked || isSomeChecked"
+                  ></m-check-icon>
+                </span>
               </button>
               <span class="text-s1 text-ui-17 truncate"
                 >{{ schemaNode.connectionId }} -
@@ -603,16 +613,23 @@
                     <div class="w-[24px]"></div>
                   </div>
                   <button
-                    class="text-m0 border-m600 mr-3 flex h-5 w-5 flex-shrink-0 cursor-pointer items-center justify-center rounded border-2 focus:outline-none"
-                    [ngClass]="{
-                      'bg-m600': tableNode.checked
-                    }"
+                    type="button"
+                    role="checkbox"
+                    class="standard-checkbox-button mr-3 cursor-pointer"
+                    [attr.aria-label]="tableNode.tableName"
+                    [attr.aria-checked]="tableNode.checked"
                     (click)="
                       toggleTable({ tableNode: tableNode });
                       $event.stopPropagation()
                     "
                   >
-                    <m-check-icon *ngIf="tableNode.checked"></m-check-icon>
+                    <span
+                      class="standard-checkbox-box border-m600 text-m0"
+                      aria-hidden="true"
+                      [class.bg-m600]="tableNode.checked"
+                    >
+                      <m-check-icon *ngIf="tableNode.checked"></m-check-icon>
+                    </span>
                   </button>
                   <span class="text-s1 truncate text-base">{{
                     tableNode.tableName

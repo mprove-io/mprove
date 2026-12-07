@@ -36,6 +36,10 @@
             <button
               *ngFor="let opt of q.options"
               type="button"
+              [attr.role]="q.multiple ? 'checkbox' : null"
+              [attr.aria-checked]="
+                q.multiple ? isSelected(qIdx, opt.label) : null
+              "
               class="hover:bg-m-basic-hover flex w-[89%] items-center gap-4 rounded-md border border-transparent px-5 py-2.5 text-left focus:outline-none"
               [ngClass]="{
                 'border-m600': isSelected(qIdx, opt.label)
@@ -60,10 +64,10 @@
               <!-- Checkbox indicator (multi-select) -->
               <div
                 *ngIf="q.multiple"
-                class="flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded"
+                class="standard-checkbox-box"
                 [ngClass]="{
-                  'bg-m600': isSelected(qIdx, opt.label),
-                  'border-s400 border': !isSelected(qIdx, opt.label)
+                  'bg-m600 border-transparent': isSelected(qIdx, opt.label),
+                  'border-s400': !isSelected(qIdx, opt.label)
                 }"
               >
                 <m-check-icon
@@ -108,20 +112,26 @@
                   class="h-[7px] w-[7px] rounded-full bg-white"
                 ></span>
               </span>
-              <div
+              <button
                 *ngIf="q.multiple"
-                class="flex h-[18px] w-[18px] flex-shrink-0 cursor-pointer items-center justify-center rounded"
-                [ngClass]="{
-                  'bg-m600': isCustomActive(qIdx),
-                  'border-s400 border': !isCustomActive(qIdx)
-                }"
+                type="button"
+                role="checkbox"
+                aria-label="Select custom answer"
+                [attr.aria-checked]="isCustomActive(qIdx)"
+                class="standard-checkbox-button cursor-pointer"
                 (click)="toggleCustom(qIdx)"
               >
-                <m-check-icon
-                  *ngIf="isCustomActive(qIdx)"
-                  class="text-m0"
-                ></m-check-icon>
-              </div>
+                <span
+                  class="standard-checkbox-box text-m0"
+                  aria-hidden="true"
+                  [ngClass]="{
+                    'bg-m600 border-transparent': isCustomActive(qIdx),
+                    'border-s400': !isCustomActive(qIdx)
+                  }"
+                >
+                  <m-check-icon *ngIf="isCustomActive(qIdx)"></m-check-icon>
+                </span>
+              </button>
 
               <input
                 #customInput

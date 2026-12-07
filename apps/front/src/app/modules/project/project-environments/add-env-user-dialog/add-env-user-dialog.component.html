@@ -10,28 +10,33 @@
     [formGroup]="addEnvUserForm"
     (ngSubmit)="add()"
   >
-    <m-form-picker
-      #addEnvUserDialogUserSelect
-      data-cy="addEnvUserDialogUserSelect"
-      class="mt-12 text-base"
-      (open)="openUserSelect()"
-      [loading]="membersListLoading"
-      [items]="membersList"
-      [clearable]="false"
-      [searchable]="false"
-      placeholder="Env"
-      bindLabel="alias"
-      bindValue="userId"
-      formControlName="envUserId"
-    >
-      <ng-template #pickerLabel let-item="item">
-        <div class="ml-1 truncate">{{ item.alias }}</div>
-      </ng-template>
+    <div class="mt-12 flex items-center gap-4 text-base">
+      <div class="text-s1 shrink-0 font-medium">User</div>
 
-      <ng-template #pickerOption let-item="item">
-        <div class="ml-1 truncate">{{ item.alias }}</div>
-      </ng-template>
-    </m-form-picker>
+      <m-form-picker
+        #addEnvUserDialogUserSelect
+        data-cy="addEnvUserDialogUserSelect"
+        class="min-w-0"
+        (open)="openUserSelect()"
+        [loading]="membersListLoading"
+        [items]="membersList"
+        [clearable]="false"
+        [searchable]="false"
+        label="User"
+        placeholder="Select a user"
+        bindLabel="alias"
+        bindValue="userId"
+        formControlName="envUserId"
+      >
+        <ng-template #pickerLabel let-item="item">
+          <div class="ml-1 truncate">{{ item.alias }}</div>
+        </ng-template>
+
+        <ng-template #pickerOption let-item="item">
+          <div class="ml-1 truncate">{{ item.alias }}</div>
+        </ng-template>
+      </m-form-picker>
+    </div>
 
     <div class="mt-12">
       <button

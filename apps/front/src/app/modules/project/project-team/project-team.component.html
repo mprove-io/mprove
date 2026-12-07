@@ -166,25 +166,33 @@
                     >
                       <button
                         data-cy="projectTeamIsAdminButton"
-                        class="text-m0 flex h-5 w-5 items-center justify-center rounded border-2 focus:outline-none"
-                        [ngClass]="{
-                          'bg-m600':
-                            member.isAdmin === true &&
-                            isAdmin === true &&
-                            member.memberId !== userId,
-                          'bg-s400 cursor-default':
-                            member.isAdmin === true &&
-                            (isAdmin === false || member.memberId === userId),
-                          'border-m600': isAdmin === true,
-                          'border-s400 cursor-default':
-                            member.memberId === userId || isAdmin === false
-                        }"
+                        class="standard-checkbox-button disabled:cursor-default"
+                        role="checkbox"
+                        aria-label="Admin"
+                        [attr.aria-checked]="member.isAdmin"
                         (click)="isAdminChange($event, i)"
                         [disabled]="
                           member.memberId === userId || isAdmin === false
                         "
                       >
-                        <m-check-icon *ngIf="member.isAdmin"></m-check-icon>
+                        <span
+                          class="standard-checkbox-box text-m0"
+                          aria-hidden="true"
+                          [ngClass]="{
+                            'bg-m600':
+                              member.isAdmin === true &&
+                              isAdmin === true &&
+                              member.memberId !== userId,
+                            'bg-s400':
+                              member.isAdmin === true &&
+                              (isAdmin === false || member.memberId === userId),
+                            'border-m600': isAdmin === true,
+                            'border-s400':
+                              member.memberId === userId || isAdmin === false
+                          }"
+                        >
+                          <m-check-icon *ngIf="member.isAdmin"></m-check-icon>
+                        </span>
                       </button>
                     </div>
                   </div>
@@ -198,19 +206,27 @@
                     >
                       <button
                         data-cy="projectTeamIsEditorButton"
-                        class="text-m0 flex h-5 w-5 items-center justify-center rounded border-2 focus:outline-none"
-                        [ngClass]="{
-                          'bg-m600':
-                            member.isEditor === true && isAdmin === true,
-                          'bg-s400 cursor-default':
-                            member.isEditor === true && isAdmin === false,
-                          'border-m600': isAdmin === true,
-                          'border-s400 cursor-default': isAdmin === false
-                        }"
+                        class="standard-checkbox-button disabled:cursor-default"
+                        role="checkbox"
+                        aria-label="Editor"
+                        [attr.aria-checked]="member.isEditor"
                         (click)="isEditorChange($event, i)"
                         [disabled]="isAdmin === false"
                       >
-                        <m-check-icon *ngIf="member.isEditor"></m-check-icon>
+                        <span
+                          class="standard-checkbox-box text-m0"
+                          aria-hidden="true"
+                          [ngClass]="{
+                            'bg-m600':
+                              member.isEditor === true && isAdmin === true,
+                            'bg-s400':
+                              member.isEditor === true && isAdmin === false,
+                            'border-m600': isAdmin === true,
+                            'border-s400': isAdmin === false
+                          }"
+                        >
+                          <m-check-icon *ngIf="member.isEditor"></m-check-icon>
+                        </span>
                       </button>
                     </div>
                   </div>
@@ -224,19 +240,29 @@
                     >
                       <button
                         data-cy="projectTeamIsExplorerButton"
-                        class="text-m0 flex h-5 w-5 items-center justify-center rounded border-2 focus:outline-none"
-                        [ngClass]="{
-                          'bg-m600':
-                            member.isExplorer === true && isAdmin === true,
-                          'bg-s400 cursor-default':
-                            member.isExplorer === true && isAdmin === false,
-                          'border-m600': isAdmin === true,
-                          'border-s400 cursor-default': isAdmin === false
-                        }"
+                        class="standard-checkbox-button disabled:cursor-default"
+                        role="checkbox"
+                        aria-label="Explorer"
+                        [attr.aria-checked]="member.isExplorer"
                         (click)="isExplorerChange($event, i)"
                         [disabled]="isAdmin === false"
                       >
-                        <m-check-icon *ngIf="member.isExplorer"></m-check-icon>
+                        <span
+                          class="standard-checkbox-box text-m0"
+                          aria-hidden="true"
+                          [ngClass]="{
+                            'bg-m600':
+                              member.isExplorer === true && isAdmin === true,
+                            'bg-s400':
+                              member.isExplorer === true && isAdmin === false,
+                            'border-m600': isAdmin === true,
+                            'border-s400': isAdmin === false
+                          }"
+                        >
+                          <m-check-icon
+                            *ngIf="member.isExplorer"
+                          ></m-check-icon>
+                        </span>
                       </button>
                     </div>
                   </div>

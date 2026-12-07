@@ -130,25 +130,29 @@
         </ngx-spinner>
       </div>
 
-      <div
+      <button
+        type="button"
+        role="checkbox"
+        [attr.aria-checked]="isDeployKeyAdded === true"
         data-cy="createProjectDialogGitCloneCheckbox"
-        class="mt-5 flex h-9 cursor-pointer flex-row items-center"
+        class="hover:bg-m-basic-hover mt-5 flex h-9 cursor-pointer flex-row items-center rounded-md"
         (click)="isDeployKeyAddedOnClick($event)"
       >
-        <div
+        <span
           data-cy="createProjectDialogDeployKeyAddedCheckbox"
-          class="border-m600 text-m0 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded border-2 focus:outline-none"
+          class="standard-checkbox-box border-m600 text-m0"
+          aria-hidden="true"
           [ngClass]="{
             'bg-m600': isDeployKeyAdded === true
           }"
         >
           <m-check-icon *ngIf="isDeployKeyAdded === true"></m-check-icon>
-        </div>
+        </span>
 
-        <div class="ml-5 select-none flex-col text-base">
-          <div>Remote Repository has at least 1 commit</div>
-        </div>
-      </div>
+        <span class="ml-5 select-none text-base">
+          Remote Repository has at least 1 commit
+        </span>
+      </button>
     </div>
 
     <div class="mt-8 flex flex-row items-center">

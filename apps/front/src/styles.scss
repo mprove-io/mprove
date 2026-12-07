@@ -227,6 +227,71 @@ dialog.error-dialog-layer {
     @apply ml-6 mr-5 mt-5 flex h-10 select-none items-center pl-3 pr-2 font-semibold;
   }
 
+  .standard-table {
+    @apply max-w-full border-separate border-spacing-0;
+
+    overflow-wrap: anywhere;
+
+    > thead {
+      @apply bg-m0 sticky top-0 z-10 text-base;
+    }
+
+    > tbody {
+      @apply text-ui-17 leading-6;
+    }
+
+    > thead > tr > th,
+    > tbody > tr > td {
+      @apply py-3;
+
+      padding-inline: min(1.25cqi, theme('spacing.3'));
+
+      &:not(.standard-table-action) {
+        @container (min-width: 44rem) {
+          @apply px-5;
+        }
+      }
+    }
+
+    > thead > tr > th {
+      @apply whitespace-nowrap font-semibold;
+
+      border-bottom: 1px solid theme('borderColor.s500');
+    }
+
+    > tbody > tr + tr > td {
+      border-top: 1px solid var(--ui-line-color);
+    }
+
+    > tbody > tr > .standard-table-action:has(+ .standard-table-action) {
+      padding-inline-end: min(0.625cqi, theme('spacing[1.5]'));
+    }
+
+    > :is(thead, tbody)
+      > tr
+      > :not(.standard-table-action)
+      + :not(.standard-table-action) {
+      padding-inline-start: min(2.25cqi, theme('spacing.5'));
+
+      @container (min-width: 44rem) {
+        padding-inline-start: theme('spacing.9');
+      }
+    }
+  }
+
+  .standard-table-icon-action,
+  .standard-checkbox-button {
+    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-md;
+
+    &:enabled:hover {
+      background-color: var(--m-basic-hover);
+    }
+  }
+
+  .standard-checkbox-box {
+    @apply flex h-5 w-5 shrink-0 items-center justify-center rounded border-2;
+  }
+
   .panel-outline-action {
     @apply bg-m0 shrink-0 select-none rounded-md border font-normal text-[#626978];
 

@@ -1,0 +1,20 @@
+@if (isEmpty()) {
+  <div
+    class="text-s1 flex h-full select-none items-center justify-center p-4 text-base"
+    >{{ emptyMessage() }}</div
+  >
+} @else {
+  <ng-scrollbar
+    class="mt-6 min-h-0 w-fit max-w-full self-start [--scrollbar-thumb-shape:6px] sm:mt-8"
+    [style.--_vertical-inset-block-start.px]="headerHeight()"
+    orientation="auto"
+    visibility="hover"
+    appearance="compact"
+  >
+    <div class="text-s1 pb-3 pl-[min(3cqi,theme(spacing.8))] pr-3">
+      <table #table class="standard-table">
+        <ng-container [ngTemplateOutlet]="tableContent()"></ng-container>
+      </table>
+    </div>
+  </ng-scrollbar>
+}

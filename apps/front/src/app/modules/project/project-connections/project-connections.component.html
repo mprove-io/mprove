@@ -19,408 +19,376 @@
       </div>
     </div>
 
-    <div
-      class="bg-m0 flex min-h-0 flex-1 flex-col overflow-hidden rounded shadow [container-type:inline-size]"
+    <m-standard-table
+      [isEmpty]="connections.length === 0"
+      emptyMessage="No connections"
     >
-      <ng-scrollbar
-        class="mt-6 min-h-0 w-fit max-w-full self-start [--scrollbar-thumb-shape:6px] sm:mt-8"
-        [style.--_vertical-inset-block-start.px]="headerHeight()"
-        [orientation]="'auto'"
-        [visibility]="'hover'"
-        [appearance]="'compact'"
-        *ngIf="connections?.length > 0"
-      >
-        <div class="text-s1 pb-3 pl-[min(3cqi,theme(spacing.8))] pr-3">
-          <table
-            class="max-w-full border-separate border-spacing-0 [overflow-wrap:anywhere]"
-          >
-            <thead #connectionsHeader class="bg-m0 sticky top-0 z-10 text-base">
-              <tr
-                class="[&>th]:border-s500 [&>th]:whitespace-nowrap [&>th]:border-b [&>th]:px-[min(1.25cqi,theme(spacing.3))] [&>th]:py-3 [&>th]:font-semibold [@container(min-width:44rem)]:[&>th:nth-child(n+3)]:px-5"
+      <ng-template>
+        <thead>
+          <tr>
+            <th class="standard-table-action"></th>
+            <th class="standard-table-action"></th>
+            <th class="select-none text-left">Connection Name</th>
+            <th class="select-none text-left">Environment</th>
+            <th class="select-none text-left">Type</th>
+            <th class="select-none text-left">SSL</th>
+            <th class="select-none text-left">Host / API Base URL</th>
+            <th class="select-none text-left">Port</th>
+            <th class="select-none text-left">Database</th>
+            <th class="select-none text-left">User</th>
+            <th class="select-none text-left">Extra</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let connection of connections">
+            <td class="standard-table-action">
+              <div
+                class="w-fit"
+                tp="Admin role required"
+                [tpIsEnabled]="isAdmin === false"
               >
-                <th></th>
-                <th></th>
-                <th class="select-none text-left">Connection Name</th>
-                <th class="select-none text-left">Environment</th>
-                <th class="select-none text-left">Type</th>
-                <th class="select-none text-left">SSL</th>
-                <th class="select-none text-left">Host / API Base URL</th>
-                <th class="select-none text-left">Port</th>
-                <th class="select-none text-left">Database</th>
-                <th class="select-none text-left">User</th>
-                <th class="select-none text-left">Extra</th>
-              </tr>
-            </thead>
-
-            <tbody
-              class="text-ui-17 leading-6 [&>tr+tr>td]:border-t [&>tr+tr>td]:border-[var(--ui-line-color)]"
-            >
-              <tr
-                *ngFor="let connection of connections"
-                class="[&>td:first-child]:pr-[min(0.625cqi,theme(spacing[1.5]))] [&>td]:px-[min(1.25cqi,theme(spacing.3))] [&>td]:py-3 [@container(min-width:44rem)]:[&>td:nth-child(n+3)]:px-5"
-              >
-                <td>
-                  <div
-                    class="w-fit"
-                    tp="Admin role required"
-                    [tpIsEnabled]="isAdmin === false"
-                  >
-                    <button
-                      type="button"
-                      data-cy="projectConnectionsDeleteButton"
-                      class="flex h-9 shrink-0 items-center justify-center rounded px-2"
-                      aria-label="Delete connection"
-                      [ngClass]="{
-                        'text-s500 hover:bg-m-basic-hover': isAdmin === true,
-                        'text-s400 cursor-default': isAdmin === false
-                      }"
-                      [disabled]="isAdmin === false"
-                      (click)="deleteConnection(connection)"
-                    >
-                      <m-trash-icon></m-trash-icon>
-                    </button>
-                  </div>
-                </td>
-
-                <td>
-                  <div
-                    class="w-fit"
-                    tp="Admin role required"
-                    [tpIsEnabled]="isAdmin === false"
-                  >
-                    <button
-                      data-cy="projectConnectionsEditButton"
-                      (click)="editConnection(connection)"
-                      class="panel-outline-action panel-outline-action-compact"
-                      [disabled]="isAdmin === false"
-                      >Edit</button
-                    >
-                  </div>
-                </td>
-
-                <td>
-                  <ng-container
-                    *ngTemplateOutlet="
-                      truncateValue;
-                      context: { $implicit: connection.connectionId }
-                    "
-                  >
-                  </ng-container>
-                </td>
-
-                <td class="whitespace-nowrap">{{ connection.envId }}</td>
-
-                <td class="whitespace-nowrap">{{ connection.type }}</td>
-
-                <td class="whitespace-nowrap">
-                  {{
-                    connection.type === 'PostgreSQL'
-                      ? (connection.options.postgres?.isSSL?.toString()
-                        | capitalize)
-                      : ''
-                  }}
-                </td>
-
-                <td
-                  data-cy="projectConnectionsHost"
-                  class="max-w-sm whitespace-normal"
+                <button
+                  type="button"
+                  data-cy="projectConnectionsDeleteButton"
+                  class="flex h-9 shrink-0 items-center justify-center rounded px-2"
+                  aria-label="Delete connection"
+                  [ngClass]="{
+                    'text-s500 hover:bg-m-basic-hover': isAdmin === true,
+                    'text-s400 cursor-default': isAdmin === false
+                  }"
+                  [disabled]="isAdmin === false"
+                  (click)="deleteConnection(connection)"
                 >
-                  {{
-                    (connection.type === 'PostgreSQL'
-                      ? connection.options.postgres?.host
-                      : connection.type === 'MySQL'
-                        ? connection.options.mysql?.host
-                        : connection.type === 'Trino'
-                          ? connection.options.trino?.server
-                          : connection.type === 'Presto'
-                            ? connection.options.presto?.server
+                  <m-trash-icon></m-trash-icon>
+                </button>
+              </div>
+            </td>
+
+            <td class="standard-table-action">
+              <div
+                class="w-fit"
+                tp="Admin role required"
+                [tpIsEnabled]="isAdmin === false"
+              >
+                <button
+                  data-cy="projectConnectionsEditButton"
+                  (click)="editConnection(connection)"
+                  class="panel-outline-action panel-outline-action-compact"
+                  [disabled]="isAdmin === false"
+                  >Edit</button
+                >
+              </div>
+            </td>
+
+            <td>
+              <ng-container
+                *ngTemplateOutlet="
+                  truncateValue;
+                  context: { $implicit: connection.connectionId }
+                "
+              >
+              </ng-container>
+            </td>
+
+            <td class="whitespace-nowrap">{{ connection.envId }}</td>
+
+            <td class="whitespace-nowrap">{{ connection.type }}</td>
+
+            <td class="whitespace-nowrap">
+              {{
+                connection.type === 'PostgreSQL'
+                  ? (connection.options.postgres?.isSSL?.toString()
+                    | capitalize)
+                  : ''
+              }}
+            </td>
+
+            <td
+              data-cy="projectConnectionsHost"
+              class="max-w-sm whitespace-normal"
+            >
+              {{
+                (connection.type === 'PostgreSQL'
+                  ? connection.options.postgres?.host
+                  : connection.type === 'MySQL'
+                    ? connection.options.mysql?.host
+                    : connection.type === 'Trino'
+                      ? connection.options.trino?.server
+                      : connection.type === 'Presto'
+                        ? connection.options.presto?.server
+                        : connection.type === 'Databricks'
+                          ? connection.options.databricks?.host
+                          : undefined) ||
+                  (connection.type === 'Api'
+                    ? connection.options.storeApi?.baseUrl
+                    : connection.type === 'GoogleApi'
+                      ? connection.options.storeGoogleApi?.baseUrl
+                      : undefined)
+              }}
+              <span
+                *ngIf="
+                  (connection.type === 'PostgreSQL' &&
+                    connection.options.postgres?.internalHost) ||
+                  (connection.type === 'MySQL' &&
+                    connection.options.mysql?.internalHost) ||
+                  (connection.type === 'Trino' &&
+                    connection.options.trino?.internalServer) ||
+                  (connection.type === 'Presto' &&
+                    connection.options.presto?.internalServer) ||
+                  (connection.type === 'Databricks' &&
+                    connection.options.databricks?.internalHost)
+                "
+                class="text-s400 block"
+                >{{
+                  connection.type === 'PostgreSQL'
+                    ? connection.options.postgres?.internalHost
+                    : connection.type === 'MySQL'
+                      ? connection.options.mysql?.internalHost
+                      : connection.type === 'Trino'
+                        ? connection.options.trino?.internalServer
+                        : connection.type === 'Presto'
+                          ? connection.options.presto?.internalServer
+                          : connection.type === 'Databricks'
+                            ? connection.options.databricks?.internalHost
+                            : undefined
+                }}</span
+              >
+            </td>
+
+            <td class="whitespace-nowrap">
+              {{
+                connection.type === 'PostgreSQL'
+                  ? connection.options.postgres?.port
+                  : connection.type === 'MySQL'
+                    ? connection.options.mysql?.port
+                    : connection.type === 'Presto'
+                      ? connection.options.presto?.port
+                      : undefined
+              }}
+              @let internalPort =
+                connection.type === 'PostgreSQL'
+                  ? connection.options.postgres?.internalPort
+                  : connection.type === 'MySQL'
+                    ? connection.options.mysql?.internalPort
+                    : connection.type === 'Presto'
+                      ? connection.options.presto?.internalPort
+                      : undefined;
+              <div *ngIf="internalPort" class="text-s400">
+                {{ internalPort }}
+              </div>
+            </td>
+
+            <td>
+              @let database =
+                connection.type === 'PostgreSQL'
+                  ? connection.options.postgres?.database
+                  : connection.type === 'MySQL'
+                    ? connection.options.mysql?.database
+                    : connection.type === 'Trino'
+                      ? connection.options.trino?.catalog
+                      : connection.type === 'Presto'
+                        ? connection.options.presto?.catalog
+                        : connection.type === 'SnowFlake'
+                          ? connection.options.snowflake?.database
+                          : connection.type === 'MotherDuck'
+                            ? connection.options.motherduck?.database
                             : connection.type === 'Databricks'
-                              ? connection.options.databricks?.host
-                              : undefined) ||
-                      (connection.type === 'Api'
-                        ? connection.options.storeApi?.baseUrl
-                        : connection.type === 'GoogleApi'
-                          ? connection.options.storeGoogleApi?.baseUrl
-                          : undefined)
-                  }}
-                  <span
-                    *ngIf="
-                      (connection.type === 'PostgreSQL' &&
-                        connection.options.postgres?.internalHost) ||
-                      (connection.type === 'MySQL' &&
-                        connection.options.mysql?.internalHost) ||
-                      (connection.type === 'Trino' &&
-                        connection.options.trino?.internalServer) ||
-                      (connection.type === 'Presto' &&
-                        connection.options.presto?.internalServer) ||
-                      (connection.type === 'Databricks' &&
-                        connection.options.databricks?.internalHost)
-                    "
-                    class="text-s400 block"
-                    >{{
-                      connection.type === 'PostgreSQL'
-                        ? connection.options.postgres?.internalHost
-                        : connection.type === 'MySQL'
-                          ? connection.options.mysql?.internalHost
-                          : connection.type === 'Trino'
-                            ? connection.options.trino?.internalServer
-                            : connection.type === 'Presto'
-                              ? connection.options.presto?.internalServer
-                              : connection.type === 'Databricks'
-                                ? connection.options.databricks?.internalHost
-                                : undefined
-                    }}</span
-                  >
-                </td>
-
-                <td class="whitespace-nowrap">
-                  {{
-                    connection.type === 'PostgreSQL'
-                      ? connection.options.postgres?.port
-                      : connection.type === 'MySQL'
-                        ? connection.options.mysql?.port
-                        : connection.type === 'Presto'
-                          ? connection.options.presto?.port
-                          : undefined
-                  }}
-                  @let internalPort =
-                    connection.type === 'PostgreSQL'
-                      ? connection.options.postgres?.internalPort
-                      : connection.type === 'MySQL'
-                        ? connection.options.mysql?.internalPort
-                        : connection.type === 'Presto'
-                          ? connection.options.presto?.internalPort
-                          : undefined;
-                  <div *ngIf="internalPort" class="text-s400">
-                    {{ internalPort }}
-                  </div>
-                </td>
-
-                <td>
-                  @let database =
-                    connection.type === 'PostgreSQL'
-                      ? connection.options.postgres?.database
-                      : connection.type === 'MySQL'
-                        ? connection.options.mysql?.database
-                        : connection.type === 'Trino'
-                          ? connection.options.trino?.catalog
-                          : connection.type === 'Presto'
-                            ? connection.options.presto?.catalog
-                            : connection.type === 'SnowFlake'
-                              ? connection.options.snowflake?.database
-                              : connection.type === 'MotherDuck'
-                                ? connection.options.motherduck?.database
-                                : connection.type === 'Databricks'
-                                  ? connection.options.databricks
-                                      ?.defaultCatalog
-                                  : undefined;
-                  <ng-container
-                    *ngTemplateOutlet="
-                      truncateValue;
-                      context: { $implicit: database }
-                    "
-                  >
-                  </ng-container>
-                </td>
-
-                <td>
-                  @let username =
-                    connection.type === 'PostgreSQL'
-                      ? connection.options.postgres?.username
-                      : connection.type === 'MySQL'
-                        ? connection.options.mysql?.user
-                        : connection.type === 'Trino'
-                          ? connection.options.trino?.user
-                          : connection.type === 'Presto'
-                            ? connection.options.presto?.user
-                            : connection.type === 'SnowFlake'
-                              ? connection.options.snowflake?.username
+                              ? connection.options.databricks?.defaultCatalog
                               : undefined;
-                  <ng-container
-                    *ngTemplateOutlet="
-                      truncateValue;
-                      context: { $implicit: username }
-                    "
-                  >
-                  </ng-container>
-                </td>
+              <ng-container
+                *ngTemplateOutlet="
+                  truncateValue;
+                  context: { $implicit: database }
+                "
+              >
+              </ng-container>
+            </td>
 
-                <td class="space-y-2">
-                  <div
-                    *ngIf="
-                      connection.type === 'BigQuery' ||
-                      connection.type === 'GoogleApi'
-                    "
-                  >
-                    <div>
-                      <span class="font-medium">Project: </span>
-                      <span class="text-g700">
-                        {{
-                          connection.type === 'BigQuery'
-                            ? connection.options.bigquery?.googleCloudProject
-                            : connection.type === 'GoogleApi'
-                              ? connection.options.storeGoogleApi
-                                  ?.googleCloudProject
-                              : undefined
-                        }}
-                      </span>
-                    </div>
-                    <div>
-                      <span class="font-medium">Client Email: </span>
-                      <span class="text-g700">
-                        {{
-                          connection.type === 'BigQuery'
-                            ? connection.options.bigquery
-                                ?.googleCloudClientEmail
-                            : connection.type === 'GoogleApi'
-                              ? connection.options.storeGoogleApi
-                                  ?.googleCloudClientEmail
-                              : undefined
-                        }}
-                      </span>
-                    </div>
-                    <div *ngIf="connection.type === 'BigQuery'">
-                      <span class="font-medium">Query Size Limit, gb: </span>
-                      <span class="text-g700">
-                        {{
-                          connection.options.bigquery?.bigqueryQuerySizeLimitGb
-                        }}
-                      </span>
-                    </div>
-                  </div>
+            <td>
+              @let username =
+                connection.type === 'PostgreSQL'
+                  ? connection.options.postgres?.username
+                  : connection.type === 'MySQL'
+                    ? connection.options.mysql?.user
+                    : connection.type === 'Trino'
+                      ? connection.options.trino?.user
+                      : connection.type === 'Presto'
+                        ? connection.options.presto?.user
+                        : connection.type === 'SnowFlake'
+                          ? connection.options.snowflake?.username
+                          : undefined;
+              <ng-container
+                *ngTemplateOutlet="
+                  truncateValue;
+                  context: { $implicit: username }
+                "
+              >
+              </ng-container>
+            </td>
 
-                  <div *ngIf="connection.type === 'SnowFlake'">
-                    <div>
-                      <span class="font-medium">Account: </span>
-                      <span class="text-g700">
-                        {{ connection.options.snowflake?.account }}
-                      </span>
-                    </div>
-                    <div>
-                      <span class="font-medium">Warehouse: </span>
-                      <span class="text-g700">
-                        {{ connection.options.snowflake?.warehouse }}
-                      </span>
-                    </div>
-                  </div>
+            <td class="space-y-2">
+              <div
+                *ngIf="
+                  connection.type === 'BigQuery' ||
+                  connection.type === 'GoogleApi'
+                "
+              >
+                <div>
+                  <span class="font-medium">Project: </span>
+                  <span class="text-g700">
+                    {{
+                      connection.type === 'BigQuery'
+                        ? connection.options.bigquery?.googleCloudProject
+                        : connection.type === 'GoogleApi'
+                          ? connection.options.storeGoogleApi
+                              ?.googleCloudProject
+                          : undefined
+                    }}
+                  </span>
+                </div>
+                <div>
+                  <span class="font-medium">Client Email: </span>
+                  <span class="text-g700">
+                    {{
+                      connection.type === 'BigQuery'
+                        ? connection.options.bigquery?.googleCloudClientEmail
+                        : connection.type === 'GoogleApi'
+                          ? connection.options.storeGoogleApi
+                              ?.googleCloudClientEmail
+                          : undefined
+                    }}
+                  </span>
+                </div>
+                <div *ngIf="connection.type === 'BigQuery'">
+                  <span class="font-medium">Query Size Limit, gb: </span>
+                  <span class="text-g700">
+                    {{ connection.options.bigquery?.bigqueryQuerySizeLimitGb }}
+                  </span>
+                </div>
+              </div>
 
-                  <div
-                    *ngIf="
-                      connection.type === 'Trino' &&
-                      !!connection.options.trino?.schema
-                    "
-                  >
-                    <div>
-                      <span class="font-medium">Schema: </span>
-                      <span class="text-g700">
-                        {{ connection.options.trino?.schema }}
-                      </span>
-                    </div>
-                  </div>
+              <div *ngIf="connection.type === 'SnowFlake'">
+                <div>
+                  <span class="font-medium">Account: </span>
+                  <span class="text-g700">
+                    {{ connection.options.snowflake?.account }}
+                  </span>
+                </div>
+                <div>
+                  <span class="font-medium">Warehouse: </span>
+                  <span class="text-g700">
+                    {{ connection.options.snowflake?.warehouse }}
+                  </span>
+                </div>
+              </div>
 
-                  <div
-                    *ngIf="
-                      connection.type === 'Presto' &&
-                      !!connection.options.presto?.schema
-                    "
-                  >
-                    <div>
-                      <span class="font-medium">Schema: </span>
-                      <span class="text-g700">
-                        {{ connection.options.presto?.schema }}
-                      </span>
-                    </div>
-                  </div>
+              <div
+                *ngIf="
+                  connection.type === 'Trino' &&
+                  !!connection.options.trino?.schema
+                "
+              >
+                <div>
+                  <span class="font-medium">Schema: </span>
+                  <span class="text-g700">
+                    {{ connection.options.trino?.schema }}
+                  </span>
+                </div>
+              </div>
 
-                  <div *ngIf="connection.type === 'Databricks'">
-                    <div *ngIf="connection.options.databricks?.authType">
-                      <span class="font-medium">Auth Type: </span>
-                      <span class="text-g700">
-                        {{ connection.options.databricks?.authType }}
-                      </span>
-                    </div>
-                    <div *ngIf="connection.options.databricks?.path">
-                      <span class="font-medium">Path: </span>
-                      <span class="text-g700">
-                        {{ connection.options.databricks?.path }}
-                      </span>
-                    </div>
-                    <div *ngIf="connection.options.databricks?.defaultSchema">
-                      <span class="font-medium">Schema: </span>
-                      <span class="text-g700">
-                        {{ connection.options.databricks?.defaultSchema }}
-                      </span>
-                    </div>
-                    <div *ngIf="connection.options.databricks?.oauthClientId">
-                      <span class="font-medium">OAuth Client ID: </span>
-                      <span class="text-g700">
-                        {{ connection.options.databricks?.oauthClientId }}
-                      </span>
-                    </div>
-                  </div>
+              <div
+                *ngIf="
+                  connection.type === 'Presto' &&
+                  !!connection.options.presto?.schema
+                "
+              >
+                <div>
+                  <span class="font-medium">Schema: </span>
+                  <span class="text-g700">
+                    {{ connection.options.presto?.schema }}
+                  </span>
+                </div>
+              </div>
 
-                  <div
-                    *ngIf="
-                      connection.type === 'GoogleApi' &&
-                      connection.options.storeGoogleApi?.googleAuthScopes
-                        .length > 0
-                    "
-                  >
-                    <div class="font-medium">Scopes:</div>
-                    <div
-                      *ngFor="
-                        let googleAuthScope of connection.options.storeGoogleApi
-                          .googleAuthScopes
-                      "
-                    >
-                      <span class="text-g700">
-                        {{ googleAuthScope }}
-                      </span>
-                    </div>
-                  </div>
+              <div *ngIf="connection.type === 'Databricks'">
+                <div *ngIf="connection.options.databricks?.authType">
+                  <span class="font-medium">Auth Type: </span>
+                  <span class="text-g700">
+                    {{ connection.options.databricks?.authType }}
+                  </span>
+                </div>
+                <div *ngIf="connection.options.databricks?.path">
+                  <span class="font-medium">Path: </span>
+                  <span class="text-g700">
+                    {{ connection.options.databricks?.path }}
+                  </span>
+                </div>
+                <div *ngIf="connection.options.databricks?.defaultSchema">
+                  <span class="font-medium">Schema: </span>
+                  <span class="text-g700">
+                    {{ connection.options.databricks?.defaultSchema }}
+                  </span>
+                </div>
+                <div *ngIf="connection.options.databricks?.oauthClientId">
+                  <span class="font-medium">OAuth Client ID: </span>
+                  <span class="text-g700">
+                    {{ connection.options.databricks?.oauthClientId }}
+                  </span>
+                </div>
+              </div>
 
-                  <div
-                    *ngIf="
-                      (connection.type === 'Api' &&
-                        connection.options.storeApi?.headers?.length > 0) ||
-                      (connection.type === 'GoogleApi' &&
-                        connection.options.storeGoogleApi?.headers?.length > 0)
-                    "
-                  >
-                    <div class="font-medium">Headers:</div>
-                    <div
-                      class="pl-2"
-                      *ngFor="
-                        let header of connection.type === 'Api'
-                          ? connection.options.storeApi?.headers
-                          : connection.type === 'GoogleApi'
-                            ? connection.options.storeGoogleApi?.headers
-                            : []
-                      "
-                    >
-                      <span class="font-medium">{{ header.key }}: </span>
-                      <span class="text-g700">
-                        {{
-                          header.hasValue === true
-                            ? 'value is hidden'
-                            : 'no value'
-                        }}
-                      </span>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </ng-scrollbar>
+              <div
+                *ngIf="
+                  connection.type === 'GoogleApi' &&
+                  connection.options.storeGoogleApi?.googleAuthScopes.length > 0
+                "
+              >
+                <div class="font-medium">Scopes:</div>
+                <div
+                  *ngFor="
+                    let googleAuthScope of connection.options.storeGoogleApi
+                      .googleAuthScopes
+                  "
+                >
+                  <span class="text-g700">
+                    {{ googleAuthScope }}
+                  </span>
+                </div>
+              </div>
 
-      <div
-        class="text-s1 flex h-full select-none items-center justify-center p-4 text-base"
-        *ngIf="connections?.length === 0"
-        >No connections</div
-      >
-    </div>
+              <div
+                *ngIf="
+                  (connection.type === 'Api' &&
+                    connection.options.storeApi?.headers?.length > 0) ||
+                  (connection.type === 'GoogleApi' &&
+                    connection.options.storeGoogleApi?.headers?.length > 0)
+                "
+              >
+                <div class="font-medium">Headers:</div>
+                <div
+                  class="pl-2"
+                  *ngFor="
+                    let header of connection.type === 'Api'
+                      ? connection.options.storeApi?.headers
+                      : connection.type === 'GoogleApi'
+                        ? connection.options.storeGoogleApi?.headers
+                        : []
+                  "
+                >
+                  <span class="font-medium">{{ header.key }}: </span>
+                  <span class="text-g700">
+                    {{
+                      header.hasValue === true ? 'value is hidden' : 'no value'
+                    }}
+                  </span>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </ng-template>
+    </m-standard-table>
   </div>
 </div>
 

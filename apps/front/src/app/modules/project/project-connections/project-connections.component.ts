@@ -1,16 +1,7 @@
-import {
-  afterRenderEffect,
-  ChangeDetectorRef,
-  Component,
-  type ElementRef,
-  type OnInit,
-  signal,
-  viewChild
-} from '@angular/core';
+import { ChangeDetectorRef, Component, type OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { tap } from 'rxjs/operators';
 import { PROJECT_CONNECTIONS_PAGE_TITLE } from '#common/constants/page-titles';
-import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import type { ProjectConnection } from '#common/types/backend/parts/project-connection';
 import { ConnectionsQuery } from '#front/app/queries/connections.query';
 import { MemberQuery } from '#front/app/queries/member.query';
@@ -28,11 +19,6 @@ export class ProjectConnectionsComponent implements OnInit {
   // typeClickHouse = 'ClickHouse';
 
   pageTitle = PROJECT_CONNECTIONS_PAGE_TITLE;
-
-  readonly headerHeight = signal(0);
-
-  private readonly connectionsHeader =
-    viewChild<ElementRef<HTMLTableSectionElement>>('connectionsHeader');
 
   // connectionTypeClickhouse = 'ClickHouse';
 
@@ -69,26 +55,7 @@ export class ProjectConnectionsComponent implements OnInit {
     private myDialogService: MyDialogService,
     private cd: ChangeDetectorRef,
     private title: Title
-  ) {
-    afterRenderEffect(onCleanup => {
-      let headerRef: ElementRef<HTMLTableSectionElement> =
-        this.connectionsHeader();
-
-      if (isUndefined(headerRef)) {
-        return;
-      }
-
-      let header: HTMLTableSectionElement = headerRef.nativeElement;
-
-      let observer: ResizeObserver = new ResizeObserver(() => {
-        this.headerHeight.set(header.getBoundingClientRect().height);
-      });
-
-      observer.observe(header, { box: 'border-box' });
-
-      onCleanup(() => observer.disconnect());
-    });
-  }
+  ) {}
 
   ngOnInit() {
     this.title.setTitle(this.pageTitle);

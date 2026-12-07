@@ -7,6 +7,7 @@ import { NgxPaginationModule } from 'ngx-pagination';
 import { NgScrollbarModule } from 'ngx-scrollbar';
 import { UiSwitchModule } from 'ngx-ui-switch';
 import { SharedModule } from '../shared/shared.module';
+import { StandardTableComponent } from '../shared/standard-table/standard-table.component';
 import { ProjectConnectionsComponent } from './project-connections/project-connections.component';
 import { ProjectEnvironmentsComponent } from './project-environments/project-environments.component';
 import { ProjectGivensComponent } from './project-givens/project-givens.component';
@@ -33,7 +34,8 @@ import { ProjectTeamComponent } from './project-team/project-team.component';
     NgxPaginationModule,
     TippyDirective,
     NgScrollbarModule,
-    UiSwitchModule
+    UiSwitchModule,
+    StandardTableComponent
   ]
 })
 export class ProjectModule {}
