@@ -776,7 +776,7 @@
   }
 
   &:is(:hover, :focus-visible, [aria-expanded='true']) > m-dots-vertical-icon {
-    @apply bg-s200;
+    @apply bg-m-basic-hover-extra;
   }
 }
 

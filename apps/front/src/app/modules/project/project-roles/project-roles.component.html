@@ -149,7 +149,7 @@
                         >
                           <button
                             data-cy="projectRolesEditGivenButton"
-                            class="panel-outline-action invisible group-hover:visible"
+                            class="panel-outline-action catalog-row-action invisible group-hover:visible"
                             (click)="editRoleGiven(role, gv)"
                             [disabled]="isAdmin === false"
                             >Edit</button
@@ -163,10 +163,10 @@
                         >
                           <button
                             data-cy="projectRolesRemoveGivenButton"
-                            class="invisible flex h-8 w-8 items-center justify-center rounded focus:outline-none group-hover:visible"
+                            class="catalog-row-action invisible flex h-8 w-8 items-center justify-center rounded focus:outline-none group-hover:visible"
                             [ngClass]="{
                               'text-s400 cursor-default': isAdmin === false,
-                              'text-s1 hover:bg-m200': isAdmin === true
+                              'text-s1': isAdmin === true
                             }"
                             (click)="deleteRoleGiven(role, gv)"
                             [disabled]="isAdmin === false"

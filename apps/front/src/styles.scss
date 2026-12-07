@@ -215,17 +215,6 @@ dialog.error-dialog-layer {
     @apply ml-6 mr-5 mt-5 flex h-10 select-none items-center pl-3 pr-2 font-semibold;
   }
 
-  .catalog-row-action {
-    .hover\:bg-m-basic-hover:where(:not(.catalog-list-row))
-      &:not(:disabled):hover {
-      @apply bg-s200;
-    }
-
-    .bg-selected-row &:not(:disabled):hover {
-      @apply bg-selected-row-hover;
-    }
-  }
-
   .panel-outline-action {
     @apply bg-m0 shrink-0 select-none rounded-md border font-normal text-[#626978];
 
@@ -268,6 +257,14 @@ dialog.error-dialog-layer {
           color: #dc2626;
         }
       }
+    }
+  }
+
+  .catalog-row-action:enabled:hover:not(:active) {
+    @apply bg-m-basic-hover-extra;
+
+    .bg-selected-row & {
+      @apply bg-selected-row-hover;
     }
   }
 

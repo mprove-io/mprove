@@ -82,7 +82,7 @@
     class="text-s500 absolute end-2.5 top-0.5 flex h-[22px] w-8 cursor-pointer items-center justify-center rounded [&_svg]:size-5"
     [ngClass]="{
       'hover:bg-m-basic-hover': params.data.showMetricsParameters === true,
-      'hover:bg-s200': params.data.showMetricsParameters !== true
+      'hover:bg-m-basic-hover-extra': params.data.showMetricsParameters !== true
     }"
     [attr.aria-label]="'Row ' + params.data.rowId + ' options'"
     aria-haspopup="dialog"

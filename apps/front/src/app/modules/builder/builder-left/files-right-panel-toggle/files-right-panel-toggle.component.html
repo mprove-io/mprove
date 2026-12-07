@@ -11,7 +11,7 @@
   <button
     class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded"
     [ngClass]="{
-      'catalog-row-action hover:bg-m200': isDisabled === false
+      'catalog-row-action': isDisabled === false
     }"
     (click)="rightOnClick($event, fileNodeId)"
   >

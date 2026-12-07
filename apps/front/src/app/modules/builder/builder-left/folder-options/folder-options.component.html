@@ -2,8 +2,7 @@
   <button
     class="catalog-row-action flex h-8 w-8 flex-shrink-0 items-center justify-center rounded focus:outline-none"
     [ngClass]="{
-      'cursor-default': needSave === true,
-      'hover:bg-m200': needSave === false
+      'cursor-default': needSave === true
     }"
     [disabled]="needSave === true"
     data-cy="folderOptionsMenuButton"

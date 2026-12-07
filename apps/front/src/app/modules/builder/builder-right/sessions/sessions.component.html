@@ -126,7 +126,7 @@
           >
             <button
               *ngIf="session.status !== 'Archived'"
-              class="hover:bg-m200 invisible flex h-8 w-8 items-center justify-center rounded focus:outline-none group-hover:visible"
+              class="catalog-row-action invisible flex h-8 w-8 items-center justify-center rounded focus:outline-none group-hover:visible"
               [ngClass]="{
                 'text-s400 cursor-default': session.status === 'New'
               }"
@@ -143,7 +143,7 @@
             class="ml-3 flex h-9 w-9 flex-shrink-0 items-center justify-center"
           >
             <button
-              class="hover:bg-m200 flex h-8 w-8 items-center justify-center rounded opacity-0 focus-visible:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100"
+              class="catalog-row-action flex h-8 w-8 items-center justify-center rounded opacity-0 focus-visible:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100"
               aria-label="Session options"
               [cdkMenuTriggerFor]="templateSessionMenu"
               mPopupDismissal

@@ -646,7 +646,7 @@
                       *ngIf="
                         itemIsDraft === false && itemChartId !== emptyChartId
                       "
-                      class="catalog-row-action hover:bg-m200 hover:text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none group-hover:visible"
+                      class="catalog-row-action hover:text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none group-hover:visible"
                       type="button"
                       (click)="
                         toggleFavoriteChart({
@@ -673,7 +673,7 @@
                         chart.draft !== true || itemChartId !== chart.chartId
                       "
                       data-cy="chartsDeleteDraftButton"
-                      class="catalog-row-action hover:bg-m200 text-s500 ml-2 flex h-9 flex-shrink-0 items-center justify-center rounded px-2 focus:outline-none"
+                      class="catalog-row-action text-s500 ml-2 flex h-9 flex-shrink-0 items-center justify-center rounded px-2 focus:outline-none"
                       (click)="deleteDraftChart($event, itemChartUnit)"
                     >
                       <m-trash-icon></m-trash-icon>
