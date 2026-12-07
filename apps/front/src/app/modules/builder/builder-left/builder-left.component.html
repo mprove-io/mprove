@@ -234,17 +234,25 @@
                       >
                         @if (nav?.repoType === 'production') {
                           <button
+                            #optionsTrigger
                             type="button"
                             class="catalog-row-action hover:bg-m200 flex h-8 w-8 items-center justify-center rounded"
                             aria-label="Repository item options"
-                            [tp]="productionTreeOptions"
-                            [tpHideOnEscape]="true"
-                            tpVariation="panel"
-                            className="my-menu"
-                            (click)="$event.stopPropagation()"
+                            aria-haspopup="dialog"
+                            [attr.aria-expanded]="productionPanel.isOpen()"
+                            (click)="
+                              $event.stopPropagation(); productionPanel.toggle()
+                            "
                           >
                             <m-dots-vertical-icon></m-dots-vertical-icon>
                           </button>
+
+                          <m-popup-panel
+                            #productionPanel
+                            [trigger]="optionsTrigger"
+                            label="Repository item options"
+                            [content]="productionTreeOptions"
+                          ></m-popup-panel>
                         } @else if (node.data.isFolder) {
                           <m-folder-options [node]="node"></m-folder-options>
                         } @else {
@@ -483,9 +491,7 @@
 </ng-template>
 
 <ng-template #productionTreeOptions>
-  <div
-    class="border-s4 bg-m0 text-s500 w-56 cursor-default rounded-md border px-3 py-2 text-sm shadow-xl"
-  >
+  <div class="text-s500 w-56 max-w-full px-3 py-2">
     Switch to dev repo branch to edit files
   </div>
 </ng-template>

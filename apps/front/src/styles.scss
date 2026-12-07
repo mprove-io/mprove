@@ -112,9 +112,15 @@ body {
 
 .searchable-picker-trigger.list-toolbar-action,
 .rail-popup.searchable-picker-popup,
+.rail-popup.popup-panel,
 .searchable-picker-inline {
   font-size: var(--popup-list-font-size);
   line-height: var(--popup-list-line-height);
+}
+
+.popup-panel color-sketch color-editable-input :is(input, span) {
+  // The color widget sets the field and label font sizes inline.
+  font-size: inherit !important;
 }
 
 .searchable-picker-trigger.list-toolbar-action {
@@ -128,6 +134,24 @@ body {
 
 body:has(ngneat-dialog) .cdk-overlay-container {
   z-index: 1100;
+}
+
+dialog.error-dialog-layer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+
+  &::backdrop {
+    // The existing dialog backdrop provides the dimming.
+    background: transparent;
+  }
 }
 
 :where(.catalog-search-dialog) {
@@ -623,14 +647,6 @@ m-mini-charts-icon > svg:where(:not(.rail *, .rail-popup *)) {
 @import 'tippy.js/dist/tippy.css';
 @import 'tippy.js/themes/light.css';
 @import 'tippy.js/animations/scale.css';
-
-.tippy-variation-panel .tippy-box {
-  background-color: transparent;
-}
-
-.tippy-variation-panel .tippy-box .tippy-content {
-  padding: 0;
-}
 
 .tippy-variation-tooltip .tippy-box .tippy-content {
   padding: calc(10px * 2 / 3) calc(15px * 2 / 3);

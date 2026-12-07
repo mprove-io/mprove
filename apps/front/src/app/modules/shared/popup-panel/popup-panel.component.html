@@ -1,0 +1,26 @@
+<ng-template
+  cdkConnectedOverlay
+  mPopupDismissal
+  [cdkConnectedOverlayOrigin]="trigger()"
+  [cdkConnectedOverlayOpen]="isOpen()"
+  [cdkConnectedOverlayPositions]="positions()"
+  [cdkConnectedOverlayViewportMargin]="8"
+  [cdkConnectedOverlayPush]="true"
+  [cdkConnectedOverlayHasBackdrop]="true"
+  cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+  (backdropClick)="close()"
+  (detach)="close()"
+>
+  <div
+    class="rail-popup popup-panel w-max max-w-[calc(100vw-1rem)]"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="label()"
+    cdkTrapFocus
+    [cdkTrapFocusAutoCapture]="true"
+  >
+    <div tabindex="0" cdkFocusInitial class="focus:outline-none">
+      <ng-container *ngTemplateOutlet="content()"></ng-container>
+    </div>
+  </div>
+</ng-template>

@@ -279,29 +279,36 @@
                 *ngIf="node.data.nodeType === 'column'"
                 class="ml-2 flex min-w-0 flex-1 items-center truncate text-base"
               >
-                <button
-                  *ngIf="node.data.references?.length > 0"
-                  class="hover:bg-m200 text-s1 mr-2 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded focus:outline-none"
-                  [tp]="fkTemplate"
-                  [tpHideOnEscape]="true"
-                  tpVariation="panel"
-                  className="my-menu"
-                  (click)="$event.stopPropagation()"
-                >
-                  <m-link-icon></m-link-icon>
-                </button>
+                @if (node.data.references?.length > 0) {
+                  <button
+                    #referencesTrigger
+                    type="button"
+                    class="hover:bg-m200 text-s1 mr-2 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                    aria-label="Column references"
+                    aria-haspopup="dialog"
+                    [attr.aria-expanded]="referencesPanel.isOpen()"
+                    (click)="$event.stopPropagation(); referencesPanel.toggle()"
+                  >
+                    <m-link-icon></m-link-icon>
+                  </button>
+
+                  <m-popup-panel
+                    #referencesPanel
+                    [trigger]="referencesTrigger"
+                    label="Column references"
+                    [content]="fkTemplate"
+                  ></m-popup-panel>
+                }
 
                 <span class="text-s1 font-semibold">{{
                   node.data.columnName
                 }}</span>
 
                 <ng-template #fkTemplate>
-                  <div
-                    class="border-s4 bg-m0 w-max max-w-[800px] rounded-md border-2 shadow-xl"
-                  >
+                  <div class="max-w-[800px] break-words">
                     <div
                       *ngFor="let ref of node.data.references"
-                      class="text-s1 w-full px-4 py-2 text-left text-base"
+                      class="text-s1 w-full px-4 py-2 text-left"
                     >
                       <span *ngIf="ref.isForeignKey" class="text-blue-400"
                         >FK</span

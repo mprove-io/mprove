@@ -1,18 +1,26 @@
 <button
+  #trigger
+  type="button"
   class="border-s500 h-7 w-7 rounded border-2 align-middle focus:outline-none"
   [ngStyle]="{ 'background-color': color }"
-  #t1="tippy"
-  [tp]="templateColor"
-  [tpHideOnEscape]="true"
-  tpVariation="panel"
-  placement="right-start"
-  className="my-menu"
+  aria-label="Choose color"
+  aria-haspopup="dialog"
+  [attr.aria-expanded]="panel.isOpen()"
+  (click)="panel.toggle()"
 >
   <div *ngIf="!color">U</div>
 </button>
 
+<m-popup-panel
+  #panel
+  [trigger]="trigger"
+  label="Choose color"
+  [content]="templateColor"
+  preferSide
+></m-popup-panel>
+
 <ng-template #templateColor>
-  <div class="border-s4 bg-m0 w-56 rounded-md border-2 shadow-xl">
+  <div class="w-56 max-w-full">
     <color-sketch
       [color]="rgbaColor"
       (onChangeComplete)="onChangeComplete($event)"
@@ -20,20 +28,20 @@
 
     <div class="bg-m0 flex flex-row justify-between">
       <button
-        class="bg-m600 text-m0 block rounded px-3 py-2 text-sm font-medium focus:outline-none"
-        (click)="t1.hide(); save()"
+        class="bg-m600 text-m0 block rounded px-3 py-2 font-medium focus:outline-none"
+        (click)="panel.close(); save()"
         >Save</button
       >
 
       <button
-        class="bg-m600 text-m0 block rounded px-3 py-2 text-sm font-medium focus:outline-none"
-        (click)="t1.hide(); cancel()"
+        class="bg-m600 text-m0 block rounded px-3 py-2 font-medium focus:outline-none"
+        (click)="panel.close(); cancel()"
         >Cancel</button
       >
 
       <button
-        class="bg-m600 text-m0 block rounded px-3 py-2 text-sm font-medium focus:outline-none"
-        (click)="t1.hide(); clear()"
+        class="bg-m600 text-m0 block rounded px-3 py-2 font-medium focus:outline-none"
+        (click)="panel.close(); clear()"
         >Undef</button
       >
     </div>

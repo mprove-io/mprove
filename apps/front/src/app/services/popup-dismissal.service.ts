@@ -1,6 +1,5 @@
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Injectable, inject, NgZone } from '@angular/core';
-import type { Plugin } from 'tippy.js';
 
 type OpenPopup = {
   close: () => void;
@@ -13,22 +12,6 @@ export class PopupDismissalService {
   private readonly zone = inject(NgZone);
   private readonly popups = new Map<object, OpenPopup>();
   private isEscapeHandled = false;
-
-  readonly tippyPlugin: Plugin = {
-    fn: instance => ({
-      onShow: () => {
-        if (instance.props.interactive) {
-          this.opened({
-            popup: instance,
-            close: () => instance.hide(),
-            trigger: instance.reference
-          });
-        }
-      },
-      onHide: () => this.closed({ popup: instance }),
-      onDestroy: () => this.closed({ popup: instance })
-    })
-  };
 
   constructor() {
     let listeners = new AbortController();

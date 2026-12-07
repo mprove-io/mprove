@@ -49,7 +49,6 @@ import { SpecialModule } from './app/modules/special/special.module';
 import { DismissibleDialogService } from './app/services/dismissible-dialog.service';
 import { ErrorHandlerService } from './app/services/error-handler.service';
 import { HighLightService } from './app/services/highlight.service';
-import { PopupDismissalService } from './app/services/popup-dismissal.service';
 import { environment } from './environments/environment';
 import { initTelemetry } from './init-telemetry';
 
@@ -96,8 +95,7 @@ bootstrapApplication(AppComponent, {
     provideTippyLoader(() => tippy),
     {
       provide: TIPPY_CONFIG,
-      useFactory: (): TippyConfig => ({
-        plugins: [inject(PopupDismissalService).tippyPlugin],
+      useValue: {
         defaultVariation: 'tooltip',
         variations: {
           tooltip: {
@@ -107,27 +105,9 @@ bootstrapApplication(AppComponent, {
             animation: 'scale',
             trigger: 'mouseenter',
             offset: [0, 5]
-          },
-          popper: {
-            theme: 'light',
-            arrow: true,
-            offset: [0, 10],
-            animation: undefined,
-            trigger: 'click',
-            interactive: true
-          },
-          panel: {
-            theme: undefined,
-            placement: 'bottom-end',
-            animation: undefined,
-            trigger: 'click manual',
-            interactive: true,
-            appendTo: (ref: Element) => document.body,
-            arrow: false,
-            offset: [0, 7]
           }
         }
-      })
+      } satisfies TippyConfig
     },
     NgxImageCompressService,
     Title,

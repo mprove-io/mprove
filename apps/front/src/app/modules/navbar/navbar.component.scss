@@ -678,7 +678,7 @@
   @apply text-sm;
   padding: 6px;
 
-  &:where(:not(.popup-menu-surface)) {
+  &:where(:not(.popup-menu-surface, .popup-panel)) {
     width: min(12rem, calc(100vw - 1rem));
   }
 }
@@ -792,7 +792,9 @@
 }
 
 // Catch outside clicks without letting the page underneath react to the pointer.
-body:has(.rail-popup:not(.searchable-picker-popup, .popup-menu-surface))
+body:has(
+    .rail-popup:not(.searchable-picker-popup, .popup-menu-surface, .popup-panel)
+  )
   .mprove-shell::after {
   content: '';
   position: fixed;
