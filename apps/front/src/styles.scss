@@ -230,22 +230,63 @@ dialog.error-dialog-layer {
   }
 
   .standard-table {
-    @apply max-w-full border-separate border-spacing-0;
+    $outline-width: 1px;
+    $header-surface: theme('backgroundColor.m0');
+    $header-outset: calc(var(--standard-table-padding-inline) + $outline-width);
+    $outline-color: color-mix(
+      in srgb,
+      var(--ui-line-color),
+      theme('borderColor.s500') 10%
+    );
 
+    @apply max-w-full border-separate border-spacing-0 rounded-md;
+
+    --standard-table-padding-inline: #{theme('spacing.2')};
+
+    padding-inline: var(--standard-table-padding-inline);
+    border: $outline-width solid $outline-color;
+    border-top-color: transparent;
     overflow-wrap: anywhere;
 
     > thead {
-      @apply bg-m0 sticky top-0 z-10 text-base;
+      @apply bg-m0 sticky z-10 text-base;
+
+      top: $outline-width;
+      // Cover the scrolling side borders behind the sticky header's rounded outline.
+      box-shadow:
+        calc(-1 * $header-outset) (-$outline-width) 0 $outline-width
+          $header-surface,
+        $header-outset (-$outline-width) 0 $outline-width $header-surface;
+
+      // Draw the top outline with the sticky header, after the row that sets column widths.
+      &::after {
+        @apply pointer-events-none absolute bottom-0 -z-10 rounded-t-md;
+
+        inset-inline: calc(-1 * $header-outset);
+        top: -$outline-width;
+        content: '';
+        background: #f7f5f2;
+        border-top: $outline-width solid $outline-color;
+        border-inline: $outline-width solid $outline-color;
+        border-bottom: 1px solid
+          color-mix(
+            in srgb,
+            var(--ui-line-color),
+            theme('borderColor.s500') 25%
+          );
+      }
     }
 
     > tbody {
       @apply text-ui-17 leading-6;
     }
 
-    > thead > tr > th,
     > tbody > tr > td {
       @apply py-3;
+    }
 
+    > thead > tr > th,
+    > tbody > tr > td {
       padding-inline: min(1.25cqi, theme('spacing.3'));
 
       &:not(.standard-table-action) {
@@ -256,13 +297,17 @@ dialog.error-dialog-layer {
     }
 
     > thead > tr > th {
-      @apply whitespace-nowrap font-semibold;
+      @apply whitespace-nowrap py-4 font-semibold;
 
-      border-bottom: 1px solid theme('borderColor.s500');
+      border-bottom: 1px solid transparent;
     }
 
     > tbody > tr + tr > td {
       border-top: 1px solid var(--ui-line-color);
+    }
+
+    > tbody > tr > td:first-child:has(m-avatar) {
+      @apply ps-5;
     }
 
     > tbody > tr > .standard-table-action:has(+ .standard-table-action) {
@@ -300,14 +345,13 @@ dialog.error-dialog-layer {
 
   .catalog-table {
     > ng-scrollbar {
-      $header-height: theme('spacing.11');
-
       @apply w-full;
 
       // Align the header divider with the divider below the sidebar search.
       margin-top: calc(
-        max(theme('spacing.20'), 2 * theme('spacing.5') + $form-input-height) -
-          $header-height + 1px
+        max(theme('spacing.20'), 2 * theme('spacing.5') + $form-input-height) - var(
+            --_vertical-inset-block-start
+          )
       );
     }
 
@@ -318,6 +362,8 @@ dialog.error-dialog-layer {
     .standard-table {
       @apply w-full table-fixed;
 
+      --standard-table-padding-inline: 0px;
+
       > tbody {
         @apply text-base;
 
@@ -326,10 +372,10 @@ dialog.error-dialog-layer {
         }
       }
 
-      > :is(thead, tbody) > tr {
+      > tbody > tr {
         @apply h-11;
 
-        > :is(th, td) {
+        > td {
           @apply py-0.5;
         }
       }
