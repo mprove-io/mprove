@@ -510,9 +510,6 @@ catalogs:
     ngx-image-cropper:
       specifier: 9.1.5
       version: 9.1.5
-    ngx-pagination:
-      specifier: 6.0.3
-      version: 6.0.3
     ngx-remark:
       specifier: 0.2.2
       version: 0.2.2
@@ -1715,9 +1712,6 @@ importers:
       ngx-image-cropper:
         specifier: 'catalog:'
         version: 9.1.5(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0))(rxjs@7.8.1))(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0))
-      ngx-pagination:
-        specifier: 'catalog:'
-        version: 6.0.3(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0))(rxjs@7.8.1))(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0))
       ngx-remark:
         specifier: 'catalog:'
         version: 0.2.2(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0))(rxjs@7.8.1))(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0))(remark@15.0.1)
@@ -10587,12 +10581,6 @@ packages:
     peerDependencies:
       '@angular/common': '>=17.3.0'
       '@angular/core': '>=17.3.0'
-
-  ngx-pagination@6.0.3:
-    resolution: {integrity: sha512-lONjTQ7hFPh1SyhwDrRd5ZwM4NMGQ7bNR6vLrs6mrU0Z8Q1zCcWbf/pvyp4DOlGyd9uyZxRy2wUsSZLeIPjbAw==}
-    peerDependencies:
-      '@angular/common': '>=13.0.0'
-      '@angular/core': '>=13.0.0'
 
   ngx-remark@0.2.2:
     resolution: {integrity: sha512-1iWBOhLoQfOe3/Nwzs3vjSpTKwbhuYlFaIjOu0gFqYzorTxvq/jWqPPZekTdFkguji1PXEkK6ecpFQK10wGepQ==}
@@ -23457,12 +23445,6 @@ snapshots:
       tslib: 2.8.1
 
   ngx-image-cropper@9.1.5(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0))(rxjs@7.8.1))(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0)):
-    dependencies:
-      '@angular/common': 21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0))(rxjs@7.8.1)
-      '@angular/core': 21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0)
-      tslib: 2.8.1
-
-  ngx-pagination@6.0.3(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0))(rxjs@7.8.1))(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0)):
     dependencies:
       '@angular/common': 21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0))(rxjs@7.8.1)
       '@angular/core': 21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0)

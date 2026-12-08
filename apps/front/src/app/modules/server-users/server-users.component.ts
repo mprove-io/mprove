@@ -1,9 +1,22 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  inject,
+  type OnInit,
+  signal,
+  type WritableSignal
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
-import { tap } from 'rxjs/operators';
+import { finalize, tap } from 'rxjs/operators';
 import { SERVER_USERS_PAGE_TITLE } from '#common/constants/page-titles';
 import { USERS_PER_PAGE } from '#common/constants/top-front';
 import type { ServerUsersItem } from '#common/types/backend/parts/users/server-users-item';
+import {
+  type ServerUsersSort,
+  zServerUsersSort
+} from '#common/types/backend/parts/users/server-users-sort';
 import type { ToBackendGetServerUsersOutput } from '#common/types/backend/routes/users/get-server-users/get-server-users-output';
 import type { ToBackendGetServerUsersRequest } from '#common/types/backend/routes/users/get-server-users/get-server-users-request';
 import { makeInitials } from '#front/app/functions/make-initials';
@@ -32,8 +45,24 @@ function formatCreatedTs(item: { ts: number }): string {
 export class ServerUsersComponent implements OnInit {
   pageTitle = SERVER_USERS_PAGE_TITLE;
 
-  currentPage: any = 1;
-  perPage = USERS_PER_PAGE;
+  currentPage = 1;
+
+  perPage: number = USERS_PER_PAGE;
+
+  sort: ServerUsersSort = 'created-desc';
+
+  readonly sortOptions: { value: ServerUsersSort; label: string }[] = [
+    { value: 'created-desc', label: 'Created (newest first)' },
+    { value: 'created-asc', label: 'Created (oldest first)' },
+    { value: 'email-asc', label: 'Email (A–Z)' },
+    { value: 'email-desc', label: 'Email (Z–A)' },
+    { value: 'alias-asc', label: 'Alias (A–Z)' },
+    { value: 'alias-desc', label: 'Alias (Z–A)' }
+  ];
+
+  readonly isPageLoading: WritableSignal<boolean> = signal(false);
+
+  private readonly destroyRef: DestroyRef = inject(DestroyRef);
 
   serverUsers: ServerUsersItemExtended[] = [];
   serverUsers$ = this.serverUsersQuery.serverUsers$.pipe(
@@ -51,7 +80,7 @@ export class ServerUsersComponent implements OnInit {
     })
   );
 
-  total: number;
+  total = 0;
   total$ = this.serverUsersQuery.total$.pipe(
     tap(x => {
       this.total = x;
@@ -75,11 +104,37 @@ export class ServerUsersComponent implements OnInit {
     return formatCreatedTs(item);
   }
 
-  getUsers(pageNum: number) {
+  changeSort(item: { value: string }): void {
+    let { value } = item;
+
+    let result: ReturnType<typeof zServerUsersSort.safeParse> =
+      zServerUsersSort.safeParse(value);
+
+    if (!result.success || result.data === this.sort) {
+      return;
+    }
+
+    this.getUsers({ pageNum: 1, perPage: this.perPage, sort: result.data });
+  }
+
+  getUsers(item: {
+    pageNum: number;
+    perPage: number;
+    sort?: ServerUsersSort;
+  }): void {
+    let { pageNum, perPage, sort = this.sort } = item;
+
+    if (this.isPageLoading()) {
+      return;
+    }
+
     let payload: ToBackendGetServerUsersRequest['input'] = {
       pageNum: pageNum,
-      perPage: this.perPage
+      perPage: perPage,
+      sort: sort
     };
+
+    this.isPageLoading.set(true);
 
     this.apiService
       .req({
@@ -94,13 +149,17 @@ export class ServerUsersComponent implements OnInit {
 
           let output: ToBackendGetServerUsersOutput = resp.output;
 
+          this.currentPage = pageNum;
+          this.perPage = perPage;
+          this.sort = sort;
+
           this.serverUsersQuery.update({
             serverUsers: output.serverUsersList,
             total: output.total
           });
-          this.currentPage = pageNum;
-          this.cd.detectChanges();
-        })
+        }),
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.isPageLoading.set(false))
       )
       .subscribe();
   }

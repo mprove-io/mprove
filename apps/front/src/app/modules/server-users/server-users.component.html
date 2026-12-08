@@ -8,20 +8,22 @@
       >
     </div>
 
-    @let pagedServerUsers =
-      serverUsers
-        | paginate
-          : {
-              id: 'server-users',
-              itemsPerPage: perPage,
-              currentPage: currentPage,
-              totalItems: total
-            };
-
     <m-standard-table
-      [isEmpty]="pagedServerUsers.length === 0"
+      [isEmpty]="serverUsers.length === 0"
       emptyMessage="No users"
     >
+      <m-pagination
+        table-toolbar
+        [currentPage]="currentPage"
+        [perPage]="perPage"
+        [sort]="sort"
+        [sortOptions]="sortOptions"
+        [total]="total"
+        [isLoading]="isPageLoading()"
+        (pageChange)="getUsers($event)"
+        (sortChange)="changeSort({ value: $event })"
+      ></m-pagination>
+
       <ng-template>
         <thead>
           <tr>
@@ -36,7 +38,7 @@
         </thead>
 
         <tbody>
-          <tr *ngFor="let user of pagedServerUsers">
+          <tr *ngFor="let user of serverUsers">
             <td class="standard-table-action">
               <div class="flex">
                 <button
@@ -98,12 +100,6 @@
         </tbody>
       </ng-template>
     </m-standard-table>
-
-    <pagination-controls
-      class="flex shrink-0 justify-center"
-      (pageChange)="getUsers($event)"
-      id="server-users"
-    ></pagination-controls>
   </div>
 </div>
 

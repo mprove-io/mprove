@@ -1,6 +1,15 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  inject,
+  type OnInit,
+  signal,
+  type WritableSignal
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
-import { tap } from 'rxjs/operators';
+import { finalize, tap } from 'rxjs/operators';
 import { ORGANIZATION_USERS_PAGE_TITLE } from '#common/constants/page-titles';
 import { USERS_PER_PAGE } from '#common/constants/top-front';
 import type { ToBackendGetOrgUsersOutput } from '#common/types/backend/routes/org-users/get-org-users/get-org-users-output';
@@ -21,8 +30,13 @@ import { MyDialogService } from '#front/app/services/my-dialog.service';
 export class OrgUsersComponent implements OnInit {
   pageTitle = ORGANIZATION_USERS_PAGE_TITLE;
 
-  currentPage: any = 1;
-  perPage = USERS_PER_PAGE;
+  currentPage = 1;
+
+  perPage: number = USERS_PER_PAGE;
+
+  readonly isPageLoading: WritableSignal<boolean> = signal(false);
+
+  private readonly destroyRef: DestroyRef = inject(DestroyRef);
 
   orgId: string;
   orgId$ = this.navQuery.orgId$.pipe(
@@ -48,7 +62,7 @@ export class OrgUsersComponent implements OnInit {
     })
   );
 
-  total: number;
+  total = 0;
   total$ = this.usersQuery.total$.pipe(
     tap(x => {
       this.total = x;
@@ -70,12 +84,20 @@ export class OrgUsersComponent implements OnInit {
     this.title.setTitle(this.pageTitle);
   }
 
-  getUsers(pageNum: number) {
+  getUsers(item: { pageNum: number; perPage: number }): void {
+    let { pageNum, perPage } = item;
+
+    if (this.isPageLoading()) {
+      return;
+    }
+
     let payload: ToBackendGetOrgUsersRequest['input'] = {
       orgId: this.orgId,
       pageNum: pageNum,
-      perPage: this.perPage
+      perPage: perPage
     };
+
+    this.isPageLoading.set(true);
 
     this.apiService
       .req({
@@ -90,14 +112,16 @@ export class OrgUsersComponent implements OnInit {
 
           let output: ToBackendGetOrgUsersOutput = resp.output;
 
+          this.currentPage = pageNum;
+          this.perPage = perPage;
+
           this.usersQuery.update({
             users: output.orgUsersList,
             total: output.total
           });
-          this.currentPage = pageNum;
-
-          this.cd.detectChanges();
-        })
+        }),
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.isPageLoading.set(false))
       )
       .subscribe();
   }

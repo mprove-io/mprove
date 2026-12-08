@@ -1,6 +1,15 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  inject,
+  type OnInit,
+  signal,
+  type WritableSignal
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
-import { take, tap } from 'rxjs/operators';
+import { finalize, take, tap } from 'rxjs/operators';
 import { PROJECT_TEAM_PAGE_TITLE } from '#common/constants/page-titles';
 import { MEMBERS_PER_PAGE } from '#common/constants/top-front';
 import type { Member } from '#common/types/backend/parts/member';
@@ -28,8 +37,13 @@ import { SpinnerService } from '#front/app/services/spinner.service';
 export class ProjectTeamComponent implements OnInit {
   pageTitle = PROJECT_TEAM_PAGE_TITLE;
 
-  currentPage: any = 1;
-  perPage = MEMBERS_PER_PAGE;
+  currentPage = 1;
+
+  perPage: number = MEMBERS_PER_PAGE;
+
+  readonly isPageLoading: WritableSignal<boolean> = signal(false);
+
+  private readonly destroyRef: DestroyRef = inject(DestroyRef);
 
   userId: string;
   userId$ = this.userQuery.userId$.pipe(
@@ -71,7 +85,7 @@ export class ProjectTeamComponent implements OnInit {
     })
   );
 
-  total: number;
+  total = 0;
   total$ = this.teamQuery.total$.pipe(
     tap(x => {
       this.total = x;
@@ -104,12 +118,20 @@ export class ProjectTeamComponent implements OnInit {
     this.title.setTitle(this.pageTitle);
   }
 
-  getMembers(pageNum: number) {
+  getMembers(item: { pageNum: number; perPage: number }): void {
+    let { pageNum, perPage } = item;
+
+    if (this.isPageLoading()) {
+      return;
+    }
+
     let payload: ToBackendGetMembersRequest['input'] = {
       projectId: this.projectId,
       pageNum: pageNum,
-      perPage: this.perPage
+      perPage: perPage
     };
+
+    this.isPageLoading.set(true);
 
     this.apiService
       .req({
@@ -124,13 +146,17 @@ export class ProjectTeamComponent implements OnInit {
 
           let output: ToBackendGetMembersOutput = resp.output;
 
+          this.currentPage = pageNum;
+          this.perPage = perPage;
+
           this.teamQuery.update(output);
           this.rolesQuery.update({
             roles: output.roles
           });
-          this.currentPage = pageNum;
         }),
-        take(1)
+        take(1),
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.isPageLoading.set(false))
       )
       .subscribe();
   }

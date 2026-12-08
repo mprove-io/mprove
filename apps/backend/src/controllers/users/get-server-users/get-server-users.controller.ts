@@ -24,6 +24,7 @@ import { usersTable } from '#backend/drizzle/postgres/tables/users';
 import { makeUserFullName } from '#backend/functions/db/users/make-user-full-name/make-user-full-name';
 import { ThrottlerUserIdGuard } from '#backend/guards/throttler-user-id/throttler-user-id.guard';
 import { DbService } from '#backend/services/db/db.service';
+import type { DbTableReadError } from '#backend/services/db/db-entity-registry';
 import type { BackendResultForOperation } from '#backend/types/backend-result-for-operation';
 import type { ServerUsersItem } from '#common/types/backend/parts/users/server-users-item';
 import type { ServerUsersMembershipItem } from '#common/types/backend/parts/users/server-users-membership-item';
@@ -55,7 +56,8 @@ export class GetServerUsersController {
       Result.succeed({
         user: user,
         perPage: body.input.perPage,
-        pageNum: body.input.pageNum
+        pageNum: body.input.pageNum,
+        sort: body.input.sort ?? 'created-desc'
       }),
       Result.andThrough(v => {
         let mproveAdminEmail: string =
@@ -72,17 +74,61 @@ export class GetServerUsersController {
           .then(xs => Result.succeed(xs[0].total))
       ),
       Result.bind('offset', v => Result.succeed((v.pageNum - 1) * v.perPage)),
-      Result.bind('users', v =>
-        this.db.drizzle
-          .select()
-          .from(usersTable)
-          .orderBy(sql`${usersTable.createdTs} DESC NULLS LAST`)
-          .limit(v.perPage)
-          .offset(v.offset)
-          .then(xs =>
-            Result.sequence(xs, x => this.db.users.entToTab({ ent: x }))
-          )
-      ),
+      Result.bind('users', async v => {
+        if (v.sort === 'created-asc' || v.sort === 'created-desc') {
+          return this.db.drizzle
+            .select()
+            .from(usersTable)
+            .orderBy(
+              v.sort === 'created-asc'
+                ? sql`${usersTable.createdTs} ASC NULLS LAST`
+                : sql`${usersTable.createdTs} DESC NULLS LAST`,
+              usersTable.userId
+            )
+            .limit(v.perPage)
+            .offset(v.offset)
+            .then(xs =>
+              Result.sequence(xs, x => this.db.users.entToTab({ ent: x }))
+            );
+        }
+
+        // Email and alias can be encrypted at rest; sort the decoded values.
+        let usersResult: Result.Result<
+          UserTab[],
+          DbTableReadError<'users'>
+        > = await this.db.users.findMany();
+
+        if (Result.isFailure(usersResult)) {
+          return usersResult;
+        }
+
+        let sortKey: 'email' | 'alias' =
+          v.sort === 'email-asc' || v.sort === 'email-desc' ? 'email' : 'alias';
+
+        let direction: number =
+          v.sort === 'email-desc' || v.sort === 'alias-desc' ? -1 : 1;
+
+        let collator: Intl.Collator = new Intl.Collator('en', {
+          sensitivity: 'base'
+        });
+
+        let users: UserTab[] = usersResult.value;
+
+        users.sort((a, b) => {
+          let aValue: string = a[sortKey];
+
+          let bValue: string = b[sortKey];
+
+          let comparison: number =
+            !aValue || !bValue
+              ? Number(!aValue) - Number(!bValue)
+              : direction * collator.compare(aValue, bValue);
+
+          return comparison || a.userId.localeCompare(b.userId);
+        });
+
+        return Result.succeed(users.slice(v.offset, v.offset + v.perPage));
+      }),
       Result.bind('userIds', v =>
         Result.succeed(v.users.map(user => user.userId))
       ),

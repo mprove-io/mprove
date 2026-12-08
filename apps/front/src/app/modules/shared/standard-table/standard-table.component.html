@@ -1,11 +1,12 @@
+<ng-content select="[table-toolbar]"></ng-content>
 @if (isEmpty()) {
   <div
-    class="text-s1 flex h-full select-none items-center justify-center p-4 text-base"
+    class="text-s1 flex flex-1 select-none items-center justify-center p-4 text-base"
     >{{ emptyMessage() }}</div
   >
 } @else {
   <ng-scrollbar
-    class="mt-6 min-h-0 w-fit max-w-full self-start [--scrollbar-thumb-shape:6px] sm:mt-8"
+    class="mt-6 min-h-0 w-fit max-w-full self-start [--scrollbar-thumb-shape:6px] sm:mt-8 [[table-toolbar]:not(:empty)+&]:mt-0"
     [style.--_vertical-inset-block-start.px]="headerHeight()"
     orientation="auto"
     visibility="hover"

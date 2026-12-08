@@ -14,20 +14,16 @@
       </div>
     </div>
 
-    @let pagedUsers =
-      users
-        | paginate
-          : {
-              id: 'users',
-              itemsPerPage: perPage,
-              currentPage: currentPage,
-              totalItems: total
-            };
+    <m-standard-table [isEmpty]="users.length === 0" emptyMessage="No users">
+      <m-pagination
+        table-toolbar
+        [currentPage]="currentPage"
+        [perPage]="perPage"
+        [total]="total"
+        [isLoading]="isPageLoading()"
+        (pageChange)="getUsers($event)"
+      ></m-pagination>
 
-    <m-standard-table
-      [isEmpty]="pagedUsers.length === 0"
-      emptyMessage="No users"
-    >
       <ng-template>
         <thead>
           <tr>
@@ -43,7 +39,7 @@
         </thead>
 
         <tbody>
-          <tr *ngFor="let user of pagedUsers">
+          <tr *ngFor="let user of users">
             <td class="standard-table-action">
               <div class="flex">
                 <button
@@ -126,12 +122,6 @@
         </tbody>
       </ng-template>
     </m-standard-table>
-
-    <pagination-controls
-      class="flex shrink-0 justify-center"
-      (pageChange)="getUsers($event)"
-      id="users"
-    ></pagination-controls>
   </div>
 </div>
 

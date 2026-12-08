@@ -1,0 +1,35 @@
+.pagination-toolbar {
+  @apply bg-m0 text-s1 flex flex-wrap items-center justify-start gap-x-6 gap-y-3 py-4 pl-[min(3cqi,theme(spacing.8))] pr-4 text-sm;
+}
+
+.pagination-pages {
+  @apply flex flex-wrap items-center;
+}
+
+.pagination-page {
+  @apply h-8 min-w-9 cursor-pointer rounded px-2.5 text-lg;
+
+  &:hover:not([aria-current='page']) {
+    @apply bg-m-basic-hover;
+  }
+
+  &[aria-current='page'] {
+    @apply bg-m150 font-semibold text-sky-800;
+  }
+
+  &:focus-visible {
+    @apply outline outline-2 -outline-offset-2 outline-sky-700;
+  }
+}
+
+.pagination-gap {
+  @apply text-s500 inline-grid min-w-7 place-items-center;
+}
+
+.pagination-picker {
+  @apply flex items-center gap-2 text-lg;
+}
+
+[aria-disabled='true'] {
+  @apply cursor-default;
+}

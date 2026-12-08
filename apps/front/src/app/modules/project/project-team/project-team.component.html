@@ -19,20 +19,19 @@
       </div>
     </div>
 
-    @let pagedMembers =
-      members
-        | paginate
-          : {
-              id: 'members',
-              itemsPerPage: perPage,
-              currentPage: currentPage,
-              totalItems: total
-            };
-
     <m-standard-table
-      [isEmpty]="pagedMembers.length === 0"
+      [isEmpty]="members.length === 0"
       emptyMessage="No members"
     >
+      <m-pagination
+        table-toolbar
+        [currentPage]="currentPage"
+        [perPage]="perPage"
+        [total]="total"
+        [isLoading]="isPageLoading()"
+        (pageChange)="getMembers($event)"
+      ></m-pagination>
+
       <ng-template>
         <thead>
           <tr>
@@ -51,7 +50,7 @@
         </thead>
 
         <tbody>
-          <tr *ngFor="let member of pagedMembers; let i = index">
+          <tr *ngFor="let member of members; let i = index">
             <td class="standard-table-action">
               <ng-template #templateRemoveMember>
                 <div *ngIf="isAdmin === false">Admin role required</div>
@@ -324,12 +323,6 @@
         </tbody>
       </ng-template>
     </m-standard-table>
-
-    <pagination-controls
-      class="flex shrink-0 justify-center"
-      (pageChange)="getMembers($event)"
-      id="members"
-    ></pagination-controls>
   </div>
 </div>
 

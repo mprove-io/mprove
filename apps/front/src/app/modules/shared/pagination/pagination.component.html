@@ -1,0 +1,85 @@
+@let isPaginationVisible = pageCount() > 1 || currentPage() > 1;
+@let isSortVisible = sortOptions().length > 0 && total() > 1;
+
+@if (isPaginationVisible || isSortVisible) {
+  <div class="pagination-toolbar">
+    @if (isSortVisible) {
+      <div class="pagination-picker">
+        <span class="font-semibold">Sort by</span>
+        <m-searchable-picker
+          class="light-toolbar-hover"
+          triggerClass="!text-lg disabled:!opacity-100"
+          align="start"
+          popupWidth="18rem"
+          resultListHeight="min(15rem, 65dvh)"
+          label="Sort by"
+          emptyMessage="No sort options found"
+          [options]="sortOptions()"
+          [value]="sort()"
+          [isDisabled]="isLoading()"
+          [isSearchEnabled]="false"
+          [useDialogSizing]="true"
+          (valueChange)="sortChange.emit($event)"
+        ></m-searchable-picker>
+      </div>
+    }
+
+    @if (isPaginationVisible) {
+      <div class="pagination-picker">
+        <span class="font-semibold">Items per page</span>
+        <m-searchable-picker
+          class="light-toolbar-hover"
+          triggerClass="!text-lg disabled:!opacity-100"
+          align="start"
+          popupWidth="6rem"
+          label="Items per page"
+          emptyMessage="No page sizes found"
+          [options]="pageSizeOptions"
+          [value]="perPage().toString()"
+          [isDisabled]="isLoading()"
+          [isSearchEnabled]="false"
+          (valueChange)="selectPageSize({ value: $event })"
+        ></m-searchable-picker>
+      </div>
+
+      <nav class="pagination-pages" aria-label="Pagination">
+        <button
+          type="button"
+          class="panel-outline-action panel-outline-action-compact me-4"
+          [disabled]="currentPage() <= 1"
+          [attr.aria-disabled]="isLoading() || null"
+          (click)="selectPage({ page: previousPage() })"
+        >
+          Previous
+        </button>
+
+        @for (entry of entries(); track entry) {
+          @if (typeof entry === 'number') {
+            <button
+              type="button"
+              class="pagination-page"
+              [attr.aria-label]="'Page ' + entry"
+              [attr.aria-current]="currentPage() === entry ? 'page' : null"
+              [attr.aria-disabled]="isLoading() || null"
+              (click)="selectPage({ page: entry })"
+            >
+              {{ entry }}
+            </button>
+          } @else {
+            <span class="pagination-gap" aria-hidden="true">…</span>
+          }
+        }
+
+        <button
+          type="button"
+          class="panel-outline-action panel-outline-action-compact ms-4"
+          [disabled]="currentPage() >= pageCount()"
+          [attr.aria-disabled]="isLoading() || null"
+          (click)="selectPage({ page: currentPage() + 1 })"
+        >
+          Next
+        </button>
+      </nav>
+    }
+  </div>
+}
