@@ -486,7 +486,7 @@ dialog.error-dialog-layer {
   }
 
   .panel-toolbar-section {
-    @apply flex shrink-0 flex-wrap items-start gap-y-2 px-5 pt-5;
+    @apply flex shrink-0 flex-wrap items-start gap-y-2 px-5 py-4;
   }
 
   .panel-toolbar-nav {

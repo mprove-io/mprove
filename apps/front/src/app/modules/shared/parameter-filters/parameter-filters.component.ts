@@ -1,4 +1,11 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  type OnChanges,
+  Output,
+  type SimpleChanges
+} from '@angular/core';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import type { Fraction } from '#common/types/blockml/parts/fraction/fraction';
 import type { EventFractionUpdate } from '#common/types/front/fraction/event-fraction-update';
@@ -14,7 +21,7 @@ import type { ParameterListenerChange } from './parameter-listener-change';
   templateUrl: './parameter-filters.component.html',
   providers: [{ provide: PARAMETER_VALUE_DIALOG, useValue: true }]
 })
-export class ParameterFiltersComponent {
+export class ParameterFiltersComponent implements OnChanges {
   @Input({ required: true }) fields: ParameterField[];
 
   @Input() structId?: string;
@@ -31,6 +38,24 @@ export class ParameterFiltersComponent {
 
   @Output() fractionsChange = new EventEmitter<ParameterFractionsChange>();
   @Output() listenerChange = new EventEmitter<ParameterListenerChange>();
+
+  emptyPanelMinHeight?: string;
+
+  ngOnChanges(item: SimpleChanges): void {
+    let { fields, chartId, dashboardId, reportId } = item;
+
+    let previousFields: ParameterField[] = fields?.previousValue;
+
+    if (
+      (previousFields ?? this.fields).length === 0 &&
+      (this.fields.length > 0 ||
+        isDefined(chartId) ||
+        isDefined(dashboardId) ||
+        isDefined(reportId))
+    ) {
+      this.emptyPanelMinHeight = undefined;
+    }
+  }
 
   changeListener(item: { fieldId: string; listenerId: string }): void {
     let { fieldId, listenerId } = item;
@@ -79,10 +104,17 @@ export class ParameterFiltersComponent {
     });
   }
 
-  deleteFilter(item: { field: ParameterField }): void {
-    let { field } = item;
+  deleteFilter(item: { field: ParameterField; panel: HTMLElement }): void {
+    let { field, panel } = item;
 
     if (!this.isReadOnly && field.required !== true) {
+      if (
+        this.fields.length === 1 &&
+        panel.matches(':has(> .parameter-toolbar-header)')
+      ) {
+        this.emptyPanelMinHeight = getComputedStyle(panel).height;
+      }
+
       this.fractionsChange.emit({ fieldId: field.id, fractions: [] });
     }
   }

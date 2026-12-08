@@ -633,7 +633,7 @@
           *ngIf="lastUrl !== pathReports && lastUrl !== pathReportsList"
           class="flex min-h-0 min-w-[2px] flex-grow flex-col gap-6 overflow-y-auto"
         >
-          <div class="bg-m0 flex shrink-0 flex-col rounded px-3 pb-5 shadow">
+          <div class="bg-m0 flex shrink-0 flex-col rounded px-3 shadow">
             <div
               class="panel-toolbar-nav w-full select-none gap-x-4 gap-y-2"
               role="group"
@@ -817,11 +817,11 @@
 
           <div class="flex min-h-[120px] flex-1 flex-col gap-6">
             <div
-              class="bg-m0 flex min-h-[120px] w-full flex-1 flex-shrink-0 flex-col rounded px-3 pt-5 shadow"
+              class="bg-m0 flex min-h-[120px] w-full flex-1 flex-shrink-0 flex-col rounded px-3 shadow"
             >
               <div
                 *ngIf="report"
-                class="flex min-w-0 shrink-0 flex-wrap items-start gap-x-5 gap-y-2 px-5 pb-3"
+                class="flex min-h-20 min-w-0 shrink-0 flex-wrap content-center items-center gap-x-5 gap-y-2 px-5 py-4 [&_button.searchable-picker-trigger]:px-1.5"
                 role="group"
                 aria-label="Report time controls"
               >

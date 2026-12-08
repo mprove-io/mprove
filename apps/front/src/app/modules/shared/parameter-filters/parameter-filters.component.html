@@ -1,4 +1,8 @@
-<div class="parameter-toolbar-panel">
+<div
+  #panel
+  class="parameter-toolbar-panel"
+  [style.min-height]="fields.length === 0 ? emptyPanelMinHeight : null"
+>
   <ng-content select=".parameter-toolbar-header"></ng-content>
 
   <div class="parameter-toolbar-filters">
@@ -15,7 +19,7 @@
                 class="parameter-chip-action list-toolbar-action text-s500 disabled:text-s400 flex w-9 shrink-0 items-center justify-center px-0 enabled:cursor-pointer disabled:pointer-events-none"
                 aria-label="Remove parameter"
                 [disabled]="filter.required === true"
-                (click)="deleteFilter({ field: filter })"
+                (click)="deleteFilter({ field: filter, panel: panel })"
               >
                 <m-delete-icon aria-hidden="true"></m-delete-icon>
               </button>
