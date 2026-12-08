@@ -1,7 +1,10 @@
-<div class="bg-m0 flex h-full cursor-default flex-col rounded px-3 shadow">
-  <div class="flex min-w-[2px] flex-shrink-0 flex-col" *ngIf="!!dashboard">
+<div class="flex h-full cursor-default flex-col">
+  <div
+    class="bg-m0 relative z-10 flex min-w-[2px] flex-shrink-0 flex-col rounded-t px-3 pb-5 shadow"
+    *ngIf="!!dashboard"
+  >
     <div
-      class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 pt-7"
+      class="panel-toolbar-nav gap-x-4 gap-y-2"
       role="group"
       aria-label="Dashboard controls"
     >
@@ -18,66 +21,53 @@
       </div>
     </div>
 
-    <hr class="border-s300 mx-5 mt-6 shrink-0 border-t" />
+    <hr class="border-s300 mx-5 shrink-0 border-t" />
 
-    <div class="panel-toolbar-section light-toolbar-hover gap-x-4 pb-5">
-      <div
-        class="text-s1 flex h-10 shrink-0 select-none items-center text-xl font-semibold"
-        >Parameters</div
-      >
+    <div class="panel-toolbar-section light-toolbar-hover flex-nowrap gap-x-4">
+      <m-dashboard-filters class="block min-w-0" [dashboard]="dashboard">
+        <div class="parameter-toolbar-header">
+          <div class="font-semibold">Parameters</div>
 
-      <div class="flex shrink-0 items-center gap-1.5">
-        <label
-          class="text-s500 hover:bg-m-basic-hover flex h-10 cursor-pointer select-none items-center gap-3 rounded-md px-2.5 text-lg"
-        >
-          <span>Show</span>
+          <ng-container
+            *ngTemplateOutlet="dashboardToolbar().listeners"
+          ></ng-container>
 
-          <ui-switch
-            class="flex shrink-0 items-center"
-            ariaLabel="Show Tile Parameters"
-            color="#64BD63"
-            [checked]="showTileParameters"
-            (change)="setShowTileParameters({ isShown: $event })"
-          ></ui-switch>
-        </label>
-
-        <ng-container
-          *ngTemplateOutlet="dashboardToolbar().listeners"
-        ></ng-container>
-
-        <button
-          type="button"
-          data-cy="dashboardAddFilterButton"
-          class="panel-outline-action mx-2"
-          (click)="addFilter()"
-          >Add Filter</button
-        >
-      </div>
-
-      <div class="min-w-0 flex-[1_1_12rem]" *ngIf="dashboard.fields.length > 0">
-        <div
-          class="max-h-[200px] w-fit max-w-full overflow-auto pe-2 [scrollbar-gutter:stable]"
-        >
-          <m-dashboard-filters [dashboard]="dashboard"></m-dashboard-filters>
+          <button
+            type="button"
+            data-cy="dashboardAddFilterButton"
+            class="panel-outline-action"
+            (click)="addFilter()"
+            >Add Filter</button
+          >
         </div>
-      </div>
+      </m-dashboard-filters>
+
+      <label class="parameter-toolbar-toggle">
+        <span>Show in Tiles</span>
+
+        <ui-switch
+          class="flex shrink-0 items-center"
+          ariaLabel="Show in Tiles"
+          color="#64BD63"
+          [checked]="showTileParameters"
+          (change)="setShowTileParameters({ isShown: $event })"
+        ></ui-switch>
+      </label>
     </div>
   </div>
 
-  <hr *ngIf="!!dashboard" class="border-s300 mx-5 shrink-0 border-t" />
-
-  <div class="flex h-2 flex-1 flex-row overflow-y-auto">
+  <div class="-mb-6 flex min-h-0 flex-1">
     <div class="flex min-w-[2px] flex-grow flex-col" *ngIf="!!dashboard">
-      <div
-        class="overflow-overlay ml-3 flex h-full min-w-[2px] flex-grow flex-col pl-5"
-      >
-        <div #scrollable class="mt-1 flex w-full flex-grow flex-col">
+      <div class="overflow-overlay flex h-full min-w-[2px] flex-grow flex-col">
+        <div class="flex min-h-0 w-full flex-grow flex-col">
           <ng-scrollbar
+            #scrollable
+            class="min-h-0 flex-1 [&>ng-scroll-content]:flex [&>ng-scroll-content]:flex-col [&>ng-scroll-content]:pb-6"
             [orientation]="'auto'"
             [visibility]="'hover'"
             [appearance]="'compact'"
           >
-            <div class="mb-[100px] mt-5 pr-0">
+            <div class="bg-m0 flex-1 rounded-b px-4 pt-4 shadow">
               <ktd-grid
                 [ngClass]="{
                   invisible: isShow === false
@@ -88,7 +78,7 @@
                 [cols]="cols"
                 [rowHeight]="rowHeight"
                 [layout]="layout"
-                [scrollableParent]="scrollable"
+                [scrollableParent]="scrollable.nativeElement"
                 [scrollSpeed]="scrollSpeed"
                 (layoutUpdated)="onLayoutUpdated($event)"
                 (resizeEnded)="onResizeEnded($event)"

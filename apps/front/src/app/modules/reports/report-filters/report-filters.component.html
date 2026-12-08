@@ -11,5 +11,9 @@
   (fractionsChange)="changeFractions($event)"
   (listenerChange)="changeListener($event)"
 >
+  <ng-content
+    select=".parameter-toolbar-header"
+    ngProjectAs=".parameter-toolbar-header"
+  ></ng-content>
   <ng-content></ng-content>
 </m-parameter-filters>

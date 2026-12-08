@@ -23,6 +23,7 @@ import type { ParameterFractionsChange } from '../../shared/parameter-filters/pa
 })
 export class ModelFiltersComponent implements OnChanges {
   @Input() storeContent: FileStore;
+  @Input() canAccessChartModel = true;
 
   fields: ParameterField[] = [];
 

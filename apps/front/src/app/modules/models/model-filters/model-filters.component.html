@@ -1,9 +1,14 @@
 <m-parameter-filters
-  [fields]="fields"
+  [fields]="canAccessChartModel ? fields : []"
   [structId]="mconfig?.structId"
   [chartId]="chart?.chartId"
   [isPlainAny]="mconfig?.modelType !== 'Malloy'"
   (fractionsChange)="changeFractions($event)"
-></m-parameter-filters>
+>
+  <ng-content
+    select=".parameter-toolbar-header"
+    ngProjectAs=".parameter-toolbar-header"
+  ></ng-content>
+</m-parameter-filters>
 
-<div *ngIf="chart$ | async"></div>
+<div *ngIf="canAccessChartModel && (chart$ | async)"></div>

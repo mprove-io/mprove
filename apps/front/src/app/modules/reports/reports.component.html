@@ -631,208 +631,194 @@
 
         <div
           *ngIf="lastUrl !== pathReports && lastUrl !== pathReportsList"
-          class="bg-m0 flex min-h-0 min-w-[2px] flex-grow flex-col overflow-y-auto rounded px-3 shadow"
+          class="flex min-h-0 min-w-[2px] flex-grow flex-col gap-6 overflow-y-auto"
         >
-          <div
-            class="flex w-full shrink-0 select-none flex-wrap items-start gap-x-6 gap-y-3 px-5 pt-7"
-            role="group"
-            aria-label="Report controls"
-          >
+          <div class="bg-m0 flex shrink-0 flex-col rounded px-3 pb-5 shadow">
             <div
-              *ngIf="report as activeReport"
-              class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2"
+              class="panel-toolbar-nav w-full select-none gap-x-4 gap-y-2"
+              role="group"
+              aria-label="Report controls"
             >
-              <span
-                class="text-s1 flex h-10 shrink-0 items-center text-xl font-semibold"
-                >REPORT</span
+              <div
+                *ngIf="report as activeReport"
+                class="flex min-w-0 flex-[1_1_9rem] items-center gap-x-4"
               >
-
-              @let reportTitle =
-                activeReport.title
-                  ? (activeReport.title | capitalize)
-                  : activeReport.reportId;
-
-              @let displayedReportTitle =
-                activeReport.draft === true
-                  ? activeReport.reportId
-                  : reportTitle;
-
-              <ng-template #templateReportSaveAs>
-                <div *ngIf="isExplorer === false">Explorer role required</div>
-                <div *ngIf="alias === restrictedUserAlias"
-                  >Sign in with your own account to save a report</div
+                <span
+                  class="text-s1 flex h-10 shrink-0 items-center text-xl font-semibold"
+                  >REPORT</span
                 >
-              </ng-template>
 
-              @if (
-                activeReport.reportId !== emptyReportId && reportOptionsUnit;
-                as activeReportUnit
-              ) {
-                <div
-                  class="light-toolbar-hover flex min-w-0 items-center gap-4"
-                >
-                  <button
-                    type="button"
-                    class="list-toolbar-action text-s500 min-w-0 truncate text-lg enabled:cursor-pointer disabled:cursor-default"
-                    [title]="reportTitle"
-                    [disabled]="
-                      activeReportUnit.canEditOrDeleteReport === false
-                    "
-                    (click)="reportOptions.editReportInfo($event)"
-                    >{{ reportTitle }}</button
+                @let reportTitle =
+                  activeReport.title
+                    ? (activeReport.title | capitalize)
+                    : activeReport.reportId;
+
+                @let displayedReportTitle =
+                  activeReport.draft === true
+                    ? activeReport.reportId
+                    : reportTitle;
+
+                <ng-template #templateReportSaveAs>
+                  <div *ngIf="isExplorer === false">Explorer role required</div>
+                  <div *ngIf="alias === restrictedUserAlias"
+                    >Sign in with your own account to save a report</div
+                  >
+                </ng-template>
+
+                @if (
+                  activeReport.reportId !== emptyReportId && reportOptionsUnit;
+                  as activeReportUnit
+                ) {
+                  <div
+                    class="light-toolbar-hover flex min-w-0 items-center gap-4"
+                  >
+                    <button
+                      type="button"
+                      class="list-toolbar-action text-s500 min-w-0 truncate text-lg enabled:cursor-pointer disabled:cursor-default"
+                      [title]="reportTitle"
+                      [disabled]="
+                        activeReportUnit.canEditOrDeleteReport === false
+                      "
+                      (click)="reportOptions.editReportInfo($event)"
+                      >{{ reportTitle }}</button
+                    >
+
+                    <ng-container
+                      *ngTemplateOutlet="reportSaveAsControl"
+                    ></ng-container>
+
+                    <m-report-options
+                      #reportOptions
+                      class="shrink-0"
+                      [reportUnit]="activeReportUnit"
+                    ></m-report-options>
+                  </div>
+                } @else {
+                  <span
+                    class="text-s500 min-w-0 truncate ps-2.5 text-lg"
+                    [title]="displayedReportTitle"
+                    >{{ displayedReportTitle }}</span
                   >
 
                   <ng-container
                     *ngTemplateOutlet="reportSaveAsControl"
                   ></ng-container>
+                }
 
-                  <m-report-options
-                    #reportOptions
+                <ng-template #reportSaveAsControl>
+                  <div
+                    *ngIf="activeReport.reportId !== emptyReportId"
                     class="shrink-0"
-                    [reportUnit]="activeReportUnit"
-                  ></m-report-options>
+                    [tp]="templateReportSaveAs"
+                    [tpIsEnabled]="
+                      isExplorer === false || alias === restrictedUserAlias
+                    "
+                  >
+                    <button
+                      type="button"
+                      data-cy="reportsSaveAsButton"
+                      class="panel-outline-action"
+                      (click)="reportSaveAs({ event: $event })"
+                      [disabled]="
+                        isExplorer === false || alias === restrictedUserAlias
+                      "
+                      >Save As</button
+                    >
+                  </div>
+                </ng-template>
+              </div>
+
+              <div
+                *ngIf="report"
+                class="ml-auto flex min-w-0 flex-wrap items-start justify-end gap-x-5 gap-y-2"
+                role="group"
+                aria-label="Metric controls"
+              >
+                <div class="flex h-10 shrink-0 items-center gap-2">
+                  <div class="text-s1 text-xl font-semibold">Detail</div>
+
+                  <m-searchable-picker
+                    class="light-toolbar-hover shrink-0"
+                    label="Detail"
+                    emptyMessage="No detail options found"
+                    testId="timeSpecSelect"
+                    popupWidth="12rem"
+                    align="start"
+                    [options]="timeSpecList"
+                    [value]="timeSpecForm.controls.timeSpec.value"
+                    [isSearchEnabled]="false"
+                    [isResultListScrollable]="false"
+                    [showSelectedInList]="true"
+                    [useToolbarTextStyle]="true"
+                    (valueChange)="timeSpecChange({ timeSpec: $event })"
+                  ></m-searchable-picker>
                 </div>
-              } @else {
-                <span
-                  class="text-s500 min-w-0 truncate ps-2.5 text-lg"
-                  [title]="displayedReportTitle"
-                  >{{ displayedReportTitle }}</span
-                >
 
-                <ng-container
-                  *ngTemplateOutlet="reportSaveAsControl"
-                ></ng-container>
-              }
+                <div class="flex min-w-0 flex-wrap items-start gap-y-2">
+                  <div
+                    class="text-s1 me-2 flex h-10 items-center text-xl font-semibold"
+                    >Time</div
+                  >
 
-              <ng-template #reportSaveAsControl>
+                  <m-fraction-ts
+                    *ngFor="let fraction of fractions"
+                    class="min-w-0"
+                    [fraction]="fraction"
+                    [timeSpec]="timeSpecForm.controls['timeSpec'].value"
+                    [isFirst]="true"
+                    [isReportTimeWindow]="true"
+                    [fractionIndex]="0"
+                    (fractionUpdate)="fractionUpdate($event)"
+                  ></m-fraction-ts>
+
+                  <div
+                    class="text-a500 flex h-10 w-8 shrink-0 items-center"
+                    tp="Exceeded time columns limit ({{
+                      report.timeColumnsLimit
+                    }}). Change time detail or reduce time filter window."
+                    *ngIf="report?.isTimeColumnsLimitExceeded === true"
+                  >
+                    <m-exclamation-icon></m-exclamation-icon>
+                  </div>
+
+                  <div
+                    class="text-r1 flex h-10 w-8 shrink-0 items-center"
+                    tp="The left boundary value of the time range must be less than the right boundary value"
+                    *ngIf="
+                      report?.timeRangeFraction?.type === 'TsIsBetween' &&
+                      report?.rangeStart >= report?.rangeEnd
+                    "
+                  >
+                    <m-exclamation-icon></m-exclamation-icon>
+                  </div>
+                </div>
+
                 <div
-                  *ngIf="activeReport.reportId !== emptyReportId"
-                  class="shrink-0"
-                  [tp]="templateReportSaveAs"
-                  [tpIsEnabled]="
-                    isExplorer === false || alias === restrictedUserAlias
-                  "
+                  class="flex h-10 shrink-0 items-center"
+                  [tp]="templateExplorer"
+                  [tpIsEnabled]="isExplorer === false"
                 >
                   <button
                     type="button"
-                    data-cy="reportsSaveAsButton"
+                    data-cy="metricsAddRowButton"
                     class="panel-outline-action"
-                    (click)="reportSaveAs({ event: $event })"
-                    [disabled]="
-                      isExplorer === false || alias === restrictedUserAlias
-                    "
-                    >Save As</button
+                    (click)="addMetric()"
+                    [disabled]="isExplorer === false"
+                    >Add Metric</button
                   >
                 </div>
-              </ng-template>
+              </div>
             </div>
+
+            <hr class="border-s300 mx-5 shrink-0 border-t" />
 
             <div
-              *ngIf="report"
-              class="ml-auto flex min-w-0 flex-wrap items-start justify-end gap-x-5 gap-y-2"
-              role="group"
-              aria-label="Metric controls"
+              *ngIf="report as activeReport"
+              class="panel-toolbar-section light-toolbar-hover flex-nowrap gap-x-4"
             >
-              <div class="flex h-10 shrink-0 items-center gap-2">
-                <div class="text-s1 text-xl font-semibold">Detail</div>
-
-                <m-searchable-picker
-                  class="light-toolbar-hover shrink-0"
-                  label="Detail"
-                  emptyMessage="No detail options found"
-                  testId="timeSpecSelect"
-                  popupWidth="12rem"
-                  align="start"
-                  [options]="timeSpecList"
-                  [value]="timeSpecForm.controls.timeSpec.value"
-                  [isSearchEnabled]="false"
-                  [isResultListScrollable]="false"
-                  [showSelectedInList]="true"
-                  [useToolbarTextStyle]="true"
-                  (valueChange)="timeSpecChange({ timeSpec: $event })"
-                ></m-searchable-picker>
-              </div>
-
-              <div class="flex min-w-0 flex-wrap items-start gap-y-2">
-                <div
-                  class="text-s1 me-2 flex h-10 items-center text-xl font-semibold"
-                  >Time</div
-                >
-
-                <m-fraction-ts
-                  *ngFor="let fraction of fractions"
-                  class="min-w-0"
-                  [fraction]="fraction"
-                  [timeSpec]="timeSpecForm.controls['timeSpec'].value"
-                  [isFirst]="true"
-                  [isReportTimeWindow]="true"
-                  [fractionIndex]="0"
-                  (fractionUpdate)="fractionUpdate($event)"
-                ></m-fraction-ts>
-
-                <div
-                  class="text-a500 flex h-10 w-8 shrink-0 items-center"
-                  tp="Exceeded time columns limit ({{
-                    report.timeColumnsLimit
-                  }}). Change time detail or reduce time filter window."
-                  *ngIf="report?.isTimeColumnsLimitExceeded === true"
-                >
-                  <m-exclamation-icon></m-exclamation-icon>
-                </div>
-
-                <div
-                  class="text-r1 flex h-10 w-8 shrink-0 items-center"
-                  tp="The left boundary value of the time range must be less than the right boundary value"
-                  *ngIf="
-                    report?.timeRangeFraction?.type === 'TsIsBetween' &&
-                    report?.rangeStart >= report?.rangeEnd
-                  "
-                >
-                  <m-exclamation-icon></m-exclamation-icon>
-                </div>
-              </div>
-
-              <div
-                class="flex h-10 shrink-0 items-center"
-                [tp]="templateExplorer"
-                [tpIsEnabled]="isExplorer === false"
-              >
-                <button
-                  type="button"
-                  data-cy="metricsAddRowButton"
-                  class="panel-outline-action"
-                  (click)="addMetric()"
-                  [disabled]="isExplorer === false"
-                  >Add Metric</button
-                >
-              </div>
-            </div>
-          </div>
-
-          <hr class="border-s300 mx-5 mt-6 shrink-0 border-t" />
-
-          <div class="light-toolbar-hover flex shrink-0 flex-col">
-            <div class="panel-toolbar-section gap-x-4 pb-5">
-              <div
-                class="text-s1 flex h-10 shrink-0 select-none items-center text-xl font-semibold"
-                >Parameters</div
-              >
-
-              <ng-container *ngIf="report as activeReport">
-                <div class="flex shrink-0 items-center gap-1.5">
-                  <label
-                    class="text-s500 hover:bg-m-basic-hover flex h-10 cursor-pointer select-none items-center gap-3 rounded-md px-2.5 text-lg"
-                  >
-                    <span>Show</span>
-
-                    <ui-switch
-                      class="flex shrink-0 items-center"
-                      ariaLabel="Show Metric Parameters"
-                      color="#64BD63"
-                      [checked]="showMetricsParameters"
-                      (change)="setShowMetricsParameters({ isShown: $event })"
-                    ></ui-switch>
-                  </label>
+              <m-report-filters class="block min-w-0" [report]="activeReport">
+                <div class="parameter-toolbar-header">
+                  <div class="font-semibold">Parameters</div>
 
                   <ng-template #templateEditListeners>
                     <div
@@ -867,129 +853,130 @@
                   <button
                     type="button"
                     data-cy="metricsAddFilterButton"
-                    class="panel-outline-action mx-2"
+                    class="panel-outline-action"
                     (click)="addFilter()"
                     >Add Filter</button
                   >
                 </div>
+              </m-report-filters>
 
-                <div
-                  class="min-w-0 flex-[1_1_12rem]"
-                  *ngIf="activeReport.fields.length > 0"
-                >
-                  <div
-                    class="max-h-[200px] w-fit max-w-full overflow-auto pe-2 [scrollbar-gutter:stable]"
-                  >
-                    <m-report-filters
-                      [report]="activeReport"
-                    ></m-report-filters>
-                  </div>
-                </div>
-              </ng-container>
+              <label class="parameter-toolbar-toggle">
+                <span>Show in Rows</span>
+
+                <ui-switch
+                  class="flex shrink-0 items-center"
+                  ariaLabel="Show in Rows"
+                  color="#64BD63"
+                  [checked]="showMetricsParameters"
+                  (change)="setShowMetricsParameters({ isShown: $event })"
+                ></ui-switch>
+              </label>
             </div>
           </div>
 
-          <hr class="border-s300 mx-5 shrink-0 border-t" />
-
-          <div class="mt-8 min-h-[120px] w-full flex-1 flex-shrink-0">
-            <router-outlet></router-outlet>
-          </div>
-
-          <div
-            *ngIf="showMetricsChart === true"
-            class="mt-1 flex h-[40%] w-full flex-col"
-          >
+          <div class="flex min-h-[120px] flex-1 flex-col gap-6">
             <div
-              class="relative h-2 w-full flex-grow flex-row"
-              *ngIf="isShow === true"
+              class="bg-m0 min-h-[120px] w-full flex-1 flex-shrink-0 rounded px-3 pt-5 shadow"
             >
-              <div class="h-full flex-1 flex-grow flex-col">
-                <div
-                  class="flex h-full flex-1 flex-row space-x-5 pb-5 pl-5 pr-5 pt-5"
-                >
+              <router-outlet></router-outlet>
+            </div>
+
+            <div
+              *ngIf="showMetricsChart === true"
+              class="bg-m0 flex h-[40%] min-h-[120px] w-full flex-col rounded px-3 shadow"
+            >
+              <div
+                class="relative h-2 w-full flex-grow flex-row"
+                *ngIf="isShow === true"
+              >
+                <div class="h-full flex-1 flex-grow flex-col">
                   <div
-                    class="flex h-full flex-col pb-2"
-                    [ngClass]="{
-                      'w-2/3': report.chart.series.length > 0,
-                      'w-full': report.chart.series.length === 0
-                    }"
+                    class="flex h-full flex-1 flex-row space-x-5 pb-5 pl-5 pr-5 pt-5"
                   >
                     <div
-                      *ngIf="dataPoints.length === 0"
-                      class="text-s1 flex h-full w-full select-none items-center justify-center text-xl"
-                      >No rows with chart enabled</div
+                      class="flex h-full flex-col pb-2"
+                      [ngClass]="{
+                        'w-2/3': report.chart.series.length > 0,
+                        'w-full': report.chart.series.length === 0
+                      }"
                     >
-
-                    <div
-                      *ngIf="
-                        dataPoints.length > 0 && selectedDataRowsLength === 0
-                      "
-                      class="text-s1 flex h-full w-full select-none items-center justify-center text-xl"
-                      >No rows with charts enabled</div
-                    >
-
-                    <m-chart-box
-                      *ngIf="
-                        dataPoints.length > 0 &&
-                        selectedDataRowsLength > 0 &&
-                        recordsWithValuesLength > 0 &&
-                        !!eChartInitOpts &&
-                        !!eChartOptions
-                      "
-                      [eChartInitOpts]="eChartInitOpts"
-                      [eChartOptions]="eChartOptions"
-                      [chartInstanceId]="'metrics-chart'"
-                      style="height: 100%"
-                    ></m-chart-box>
-
-                    <div
-                      *ngIf="
-                        dataPoints.length > 0 &&
-                        selectedDataRowsLength > 0 &&
-                        recordsWithValuesLength === 0
-                      "
-                      class="text-s1 flex h-full w-full select-none items-center justify-center text-xl"
-                    >
-                      <div *ngIf="newQueriesLength > 0"
-                        >Run queries to get data</div
+                      <div
+                        *ngIf="dataPoints.length === 0"
+                        class="text-s1 flex h-full w-full select-none items-center justify-center text-xl"
+                        >No rows with chart enabled</div
                       >
 
                       <div
                         *ngIf="
-                          newQueriesLength === 0 && runningQueriesLength > 0
+                          dataPoints.length > 0 && selectedDataRowsLength === 0
                         "
-                        >Queries are running</div
+                        class="text-s1 flex h-full w-full select-none items-center justify-center text-xl"
+                        >No rows with charts enabled</div
                       >
+
+                      <m-chart-box
+                        *ngIf="
+                          dataPoints.length > 0 &&
+                          selectedDataRowsLength > 0 &&
+                          recordsWithValuesLength > 0 &&
+                          !!eChartInitOpts &&
+                          !!eChartOptions
+                        "
+                        [eChartInitOpts]="eChartInitOpts"
+                        [eChartOptions]="eChartOptions"
+                        [chartInstanceId]="'metrics-chart'"
+                        style="height: 100%"
+                      ></m-chart-box>
 
                       <div
                         *ngIf="
-                          newQueriesLength === 0 && runningQueriesLength === 0
+                          dataPoints.length > 0 &&
+                          selectedDataRowsLength > 0 &&
+                          recordsWithValuesLength === 0
                         "
-                        >The result has no data</div
+                        class="text-s1 flex h-full w-full select-none items-center justify-center text-xl"
                       >
+                        <div *ngIf="newQueriesLength > 0"
+                          >Run queries to get data</div
+                        >
+
+                        <div
+                          *ngIf="
+                            newQueriesLength === 0 && runningQueriesLength > 0
+                          "
+                          >Queries are running</div
+                        >
+
+                        <div
+                          *ngIf="
+                            newQueriesLength === 0 && runningQueriesLength === 0
+                          "
+                          >The result has no data</div
+                        >
+                      </div>
                     </div>
-                  </div>
 
-                  <div
-                    *ngIf="report.chart.series.length > 0"
-                    class="flex h-full w-2/5 flex-shrink-0 flex-col overflow-y-auto border-l"
-                    [ngClass]="{
-                      'border-s300': report.chart.isValid === true,
-                      'border-r600': report.chart.isValid === false
-                    }"
-                  >
-                    <ng-scrollbar
-                      [orientation]="'vertical'"
-                      [visibility]="'hover'"
-                      [appearance]="'compact'"
+                    <div
+                      *ngIf="report.chart.series.length > 0"
+                      class="flex h-full w-2/5 flex-shrink-0 flex-col overflow-y-auto border-l"
+                      [ngClass]="{
+                        'border-s300': report.chart.isValid === true,
+                        'border-r600': report.chart.isValid === false
+                      }"
                     >
-                      <m-chart-editor
-                        [chart]="report.chart"
-                        [isReport]="true"
-                        [report]="report"
-                        [seriesParts]="seriesParts"
-                      ></m-chart-editor>
-                    </ng-scrollbar>
+                      <ng-scrollbar
+                        [orientation]="'vertical'"
+                        [visibility]="'hover'"
+                        [appearance]="'compact'"
+                      >
+                        <m-chart-editor
+                          [chart]="report.chart"
+                          [isReport]="true"
+                          [report]="report"
+                          [seriesParts]="seriesParts"
+                        ></m-chart-editor>
+                      </ng-scrollbar>
+                    </div>
                   </div>
                 </div>
               </div>

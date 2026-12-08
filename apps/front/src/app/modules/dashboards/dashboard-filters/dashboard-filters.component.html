@@ -7,6 +7,10 @@
   (fractionsChange)="changeFractions($event)"
   (listenerChange)="changeListener($event)"
 >
+  <ng-content
+    select=".parameter-toolbar-header"
+    ngProjectAs=".parameter-toolbar-header"
+  ></ng-content>
   @if (tile?.hasAccessToModel) {
     <m-searchable-picker
       class="parameter-toolbar-add-filter light-toolbar-hover [&_button]:text-s500 flex [&_button]:h-8 [&_button]:cursor-pointer"

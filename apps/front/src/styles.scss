@@ -489,6 +489,15 @@ dialog.error-dialog-layer {
     @apply flex shrink-0 flex-wrap items-start gap-y-2 px-5 pt-5;
   }
 
+  .panel-toolbar-nav {
+    @apply flex shrink-0 flex-wrap items-center px-5 py-3;
+
+    min-height: max(
+      theme('spacing.20'),
+      2 * theme('spacing.5') + $form-input-height
+    );
+  }
+
   .chart-setting-group {
     --chart-setting-group-indent: 0.75rem;
   }
@@ -1273,7 +1282,6 @@ ngneat-dialog .aligned-fields {
 .parameter-toolbar-filters {
   @apply grid w-fit select-none;
 
-  --parameter-toolbar-divider-spacing: #{theme('spacing.1')};
   row-gap: calc(2 * var(--parameter-toolbar-divider-spacing) + 1px);
   grid-template-columns:
     max-content var(--parameter-operator-width, max-content)
@@ -1429,9 +1437,10 @@ ngneat-dialog .aligned-fields {
   }
 }
 
-.parameter-toolbar-filters.parameter-toolbar-panel {
-  @apply bg-s200 text-s2 rounded border px-3;
+.parameter-toolbar-panel {
+  @apply bg-s200 text-s2 w-fit max-w-full rounded border px-3;
 
+  --parameter-toolbar-divider-spacing: #{theme('spacing.1')};
   padding-block: var(--parameter-toolbar-divider-spacing);
   border-color: color-mix(in srgb, var(--ui-line-color) 60%, transparent);
 
@@ -1440,8 +1449,46 @@ ngneat-dialog .aligned-fields {
   --parameter-toolbar-hover-background: theme('backgroundColor.s200');
   --parameter-toolbar-listener-width: theme('spacing.8');
 
-  &:not(:has(> m-parameter-chip)) {
+  &:not(:has(> .parameter-toolbar-header, m-parameter-chip)) {
     @apply hidden;
+  }
+
+  &:has(> .parameter-toolbar-header) {
+    @apply flex flex-wrap items-start gap-x-4 gap-y-1;
+
+    > .parameter-toolbar-filters {
+      @apply max-h-[200px] min-w-0 flex-[1_1_12rem] overflow-auto pt-1.5;
+
+      &:not(:has(> m-parameter-chip)) {
+        @apply hidden;
+      }
+    }
+  }
+
+  .parameter-toolbar-header {
+    @apply flex min-h-10 max-w-full shrink-0 flex-wrap items-center gap-x-2 gap-y-1 ps-2;
+    font-size: calc(1.1875rem * 2 / 3);
+
+    > :has(> .list-toolbar-action) {
+      @apply ms-5;
+    }
+
+    .list-toolbar-action {
+      @apply size-9 p-0;
+
+      m-link-icon > svg {
+        @apply block size-6;
+      }
+    }
+
+    .panel-outline-action {
+      @apply inline-flex h-9 items-center border-0 bg-transparent px-5 text-base;
+    }
+
+    .panel-outline-action:enabled:hover:not(:active),
+    .list-toolbar-action:enabled:hover {
+      @apply bg-s300;
+    }
   }
 
   .parameter-toolbar-field {
@@ -1456,6 +1503,7 @@ ngneat-dialog .aligned-fields {
 
   :is(.parameter-toolbar-field, .parameter-toolbar-fractions)
     .list-toolbar-action,
+  m-fraction .form-picker-trigger.list-toolbar-action,
   .parameter-toolbar-listener,
   m-fraction .fraction-operator,
   m-fraction .fraction-ts-duration-connector,
@@ -1506,14 +1554,19 @@ ngneat-dialog .aligned-fields {
   }
 }
 
+.parameter-toolbar-toggle {
+  @apply text-s500 hover:bg-m-basic-hover flex h-10 shrink-0 cursor-pointer select-none items-center gap-3 rounded-md px-2.5;
+
+  margin-block-start: calc(theme('spacing.1') + 1px);
+}
+
 .parameter-toolbar-add-filter {
   @apply w-fit;
 
   --mprove-font-base: theme('fontSize.ui-15');
 }
 
-.parameter-toolbar-panel:has(> m-parameter-chip)
-  + .parameter-toolbar-add-filter {
+.parameter-toolbar-panel:has(m-parameter-chip) + .parameter-toolbar-add-filter {
   @apply mt-1;
 }
 
