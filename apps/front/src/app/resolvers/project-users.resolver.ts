@@ -13,18 +13,18 @@ import type { ToBackendGetMembersRequest } from '#common/types/backend/routes/me
 import { checkNavOrgProject } from '../functions/check-nav-org-project';
 import { MemberQuery } from '../queries/member.query';
 import { NavQuery, NavState } from '../queries/nav.query';
+import { ProjectUsersQuery } from '../queries/project-users.query';
 import { RolesQuery } from '../queries/roles.query';
-import { TeamQuery } from '../queries/team.query';
 import { ApiService } from '../services/api.service';
 
 @Injectable({ providedIn: 'root' })
-export class ProjectTeamResolver implements Resolve<Observable<boolean>> {
+export class ProjectUsersResolver implements Resolve<Observable<boolean>> {
   constructor(
     private navQuery: NavQuery,
     private router: Router,
     private apiService: ApiService,
     private memberQuery: MemberQuery,
-    private teamQuery: TeamQuery,
+    private projectUsersQuery: ProjectUsersQuery,
     private rolesQuery: RolesQuery
   ) {}
 
@@ -73,7 +73,7 @@ export class ProjectTeamResolver implements Resolve<Observable<boolean>> {
 
             this.memberQuery.update(output.userMember);
 
-            this.teamQuery.update(output);
+            this.projectUsersQuery.update(output);
 
             this.rolesQuery.update({
               roles: output.roles

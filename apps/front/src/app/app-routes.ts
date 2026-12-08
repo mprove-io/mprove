@@ -39,6 +39,7 @@ import {
   PATH_ORG,
   PATH_ORG_DELETED,
   PATH_ORG_OWNER_CHANGED,
+  PATH_ORG_USERS,
   PATH_ORGANIZATION_SETTINGS,
   PATH_PASSWORD_RESET_SENT,
   PATH_PASSWORD_RESET_SENT_AUTH,
@@ -46,6 +47,7 @@ import {
   PATH_PROJECT,
   PATH_PROJECT_DELETED,
   PATH_PROJECT_SETTINGS,
+  PATH_PROJECT_USERS,
   PATH_PROVIDERS,
   PATH_REGISTER,
   PATH_REPO,
@@ -57,10 +59,8 @@ import {
   PATH_SELECT_FILE,
   PATH_SERVER_USERS,
   PATH_SESSION,
-  PATH_TEAM,
   PATH_UPDATE_PASSWORD,
   PATH_USER_DELETED,
-  PATH_USERS,
   PATH_VERIFY_EMAIL
 } from '#common/constants/top';
 import type { BuilderLeft } from '#common/types/front/builder/builder-left';
@@ -103,7 +103,7 @@ import { ProjectGivensComponent } from './modules/project/project-givens/project
 import { ProjectSettingsComponent } from './modules/project/project-info/project-settings.component';
 import { ProjectProvidersComponent } from './modules/project/project-providers/project-providers.component';
 import { ProjectRolesComponent } from './modules/project/project-roles/project-roles.component';
-import { ProjectTeamComponent } from './modules/project/project-team/project-team.component';
+import { ProjectUsersComponent } from './modules/project/project-users/project-users.component';
 import { ReportComponent } from './modules/reports/report/report.component';
 import { ReportsComponent } from './modules/reports/reports.component';
 import { ReportsListComponent } from './modules/reports/reports-list/reports-list.component';
@@ -126,7 +126,7 @@ import { ProjectGivensResolver } from './resolvers/project-givens.resolver';
 import { ProjectProvidersResolver } from './resolvers/project-providers.resolver';
 import { ProjectRolesResolver } from './resolvers/project-roles.resolver';
 import { ProjectSettingsResolver } from './resolvers/project-settings.resolver';
-import { ProjectTeamResolver } from './resolvers/project-team.resolver';
+import { ProjectUsersResolver } from './resolvers/project-users.resolver';
 import { RepoIdResolver } from './resolvers/repo-id.resolver';
 import { RepoStructResolver } from './resolvers/repo-struct.resolver';
 import { RepoStructFilesResolver } from './resolvers/repo-struct-files.resolver';
@@ -249,7 +249,7 @@ export const appRoutes: Routes = [
           },
           {
             component: OrgUsersComponent,
-            path: PATH_USERS,
+            path: PATH_ORG_USERS,
             resolve: [OrgUsersResolver]
           },
           {
@@ -292,9 +292,9 @@ export const appRoutes: Routes = [
                 resolve: [ProjectRolesResolver]
               },
               {
-                component: ProjectTeamComponent,
-                path: PATH_TEAM,
-                resolve: [ProjectTeamResolver]
+                component: ProjectUsersComponent,
+                path: PATH_PROJECT_USERS,
+                resolve: [ProjectUsersResolver]
               },
               {
                 path: PATH_SANDBOX_PROVIDER,

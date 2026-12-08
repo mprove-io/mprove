@@ -12,12 +12,12 @@ import { ProjectGivensComponent } from './project-givens/project-givens.componen
 import { ProjectSettingsComponent } from './project-info/project-settings.component';
 import { ProjectProvidersComponent } from './project-providers/project-providers.component';
 import { ProjectRolesComponent } from './project-roles/project-roles.component';
-import { ProjectTeamComponent } from './project-team/project-team.component';
+import { ProjectUsersComponent } from './project-users/project-users.component';
 
 @NgModule({
   declarations: [
     ProjectSettingsComponent,
-    ProjectTeamComponent,
+    ProjectUsersComponent,
     ProjectConnectionsComponent,
     ProjectProvidersComponent,
     ProjectEnvironmentsComponent,

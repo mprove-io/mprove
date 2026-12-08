@@ -38,7 +38,7 @@ export class CreateEnvUserController {
   @Post('api/ToBackendCreateEnvUser' satisfies ToBackendRoute)
   @ApiOperation({
     summary: 'CreateEnvUser',
-    description: 'Grant a team member access to an environment'
+    description: 'Grant a project member access to an environment'
   })
   @ApiOkResponse({
     type: ToBackendCreateEnvUserResponseDto

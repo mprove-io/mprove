@@ -18,13 +18,13 @@ import {
   PATH_ORG,
   PATH_PROJECT,
   PATH_PROJECT_SETTINGS,
+  PATH_PROJECT_USERS,
   PATH_PROVIDERS,
   PATH_REPO,
   PATH_REPORT,
   PATH_REPORTS,
   PATH_REPORTS_LIST,
   PATH_ROLES,
-  PATH_TEAM,
   PROD_REPO_ID,
   PROJECT_ENV_PROD
 } from '#common/constants/top';
@@ -103,7 +103,7 @@ export class ProjectMenuComponent implements OnInit {
   pathEnvironments = PATH_ENVIRONMENTS;
   pathGivens = PATH_GIVENS;
   pathRoles = PATH_ROLES;
-  pathTeam = PATH_TEAM;
+  pathUsers = PATH_PROJECT_USERS;
 
   lastUrl: string;
 
@@ -266,13 +266,13 @@ export class ProjectMenuComponent implements OnInit {
     ]);
   }
 
-  navigateTeam() {
+  navigateUsers() {
     this.router.navigate([
       PATH_ORG,
       this.nav.orgId,
       PATH_PROJECT,
       this.nav.projectId,
-      PATH_TEAM
+      PATH_PROJECT_USERS
     ]);
   }
 }

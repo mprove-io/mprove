@@ -19,7 +19,7 @@ import { take, tap } from 'rxjs/operators';
 import type { ToBackendCreateMemberOutput } from '#common/types/backend/routes/members/create-member/create-member-output';
 import type { ToBackendCreateMemberRequest } from '#common/types/backend/routes/members/create-member/create-member-request';
 import { SharedModule } from '#front/app/modules/shared/shared.module';
-import { TeamQuery } from '#front/app/queries/team.query';
+import { ProjectUsersQuery } from '#front/app/queries/project-users.query';
 import { ApiService } from '#front/app/services/api.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
 
@@ -51,7 +51,7 @@ export class InviteMemberDialogComponent implements OnInit {
     private spinnerService: SpinnerService,
     public ref: DialogRef<InviteMemberDialogData>,
     private fb: FormBuilder,
-    private teamQuery: TeamQuery
+    private projectUsersQuery: ProjectUsersQuery
   ) {}
 
   ngOnInit() {
@@ -98,11 +98,11 @@ export class InviteMemberDialogComponent implements OnInit {
           let output: ToBackendCreateMemberOutput = resp.output;
 
           let member = output.member;
-          let teamState = this.teamQuery.getValue();
+          let projectUsersState = this.projectUsersQuery.getValue();
 
-          this.teamQuery.update({
-            members: [...teamState.members, member],
-            total: teamState.total
+          this.projectUsersQuery.update({
+            members: [...projectUsersState.members, member],
+            total: projectUsersState.total
           });
         }),
         take(1),

@@ -10,7 +10,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { finalize, take, tap } from 'rxjs/operators';
-import { PROJECT_TEAM_PAGE_TITLE } from '#common/constants/page-titles';
+import { PROJECT_USERS_PAGE_TITLE } from '#common/constants/page-titles';
 import { MEMBERS_PER_PAGE } from '#common/constants/top-front';
 import type { Member } from '#common/types/backend/parts/member';
 import type { Role } from '#common/types/backend/parts/role';
@@ -22,8 +22,8 @@ import type { MemberExtended } from '#common/types/front/member/member-extended'
 import { makeInitials } from '#front/app/functions/make-initials';
 import { MemberQuery } from '#front/app/queries/member.query';
 import { NavQuery } from '#front/app/queries/nav.query';
+import { ProjectUsersQuery } from '#front/app/queries/project-users.query';
 import { RolesQuery } from '#front/app/queries/roles.query';
-import { TeamQuery } from '#front/app/queries/team.query';
 import { UserQuery } from '#front/app/queries/user.query';
 import { ApiService } from '#front/app/services/api.service';
 import { MyDialogService } from '#front/app/services/my-dialog.service';
@@ -31,11 +31,11 @@ import { SpinnerService } from '#front/app/services/spinner.service';
 
 @Component({
   standalone: false,
-  selector: 'm-project-team',
-  templateUrl: './project-team.component.html'
+  selector: 'm-project-users',
+  templateUrl: './project-users.component.html'
 })
-export class ProjectTeamComponent implements OnInit {
-  pageTitle = PROJECT_TEAM_PAGE_TITLE;
+export class ProjectUsersComponent implements OnInit {
+  pageTitle = PROJECT_USERS_PAGE_TITLE;
 
   currentPage = 1;
 
@@ -70,7 +70,7 @@ export class ProjectTeamComponent implements OnInit {
   );
 
   members: MemberExtended[] = [];
-  members$ = this.teamQuery.members$.pipe(
+  members$ = this.projectUsersQuery.members$.pipe(
     tap(x => {
       this.members = x.map(member =>
         Object.assign(member, {
@@ -86,7 +86,7 @@ export class ProjectTeamComponent implements OnInit {
   );
 
   total = 0;
-  total$ = this.teamQuery.total$.pipe(
+  total$ = this.projectUsersQuery.total$.pipe(
     tap(x => {
       this.total = x;
       this.cd.detectChanges();
@@ -103,7 +103,7 @@ export class ProjectTeamComponent implements OnInit {
 
   constructor(
     private spinnerService: SpinnerService,
-    private teamQuery: TeamQuery,
+    private projectUsersQuery: ProjectUsersQuery,
     private memberQuery: MemberQuery,
     private navQuery: NavQuery,
     private rolesQuery: RolesQuery,
@@ -149,7 +149,7 @@ export class ProjectTeamComponent implements OnInit {
           this.currentPage = pageNum;
           this.perPage = perPage;
 
-          this.teamQuery.update(output);
+          this.projectUsersQuery.update(output);
           this.rolesQuery.update({
             roles: output.roles
           });
@@ -245,11 +245,11 @@ export class ProjectTeamComponent implements OnInit {
 
           let output: ToBackendEditMemberOutput = resp.output;
 
-          let teamState = this.teamQuery.getValue();
-          teamState.members[i] = output.member;
-          this.teamQuery.update({
-            members: [...teamState.members],
-            total: teamState.total
+          let projectUsersState = this.projectUsersQuery.getValue();
+          projectUsersState.members[i] = output.member;
+          this.projectUsersQuery.update({
+            members: [...projectUsersState.members],
+            total: projectUsersState.total
           });
 
           if (output.member.memberId === this.userId) {
@@ -305,12 +305,12 @@ export class ProjectTeamComponent implements OnInit {
 
           let output: ToBackendEditMemberOutput = resp.output;
 
-          let teamState = this.teamQuery.getValue();
-          teamState.members[i] = output.member;
+          let projectUsersState = this.projectUsersQuery.getValue();
+          projectUsersState.members[i] = output.member;
 
-          this.teamQuery.update({
-            members: [...teamState.members],
-            total: teamState.total
+          this.projectUsersQuery.update({
+            members: [...projectUsersState.members],
+            total: projectUsersState.total
           });
         }),
         take(1),

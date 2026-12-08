@@ -8,7 +8,7 @@ import {
 import { DialogRef } from '@ngneat/dialog';
 import { take, tap } from 'rxjs/operators';
 import type { ToBackendDeleteMemberRequest } from '#common/types/backend/routes/members/delete-member/delete-member-request';
-import { TeamQuery } from '#front/app/queries/team.query';
+import { ProjectUsersQuery } from '#front/app/queries/project-users.query';
 import { ApiService } from '#front/app/services/api.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
 
@@ -35,7 +35,7 @@ export class RemoveMemberDialogComponent implements OnInit {
   constructor(
     private spinnerService: SpinnerService,
     public ref: DialogRef<RemoveMemberDialogData>,
-    private teamQuery: TeamQuery
+    private projectUsersQuery: ProjectUsersQuery
   ) {}
 
   ngOnInit(): void {
@@ -65,15 +65,15 @@ export class RemoveMemberDialogComponent implements OnInit {
             return;
           }
 
-          let teamState = this.teamQuery.getValue();
+          let projectUsersState = this.projectUsersQuery.getValue();
 
-          this.teamQuery.update({
-            members: teamState.members.filter(
+          this.projectUsersQuery.update({
+            members: projectUsersState.members.filter(
               x =>
                 x.memberId !== this.ref.data.memberId ||
                 x.projectId !== this.ref.data.projectId
             ),
-            total: teamState.total
+            total: projectUsersState.total
           });
         }),
         take(1),

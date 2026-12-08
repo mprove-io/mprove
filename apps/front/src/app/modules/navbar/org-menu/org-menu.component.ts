@@ -10,8 +10,8 @@ import type { Observable } from 'rxjs';
 import { filter, tap } from 'rxjs/operators';
 import {
   PATH_ORG,
+  PATH_ORG_USERS,
   PATH_ORGANIZATION_SETTINGS,
-  PATH_USERS,
   PROJECT_ENV_PROD,
   RESTRICTED_USER_ALIAS
 } from '#common/constants/top';
@@ -58,7 +58,7 @@ export class OrgMenuComponent implements OnInit {
     );
 
   pathOrganizationSettings = PATH_ORGANIZATION_SETTINGS;
-  pathUsers = PATH_USERS;
+  pathUsers = PATH_ORG_USERS;
 
   lastUrl: string;
 
@@ -137,6 +137,6 @@ export class OrgMenuComponent implements OnInit {
   }
 
   navigateUsers() {
-    this.router.navigate([PATH_ORG, this.nav.orgId, PATH_USERS]);
+    this.router.navigate([PATH_ORG, this.nav.orgId, PATH_ORG_USERS]);
   }
 }

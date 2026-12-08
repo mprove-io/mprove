@@ -2,14 +2,14 @@
   <div class="m-6 flex min-h-0 flex-1 flex-col gap-6">
     <div class="flex min-h-11 shrink-0 flex-wrap items-center gap-x-8 gap-y-2">
       <div
-        data-cy="projectTeamTitle"
+        data-cy="projectUsersTitle"
         class="text-s1 flex select-none text-2xl font-semibold"
         >{{ pageTitle }}
       </div>
 
       <div tp="Admin role required" [tpIsEnabled]="isAdmin === false">
         <button
-          data-cy="projectTeamInviteMemberButton"
+          data-cy="projectUsersInviteMemberButton"
           class="bg-m600 text-m0 disabled:bg-s400 h-11 w-full select-none truncate rounded px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
           type="button"
           (click)="inviteMember()"
@@ -65,7 +65,7 @@
                 [tpIsEnabled]="member.memberId === userId || isAdmin === false"
               >
                 <button
-                  data-cy="projectTeamRemoveMemberButton"
+                  data-cy="projectUsersRemoveMemberButton"
                   class="standard-table-icon-action text-s1"
                   [ngClass]="{
                     'cursor-default':
@@ -115,7 +115,7 @@
               </div>
             </td>
 
-            <td data-cy="projectTeamMemberEmailData">
+            <td data-cy="projectUsersMemberEmailData">
               <div class="line-clamp-1" [title]="member.email">{{
                 member.email
               }}</div>
@@ -141,7 +141,7 @@
                   "
                 >
                   <button
-                    data-cy="projectTeamIsAdminButton"
+                    data-cy="projectUsersIsAdminButton"
                     class="standard-checkbox-button disabled:cursor-default"
                     role="checkbox"
                     aria-label="Admin"
@@ -176,7 +176,7 @@
               <div class="flex justify-center">
                 <div tp="Admin role required" [tpIsEnabled]="isAdmin === false">
                   <button
-                    data-cy="projectTeamIsEditorButton"
+                    data-cy="projectUsersIsEditorButton"
                     class="standard-checkbox-button disabled:cursor-default"
                     role="checkbox"
                     aria-label="Editor"
@@ -206,7 +206,7 @@
               <div class="flex justify-center">
                 <div tp="Admin role required" [tpIsEnabled]="isAdmin === false">
                   <button
-                    data-cy="projectTeamIsExplorerButton"
+                    data-cy="projectUsersIsExplorerButton"
                     class="standard-checkbox-button disabled:cursor-default"
                     role="checkbox"
                     aria-label="Explorer"
@@ -254,7 +254,7 @@
                   </ng-template>
 
                   <button
-                    data-cy="projectTeamAddRoleButton"
+                    data-cy="projectUsersAddRoleButton"
                     class="flex h-8 w-8 items-center justify-center rounded focus:outline-none"
                     [ngClass]="{
                       'text-s400 cursor-default':
@@ -288,7 +288,7 @@
                         class="ml-3"
                       >
                         <button
-                          data-cy="projectTeamRemoveRoleButton"
+                          data-cy="projectUsersRemoveRoleButton"
                           class="flex h-8 w-8 items-center justify-center rounded focus:outline-none"
                           [ngClass]="{
                             'text-s1 hover:bg-m-basic-hover': isAdmin === true,
@@ -311,7 +311,7 @@
             <td class="standard-table-action">
               <div class="flex justify-center">
                 <button
-                  data-cy="projectTeamShowGivensButton"
+                  data-cy="projectUsersShowGivensButton"
                   class="panel-outline-action panel-outline-action-compact"
                   type="button"
                   (click)="getMemberGivens(member)"

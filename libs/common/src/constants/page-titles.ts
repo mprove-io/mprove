@@ -24,7 +24,7 @@ export const PROJECT_ROLES_PAGE_TITLE = 'Project - Access Roles';
 export const PROJECT_CONNECTIONS_PAGE_TITLE = 'Project - Connections';
 export const PROJECT_PROVIDERS_PAGE_TITLE = 'Project - LLM Providers';
 export const PROJECT_SETTINGS_PAGE_TITLE = 'Project - Settings';
-export const PROJECT_TEAM_PAGE_TITLE = 'Project - Team';
+export const PROJECT_USERS_PAGE_TITLE = 'Project - Users';
 
 export const BUILDER_PAGE_TITLE = 'Builder';
 export const EXPLORER_PAGE_TITLE = 'Explorer';

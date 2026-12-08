@@ -3,22 +3,27 @@ import { createStore, select, withProps } from '@ngneat/elf';
 import type { Member } from '#common/types/backend/parts/member';
 import { BaseQuery } from './base.query';
 
-export class TeamState {
+export class ProjectUsersState {
   members: Member[];
   total: number;
 }
 
-let teamState: TeamState = {
+let projectUsersState: ProjectUsersState = {
   members: [],
   total: 0
 };
 
 @Injectable({ providedIn: 'root' })
-export class TeamQuery extends BaseQuery<TeamState> {
+export class ProjectUsersQuery extends BaseQuery<ProjectUsersState> {
   members$ = this.store.pipe(select(state => state.members));
   total$ = this.store.pipe(select(state => state.total));
 
   constructor() {
-    super(createStore({ name: 'team' }, withProps<TeamState>(teamState)));
+    super(
+      createStore(
+        { name: 'project-users' },
+        withProps<ProjectUsersState>(projectUsersState)
+      )
+    );
   }
 }

@@ -182,7 +182,7 @@ export const PARAMETER_SESSION_ID = 'sessionId';
 
 export const PATH_ORG = 'org';
 export const PATH_ORGANIZATION_SETTINGS = 'settings';
-export const PATH_USERS = 'users';
+export const PATH_ORG_USERS = 'users';
 export const PATH_SERVER_USERS = 'server-users';
 
 export const PATH_ORG_DELETED = 'organization-deleted';
@@ -220,7 +220,7 @@ export const PATH_PROVIDERS = 'providers';
 export const PATH_ENVIRONMENTS = 'environments';
 export const PATH_GIVENS = 'givens';
 export const PATH_ROLES = 'roles';
-export const PATH_TEAM = 'team';
+export const PATH_PROJECT_USERS = 'users';
 export const PATH_SANDBOX_PROVIDER = 'sandbox-provider';
 
 export const METHOD_RPC = 'RPC';

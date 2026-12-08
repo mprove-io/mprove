@@ -31,7 +31,7 @@ export class DeleteEnvUserController {
   @Post('api/ToBackendDeleteEnvUser' satisfies ToBackendRoute)
   @ApiOperation({
     summary: 'DeleteEnvUser',
-    description: 'Revoke a team member access to an environment'
+    description: 'Revoke a project member’s access to an environment'
   })
   @ApiOkResponse({
     type: ToBackendDeleteEnvUserResponseDto

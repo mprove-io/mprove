@@ -77,7 +77,7 @@ export class EmailService {
 
     await this.transporter.sendMail({
       to: email,
-      subject: `[Mprove] ${user.alias} added you to ${project.name} project team`,
+      subject: `[Mprove] ${user.alias} added you to the ${project.name} project`,
       text: `Project metrics: ${urlProjectMetrics}`
     });
   }
@@ -92,7 +92,7 @@ export class EmailService {
 
     await this.transporter.sendMail({
       to: email,
-      subject: `[Mprove] ${user.alias} invited you to ${project.name} project team`,
+      subject: `[Mprove] ${user.alias} invited you to the ${project.name} project`,
       text: `Click the link to complete registration: ${urlCompleteRegistration}`
     });
   }

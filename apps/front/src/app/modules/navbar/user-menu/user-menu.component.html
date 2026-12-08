@@ -35,8 +35,13 @@
         [attr.aria-current]="lastUrl === pathServerUsers ? 'page' : null"
         [cdkMenuItemDisabled]="needSave === true || lastUrl === pathServerUsers"
         (cdkMenuItemTriggered)="navigateServerUsers()"
-        >Server Users</button
       >
+        <span>Server Users</span>
+        <span
+          class="bg-m200 text-s1 ms-auto rounded-full px-2 text-xs font-medium"
+          >Admin</span
+        >
+      </button>
 
       <a
         class="rail-item"

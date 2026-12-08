@@ -259,19 +259,19 @@ import {
 import {
   AddRoleDialogComponent,
   AddRoleDialogData
-} from '../modules/project/project-team/add-role-dialog/add-role-dialog.component';
+} from '../modules/project/project-users/add-role-dialog/add-role-dialog.component';
 import {
   GetMemberGivensDialogComponent,
   type GetMemberGivensDialogData
-} from '../modules/project/project-team/get-member-givens-dialog/get-member-givens-dialog.component';
+} from '../modules/project/project-users/get-member-givens-dialog/get-member-givens-dialog.component';
 import {
   InviteMemberDialogComponent,
   InviteMemberDialogData
-} from '../modules/project/project-team/invite-member-dialog/invite-member-dialog.component';
+} from '../modules/project/project-users/invite-member-dialog/invite-member-dialog.component';
 import {
   RemoveMemberDialogComponent,
   RemoveMemberDialogData
-} from '../modules/project/project-team/remove-member-dialog/remove-member-dialog.component';
+} from '../modules/project/project-users/remove-member-dialog/remove-member-dialog.component';
 import {
   DeleteReportDialogComponent,
   DeleteReportDialogData

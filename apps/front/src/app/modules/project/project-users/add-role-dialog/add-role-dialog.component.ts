@@ -19,8 +19,8 @@ import type { Role } from '#common/types/backend/parts/role';
 import type { ToBackendEditMemberOutput } from '#common/types/backend/routes/members/edit-member/edit-member-output';
 import type { ToBackendEditMemberRequest } from '#common/types/backend/routes/members/edit-member/edit-member-request';
 import { SharedModule } from '#front/app/modules/shared/shared.module';
+import { ProjectUsersQuery } from '#front/app/queries/project-users.query';
 import { RolesQuery } from '#front/app/queries/roles.query';
-import { TeamQuery } from '#front/app/queries/team.query';
 import { ApiService } from '#front/app/services/api.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
 
@@ -54,7 +54,7 @@ export class AddRoleDialogComponent implements OnInit {
     private spinnerService: SpinnerService,
     public ref: DialogRef<AddRoleDialogData>,
     private fb: FormBuilder,
-    private teamQuery: TeamQuery,
+    private projectUsersQuery: ProjectUsersQuery,
     private rolesQuery: RolesQuery
   ) {}
 
@@ -108,13 +108,13 @@ export class AddRoleDialogComponent implements OnInit {
 
           let output: ToBackendEditMemberOutput = resp.output;
 
-          let teamState = this.teamQuery.getValue();
+          let projectUsersState = this.projectUsersQuery.getValue();
 
-          teamState.members[this.ref.data.i] = output.member;
+          projectUsersState.members[this.ref.data.i] = output.member;
 
-          this.teamQuery.update({
-            members: [...teamState.members],
-            total: teamState.total
+          this.projectUsersQuery.update({
+            members: [...projectUsersState.members],
+            total: projectUsersState.total
           });
         }),
         take(1),

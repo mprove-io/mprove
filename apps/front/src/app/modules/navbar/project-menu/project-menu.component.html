@@ -58,6 +58,32 @@
       >
 
       <div
+        tp="Switch from the Demo organization to view project users"
+        [tpPlacement]="isSideMenu ? 'right' : 'top'"
+        [tpAppendTo]="menuTooltip.appendTo"
+        [tpIsEnabled]="
+          isProjectSelected && nav?.orgName === demoOrgName && isAdmin === false
+        "
+      >
+        <button
+          type="button"
+          class="rail-item"
+          cdkMenuItem
+          [attr.aria-current]="
+            isProjectSelected && lastUrl === pathUsers ? 'page' : null
+          "
+          [cdkMenuItemDisabled]="
+            !isProjectSelected ||
+            needSave ||
+            lastUrl === pathUsers ||
+            (nav?.orgName === demoOrgName && isAdmin === false)
+          "
+          (cdkMenuItemTriggered)="navigateUsers()"
+          >Users</button
+        >
+      </div>
+
+      <div
         tp="Admin or Editor role required"
         [tpPlacement]="isSideMenu ? 'right' : 'top'"
         [tpAppendTo]="menuTooltip.appendTo"
@@ -68,16 +94,40 @@
           class="rail-item"
           cdkMenuItem
           [attr.aria-current]="
-            isProjectSelected && lastUrl === pathProviders ? 'page' : null
+            isProjectSelected && lastUrl === pathRoles ? 'page' : null
           "
           [cdkMenuItemDisabled]="
             !isProjectSelected ||
             needSave ||
-            lastUrl === pathProviders ||
+            lastUrl === pathRoles ||
             isProjectRoleRestricted
           "
-          (cdkMenuItemTriggered)="navigateProviders()"
-          >LLM Providers</button
+          (cdkMenuItemTriggered)="navigateRoles()"
+          >Access Roles</button
+        >
+      </div>
+
+      <div
+        tp="Admin or Editor role required"
+        [tpPlacement]="isSideMenu ? 'right' : 'top'"
+        [tpAppendTo]="menuTooltip.appendTo"
+        [tpIsEnabled]="isProjectSelected && isProjectRoleRestricted"
+      >
+        <button
+          type="button"
+          class="rail-item"
+          cdkMenuItem
+          [attr.aria-current]="
+            isProjectSelected && lastUrl === pathGivens ? 'page' : null
+          "
+          [cdkMenuItemDisabled]="
+            !isProjectSelected ||
+            needSave ||
+            lastUrl === pathGivens ||
+            isProjectRoleRestricted
+          "
+          (cdkMenuItemTriggered)="navigateGivens()"
+          >Givens</button
         >
       </div>
 
@@ -130,32 +180,6 @@
       </div>
 
       <div
-        tp="Switch from the Demo organization to view a project’s team"
-        [tpPlacement]="isSideMenu ? 'right' : 'top'"
-        [tpAppendTo]="menuTooltip.appendTo"
-        [tpIsEnabled]="
-          isProjectSelected && nav?.orgName === demoOrgName && isAdmin === false
-        "
-      >
-        <button
-          type="button"
-          class="rail-item"
-          cdkMenuItem
-          [attr.aria-current]="
-            isProjectSelected && lastUrl === pathTeam ? 'page' : null
-          "
-          [cdkMenuItemDisabled]="
-            !isProjectSelected ||
-            needSave ||
-            lastUrl === pathTeam ||
-            (nav?.orgName === demoOrgName && isAdmin === false)
-          "
-          (cdkMenuItemTriggered)="navigateTeam()"
-          >Team</button
-        >
-      </div>
-
-      <div
         tp="Admin or Editor role required"
         [tpPlacement]="isSideMenu ? 'right' : 'top'"
         [tpAppendTo]="menuTooltip.appendTo"
@@ -166,40 +190,16 @@
           class="rail-item"
           cdkMenuItem
           [attr.aria-current]="
-            isProjectSelected && lastUrl === pathRoles ? 'page' : null
+            isProjectSelected && lastUrl === pathProviders ? 'page' : null
           "
           [cdkMenuItemDisabled]="
             !isProjectSelected ||
             needSave ||
-            lastUrl === pathRoles ||
+            lastUrl === pathProviders ||
             isProjectRoleRestricted
           "
-          (cdkMenuItemTriggered)="navigateRoles()"
-          >Access Roles</button
-        >
-      </div>
-
-      <div
-        tp="Admin or Editor role required"
-        [tpPlacement]="isSideMenu ? 'right' : 'top'"
-        [tpAppendTo]="menuTooltip.appendTo"
-        [tpIsEnabled]="isProjectSelected && isProjectRoleRestricted"
-      >
-        <button
-          type="button"
-          class="rail-item"
-          cdkMenuItem
-          [attr.aria-current]="
-            isProjectSelected && lastUrl === pathGivens ? 'page' : null
-          "
-          [cdkMenuItemDisabled]="
-            !isProjectSelected ||
-            needSave ||
-            lastUrl === pathGivens ||
-            isProjectRoleRestricted
-          "
-          (cdkMenuItemTriggered)="navigateGivens()"
-          >Givens</button
+          (cdkMenuItemTriggered)="navigateProviders()"
+          >LLM Providers</button
         >
       </div>
     </div>
