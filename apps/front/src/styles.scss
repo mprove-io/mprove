@@ -1444,21 +1444,23 @@ ngneat-dialog .aligned-fields {
     @apply hidden;
   }
 
+  .parameter-toolbar-field {
+    @apply self-start;
+  }
+
   .parameter-toolbar-label,
   m-fraction :is([class~='h-16'], [class~='h-32']),
   m-store-fraction-switch [class~='mb-5'] {
     @apply min-h-7;
   }
 
-  .list-toolbar-action,
+  :is(.parameter-toolbar-field, .parameter-toolbar-fractions)
+    .list-toolbar-action,
   .parameter-toolbar-listener,
   m-fraction .fraction-operator,
+  m-fraction .fraction-ts-duration-connector,
   m-fraction div[class~='h-9'][class~='items-center'] {
     @apply h-7;
-  }
-
-  .form-picker-trigger.list-toolbar-action {
-    @apply h-8;
   }
 
   .parameter-chip-action {
@@ -1482,17 +1484,16 @@ ngneat-dialog .aligned-fields {
   m-fraction .fraction-operator,
   m-fraction .fraction-ts-duration-connector,
   m-fraction div[class~='h-9'][class~='items-center'],
-  m-fraction .list-toolbar-action:not([aria-expanded='true']) {
-    color: inherit;
+  m-fraction .list-toolbar-action {
+    @apply text-base;
+
+    &:not([aria-expanded='true']) {
+      color: inherit;
+    }
   }
 
   m-fraction .list-toolbar-action:disabled {
     @apply opacity-100;
-  }
-
-  .parameter-toolbar-fractions
-    .list-toolbar-action:is(.searchable-picker-trigger, .calendar-trigger) {
-    @apply text-ui-15;
   }
 
   m-parameter-chip

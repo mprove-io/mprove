@@ -729,11 +729,74 @@
 
             <div
               *ngIf="report"
-              class="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-5 gap-y-2"
+              class="ml-auto flex min-w-0 flex-wrap items-start justify-end gap-x-5 gap-y-2"
               role="group"
               aria-label="Metric controls"
             >
-              <div [tp]="templateExplorer" [tpIsEnabled]="isExplorer === false">
+              <div class="flex h-10 shrink-0 items-center gap-2">
+                <div class="text-s1 text-xl font-semibold">Detail</div>
+
+                <m-searchable-picker
+                  class="light-toolbar-hover shrink-0"
+                  label="Detail"
+                  emptyMessage="No detail options found"
+                  testId="timeSpecSelect"
+                  popupWidth="12rem"
+                  align="start"
+                  [options]="timeSpecList"
+                  [value]="timeSpecForm.controls.timeSpec.value"
+                  [isSearchEnabled]="false"
+                  [isResultListScrollable]="false"
+                  [showSelectedInList]="true"
+                  [useToolbarTextStyle]="true"
+                  (valueChange)="timeSpecChange({ timeSpec: $event })"
+                ></m-searchable-picker>
+              </div>
+
+              <div class="flex min-w-0 flex-wrap items-start gap-y-2">
+                <div
+                  class="text-s1 me-2 flex h-10 items-center text-xl font-semibold"
+                  >Time</div
+                >
+
+                <m-fraction-ts
+                  *ngFor="let fraction of fractions"
+                  class="min-w-0"
+                  [fraction]="fraction"
+                  [timeSpec]="timeSpecForm.controls['timeSpec'].value"
+                  [isFirst]="true"
+                  [isReportTimeWindow]="true"
+                  [fractionIndex]="0"
+                  (fractionUpdate)="fractionUpdate($event)"
+                ></m-fraction-ts>
+
+                <div
+                  class="text-a500 flex h-10 w-8 shrink-0 items-center"
+                  tp="Exceeded time columns limit ({{
+                    report.timeColumnsLimit
+                  }}). Change time detail or reduce time filter window."
+                  *ngIf="report?.isTimeColumnsLimitExceeded === true"
+                >
+                  <m-exclamation-icon></m-exclamation-icon>
+                </div>
+
+                <div
+                  class="text-r1 flex h-10 w-8 shrink-0 items-center"
+                  tp="The left boundary value of the time range must be less than the right boundary value"
+                  *ngIf="
+                    report?.timeRangeFraction?.type === 'TsIsBetween' &&
+                    report?.rangeStart >= report?.rangeEnd
+                  "
+                >
+                  <m-exclamation-icon></m-exclamation-icon>
+                </div>
+              </div>
+
+              <div
+                class="flex h-10 shrink-0 items-center"
+                [tp]="templateExplorer"
+                [tpIsEnabled]="isExplorer === false"
+              >
                 <button
                   type="button"
                   data-cy="metricsAddRowButton"
@@ -823,69 +886,6 @@
                   </div>
                 </div>
               </ng-container>
-            </div>
-
-            <hr class="border-s300 mx-5 shrink-0 border-t" />
-
-            <div class="panel-toolbar-section gap-x-6">
-              <div class="flex h-10 shrink-0 items-center gap-2">
-                <div class="text-s1 text-xl font-semibold">Detail</div>
-
-                <m-searchable-picker
-                  class="light-toolbar-hover shrink-0"
-                  label="Detail"
-                  emptyMessage="No detail options found"
-                  testId="timeSpecSelect"
-                  popupWidth="12rem"
-                  align="start"
-                  [options]="timeSpecList"
-                  [value]="timeSpecForm.controls.timeSpec.value"
-                  [isSearchEnabled]="false"
-                  [isResultListScrollable]="false"
-                  [showSelectedInList]="true"
-                  [useToolbarTextStyle]="true"
-                  (valueChange)="timeSpecChange({ timeSpec: $event })"
-                ></m-searchable-picker>
-              </div>
-
-              <div class="flex min-w-0 flex-wrap items-start gap-y-2">
-                <div
-                  class="text-s1 me-2 flex h-10 items-center text-xl font-semibold"
-                  >Time</div
-                >
-
-                <m-fraction-ts
-                  *ngFor="let fraction of fractions"
-                  class="min-w-0"
-                  [fraction]="fraction"
-                  [timeSpec]="timeSpecForm.controls['timeSpec'].value"
-                  [isFirst]="true"
-                  [isReportTimeWindow]="true"
-                  [fractionIndex]="0"
-                  (fractionUpdate)="fractionUpdate($event)"
-                ></m-fraction-ts>
-
-                <div
-                  class="text-a500 flex h-10 w-8 shrink-0 items-center"
-                  tp="Exceeded time columns limit ({{
-                    report.timeColumnsLimit
-                  }}). Change time detail or reduce time filter window."
-                  *ngIf="report?.isTimeColumnsLimitExceeded === true"
-                >
-                  <m-exclamation-icon></m-exclamation-icon>
-                </div>
-
-                <div
-                  class="text-r1 flex h-10 w-8 shrink-0 items-center"
-                  tp="The left boundary value of the time range must be less than the right boundary value"
-                  *ngIf="
-                    report?.timeRangeFraction?.type === 'TsIsBetween' &&
-                    report?.rangeStart >= report?.rangeEnd
-                  "
-                >
-                  <m-exclamation-icon></m-exclamation-icon>
-                </div>
-              </div>
             </div>
           </div>
 
