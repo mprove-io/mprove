@@ -108,10 +108,11 @@ import { TimeService } from '#front/app/services/time.service';
 import { UiService } from '#front/app/services/ui.service';
 import { UnitsUiService } from '#front/app/services/units-ui.service';
 
-export class QueryPartItem {
+type QueryPartOption = {
   label: string;
   value: QueryPart;
-}
+  modelType?: ModelState['type'];
+};
 
 export class ChartTypeItem {
   label: string;
@@ -139,6 +140,24 @@ export class ModelsComponent implements OnInit, OnDestroy {
     'YamlStore',
     'MalloySource'
   ];
+
+  private readonly queryPartOptions: QueryPartOption[] = [
+    { label: 'Tile', value: 'YamlTile' },
+    { label: 'Givens', value: 'JsonAppliedGivens', modelType: 'Malloy' },
+    { label: 'Request', value: 'JsonStoreRequestParts', modelType: 'Store' },
+    {
+      label: 'JS',
+      value: 'JavascriptStoreRequestFunction',
+      modelType: 'Store'
+    },
+    { label: 'Malloy', value: 'MalloyQuery', modelType: 'Malloy' },
+    { label: 'SQL', value: 'SqlMalloy', modelType: 'Malloy' },
+    { label: 'Result', value: 'JsonResults' },
+    { label: 'Source', value: 'MalloySource', modelType: 'Malloy' },
+    { label: 'Store', value: 'YamlStore', modelType: 'Store' }
+  ];
+
+  availableQueryPartOptions: QueryPartOption[] = [];
 
   @ViewChild('leftChartsContainer') leftChartsContainer!: ElementRef;
 
@@ -359,41 +378,16 @@ export class ModelsComponent implements OnInit, OnDestroy {
     tap(x => {
       this.model = x;
 
-      let isUnsupportedMalloyQueryPart: boolean =
-        (
-          [
-            'JsonAppliedGivens',
-            'MalloyQuery',
-            'MalloyCompiledQuery',
-            'SqlMalloy',
-            'YamlTile',
-            'MalloySource',
-            'JsonResults'
-          ] satisfies QueryPart[]
-        ).findIndex(
-          queryPart =>
-            queryPart === this.queryPartForm.controls['queryPart'].value
-        ) < 0;
+      this.availableQueryPartOptions = this.queryPartOptions.filter(
+        option =>
+          isUndefined(option.modelType) || option.modelType === this.model.type
+      );
 
-      let isUnsupportedStoreQueryPart: boolean =
-        (
-          [
-            'JsonStoreRequestParts',
-            'JavascriptStoreRequestFunction',
-            'YamlTile',
-            'YamlStore',
-            'JsonResults'
-          ] satisfies QueryPart[]
-        ).findIndex(
-          queryPart =>
-            queryPart === this.queryPartForm.controls['queryPart'].value
-        ) < 0;
+      let isQueryPartAvailable: boolean = this.availableQueryPartOptions.some(
+        option => option.value === this.queryPartForm.controls.queryPart.value
+      );
 
-      if (
-        isDefined(this.model.modelId) &&
-        ((this.model.type === 'Malloy' && isUnsupportedMalloyQueryPart) ||
-          (this.model.type === 'Store' && isUnsupportedStoreQueryPart))
-      ) {
+      if (isDefined(this.model.modelId) && !isQueryPartAvailable) {
         let queryPart: QueryPart =
           this.model.type === 'Store'
             ? 'JsonStoreRequestParts'
@@ -401,11 +395,8 @@ export class ModelsComponent implements OnInit, OnDestroy {
               ? 'MalloyQuery'
               : undefined;
 
-        if (
-          isDefined(queryPart) &&
-          this.queryPartForm.controls['queryPart'].value !== queryPart
-        ) {
-          this.queryPartForm.controls['queryPart'].setValue(queryPart);
+        if (isDefined(queryPart)) {
+          this.queryPartForm.controls.queryPart.setValue(queryPart);
         }
       }
 
@@ -850,58 +841,18 @@ export class ModelsComponent implements OnInit, OnDestroy {
     this.cd.detectChanges();
   }
 
-  setShowJsonStoreRequestParts() {
-    this.selectQueryInfoPart({ queryPart: 'JsonStoreRequestParts' });
-  }
-
-  setShowJsonAppliedGivens() {
-    this.selectQueryInfoPart({ queryPart: 'JsonAppliedGivens' });
-  }
-
-  setShowMalloyQuery() {
-    this.selectQueryInfoPart({ queryPart: 'MalloyQuery' });
-  }
-
-  setShowMalloyCompiledQuery() {
-    this.selectQueryInfoPart({ queryPart: 'MalloyCompiledQuery' });
-  }
-
-  setShowSqlMalloy() {
-    this.selectQueryInfoPart({ queryPart: 'SqlMalloy' });
-  }
-
-  setShowSqlMain() {
-    this.selectQueryInfoPart({ queryPart: 'SqlMain' });
-  }
-
-  setShowMalloySource() {
-    this.selectQueryInfoPart({ queryPart: 'MalloySource' });
-  }
-
-  setShowYamlTile() {
-    this.selectQueryInfoPart({ queryPart: 'YamlTile' });
-  }
-
-  setShowYamlStore() {
-    this.selectQueryInfoPart({ queryPart: 'YamlStore' });
-  }
-
-  setShowYamlModel() {
-    this.selectQueryInfoPart({ queryPart: 'YamlModel' });
-  }
-
-  setShowJavascriptStoreRequestFunction() {
-    this.selectQueryInfoPart({ queryPart: 'JavascriptStoreRequestFunction' });
-  }
-
-  setShowJsonResults() {
-    this.selectQueryInfoPart({ queryPart: 'JsonResults' });
-  }
-
-  private selectQueryInfoPart(item: { queryPart: QueryPart }): void {
+  selectQueryInfoPart(item: { queryPart: string }): void {
     let { queryPart } = item;
 
-    this.queryPartForm.controls['queryPart'].setValue(queryPart);
+    let option: QueryPartOption = this.availableQueryPartOptions.find(
+      candidate => candidate.value === queryPart
+    );
+
+    if (isUndefined(option)) {
+      return;
+    }
+
+    this.queryPartForm.controls.queryPart.setValue(option.value);
 
     this.setQueryInfoOpen({ isQueryInfoOpen: true });
   }
