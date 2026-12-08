@@ -1444,20 +1444,24 @@ ngneat-dialog .aligned-fields {
   padding-block: var(--parameter-toolbar-divider-spacing);
   border-color: color-mix(in srgb, var(--ui-line-color) 60%, transparent);
 
-  --mprove-font-base: theme('fontSize.ui-15');
-  --mprove-font-lg: var(--mprove-font-base);
   --parameter-toolbar-hover-background: theme('backgroundColor.s200');
   --parameter-toolbar-listener-width: theme('spacing.8');
+
+  > .parameter-toolbar-filters {
+    --mprove-font-base: theme('fontSize.ui-15');
+    --mprove-font-lg: var(--mprove-font-base);
+  }
 
   &:not(:has(> .parameter-toolbar-header, m-parameter-chip)) {
     @apply hidden;
   }
 
   &:has(> .parameter-toolbar-header) {
-    @apply flex flex-wrap items-start gap-x-4 gap-y-1;
+    @apply bg-m0 flex flex-wrap items-start gap-x-4 gap-y-1 border-0 ps-0;
 
     > .parameter-toolbar-filters {
-      @apply max-h-[200px] min-w-0 flex-[1_1_12rem] overflow-auto pt-1.5;
+      @apply bg-s200 max-h-[200px] min-w-0 flex-[1_1_12rem] overflow-auto rounded border px-3 py-1.5;
+      border-color: inherit;
 
       &:not(:has(> m-parameter-chip)) {
         @apply hidden;
@@ -1466,7 +1470,7 @@ ngneat-dialog .aligned-fields {
   }
 
   .parameter-toolbar-header {
-    @apply flex min-h-10 max-w-full shrink-0 flex-wrap items-center gap-x-2 gap-y-1 ps-2;
+    @apply text-s1 flex min-h-10 max-w-full shrink-0 flex-wrap items-center gap-x-2 gap-y-1;
     font-size: calc(1.1875rem * 2 / 3);
 
     > :has(> .list-toolbar-action) {
@@ -1482,12 +1486,12 @@ ngneat-dialog .aligned-fields {
     }
 
     .panel-outline-action {
-      @apply inline-flex h-9 items-center border-0 bg-transparent px-5 text-base;
+      @apply inline-flex h-9 items-center border-0 bg-transparent px-2.5 text-base;
     }
 
     .panel-outline-action:enabled:hover:not(:active),
     .list-toolbar-action:enabled:hover {
-      @apply bg-s300;
+      @apply bg-m-basic-hover;
     }
   }
 
@@ -1557,7 +1561,7 @@ ngneat-dialog .aligned-fields {
 .parameter-toolbar-toggle {
   @apply text-s500 hover:bg-m-basic-hover flex h-10 shrink-0 cursor-pointer select-none items-center gap-3 rounded-md px-2.5;
 
-  margin-block-start: calc(theme('spacing.1') + 1px);
+  margin-block-start: theme('spacing.1');
 }
 
 .parameter-toolbar-add-filter {

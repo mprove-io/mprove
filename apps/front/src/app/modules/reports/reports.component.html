@@ -734,65 +734,6 @@
                 role="group"
                 aria-label="Metric controls"
               >
-                <div class="flex h-10 shrink-0 items-center gap-2">
-                  <div class="text-s1 text-xl font-semibold">Detail</div>
-
-                  <m-searchable-picker
-                    class="light-toolbar-hover shrink-0"
-                    label="Detail"
-                    emptyMessage="No detail options found"
-                    testId="timeSpecSelect"
-                    popupWidth="12rem"
-                    align="start"
-                    [options]="timeSpecList"
-                    [value]="timeSpecForm.controls.timeSpec.value"
-                    [isSearchEnabled]="false"
-                    [isResultListScrollable]="false"
-                    [showSelectedInList]="true"
-                    [useToolbarTextStyle]="true"
-                    (valueChange)="timeSpecChange({ timeSpec: $event })"
-                  ></m-searchable-picker>
-                </div>
-
-                <div class="flex min-w-0 flex-wrap items-start gap-y-2">
-                  <div
-                    class="text-s1 me-2 flex h-10 items-center text-xl font-semibold"
-                    >Time</div
-                  >
-
-                  <m-fraction-ts
-                    *ngFor="let fraction of fractions"
-                    class="min-w-0"
-                    [fraction]="fraction"
-                    [timeSpec]="timeSpecForm.controls['timeSpec'].value"
-                    [isFirst]="true"
-                    [isReportTimeWindow]="true"
-                    [fractionIndex]="0"
-                    (fractionUpdate)="fractionUpdate($event)"
-                  ></m-fraction-ts>
-
-                  <div
-                    class="text-a500 flex h-10 w-8 shrink-0 items-center"
-                    tp="Exceeded time columns limit ({{
-                      report.timeColumnsLimit
-                    }}). Change time detail or reduce time filter window."
-                    *ngIf="report?.isTimeColumnsLimitExceeded === true"
-                  >
-                    <m-exclamation-icon></m-exclamation-icon>
-                  </div>
-
-                  <div
-                    class="text-r1 flex h-10 w-8 shrink-0 items-center"
-                    tp="The left boundary value of the time range must be less than the right boundary value"
-                    *ngIf="
-                      report?.timeRangeFraction?.type === 'TsIsBetween' &&
-                      report?.rangeStart >= report?.rangeEnd
-                    "
-                  >
-                    <m-exclamation-icon></m-exclamation-icon>
-                  </div>
-                </div>
-
                 <div
                   class="flex h-10 shrink-0 items-center"
                   [tp]="templateExplorer"
@@ -876,9 +817,77 @@
 
           <div class="flex min-h-[120px] flex-1 flex-col gap-6">
             <div
-              class="bg-m0 min-h-[120px] w-full flex-1 flex-shrink-0 rounded px-3 pt-5 shadow"
+              class="bg-m0 flex min-h-[120px] w-full flex-1 flex-shrink-0 flex-col rounded px-3 pt-5 shadow"
             >
-              <router-outlet></router-outlet>
+              <div
+                *ngIf="report"
+                class="flex min-w-0 shrink-0 flex-wrap items-start gap-x-5 gap-y-2 px-5 pb-3"
+                role="group"
+                aria-label="Report time controls"
+              >
+                <div class="flex h-10 shrink-0 items-center gap-2">
+                  <div class="text-s1 text-xl font-semibold">Detail</div>
+
+                  <m-searchable-picker
+                    class="light-toolbar-hover shrink-0"
+                    label="Detail"
+                    emptyMessage="No detail options found"
+                    testId="timeSpecSelect"
+                    popupWidth="12rem"
+                    align="start"
+                    [options]="timeSpecList"
+                    [value]="timeSpecForm.controls.timeSpec.value"
+                    [isSearchEnabled]="false"
+                    [isResultListScrollable]="false"
+                    [showSelectedInList]="true"
+                    [useToolbarTextStyle]="true"
+                    (valueChange)="timeSpecChange({ timeSpec: $event })"
+                  ></m-searchable-picker>
+                </div>
+
+                <div class="flex min-w-0 flex-wrap items-start gap-y-2">
+                  <div
+                    class="text-s1 me-2 flex h-10 items-center text-xl font-semibold"
+                    >Time</div
+                  >
+
+                  <m-fraction-ts
+                    *ngFor="let fraction of fractions"
+                    class="min-w-0"
+                    [fraction]="fraction"
+                    [timeSpec]="timeSpecForm.controls['timeSpec'].value"
+                    [isFirst]="true"
+                    [isReportTimeWindow]="true"
+                    [fractionIndex]="0"
+                    (fractionUpdate)="fractionUpdate($event)"
+                  ></m-fraction-ts>
+
+                  <div
+                    class="text-a500 flex h-10 w-8 shrink-0 items-center"
+                    tp="Exceeded time columns limit ({{
+                      report.timeColumnsLimit
+                    }}). Change time detail or reduce time filter window."
+                    *ngIf="report?.isTimeColumnsLimitExceeded === true"
+                  >
+                    <m-exclamation-icon></m-exclamation-icon>
+                  </div>
+
+                  <div
+                    class="text-r1 flex h-10 w-8 shrink-0 items-center"
+                    tp="The left boundary value of the time range must be less than the right boundary value"
+                    *ngIf="
+                      report?.timeRangeFraction?.type === 'TsIsBetween' &&
+                      report?.rangeStart >= report?.rangeEnd
+                    "
+                  >
+                    <m-exclamation-icon></m-exclamation-icon>
+                  </div>
+                </div>
+              </div>
+
+              <div class="min-h-0 min-w-0 flex-1">
+                <router-outlet></router-outlet>
+              </div>
             </div>
 
             <div
