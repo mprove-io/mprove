@@ -1,29 +1,37 @@
-<div class="mx-5 h-full min-w-0 py-5">
-  <ag-grid-angular
-    class="ag-theme-alpine block h-full max-h-full w-full max-w-full"
-    [class.invisible]="!isGridFitReady"
-    [style.--report-grid-scrollbar-size.px]="gridScrollbarSize"
-    [style.height.px]="gridHeight"
-    [scrollbarWidth]="gridScrollbarSize"
-    [theme]="gridTheme"
-    [rowClass]="rowCssClasses"
-    [headerHeight]="40"
-    [overlayNoRowsTemplate]="overlayNoRowsTemplate"
-    [columnDefs]="columnDefs"
-    [getRowId]="getRowId"
-    [defaultColDef]="defaultColDef"
-    [columnTypes]="columnTypes"
-    [rowDragManaged]="true"
-    [suppressColumnVirtualisation]="false"
-    [suppressCellFocus]="true"
-    [animateRows]="false"
-    (rangeSelectionChanged)="onRangeSelectionChanged($event)"
-    (gridReady)="onGridReady($event)"
-    (displayedColumnsChanged)="scheduleGridFit()"
-    (modelUpdated)="scheduleGridFit()"
-    (columnResized)="onColumnResized($event)"
-    (rowDragEnd)="rowDragEndHandle($event)"
-  ></ag-grid-angular>
+<div
+  class="report-grid-container h-full min-w-0 py-5"
+  [style.--report-grid-scrollbar-size.px]="gridScrollbarSize"
+>
+  <div class="size-full">
+    <ag-grid-angular
+      class="ag-theme-alpine report-grid block h-full max-h-full w-full max-w-full"
+      [class.invisible]="!isGridFitReady"
+      [class.has-horizontal-overflow]="isHorizontalOverflow"
+      [class.has-vertical-overflow]="isVerticalOverflow"
+      [style.height.px]="gridHeight"
+      [style.width.px]="gridWidth"
+      [scrollbarWidth]="gridScrollbarSize"
+      [alwaysShowVerticalScroll]="true"
+      [theme]="gridTheme"
+      [rowClass]="rowCssClasses"
+      [headerHeight]="40"
+      [overlayNoRowsTemplate]="overlayNoRowsTemplate"
+      [columnDefs]="columnDefs"
+      [getRowId]="getRowId"
+      [defaultColDef]="defaultColDef"
+      [columnTypes]="columnTypes"
+      [rowDragManaged]="true"
+      [suppressColumnVirtualisation]="false"
+      [suppressCellFocus]="true"
+      [animateRows]="false"
+      (rangeSelectionChanged)="onRangeSelectionChanged($event)"
+      (gridReady)="onGridReady($event)"
+      (displayedColumnsChanged)="scheduleGridFit()"
+      (modelUpdated)="scheduleGridFit()"
+      (columnResized)="onColumnResized($event)"
+      (rowDragEnd)="rowDragEndHandle($event)"
+    ></ag-grid-angular>
+  </div>
 </div>
 
 <div *ngIf="report$ | async"></div>

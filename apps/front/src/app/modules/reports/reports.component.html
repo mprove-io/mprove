@@ -631,7 +631,7 @@
 
         <div
           *ngIf="lastUrl !== pathReports && lastUrl !== pathReportsList"
-          class="bg-m0 flex min-w-[2px] flex-grow flex-col rounded px-3 shadow"
+          class="bg-m0 flex min-h-0 min-w-[2px] flex-grow flex-col overflow-y-auto rounded px-3 shadow"
         >
           <div
             class="flex w-full shrink-0 select-none flex-wrap items-start gap-x-6 gap-y-3 px-5 pt-7"
@@ -889,7 +889,7 @@
             </div>
           </div>
 
-          <div class="w-full flex-1 flex-shrink-0">
+          <div class="min-h-[120px] w-full flex-1 flex-shrink-0">
             <router-outlet></router-outlet>
           </div>
 

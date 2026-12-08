@@ -12,6 +12,7 @@ export class PopupDismissalService {
   private readonly zone = inject(NgZone);
   private readonly popups = new Map<object, OpenPopup>();
   private isEscapeHandled = false;
+  private pointerDownTarget?: EventTarget;
 
   constructor() {
     let listeners = new AbortController();
@@ -19,6 +20,14 @@ export class PopupDismissalService {
     inject(DestroyRef).onDestroy(() => listeners.abort());
 
     this.zone.runOutsideAngular(() => {
+      this.document.addEventListener(
+        'pointerdown',
+        event => {
+          this.pointerDownTarget = event.target;
+        },
+        { capture: true, signal: listeners.signal }
+      );
+
       // Some components listen on keyup. Consume both events for one dismissal.
       this.document.addEventListener(
         'keydown',
@@ -63,8 +72,17 @@ export class PopupDismissalService {
     this.popups.set(popup, { close: close, trigger: trigger });
   }
 
-  dismiss(item: { popup: object }): void {
-    let { popup } = item;
+  dismiss(item: { popup: object; backdropEvent?: MouseEvent }): void {
+    let { popup, backdropEvent } = item;
+
+    // A drag that starts inside the dialog can produce a click on its backdrop.
+    if (
+      backdropEvent &&
+      backdropEvent.detail > 0 &&
+      backdropEvent.target !== this.pointerDownTarget
+    ) {
+      return;
+    }
 
     if (Array.from(this.popups.keys()).at(-1) === popup) {
       this.popups.get(popup)?.close();

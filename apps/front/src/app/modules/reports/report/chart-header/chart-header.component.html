@@ -1,9 +1,16 @@
 <div class="flex w-full items-center justify-center">
-  <m-bottom-panel-icon
-    class="text-s500 flex shrink-0 cursor-pointer"
-    [isFilled]="showMetricsChart === true"
+  <button
+    type="button"
+    class="text-s500 hover:bg-m-basic-hover grid size-9 shrink-0 cursor-pointer place-items-center rounded-md"
+    aria-label="Show report chart"
+    [attr.aria-pressed]="showMetricsChart === true"
     (click)="toggleShowMetricsChart()"
-  ></m-bottom-panel-icon>
+  >
+    <m-bottom-panel-icon
+      [isFilled]="showMetricsChart === true"
+      aria-hidden="true"
+    ></m-bottom-panel-icon>
+  </button>
 </div>
 
 <div *ngIf="uiQuery$ | async"></div>

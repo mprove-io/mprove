@@ -56,8 +56,8 @@ export class DismissibleDialogService extends DialogService {
         trigger: trigger
       });
 
-      dialog.backdropClick$.subscribe(() =>
-        this.dismissal.dismiss({ popup: dialog })
+      dialog.backdropClick$.subscribe(event =>
+        this.dismissal.dismiss({ popup: dialog, backdropEvent: event })
       );
 
       dialog.afterClosed$.subscribe(() => {

@@ -1,3 +1,8 @@
+.report-grid-container {
+  margin-inline: theme('spacing.5')
+    calc(theme('spacing.5') - var(--report-grid-scrollbar-size));
+}
+
 :host ::ng-deep .ag-cell.report-metric-cell {
   padding-inline: 0;
 }
@@ -34,52 +39,117 @@
   }
 }
 
-:host ::ng-deep ::-webkit-scrollbar {
-  width: var(--report-grid-scrollbar-size);
-  height: var(--report-grid-scrollbar-size);
-}
+:host ::ng-deep .report-grid {
+  .ag-root-wrapper {
+    --report-grid-scrollbar-thumb: rgb(0 0 0 / 15%);
+    --report-grid-scrollbar-block-inset: 0px;
 
-:host ::ng-deep .ag-body-horizontal-scroll,
-:host ::ng-deep .ag-body-horizontal-scroll-viewport {
-  // Match the height AG Grid sets after initializing its scrollbar.
-  height: var(--report-grid-scrollbar-size);
-}
+    position: relative;
+    border: 0;
+    border-radius: 0;
 
-:host ::ng-deep .ag-body-horizontal-scroll.ag-scrollbar-invisible {
-  position: relative;
-  bottom: auto;
-  opacity: 1;
-  visibility: visible;
-}
+    // Trace the data area without enclosing either of AG Grid's scrollbars.
+    &::after {
+      position: absolute;
+      inset-block: 0 var(--report-grid-scrollbar-block-inset);
+      inset-inline: 0 var(--report-grid-scrollbar-size);
+      z-index: 1;
+      border: var(--ag-wrapper-border);
+      border-radius: var(--ag-wrapper-border-radius);
+      content: '';
+      pointer-events: none;
+    }
+  }
 
-:host ::ng-deep ::-webkit-scrollbar-thumb {
-  border-radius: 3px;
-  background-color: rgba(0, 0, 0, 0.15);
-}
+  &.has-horizontal-overflow
+    .ag-root-wrapper:has(.ag-body-horizontal-scroll:not(.ag-invisible)) {
+    --report-grid-scrollbar-block-inset: var(--report-grid-scrollbar-size);
+  }
 
-:host ::ng-deep ::-webkit-scrollbar-track,
-:host ::ng-deep ::-webkit-scrollbar-corner {
-  background: transparent;
-}
+  .ag-header {
+    clip-path: inset(
+      0 var(--report-grid-scrollbar-size) 0 0 round
+        var(--ag-wrapper-border-radius) var(--ag-wrapper-border-radius) 0 0
+    );
+  }
 
-:host ::ng-deep .ag-root-wrapper {
-  scrollbar-width: thin;
-  scrollbar-color: rgb(0 0 0 / 15%) transparent;
+  .ag-root-wrapper:has(.ag-pinned-right-header:not(.ag-hidden))
+    :is(.ag-header-viewport, .ag-center-cols-viewport) {
+    // Let the pinned divider own the seam at the end of the center columns.
+    clip-path: inset(0 1px 0 0);
+  }
+
+  .ag-header-cell.ag-column-last::after {
+    border-inline-end-color: transparent;
+  }
+
+  .ag-body-viewport {
+    border-end-start-radius: var(--ag-wrapper-border-radius);
+    border-end-end-radius: var(--ag-wrapper-border-radius);
+  }
+
+  &:not(.has-horizontal-overflow) .ag-body-horizontal-scroll,
+  .ag-body-horizontal-scroll.ag-invisible {
+    display: none;
+  }
+
+  // Keep the lane in the layout when the rows fit, without an empty track.
+  &:not(.has-vertical-overflow) .ag-body-vertical-scroll-viewport {
+    overflow-y: hidden;
+  }
+
+  .ag-body-horizontal-scroll.ag-scrollbar-invisible:not(.ag-invisible),
+  .ag-body-vertical-scroll.ag-scrollbar-invisible:not(.ag-hidden) {
+    // Give overlay scrollbars a lane too, so they never cover the cells.
+    position: relative;
+    inset: auto;
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .ag-body-horizontal-scroll
+    :is(.ag-horizontal-left-spacer, .ag-horizontal-right-spacer):not(
+      .ag-scroller-corner
+    ) {
+    border-inline: 0;
+    overflow: hidden;
+  }
+
+  :is(.ag-body-horizontal-scroll-viewport, .ag-body-vertical-scroll-viewport) {
+    &::-webkit-scrollbar {
+      width: var(--report-grid-scrollbar-size);
+      height: var(--report-grid-scrollbar-size);
+    }
+
+    &::-webkit-scrollbar-thumb {
+      border-radius: 3px;
+      background-color: var(--report-grid-scrollbar-thumb);
+    }
+
+    &::-webkit-scrollbar-track,
+    &::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+      scrollbar-width: thin;
+      scrollbar-color: var(--report-grid-scrollbar-thumb) transparent;
+    }
+  }
 }
 
 @media (hover: hover) {
   :host ::ng-deep .ag-header-cell-resize:hover {
     --ag-header-column-resize-handle-color: var(--table-header-divider-color);
   }
+}
 
+@media (hover: hover) and (forced-colors: none) {
   :host
     ::ng-deep
-    .ag-root-wrapper:not(:hover)
-    .ag-body-vertical-scroll-viewport {
-    scrollbar-color: transparent transparent;
-
-    &::-webkit-scrollbar-thumb {
-      background-color: transparent;
-    }
+    .report-grid
+    .ag-root-wrapper:not(:hover, :focus-within)
+    .ag-body-horizontal-scroll-viewport {
+    --report-grid-scrollbar-thumb: transparent;
   }
 }

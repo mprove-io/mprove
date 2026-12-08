@@ -1,10 +1,17 @@
 <div class="flex w-full items-center justify-center">
-  <m-right-panel-icon
+  <button
     *ngIf="isRunning === false"
-    class="text-s500 flex shrink-0 cursor-pointer"
+    type="button"
+    class="text-s500 hover:bg-m-basic-hover grid size-9 shrink-0 cursor-pointer place-items-center rounded-md"
+    aria-label="Show mini charts"
+    [attr.aria-pressed]="showMiniCharts === true"
     (click)="toggleShowMiniCharts()"
-    [isFilled]="showMiniCharts === true"
-  ></m-right-panel-icon>
+  >
+    <m-right-panel-icon
+      [isFilled]="showMiniCharts === true"
+      aria-hidden="true"
+    ></m-right-panel-icon>
+  </button>
 
   <div *ngIf="isRunning === true" class="relative h-9 w-9">
     <ngx-spinner

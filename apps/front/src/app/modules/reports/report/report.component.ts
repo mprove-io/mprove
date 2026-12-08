@@ -45,6 +45,9 @@ const subDayTimeSpecs = ['timestamps', 'minutes', 'hours'] satisfies TimeSpec[];
 
 const reportGridRowHeight = 28;
 
+// AG Grid reserves this space for the center viewport before unpinning columns.
+const reportGridMinCenterWidth = 50;
+
 @Component({
   standalone: false,
   selector: 'm-report',
@@ -54,6 +57,7 @@ const reportGridRowHeight = 28;
 export class ReportComponent {
   gridTheme = themeAlpine.withParams({
     wrapperBorder: '1px solid var(--table-outline-color)',
+    wrapperBorderRadius: 6,
     headerRowBorder: '1px solid var(--table-header-divider-color)',
     headerColumnBorder: { ref: 'columnBorder' },
     headerColumnResizeHandleColor: 'transparent',
@@ -161,7 +165,6 @@ export class ReportComponent {
     pinned: 'right',
     resizable: false,
     width: 120,
-    autoHeight: true,
     headerComponent: MiniChartHeaderComponent,
     cellRenderer: MiniChartRendererComponent
   };
@@ -353,6 +356,12 @@ export class ReportComponent {
 
   gridHeight?: number;
 
+  gridWidth?: number;
+
+  isHorizontalOverflow = false;
+
+  isVerticalOverflow = false;
+
   isGridFitReady = false;
 
   private gridFitFrame?: number;
@@ -444,15 +453,29 @@ export class ReportComponent {
 
       let grid: HTMLElement = this.reportGrid.nativeElement;
 
-      let bodyViewport: HTMLElement = grid.querySelector('.ag-body-viewport');
+      let header: HTMLElement = grid.querySelector('.ag-header');
 
-      if (
-        !isDefined(bodyViewport) ||
-        grid.offsetWidth === 0 ||
-        grid.offsetHeight === 0
-      ) {
+      let availableWidth: number = grid.parentElement.clientWidth;
+
+      let availableHeight: number = grid.parentElement.clientHeight;
+
+      if (!isDefined(header) || availableWidth === 0 || availableHeight === 0) {
         return;
       }
+
+      let contentWidth = 0;
+
+      let pinnedWidth = 0;
+
+      this.agGridApi.getAllDisplayedColumns().forEach(column => {
+        let columnWidth: number = column.getActualWidth();
+
+        contentWidth += columnWidth;
+
+        if (column.isPinned()) {
+          pinnedWidth += columnWidth;
+        }
+      });
 
       let rowCount: number = this.agGridApi.getDisplayedRowCount();
 
@@ -466,23 +489,65 @@ export class ReportComponent {
           ? lastRow.rowTop + lastRow.rowHeight
           : (rowCount === 0 ? 2 : rowCount) * reportGridRowHeight;
 
-      // Keep room for the header, borders and horizontal scrollbar.
-      let gridHeight: number =
-        contentHeight + grid.offsetHeight - bodyViewport.clientHeight;
+      let headerHeight: number = header.offsetHeight;
 
-      if (gridHeight !== this.gridHeight) {
-        this.gridHeight = gridHeight;
+      let fittedWidth: number = contentWidth + this.gridScrollbarSize;
 
-        this.cd.markForCheck();
+      let isHorizontalOverflow: boolean = fittedWidth > availableWidth;
 
+      let horizontalScrollbarHeight: number = isHorizontalOverflow
+        ? this.gridScrollbarSize
+        : 0;
+
+      let heightWithHeader: number = contentHeight + headerHeight;
+
+      let isVerticalOverflow: boolean =
+        heightWithHeader + horizontalScrollbarHeight > availableHeight;
+
+      let minGridWidth: number =
+        pinnedWidth + reportGridMinCenterWidth + this.gridScrollbarSize;
+
+      let minGridHeight: number =
+        headerHeight + reportGridRowHeight + horizontalScrollbarHeight;
+
+      let bottomGap: number = isVerticalOverflow
+        ? Math.min(16, Math.max(0, availableHeight - minGridHeight))
+        : 0;
+
+      let gridWidth: number = Math.min(
+        Math.max(fittedWidth, minGridWidth),
+        availableWidth
+      );
+
+      let gridHeight: number = Math.min(
+        heightWithHeader + horizontalScrollbarHeight,
+        availableHeight - bottomGap
+      );
+
+      if (
+        gridWidth === this.gridWidth &&
+        gridHeight === this.gridHeight &&
+        isHorizontalOverflow === this.isHorizontalOverflow &&
+        isVerticalOverflow === this.isVerticalOverflow
+      ) {
         if (!this.isGridFitReady) {
-          // The first fit can change scrollbar sizes before the next frame.
-          this.scheduleGridFit();
-        }
-      } else if (!this.isGridFitReady) {
-        this.isGridFitReady = true;
+          this.isGridFitReady = true;
 
-        this.cd.markForCheck();
+          this.cd.markForCheck();
+        }
+
+        return;
+      }
+
+      this.gridWidth = gridWidth;
+      this.gridHeight = gridHeight;
+      this.isHorizontalOverflow = isHorizontalOverflow;
+      this.isVerticalOverflow = isVerticalOverflow;
+
+      this.cd.markForCheck();
+
+      if (!this.isGridFitReady) {
+        this.scheduleGridFit();
       }
     });
   }
