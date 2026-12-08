@@ -68,6 +68,10 @@
 }
 
 @media (hover: hover) {
+  :host ::ng-deep .ag-header-cell-resize:hover {
+    --ag-header-column-resize-handle-color: var(--table-header-divider-color);
+  }
+
   :host
     ::ng-deep
     .ag-root-wrapper:not(:hover)

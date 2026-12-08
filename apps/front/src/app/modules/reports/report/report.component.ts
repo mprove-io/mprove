@@ -53,12 +53,15 @@ const reportGridRowHeight = 28;
 })
 export class ReportComponent {
   gridTheme = themeAlpine.withParams({
-    wrapperBorder: '1px solid #99a1af',
-    headerRowBorder: '1px solid #99a1af',
-    headerColumnBorder: '1px solid #dde2eb',
-    pinnedColumnBorder: '1.5px solid #99a1af',
-    columnBorder: '1px solid #dde2eb',
-    headerBackgroundColor: '#f8f8f8',
+    wrapperBorder: '1px solid var(--table-outline-color)',
+    headerRowBorder: '1px solid var(--table-header-divider-color)',
+    headerColumnBorder: { ref: 'columnBorder' },
+    headerColumnResizeHandleColor: 'transparent',
+    pinnedColumnBorder: { ref: 'wrapperBorder' },
+    columnBorder:
+      '1px solid color-mix(in srgb, var(--ui-line-color) 60%, transparent)',
+    rowBorder: '1px solid var(--ui-line-color)',
+    headerBackgroundColor: 'var(--table-header-background)',
     headerFontFamily: 'arial, sans-serif',
     headerFontSize: 11.33,
     fontFamily: 'Montserrat',

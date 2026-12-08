@@ -28,6 +28,17 @@ body {
   --popup-surface-line: rgba(24, 24, 27, 0.09);
   --popup-surface-shadow: 0 3px 10px rgb(24 24 27 / 10%);
   --ui-line-color: rgb(24 24 27 / 17%);
+  --table-header-background: #f7f5f2;
+  --table-outline-color: color-mix(
+    in srgb,
+    var(--ui-line-color),
+    #{theme('borderColor.s500')} 10%
+  );
+  --table-header-divider-color: color-mix(
+    in srgb,
+    var(--ui-line-color),
+    #{theme('borderColor.s500')} 25%
+  );
   --field-picker-popup-width: 40rem;
   --field-picker-results-height: min(12rem, 32dvh);
   --popup-list-row-height: 32px;
@@ -233,18 +244,13 @@ dialog.error-dialog-layer {
     $outline-width: 1px;
     $header-surface: theme('backgroundColor.m0');
     $header-outset: calc(var(--standard-table-padding-inline) + $outline-width);
-    $outline-color: color-mix(
-      in srgb,
-      var(--ui-line-color),
-      theme('borderColor.s500') 10%
-    );
 
     @apply max-w-full border-separate border-spacing-0 rounded-md;
 
     --standard-table-padding-inline: #{theme('spacing.2')};
 
     padding-inline: var(--standard-table-padding-inline);
-    border: $outline-width solid $outline-color;
+    border: $outline-width solid var(--table-outline-color);
     border-top-color: transparent;
     overflow-wrap: anywhere;
 
@@ -265,15 +271,10 @@ dialog.error-dialog-layer {
         inset-inline: calc(-1 * $header-outset);
         top: -$outline-width;
         content: '';
-        background: #f7f5f2;
-        border-top: $outline-width solid $outline-color;
-        border-inline: $outline-width solid $outline-color;
-        border-bottom: 1px solid
-          color-mix(
-            in srgb,
-            var(--ui-line-color),
-            theme('borderColor.s500') 25%
-          );
+        background: var(--table-header-background);
+        border-top: $outline-width solid var(--table-outline-color);
+        border-inline: $outline-width solid var(--table-outline-color);
+        border-bottom: 1px solid var(--table-header-divider-color);
       }
     }
 
@@ -1270,8 +1271,10 @@ ngneat-dialog .aligned-fields {
 }
 
 .parameter-toolbar-filters {
-  @apply grid w-fit select-none gap-y-2;
+  @apply grid w-fit select-none;
 
+  --parameter-toolbar-divider-spacing: #{theme('spacing.1')};
+  row-gap: calc(2 * var(--parameter-toolbar-divider-spacing) + 1px);
   grid-template-columns:
     max-content var(--parameter-operator-width, max-content)
     repeat(3, max-content);
@@ -1300,7 +1303,9 @@ ngneat-dialog .aligned-fields {
       @apply relative;
 
       &::before {
-        @apply bg-s300 pointer-events-none absolute inset-x-0 top-0 h-px;
+        @apply bg-s300 pointer-events-none absolute inset-x-0 h-px;
+
+        top: calc(-1 * var(--parameter-toolbar-divider-spacing) - 1px);
         content: '';
       }
     }
@@ -1425,7 +1430,10 @@ ngneat-dialog .aligned-fields {
 }
 
 .parameter-toolbar-filters.parameter-toolbar-panel {
-  @apply border-s3 bg-s200 text-s2 gap-y-0 rounded border px-3 py-0.5;
+  @apply bg-s200 text-s2 rounded border px-3;
+
+  padding-block: var(--parameter-toolbar-divider-spacing);
+  border-color: color-mix(in srgb, var(--ui-line-color) 60%, transparent);
 
   --mprove-font-base: theme('fontSize.ui-15');
   --mprove-font-lg: var(--mprove-font-base);
@@ -1439,13 +1447,17 @@ ngneat-dialog .aligned-fields {
   .parameter-toolbar-label,
   m-fraction :is([class~='h-16'], [class~='h-32']),
   m-store-fraction-switch [class~='mb-5'] {
-    @apply min-h-8;
+    @apply min-h-7;
   }
 
   .list-toolbar-action,
   .parameter-toolbar-listener,
   m-fraction .fraction-operator,
   m-fraction div[class~='h-9'][class~='items-center'] {
+    @apply h-7;
+  }
+
+  .form-picker-trigger.list-toolbar-action {
     @apply h-8;
   }
 
@@ -1476,6 +1488,11 @@ ngneat-dialog .aligned-fields {
 
   m-fraction .list-toolbar-action:disabled {
     @apply opacity-100;
+  }
+
+  .parameter-toolbar-fractions
+    .list-toolbar-action:is(.searchable-picker-trigger, .calendar-trigger) {
+    @apply text-ui-15;
   }
 
   m-parameter-chip
