@@ -71,10 +71,16 @@
             </td>
 
             <td data-cy="orgUsersUserEmailData">
-              {{ user.email }}
+              <div class="line-clamp-1" [title]="user.email">{{
+                user.email
+              }}</div>
             </td>
 
-            <td>{{ user.alias }}</td>
+            <td>
+              <div class="line-clamp-1" [title]="user.alias">{{
+                user.alias
+              }}</div>
+            </td>
 
             <td>{{ user.fullName }}</td>
 

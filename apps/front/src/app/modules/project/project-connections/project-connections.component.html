@@ -91,9 +91,16 @@
               </ng-container>
             </td>
 
-            <td class="whitespace-nowrap">{{ connection.envId }}</td>
+            <td>
+              <ng-container
+                *ngTemplateOutlet="
+                  truncateValue;
+                  context: { $implicit: connection.envId }
+                "
+              ></ng-container>
+            </td>
 
-            <td class="whitespace-nowrap">{{ connection.type }}</td>
+            <td>{{ connection.type }}</td>
 
             <td class="whitespace-nowrap">
               {{
@@ -104,10 +111,7 @@
               }}
             </td>
 
-            <td
-              data-cy="projectConnectionsHost"
-              class="max-w-sm whitespace-normal"
-            >
+            <td data-cy="projectConnectionsHost">
               {{
                 (connection.type === 'PostgreSQL'
                   ? connection.options.postgres?.host

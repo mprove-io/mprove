@@ -118,7 +118,9 @@
               ></m-provider-icon>
             </td>
             <td>
-              {{ provider.name }}
+              <div class="line-clamp-1" [title]="provider.name">{{
+                provider.name
+              }}</div>
             </td>
             <td>
               <div class="flex flex-row items-center">
@@ -138,12 +140,12 @@
                   </button>
                 </div>
 
-                <div class="ml-3 flex min-w-[32rem] flex-col">
+                <div class="ml-3 flex flex-col">
                   <div
                     *ngFor="let model of provider.models"
                     class="group flex h-9 flex-row items-center text-base"
                   >
-                    <div class="text-s1 truncate">
+                    <div class="text-s1 line-clamp-1" [title]="model.name">
                       {{ model.name }}
                     </div>
 
@@ -265,7 +267,7 @@
                 </div>
               </div>
             </td>
-            <td class="min-w-52 max-w-sm">
+            <td>
               <ng-container *ngIf="provider.type === 'OpenAICompatible'">
                 {{ provider.options.baseURL }}
               </ng-container>
@@ -280,7 +282,7 @@
                 >Official provider API</span
               >
             </td>
-            <td class="min-w-40">
+            <td>
               <div
                 [ngClass]="{
                   'text-g700':

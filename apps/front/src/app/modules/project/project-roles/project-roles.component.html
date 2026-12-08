@@ -50,11 +50,13 @@
               </div>
             </td>
 
-            <td class="whitespace-nowrap">
-              {{ role.roleId }}
+            <td>
+              <div class="line-clamp-1" [title]="role.roleId">{{
+                role.roleId
+              }}</div>
             </td>
 
-            <td class="min-w-[660px]">
+            <td>
               <div class="flex flex-row items-start">
                 <div
                   class="mt-1"
@@ -107,13 +109,13 @@
                     *ngFor="let gv of role.gvs"
                     class="hover:bg-m-basic-hover group -mx-2 flex flex-row items-start rounded px-2 py-2"
                   >
-                    <div class="w-[360px] break-all font-medium">
+                    <div class="min-w-16 flex-auto pr-3 font-medium">
                       {{ gv.givenId }}
                     </div>
 
-                    <div class="min-w-[240px] max-w-[520px]">
+                    <div class="min-w-16 flex-auto">
                       <div class="flex flex-col gap-1">
-                        <div *ngFor="let value of gv.values" class="break-all">
+                        <div *ngFor="let value of gv.values">
                           {{ value }}
                         </div>
                       </div>

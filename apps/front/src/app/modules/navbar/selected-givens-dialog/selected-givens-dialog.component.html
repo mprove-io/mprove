@@ -26,7 +26,9 @@
       <tbody *ngFor="let given of memberGivens">
         <tr *ngIf="given.memberGivenValues.length === 0" class="align-top">
           <td class="font-medium">
-            {{ given.givenId }}
+            <div class="line-clamp-1" [title]="given.givenId">{{
+              given.givenId
+            }}</div>
           </td>
           <td> {{ given.type }}{{ given.isMultiple ? ' [ ]' : '' }} </td>
           <td class="text-s400">No values</td>
@@ -40,7 +42,9 @@
           class="align-top"
         >
           <td class="font-medium">
-            <span *ngIf="isFirst">{{ given.givenId }}</span>
+            <div *ngIf="isFirst" class="line-clamp-1" [title]="given.givenId">
+              {{ given.givenId }}
+            </div>
           </td>
           <td>
             <span *ngIf="isFirst"

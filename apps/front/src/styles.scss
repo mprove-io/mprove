@@ -281,6 +281,14 @@ dialog.error-dialog-layer {
     }
   }
 
+  m-standard-table:not(.catalog-table)
+    .standard-table
+    > thead
+    > tr
+    > th:not(.standard-table-action) {
+    min-width: 5rem;
+  }
+
   .standard-table-icon-action,
   .standard-checkbox-button {
     @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-md;

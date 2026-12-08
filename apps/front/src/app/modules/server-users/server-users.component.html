@@ -64,10 +64,16 @@
             </td>
 
             <td data-cy="serverUsersEmailData">
-              {{ user.email }}
+              <div class="line-clamp-1" [title]="user.email">{{
+                user.email
+              }}</div>
             </td>
 
-            <td>{{ user.alias }}</td>
+            <td>
+              <div class="line-clamp-1" [title]="user.alias">{{
+                user.alias
+              }}</div>
+            </td>
 
             <td>{{ user.fullName }}</td>
 
@@ -77,10 +83,14 @@
               }}</span>
             </td>
 
-            <td class="font-mono text-sm">{{ user.userId }}</td>
+            <td class="font-mono text-sm">
+              <div class="line-clamp-1" [title]="user.userId">{{
+                user.userId
+              }}</div>
+            </td>
 
             <td>
-              <pre class="min-w-56 whitespace-pre-wrap font-mono text-xs">{{
+              <pre class="whitespace-pre-wrap font-mono text-xs">{{
                 user.memberships | json
               }}</pre>
             </td>
