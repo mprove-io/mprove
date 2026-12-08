@@ -32,220 +32,257 @@
 
 <ng-template #projectMenu>
   <div class="rail-popup rail-context-popup" cdkMenu aria-label="Project menu">
+    @let isProjectSelected = !!nav?.projectId;
+    @let isProjectRoleRestricted = isAdmin === false && isEditor === false;
     <div
       class="rail-context-section"
       role="group"
-      aria-labelledby="project-switch-heading"
+      [attr.aria-label]="
+        isProjectSelected && nav?.projectName
+          ? nav.projectName + ' Project'
+          : 'Project actions'
+      "
     >
-      <div id="project-switch-heading" class="rail-context-heading"
-        >Projects</div
-      >
-      <div class="max-h-40 overflow-y-auto">
-        @for (project of projectsList; track project.projectId) {
-          <button
-            type="button"
-            class="rail-item"
-            cdkMenuItem
-            [attr.aria-current]="
-              project.projectId === nav?.projectId ? 'true' : null
-            "
-            [cdkMenuItemDisabled]="
-              needSave || project.projectId === nav?.projectId
-            "
-            (cdkMenuItemTriggered)="projectChange({ project: project })"
-          >
-            <span class="truncate capitalize" [attr.title]="project.name">{{
-              project.name
-            }}</span>
-          </button>
-        }
-      </div>
-
-      <ng-template #templateNewProject>
-        <div *ngIf="nav.orgName === demoOrgName"
-          >Switch from the Demo organization to create a project</div
-        >
-
-        <div
-          *ngIf="nav.orgName !== demoOrgName && user.userId !== nav.orgOwnerId"
-          >Only organization owner can access</div
-        >
-      </ng-template>
-
-      <div
-        class="mt-3 flex min-h-[var(--popup-list-row-height)] items-center ps-[var(--popup-list-padding-inline)]"
-        [tp]="templateNewProject"
-        [tpPlacement]="isSideMenu ? 'right' : 'left'"
-        [tpAppendTo]="menuTooltip.appendTo"
-        [tpIsEnabled]="
-          user.userId !== nav.orgOwnerId || nav.orgName === demoOrgName
+      <button
+        type="button"
+        class="rail-item"
+        cdkMenuItem
+        [attr.aria-current]="
+          isProjectSelected && lastUrl === pathProjectSettings ? 'page' : null
         "
+        [cdkMenuItemDisabled]="
+          !isProjectSelected || needSave || lastUrl === pathProjectSettings
+        "
+        (cdkMenuItemTriggered)="navigateSettings()"
+        >Settings</button
       >
-        <button
-          type="button"
-          data-cy="projectSelectCreateProjectButton"
-          class="panel-outline-action panel-outline-action-compact aria-disabled:pointer-events-none aria-disabled:opacity-50"
-          cdkMenuItem
-          [cdkMenuItemDisabled]="
-            needSave ||
-            user.userId !== nav.orgOwnerId ||
-            nav.orgName === demoOrgName
-          "
-          (cdkMenuItemTriggered)="createNewProject()"
-          >Add Project</button
-        >
-      </div>
-    </div>
 
-    @if (nav?.projectId) {
       <div
-        class="rail-context-section"
-        role="group"
-        aria-labelledby="project-actions-heading"
+        tp="Admin or Editor role required"
+        [tpPlacement]="isSideMenu ? 'right' : 'top'"
+        [tpAppendTo]="menuTooltip.appendTo"
+        [tpIsEnabled]="isProjectSelected && isProjectRoleRestricted"
       >
-        <div
-          id="project-actions-heading"
-          class="rail-context-heading capitalize"
-          [attr.title]="nav?.projectName ? nav.projectName + ' Project' : null"
-          >{{ nav?.projectName }} Project</div
-        >
         <button
           type="button"
           class="rail-item"
           cdkMenuItem
-          [attr.aria-current]="lastUrl === pathProjectSettings ? 'page' : null"
-          [cdkMenuItemDisabled]="needSave || lastUrl === pathProjectSettings"
-          (cdkMenuItemTriggered)="navigateSettings()"
-          >Settings</button
+          [attr.aria-current]="
+            isProjectSelected && lastUrl === pathProviders ? 'page' : null
+          "
+          [cdkMenuItemDisabled]="
+            !isProjectSelected ||
+            needSave ||
+            lastUrl === pathProviders ||
+            isProjectRoleRestricted
+          "
+          (cdkMenuItemTriggered)="navigateProviders()"
+          >LLM Providers</button
         >
-
-        <div
-          tp="Admin or Editor role required"
-          [tpPlacement]="isSideMenu ? 'right' : 'top'"
-          [tpAppendTo]="menuTooltip.appendTo"
-          [tpIsEnabled]="isAdmin === false && isEditor === false"
-        >
-          <button
-            type="button"
-            class="rail-item"
-            cdkMenuItem
-            [attr.aria-current]="lastUrl === pathProviders ? 'page' : null"
-            [cdkMenuItemDisabled]="
-              needSave ||
-              lastUrl === pathProviders ||
-              (isAdmin === false && isEditor === false)
-            "
-            (cdkMenuItemTriggered)="navigateProviders()"
-            >LLM Providers</button
-          >
-        </div>
-
-        <div
-          tp="Admin or Editor role required"
-          [tpPlacement]="isSideMenu ? 'right' : 'top'"
-          [tpAppendTo]="menuTooltip.appendTo"
-          [tpIsEnabled]="isAdmin === false && isEditor === false"
-        >
-          <button
-            type="button"
-            class="rail-item"
-            cdkMenuItem
-            [attr.aria-current]="lastUrl === pathConnections ? 'page' : null"
-            [cdkMenuItemDisabled]="
-              needSave ||
-              lastUrl === pathConnections ||
-              (isAdmin === false && isEditor === false)
-            "
-            (cdkMenuItemTriggered)="navigateConnections()"
-            >Connections</button
-          >
-        </div>
-
-        <div
-          tp="Admin or Editor role required"
-          [tpPlacement]="isSideMenu ? 'right' : 'top'"
-          [tpAppendTo]="menuTooltip.appendTo"
-          [tpIsEnabled]="isAdmin === false && isEditor === false"
-        >
-          <button
-            type="button"
-            class="rail-item"
-            cdkMenuItem
-            [attr.aria-current]="lastUrl === pathEnvironments ? 'page' : null"
-            [cdkMenuItemDisabled]="
-              needSave ||
-              lastUrl === pathEnvironments ||
-              (isAdmin === false && isEditor === false)
-            "
-            (cdkMenuItemTriggered)="navigateEnvironments()"
-            >Environments</button
-          >
-        </div>
-
-        <div
-          tp="Switch from the Demo organization to view a project’s team"
-          [tpPlacement]="isSideMenu ? 'right' : 'top'"
-          [tpAppendTo]="menuTooltip.appendTo"
-          [tpIsEnabled]="nav?.orgName === demoOrgName && isAdmin === false"
-        >
-          <button
-            type="button"
-            class="rail-item"
-            cdkMenuItem
-            [attr.aria-current]="lastUrl === pathTeam ? 'page' : null"
-            [cdkMenuItemDisabled]="
-              needSave ||
-              lastUrl === pathTeam ||
-              (nav?.orgName === demoOrgName && isAdmin === false)
-            "
-            (cdkMenuItemTriggered)="navigateTeam()"
-            >Team</button
-          >
-        </div>
-
-        <div
-          tp="Admin or Editor role required"
-          [tpPlacement]="isSideMenu ? 'right' : 'top'"
-          [tpAppendTo]="menuTooltip.appendTo"
-          [tpIsEnabled]="isAdmin === false && isEditor === false"
-        >
-          <button
-            type="button"
-            class="rail-item"
-            cdkMenuItem
-            [attr.aria-current]="lastUrl === pathRoles ? 'page' : null"
-            [cdkMenuItemDisabled]="
-              needSave ||
-              lastUrl === pathRoles ||
-              (isAdmin === false && isEditor === false)
-            "
-            (cdkMenuItemTriggered)="navigateRoles()"
-            >Access Roles</button
-          >
-        </div>
-
-        <div
-          tp="Admin or Editor role required"
-          [tpPlacement]="isSideMenu ? 'right' : 'top'"
-          [tpAppendTo]="menuTooltip.appendTo"
-          [tpIsEnabled]="isAdmin === false && isEditor === false"
-        >
-          <button
-            type="button"
-            class="rail-item"
-            cdkMenuItem
-            [attr.aria-current]="lastUrl === pathGivens ? 'page' : null"
-            [cdkMenuItemDisabled]="
-              needSave ||
-              lastUrl === pathGivens ||
-              (isAdmin === false && isEditor === false)
-            "
-            (cdkMenuItemTriggered)="navigateGivens()"
-            >Givens</button
-          >
-        </div>
       </div>
-    }
+
+      <div
+        tp="Admin or Editor role required"
+        [tpPlacement]="isSideMenu ? 'right' : 'top'"
+        [tpAppendTo]="menuTooltip.appendTo"
+        [tpIsEnabled]="isProjectSelected && isProjectRoleRestricted"
+      >
+        <button
+          type="button"
+          class="rail-item"
+          cdkMenuItem
+          [attr.aria-current]="
+            isProjectSelected && lastUrl === pathConnections ? 'page' : null
+          "
+          [cdkMenuItemDisabled]="
+            !isProjectSelected ||
+            needSave ||
+            lastUrl === pathConnections ||
+            isProjectRoleRestricted
+          "
+          (cdkMenuItemTriggered)="navigateConnections()"
+          >Connections</button
+        >
+      </div>
+
+      <div
+        tp="Admin or Editor role required"
+        [tpPlacement]="isSideMenu ? 'right' : 'top'"
+        [tpAppendTo]="menuTooltip.appendTo"
+        [tpIsEnabled]="isProjectSelected && isProjectRoleRestricted"
+      >
+        <button
+          type="button"
+          class="rail-item"
+          cdkMenuItem
+          [attr.aria-current]="
+            isProjectSelected && lastUrl === pathEnvironments ? 'page' : null
+          "
+          [cdkMenuItemDisabled]="
+            !isProjectSelected ||
+            needSave ||
+            lastUrl === pathEnvironments ||
+            isProjectRoleRestricted
+          "
+          (cdkMenuItemTriggered)="navigateEnvironments()"
+          >Environments</button
+        >
+      </div>
+
+      <div
+        tp="Switch from the Demo organization to view a project’s team"
+        [tpPlacement]="isSideMenu ? 'right' : 'top'"
+        [tpAppendTo]="menuTooltip.appendTo"
+        [tpIsEnabled]="
+          isProjectSelected && nav?.orgName === demoOrgName && isAdmin === false
+        "
+      >
+        <button
+          type="button"
+          class="rail-item"
+          cdkMenuItem
+          [attr.aria-current]="
+            isProjectSelected && lastUrl === pathTeam ? 'page' : null
+          "
+          [cdkMenuItemDisabled]="
+            !isProjectSelected ||
+            needSave ||
+            lastUrl === pathTeam ||
+            (nav?.orgName === demoOrgName && isAdmin === false)
+          "
+          (cdkMenuItemTriggered)="navigateTeam()"
+          >Team</button
+        >
+      </div>
+
+      <div
+        tp="Admin or Editor role required"
+        [tpPlacement]="isSideMenu ? 'right' : 'top'"
+        [tpAppendTo]="menuTooltip.appendTo"
+        [tpIsEnabled]="isProjectSelected && isProjectRoleRestricted"
+      >
+        <button
+          type="button"
+          class="rail-item"
+          cdkMenuItem
+          [attr.aria-current]="
+            isProjectSelected && lastUrl === pathRoles ? 'page' : null
+          "
+          [cdkMenuItemDisabled]="
+            !isProjectSelected ||
+            needSave ||
+            lastUrl === pathRoles ||
+            isProjectRoleRestricted
+          "
+          (cdkMenuItemTriggered)="navigateRoles()"
+          >Access Roles</button
+        >
+      </div>
+
+      <div
+        tp="Admin or Editor role required"
+        [tpPlacement]="isSideMenu ? 'right' : 'top'"
+        [tpAppendTo]="menuTooltip.appendTo"
+        [tpIsEnabled]="isProjectSelected && isProjectRoleRestricted"
+      >
+        <button
+          type="button"
+          class="rail-item"
+          cdkMenuItem
+          [attr.aria-current]="
+            isProjectSelected && lastUrl === pathGivens ? 'page' : null
+          "
+          [cdkMenuItemDisabled]="
+            !isProjectSelected ||
+            needSave ||
+            lastUrl === pathGivens ||
+            isProjectRoleRestricted
+          "
+          (cdkMenuItemTriggered)="navigateGivens()"
+          >Givens</button
+        >
+      </div>
+    </div>
+
+    <div class="rail-context-section" role="group" aria-label="Projects">
+      <button
+        #projectListToggle="mExpandableMenuItem"
+        type="button"
+        class="rail-item"
+        mExpandableMenuItem
+        aria-controls="navbar-project-list"
+        [isInitiallyExpanded]="!isProjectSelected"
+      >
+        <m-chevron-right-icon
+          class="shrink-0 [&>svg]:size-4"
+          [class.rotate-90]="projectListToggle.isExpanded()"
+          aria-hidden="true"
+        ></m-chevron-right-icon>
+        <span>Projects</span>
+      </button>
+
+      <div id="navbar-project-list">
+        @if (projectListToggle.isExpanded()) {
+          <div class="max-h-40 overflow-y-auto">
+            @for (project of projectsList; track project.projectId) {
+              <button
+                type="button"
+                class="rail-item"
+                cdkMenuItem
+                [attr.aria-current]="
+                  project.projectId === nav?.projectId ? 'true' : null
+                "
+                [cdkMenuItemDisabled]="
+                  needSave || project.projectId === nav?.projectId
+                "
+                (cdkMenuItemTriggered)="projectChange({ project: project })"
+              >
+                <span class="truncate capitalize" [attr.title]="project.name">{{
+                  project.name
+                }}</span>
+              </button>
+            }
+          </div>
+
+          <ng-template #templateNewProject>
+            <div *ngIf="nav.orgName === demoOrgName"
+              >Switch from the Demo organization to create a project</div
+            >
+
+            <div
+              *ngIf="
+                nav.orgName !== demoOrgName && user.userId !== nav.orgOwnerId
+              "
+              >Only organization owner can access</div
+            >
+          </ng-template>
+
+          <div
+            class="mt-3 flex min-h-[var(--popup-list-row-height)] items-center ps-[var(--popup-list-padding-inline)]"
+            [tp]="templateNewProject"
+            [tpPlacement]="isSideMenu ? 'right' : 'left'"
+            [tpAppendTo]="menuTooltip.appendTo"
+            [tpIsEnabled]="
+              user.userId !== nav.orgOwnerId || nav.orgName === demoOrgName
+            "
+          >
+            <button
+              type="button"
+              data-cy="projectSelectCreateProjectButton"
+              class="panel-outline-action panel-outline-action-compact aria-disabled:pointer-events-none aria-disabled:opacity-50"
+              cdkMenuItem
+              [cdkMenuItemDisabled]="
+                needSave ||
+                user.userId !== nav.orgOwnerId ||
+                nav.orgName === demoOrgName
+              "
+              (cdkMenuItemTriggered)="createNewProject()"
+              >Add Project</button
+            >
+          </div>
+        }
+      </div>
+    </div>
   </div>
 </ng-template>
 

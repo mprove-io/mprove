@@ -39,100 +39,113 @@
     cdkMenu
     aria-label="Organization menu"
   >
+    @let isOrgSelected = !!nav?.orgId;
     <div
       class="rail-context-section"
       role="group"
-      aria-labelledby="org-switch-heading"
+      [attr.aria-label]="
+        isOrgSelected && nav?.orgName
+          ? nav.orgName + ' Organization'
+          : 'Organization actions'
+      "
     >
-      <div id="org-switch-heading" class="rail-context-heading"
-        >Organizations</div
+      <button
+        type="button"
+        class="rail-item"
+        cdkMenuItem
+        [attr.aria-current]="
+          isOrgSelected && lastUrl === pathOrganizationSettings ? 'page' : null
+        "
+        [cdkMenuItemDisabled]="
+          !isOrgSelected || needSave || lastUrl === pathOrganizationSettings
+        "
+        (cdkMenuItemTriggered)="navigateSettings()"
+        >Settings</button
       >
-      <div class="max-h-40 overflow-y-auto">
-        @for (org of orgsList; track org.orgId) {
-          <button
-            type="button"
-            class="rail-item"
-            cdkMenuItem
-            [attr.aria-current]="org.orgId === nav?.orgId ? 'true' : null"
-            [cdkMenuItemDisabled]="needSave || org.orgId === nav?.orgId"
-            (cdkMenuItemTriggered)="orgChange({ orgId: org.orgId })"
-          >
-            <span class="truncate capitalize" [attr.title]="org.name">{{
-              org.name
-            }}</span>
-          </button>
-        }
-      </div>
 
       <div
-        class="mt-3 flex min-h-[var(--popup-list-row-height)] items-center ps-[var(--popup-list-padding-inline)]"
-        tp="Sign in with your own account to create an organization"
+        tp="Only organization owner can access"
         [tpPlacement]="isSideMenu ? 'right' : 'top'"
         [tpAppendTo]="menuTooltip.appendTo"
-        [tpIsEnabled]="user?.alias === restrictedUserAlias"
+        [tpIsEnabled]="isOrgSelected && user?.userId !== nav?.orgOwnerId"
       >
-        <button
-          type="button"
-          data-cy="orgSelectCreateOrgButton"
-          class="panel-outline-action panel-outline-action-compact aria-disabled:pointer-events-none aria-disabled:opacity-50"
-          cdkMenuItem
-          [cdkMenuItemDisabled]="
-            needSave || user?.alias === restrictedUserAlias
-          "
-          (cdkMenuItemTriggered)="createNewOrg()"
-          >Add Organization</button
-        >
-      </div>
-    </div>
-
-    @if (nav?.orgId) {
-      <div
-        class="rail-context-section"
-        role="group"
-        aria-labelledby="org-actions-heading"
-      >
-        <div
-          id="org-actions-heading"
-          class="rail-context-heading capitalize"
-          [attr.title]="nav?.orgName ? nav.orgName + ' Organization' : null"
-          >{{ nav?.orgName }} Organization</div
-        >
         <button
           type="button"
           class="rail-item"
           cdkMenuItem
           [attr.aria-current]="
-            lastUrl === pathOrganizationSettings ? 'page' : null
+            isOrgSelected && lastUrl === pathUsers ? 'page' : null
           "
           [cdkMenuItemDisabled]="
-            needSave || lastUrl === pathOrganizationSettings
+            !isOrgSelected ||
+            needSave ||
+            lastUrl === pathUsers ||
+            user?.userId !== nav?.orgOwnerId
           "
-          (cdkMenuItemTriggered)="navigateSettings()"
-          >Settings</button
+          (cdkMenuItemTriggered)="navigateUsers()"
+          >Users</button
         >
-
-        <div
-          tp="Only organization owner can access"
-          [tpPlacement]="isSideMenu ? 'right' : 'top'"
-          [tpAppendTo]="menuTooltip.appendTo"
-          [tpIsEnabled]="user?.userId !== nav?.orgOwnerId"
-        >
-          <button
-            type="button"
-            class="rail-item"
-            cdkMenuItem
-            [attr.aria-current]="lastUrl === pathUsers ? 'page' : null"
-            [cdkMenuItemDisabled]="
-              needSave ||
-              lastUrl === pathUsers ||
-              user?.userId !== nav?.orgOwnerId
-            "
-            (cdkMenuItemTriggered)="navigateUsers()"
-            >Users</button
-          >
-        </div>
       </div>
-    }
+    </div>
+
+    <div class="rail-context-section" role="group" aria-label="Organizations">
+      <button
+        #orgListToggle="mExpandableMenuItem"
+        type="button"
+        class="rail-item"
+        mExpandableMenuItem
+        aria-controls="navbar-org-list"
+        [isInitiallyExpanded]="!isOrgSelected"
+      >
+        <m-chevron-right-icon
+          class="shrink-0 [&>svg]:size-4"
+          [class.rotate-90]="orgListToggle.isExpanded()"
+          aria-hidden="true"
+        ></m-chevron-right-icon>
+        <span>Organizations</span>
+      </button>
+
+      <div id="navbar-org-list">
+        @if (orgListToggle.isExpanded()) {
+          <div class="max-h-40 overflow-y-auto">
+            @for (org of orgsList; track org.orgId) {
+              <button
+                type="button"
+                class="rail-item"
+                cdkMenuItem
+                [attr.aria-current]="org.orgId === nav?.orgId ? 'true' : null"
+                [cdkMenuItemDisabled]="needSave || org.orgId === nav?.orgId"
+                (cdkMenuItemTriggered)="orgChange({ orgId: org.orgId })"
+              >
+                <span class="truncate capitalize" [attr.title]="org.name">{{
+                  org.name
+                }}</span>
+              </button>
+            }
+          </div>
+
+          <div
+            class="mt-3 flex min-h-[var(--popup-list-row-height)] items-center ps-[var(--popup-list-padding-inline)]"
+            tp="Sign in with your own account to create an organization"
+            [tpPlacement]="isSideMenu ? 'right' : 'top'"
+            [tpAppendTo]="menuTooltip.appendTo"
+            [tpIsEnabled]="user?.alias === restrictedUserAlias"
+          >
+            <button
+              type="button"
+              data-cy="orgSelectCreateOrgButton"
+              class="panel-outline-action panel-outline-action-compact aria-disabled:pointer-events-none aria-disabled:opacity-50"
+              cdkMenuItem
+              [cdkMenuItemDisabled]="
+                needSave || user?.alias === restrictedUserAlias
+              "
+              (cdkMenuItemTriggered)="createNewOrg()"
+              >Add Organization</button
+            >
+          </div>
+        }
+      </div>
+    </div>
   </div>
 </ng-template>
 

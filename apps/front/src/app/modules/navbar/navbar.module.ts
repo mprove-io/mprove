@@ -8,6 +8,7 @@ import { SharedModule } from '#front/app/modules/shared/shared.module';
 import { BranchSelectComponent } from './branch-select/branch-select.component';
 import { DeferredMenuTriggerDirective } from './deferred-menu-trigger.directive';
 import { EnvSelectComponent } from './env-select/env-select.component';
+import { ExpandableMenuItemDirective } from './expandable-menu-item.directive';
 import { NavbarComponent } from './navbar.component';
 import { OrgMenuComponent } from './org-menu/org-menu.component';
 import { ProjectMenuComponent } from './project-menu/project-menu.component';
@@ -29,6 +30,7 @@ import { UserMenuComponent } from './user-menu/user-menu.component';
     RouterModule,
     SharedModule,
     DeferredMenuTriggerDirective,
+    ExpandableMenuItemDirective,
     ScrollingModule,
     TippyDirective
   ]

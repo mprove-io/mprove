@@ -700,11 +700,6 @@
     border-block-start: 1px solid var(--ui-line-color);
   }
 
-  .rail-context-heading {
-    @apply text-s400 mb-1 select-none truncate text-sm font-semibold;
-    padding: var(--popup-list-row-padding);
-  }
-
   @media (min-width: 36rem) {
     &:has(.rail-context-section + .rail-context-section) {
       width: min(24rem, calc(100vw - 1rem));
