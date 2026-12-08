@@ -188,11 +188,6 @@
               >
             }
 
-            <m-org-menu
-              [popupPositions]="
-                isSideMenu ? sideOrgPopupPositions : selectorPopupPositions
-              "
-            ></m-org-menu>
             <m-project-menu
               [popupPositions]="selectorPopupPositions"
             ></m-project-menu>
@@ -203,6 +198,11 @@
             >
               <m-env-select></m-env-select>
             </section>
+            <m-org-menu
+              [popupPositions]="
+                isSideMenu ? sideOrgPopupPositions : selectorPopupPositions
+              "
+            ></m-org-menu>
           </div>
         </div>
       </div>
