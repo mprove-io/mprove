@@ -86,19 +86,21 @@
                 (dragEnded)="onDragEnded($event)"
               >
                 <ktd-grid-item
-                  class="group"
+                  class="group/dashboard-tile"
                   [transition]="null"
                   *ngFor="let item of layout; let i = index; trackBy: trackByFn"
                   [id]="item.id"
                 >
                   <div
-                    ktdGridDragHandle
-                    class="drag-handle text-s500 invisible flex h-6 w-6 flex-shrink-0 items-center justify-center group-hover:visible"
+                    class="absolute bottom-6 left-0 right-5 top-0 [&_.tile-control_svg]:size-5"
                   >
-                    <m-drag-icon></m-drag-icon>
-                  </div>
+                    <div
+                      ktdGridDragHandle
+                      class="tile-control drag-handle invisible group-hover/dashboard-tile:visible"
+                    >
+                      <m-drag-icon aria-hidden="true"></m-drag-icon>
+                    </div>
 
-                  <div class="h-full pb-6 pr-5">
                     <m-dashboard-tile-chart
                       *ngIf="isShow === true"
                       #chartRep
@@ -118,36 +120,36 @@
                         ></m-dashboard-filters>
                       }
                     </m-dashboard-tile-chart>
-                  </div>
 
-                  <button
-                    class="delete-handle hover:bg-m-basic-hover text-s500 invisible flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none group-hover:visible"
-                    (click)="deleteTile(i)"
-                  >
-                    <m-trash-icon></m-trash-icon>
-                  </button>
+                    <button
+                      type="button"
+                      class="tile-control delete-handle pointer-events-none opacity-0 focus-visible:opacity-100 group-hover/dashboard-tile:pointer-events-auto group-hover/dashboard-tile:opacity-100"
+                      [attr.aria-label]="'Delete tile: ' + item.tile.title"
+                      (click)="deleteTile(i)"
+                    >
+                      <m-trash-icon aria-hidden="true"></m-trash-icon>
+                    </button>
 
-                  <!-- <div
-                    *ngIf="
-                      !!item.tile.mconfig &&
-                      item.tile.mconfig.warnSelect.length > 0
-                    "
-                    class="warn-handle text-p500 flex h-8 w-8 flex-shrink-0 items-center justify-center"
-                    tp="Warning: The selected fields [{{
-                      item.tile.mconfig.warnSelect.join(', ')
-                    }}] may use unsafe aggregations and produce incorrect results"
-                    placement="left"
-                  >
-                    <m-exclamation-icon></m-exclamation-icon>
-                  </div> -->
+                    <!-- <div
+                      *ngIf="
+                        !!item.tile.mconfig &&
+                        item.tile.mconfig.warnSelect.length > 0
+                      "
+                      class="warn-handle text-p500 flex h-8 w-8 flex-shrink-0 items-center justify-center"
+                      tp="Warning: The selected fields [{{
+                        item.tile.mconfig.warnSelect.join(', ')
+                      }}] may use unsafe aggregations and produce incorrect results"
+                      placement="left"
+                    >
+                      <m-exclamation-icon></m-exclamation-icon>
+                    </div> -->
 
-                  <div
-                    ktdGridResizeHandle
-                    class="resize-handle invisible flex h-11 w-12 flex-shrink-0 flex-row items-start justify-start group-hover:visible"
-                  >
-                    <m-resize-icon
-                      class="rotate-resize-icon text-s500 ml-[6px] mt-[6px] flex h-6 w-6"
-                    ></m-resize-icon>
+                    <div
+                      ktdGridResizeHandle
+                      class="tile-control resize-handle invisible group-hover/dashboard-tile:visible"
+                    >
+                      <m-resize-icon aria-hidden="true"></m-resize-icon>
+                    </div>
                   </div>
                 </ktd-grid-item>
               </ktd-grid>

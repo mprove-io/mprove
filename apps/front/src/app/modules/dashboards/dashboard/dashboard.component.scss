@@ -4,12 +4,16 @@
   }
 
   ktd-grid-item {
+    .tile-control {
+      @apply hover:bg-m-basic-hover text-s500 absolute z-10 flex size-9 items-center justify-center rounded;
+    }
+
     .drag-handle {
-      position: absolute;
-      transform: rotate(45deg);
-      left: 27px;
-      top: 39px;
-      cursor: grab;
+      @apply left-1 top-1 cursor-grab;
+
+      m-drag-icon {
+        transform: rotate(45deg);
+      }
     }
 
     &.ktd-grid-item-dragging {
@@ -19,11 +23,7 @@
     }
 
     .delete-handle {
-      position: absolute;
-      left: 22px;
-      bottom: 32px;
-      width: 36px;
-      height: 36px;
+      @apply bottom-1 left-1;
     }
 
     .warn-handle {
@@ -34,10 +34,7 @@
     }
 
     .resize-handle {
-      position: absolute;
-      right: 20px;
-      bottom: 24px;
-      cursor: se-resize;
+      @apply bottom-1 right-1 cursor-se-resize;
     }
   }
 
