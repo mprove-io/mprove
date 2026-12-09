@@ -974,7 +974,9 @@
             </div>
           </div>
 
-          <div class="bg-m0 flex min-h-48 flex-1 rounded px-8 py-5 shadow">
+          <div
+            class="bg-m0 flex min-h-48 flex-[0_1_50%] rounded px-8 py-5 shadow"
+          >
             <div
               *ngIf="mconfig?.select.length === 0"
               class="text-s1 flex h-full w-full select-none items-center justify-center text-xl"
@@ -1022,13 +1024,11 @@
                   'border-r600': mconfig.chart.isValid === false
                 }"
               >
-                <div
-                  class="light-toolbar-hover flex shrink-0 flex-wrap items-center gap-y-2 px-3 pb-2"
-                >
+                <div class="chart-setting-row mb-2 ml-3 mr-5 w-auto shrink-0">
                   <button
                     type="button"
                     data-cy="modelShowChartButton"
-                    class="list-toolbar-action text-s500 ml-1 flex w-10 shrink-0 items-center justify-center p-0"
+                    class="hover:bg-m-basic-hover-extra focus-visible:bg-m-basic-hover-extra relative z-10 flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md"
                     aria-label="Maximize chart"
                     (click)="showChart($event)"
                   >
@@ -1036,7 +1036,7 @@
                   </button>
 
                   <m-searchable-picker
-                    class="shrink-0"
+                    class="flex min-w-0 flex-1"
                     label="Chart type"
                     disabledTooltip="Read-only chart"
                     emptyMessage="No chart types found"
@@ -1080,7 +1080,7 @@
           </div>
 
           <div
-            class="bg-m0 flex min-h-48 w-full flex-1 shrink-0 flex-col rounded px-3 shadow"
+            class="bg-m0 flex min-h-48 w-full flex-[0_2_50%] flex-col rounded px-3 shadow"
           >
             <div class="flex min-h-0 flex-1 flex-col">
               @let rightIsShow = isQueryInfoOpen();

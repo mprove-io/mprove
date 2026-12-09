@@ -496,6 +496,10 @@ dialog.error-dialog-layer {
       theme('spacing.20'),
       2 * theme('spacing.5') + $form-input-height
     );
+
+    :is(m-chart-options, m-dashboard-options, m-report-options) > button {
+      @apply h-10;
+    }
   }
 
   .chart-setting-group {
@@ -1438,10 +1442,9 @@ ngneat-dialog .aligned-fields {
 }
 
 .parameter-toolbar-panel {
-  @apply bg-s200 text-s2 w-fit max-w-full rounded border px-3;
+  @apply bg-s200 text-s2 w-fit max-w-full rounded border px-3 py-1.5;
 
   --parameter-toolbar-divider-spacing: #{theme('spacing.1')};
-  padding-block: var(--parameter-toolbar-divider-spacing);
   border-color: color-mix(in srgb, var(--ui-line-color) 60%, transparent);
 
   --parameter-toolbar-hover-background: theme('backgroundColor.s200');
@@ -1458,6 +1461,8 @@ ngneat-dialog .aligned-fields {
 
   &:has(> .parameter-toolbar-header) {
     @apply bg-m0 flex flex-wrap items-start gap-x-4 gap-y-1 border-0 ps-0;
+
+    padding-block: var(--parameter-toolbar-divider-spacing);
 
     > .parameter-toolbar-filters {
       @apply bg-s200 max-h-[200px] min-w-0 flex-[1_1_12rem] overflow-auto rounded border px-3 py-1.5;
@@ -1478,7 +1483,7 @@ ngneat-dialog .aligned-fields {
     }
 
     .list-toolbar-action {
-      @apply size-9 p-0;
+      @apply size-10 p-0;
 
       m-link-icon > svg {
         @apply block size-6;
@@ -1486,7 +1491,7 @@ ngneat-dialog .aligned-fields {
     }
 
     .panel-outline-action {
-      @apply inline-flex h-9 items-center border-0 bg-transparent px-2.5 text-base;
+      @apply inline-flex h-10 items-center border-0 bg-transparent px-2.5 text-lg;
     }
 
     .panel-outline-action:enabled:hover:not(:active),
@@ -1559,7 +1564,7 @@ ngneat-dialog .aligned-fields {
 }
 
 .parameter-toolbar-toggle {
-  @apply text-s500 hover:bg-m-basic-hover flex h-10 shrink-0 cursor-pointer select-none items-center gap-3 rounded-md px-2.5;
+  @apply text-s500 hover:bg-m-basic-hover flex h-10 shrink-0 cursor-pointer select-none items-center gap-3 rounded-md px-2.5 text-lg;
 
   margin-block-start: theme('spacing.1');
 }
