@@ -56,9 +56,6 @@ export class ChartViewComponent implements OnChanges {
   eChartsMultiChartTypes: ChartType[] = ['line', 'bar', 'scatter'];
 
   @Input()
-  isTableHeaderWide: boolean;
-
-  @Input()
   chartInstanceId: string;
 
   @Input()

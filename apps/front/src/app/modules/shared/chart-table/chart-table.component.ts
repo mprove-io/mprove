@@ -11,9 +11,6 @@ import { QDataRow } from '#front/app/services/data.service';
 })
 export class ChartTableComponent {
   @Input()
-  isTableHeaderWide: boolean;
-
-  @Input()
   isFormat: boolean;
 
   @Input()

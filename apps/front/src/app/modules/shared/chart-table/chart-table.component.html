@@ -14,10 +14,6 @@
       <tr>
         <th
           class="group max-w-[350px] p-0 align-top"
-          [ngClass]="{
-            'min-w-[200px]': isTableHeaderWide === false,
-            'min-w-[240px]': isTableHeaderWide === true
-          }"
           *ngFor="let column of mconfigFields"
         >
           <div
@@ -57,11 +53,7 @@
             data-cy="chartTableCell"
             *ngFor="let column of mconfigFields"
             class="font-ms text-s2 max-w-[350px] truncate px-5 text-base"
-            [ngClass]="{
-              'min-w-[200px]': isTableHeaderWide === false,
-              'min-w-[240px]': isTableHeaderWide === true,
-              'text-right': column.result === 'number'
-            }"
+            [class.text-right]="column.result === 'number'"
           >
             {{
               isFormat === true

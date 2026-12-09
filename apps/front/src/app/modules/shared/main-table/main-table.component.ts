@@ -32,9 +32,6 @@ export class MainTableComponent {
   readonly fieldClassCalculation: FieldClass = 'calculation';
 
   @Input()
-  isTableHeaderWide: boolean;
-
-  @Input()
   isFormat = true;
 
   @Input()

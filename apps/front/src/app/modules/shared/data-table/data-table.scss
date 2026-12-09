@@ -1,5 +1,11 @@
 $outline-color: color-mix(in srgb, var(--table-outline-color) 70%, transparent);
 
+thead > tr > th,
+tbody > tr > td {
+  // Target a visible width of 230 px at 150% browser zoom.
+  min-width: calc(230px / 1.5);
+}
+
 .data-table-header-cell {
   --data-table-header-fill: var(--table-header-background);
 

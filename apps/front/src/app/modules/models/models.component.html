@@ -1007,7 +1007,6 @@
                     [modelType]="mconfig.modelType"
                     [mconfigFields]="mconfig.fields"
                     [mconfigTimezone]="mconfig.timezone"
-                    [isTableHeaderWide]="true"
                     [qData]="qData"
                     [chart]="mconfig.chart"
                     [isAnimation]="true"
@@ -1205,7 +1204,6 @@
                   <div class="flex h-full w-2 flex-1 flex-row items-start">
                     <m-main-table
                       class="block h-full min-w-0 max-w-full flex-shrink [width:fit-content]"
-                      [isTableHeaderWide]="true"
                       *ngIf="mconfig?.select.length > 0"
                       [isEdit]="true"
                       [canAccessModel]="canAccessChartModel"
