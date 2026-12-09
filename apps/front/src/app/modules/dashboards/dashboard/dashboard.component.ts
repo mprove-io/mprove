@@ -1,19 +1,30 @@
 import {
   AfterViewInit,
+  afterRenderEffect,
   ChangeDetectorRef,
   Component,
+  computed,
+  ElementRef,
   inject,
   OnDestroy,
   OnInit,
   QueryList,
   type Signal,
+  signal,
   type TemplateRef,
   ViewChild,
-  ViewChildren
+  ViewChildren,
+  viewChild,
+  viewChildren
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ROUTER_OUTLET_DATA } from '@angular/router';
-import { KtdGridLayout } from '@katoid/angular-grid-layout';
+import {
+  type KtdGridCompactType,
+  type KtdGridLayout,
+  ktdGridCompact
+} from '@katoid/angular-grid-layout';
 import { fromEvent, merge, Subscription } from 'rxjs';
 import { debounceTime, filter, tap } from 'rxjs/operators';
 import { DASHBOARD_PAGE_TITLE } from '#common/constants/page-titles';
@@ -27,6 +38,7 @@ import {
 
 import { encodeFilePath } from '#common/functions/encode-file-path/encode-file-path';
 import { isDefined } from '#common/functions/is-defined/is-defined';
+import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import { makeId } from '#common/functions/make-id/make-id';
 import type { DashboardX } from '#common/types/backend/parts/dashboard/dashboard-x';
 import type { TileX } from '#common/types/backend/parts/tile/tile-x';
@@ -69,6 +81,15 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   @ViewChild('scrollable') scrollable: any;
 
+  private readonly dashboardParametersRef = viewChild<ElementRef<HTMLElement>>(
+    'dashboardParameters'
+  );
+
+  private readonly tileFilterRefs = viewChildren<
+    unknown,
+    ElementRef<HTMLElement>
+  >('tileFilters', { read: ElementRef });
+
   @ViewChildren('chartRep')
   chartRepComponents: QueryList<DashboardTileChartComponent>;
 
@@ -105,11 +126,19 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     })
   );
 
-  showTileParameters = false;
-  showTileParameters$ = this.uiQuery.showTileParameters$.pipe(
-    tap(x => {
-      this.showTileParameters = x;
-    })
+  readonly showTileParameters: Signal<boolean> = toSignal(
+    this.uiQuery.showTileParameters$,
+    { initialValue: false }
+  );
+
+  private readonly measuredParameterHeight = signal(0);
+
+  private readonly layoutInteractionParameterHeight = signal<number>(undefined);
+
+  readonly tileParameterHeight: Signal<number> = computed(
+    () =>
+      this.layoutInteractionParameterHeight() ??
+      (this.showTileParameters() ? this.measuredParameterHeight() : 0)
   );
 
   prevDashboardId: string;
@@ -126,21 +155,20 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         }`
       );
 
-      this.layout = this.dashboard.tiles.map(
-        tile =>
-          <LayoutItem>{
-            id: tile.title,
-            x: isDefined(tile.plateX) ? tile.plateX : TILE_DEFAULT_PLATE_X,
-            y: isDefined(tile.plateY) ? tile.plateY : TILE_DEFAULT_PLATE_Y,
-            w: isDefined(tile.plateWidth)
-              ? tile.plateWidth
-              : TILE_DEFAULT_PLATE_WIDTH,
-            h: isDefined(tile.plateHeight)
-              ? tile.plateHeight
-              : TILE_DEFAULT_PLATE_HEIGHT,
-            tile: tile
-          }
-      );
+      let layout: LayoutItem[] = this.dashboard.tiles.map(tile => ({
+        id: tile.title,
+        x: isDefined(tile.plateX) ? tile.plateX : TILE_DEFAULT_PLATE_X,
+        y: isDefined(tile.plateY) ? tile.plateY : TILE_DEFAULT_PLATE_Y,
+        w: isDefined(tile.plateWidth)
+          ? tile.plateWidth
+          : TILE_DEFAULT_PLATE_WIDTH,
+        h: isDefined(tile.plateHeight)
+          ? tile.plateHeight
+          : TILE_DEFAULT_PLATE_HEIGHT,
+        tile: tile
+      }));
+
+      this.layout.set(layout);
 
       // fixing of layout after nav to different dashboard
       if (
@@ -148,6 +176,8 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         isDefined(this.prevDashboardId) &&
         this.prevDashboardId !== this.dashboard.dashboardId
       ) {
+        this.layoutInteractionParameterHeight.set(undefined);
+
         this.isShow = false;
         this.resetLayout({ setShowTrue: true, timeoutMs: this.TIMEOUT_MS });
       }
@@ -158,11 +188,34 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     })
   );
 
-  compactType: any = 'vertical';
+  compactType: KtdGridCompactType = 'vertical';
   preventCollision = false;
   cols = 24;
   rowHeight = 50;
-  layout: LayoutItem[] = [];
+
+  readonly layout = signal<LayoutItem[]>([]);
+
+  readonly gridLayout: Signal<KtdGridLayout> = computed(() => {
+    let layout: LayoutItem[] = this.layout();
+
+    let parameterHeight: number = this.tileParameterHeight();
+
+    if (parameterHeight === 0) {
+      return layout;
+    }
+
+    // Use pixel-sized rows in the expanded view so every tile gets the same extra height.
+    let gridLayout: KtdGridLayout = layout.map(tileLayout => ({
+      id: tileLayout.id,
+      x: tileLayout.x,
+      y: tileLayout.y * this.rowHeight,
+      w: tileLayout.w,
+      h: tileLayout.h * this.rowHeight + parameterHeight,
+      minH: this.rowHeight + parameterHeight
+    }));
+
+    return gridLayout;
+  });
 
   alias: string;
   alias$ = this.userQuery.alias$.pipe(
@@ -187,7 +240,77 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     private navQuery: NavQuery,
     private uiQuery: UiQuery,
     private cd: ChangeDetectorRef
-  ) {}
+  ) {
+    afterRenderEffect(onCleanup => {
+      let dashboardParameters: HTMLElement =
+        this.dashboardParametersRef()?.nativeElement;
+
+      let tileFilters: HTMLElement[] = this.tileFilterRefs().map(
+        ref => ref.nativeElement
+      );
+
+      if (isUndefined(dashboardParameters)) {
+        return;
+      }
+
+      let observer: ResizeObserver = new ResizeObserver(() => {
+        this.measureParameterHeight({
+          dashboardParameters: dashboardParameters,
+          tileFilters: tileFilters
+        });
+      });
+
+      observer.observe(dashboardParameters, { box: 'border-box' });
+
+      tileFilters.forEach(filters => {
+        let section: HTMLElement = filters.closest('.tile-parameters-scroll');
+
+        observer.observe(filters, { box: 'border-box' });
+
+        if (isDefined(section)) {
+          observer.observe(section, { box: 'border-box' });
+        }
+      });
+
+      onCleanup(() => observer.disconnect());
+    });
+  }
+
+  private measureParameterHeight(item: {
+    dashboardParameters: HTMLElement;
+    tileFilters: HTMLElement[];
+  }): void {
+    let { dashboardParameters, tileFilters } = item;
+
+    let dashboardHeight: number =
+      dashboardParameters.getBoundingClientRect().height;
+
+    let parameterHeight: number = tileFilters.reduce((height, filters) => {
+      let section: HTMLElement = filters.closest('.tile-parameters-scroll');
+
+      if (isUndefined(section)) {
+        return height;
+      }
+
+      let addFilter: HTMLElement = filters.querySelector(
+        '.parameter-toolbar-add-filter'
+      );
+
+      let addFilterHeight: number = isDefined(addFilter)
+        ? addFilter.getBoundingClientRect().height +
+          Number.parseFloat(getComputedStyle(addFilter).marginBlockStart)
+        : 0;
+
+      let sectionHeight: number =
+        section.getBoundingClientRect().height +
+        Number.parseFloat(getComputedStyle(section).marginBlockEnd);
+
+      // Reserve room for the tile's Add Filter control and any taller tile parameter section.
+      return Math.max(height, dashboardHeight + addFilterHeight, sectionHeight);
+    }, dashboardHeight);
+
+    this.measuredParameterHeight.set(Math.ceil(parameterHeight));
+  }
 
   ngOnInit() {
     this.resizeSubscription = merge(
@@ -203,7 +326,9 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   resetLayout(item?: { setShowTrue?: boolean; timeoutMs?: number }) {
     // layout workaround - prevents right padding on layout / horizontal scroll
     setTimeout(() => {
-      this.layout = [...this.layout];
+      if (isUndefined(this.layoutInteractionParameterHeight())) {
+        this.layout.update(layout => [...layout]);
+      }
 
       if (isDefined(item?.setShowTrue)) {
         this.isShow = true;
@@ -240,13 +365,35 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  onDragStarted(event: any) {}
+  onLayoutChangeStarted(): void {
+    this.layoutInteractionParameterHeight.set(this.tileParameterHeight());
+  }
 
-  onDragEnded(event: any) {}
+  onLayoutUpdated(item: { layout: KtdGridLayout }): void {
+    let { layout } = item;
 
-  onResizeEnded(event: any) {}
+    let parameterHeight: number = this.tileParameterHeight();
 
-  onLayoutUpdated(layout: KtdGridLayout) {
+    if (parameterHeight > 0) {
+      // Remove the preview height before saving the layout in dashboard rows.
+      layout = ktdGridCompact(
+        layout.map(tileLayout => ({
+          id: tileLayout.id,
+          x: tileLayout.x,
+          y: Math.round(tileLayout.y / this.rowHeight),
+          w: tileLayout.w,
+          h: Math.max(
+            1,
+            Math.round((tileLayout.h - parameterHeight) / this.rowHeight)
+          )
+        })),
+        this.compactType,
+        this.cols
+      );
+    }
+
+    this.layoutInteractionParameterHeight.set(undefined);
+
     let newDashboard = Object.assign({}, this.dashboard, {
       tiles: this.dashboard.tiles.map((tile, i: number) => {
         tile.plateX = layout[i].x;

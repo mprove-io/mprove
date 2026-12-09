@@ -23,7 +23,10 @@
 
     <hr class="border-s300 mx-5 shrink-0 border-t" />
 
-    <div class="panel-toolbar-section light-toolbar-hover flex-nowrap gap-x-4">
+    <div
+      #dashboardParameters
+      class="panel-toolbar-section light-toolbar-hover flex-nowrap gap-x-4"
+    >
       <m-dashboard-filters class="block min-w-0" [dashboard]="dashboard">
         <div class="parameter-toolbar-header">
           <div class="font-semibold">Parameters</div>
@@ -49,7 +52,7 @@
           class="flex shrink-0 items-center"
           ariaLabel="Show in Tiles"
           color="#64BD63"
-          [checked]="showTileParameters"
+          [checked]="showTileParameters()"
           (change)="setShowTileParameters({ isShown: $event })"
         ></ui-switch>
       </label>
@@ -76,19 +79,22 @@
                 [compactType]="compactType"
                 [preventCollision]="preventCollision"
                 [cols]="cols"
-                [rowHeight]="rowHeight"
-                [layout]="layout"
+                [rowHeight]="tileParameterHeight() > 0 ? 1 : rowHeight"
+                [layout]="gridLayout()"
                 [scrollableParent]="scrollable.nativeElement"
                 [scrollSpeed]="scrollSpeed"
-                (layoutUpdated)="onLayoutUpdated($event)"
-                (resizeEnded)="onResizeEnded($event)"
-                (dragStarted)="onDragStarted($event)"
-                (dragEnded)="onDragEnded($event)"
+                (layoutUpdated)="onLayoutUpdated({ layout: $event })"
+                (resizeStarted)="onLayoutChangeStarted()"
+                (dragStarted)="onLayoutChangeStarted()"
               >
                 <ktd-grid-item
                   class="group/dashboard-tile"
                   [transition]="null"
-                  *ngFor="let item of layout; let i = index; trackBy: trackByFn"
+                  *ngFor="
+                    let item of layout();
+                    let i = index;
+                    trackBy: trackByFn
+                  "
                   [id]="item.id"
                 >
                   <div
@@ -110,11 +116,13 @@
                       [randomId]="randomId"
                       [mconfig]="item.tile.mconfig"
                       [query]="item.tile.query"
-                      [showTileParameters]="showTileParameters"
+                      [showTileParameters]="showTileParameters()"
                     >
-                      @if (showTileParameters && item.tile.mconfig) {
+                      @if (showTileParameters() && item.tile.mconfig) {
                         <m-dashboard-filters
+                          #tileFilters
                           tile-parameters
+                          class="block"
                           [dashboard]="dashboard"
                           [tile]="item.tile"
                         ></m-dashboard-filters>
@@ -162,7 +170,6 @@
 </div>
 
 <div *ngIf="showDashboardsLeftPanel$ | async"></div>
-<div *ngIf="showTileParameters$ | async"></div>
 <div *ngIf="dashboard$ | async"></div>
 <div *ngIf="nav$ | async"></div>
 <!-- <div *ngIf="isExplorer$ | async"></div> -->
