@@ -1460,12 +1460,12 @@ ngneat-dialog .aligned-fields {
   }
 
   &:has(> .parameter-toolbar-header) {
-    @apply bg-m0 flex flex-wrap items-start gap-x-4 gap-y-1 border-0 ps-0;
+    @apply bg-m0 flex items-start gap-x-4 border-0 ps-0;
 
     padding-block: var(--parameter-toolbar-divider-spacing);
 
     > .parameter-toolbar-filters {
-      @apply bg-s200 min-w-0 flex-[1_1_12rem] rounded border px-3 py-1.5;
+      @apply bg-s200 min-w-0 flex-auto rounded border px-3 py-1.5;
       border-color: inherit;
 
       &:not(:has(> m-parameter-chip)) {
@@ -1475,7 +1475,7 @@ ngneat-dialog .aligned-fields {
   }
 
   .parameter-toolbar-header {
-    @apply text-s1 flex min-h-10 max-w-full shrink-0 flex-wrap items-center gap-x-2 gap-y-1;
+    @apply text-s1 flex min-h-10 min-w-0 flex-wrap items-center gap-x-2 gap-y-1;
     font-size: calc(1.1875rem * 2 / 3);
 
     > :has(> .list-toolbar-action) {

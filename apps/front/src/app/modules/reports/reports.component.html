@@ -816,177 +816,175 @@
             </div>
           </div>
 
-          <div class="flex min-h-[120px] flex-1 flex-col gap-6">
+          <div
+            class="bg-m0 flex min-h-[120px] w-full flex-1 flex-col rounded px-3 shadow"
+          >
             <div
-              class="bg-m0 flex min-h-[120px] w-full flex-1 flex-shrink-0 flex-col rounded px-3 shadow"
+              *ngIf="report"
+              class="flex min-h-20 min-w-0 shrink-0 flex-wrap content-center items-center gap-x-5 gap-y-2 px-5 py-4 [&_button.searchable-picker-trigger]:px-1.5"
+              role="group"
+              aria-label="Report time controls"
             >
-              <div
-                *ngIf="report"
-                class="flex min-h-20 min-w-0 shrink-0 flex-wrap content-center items-center gap-x-5 gap-y-2 px-5 py-4 [&_button.searchable-picker-trigger]:px-1.5"
-                role="group"
-                aria-label="Report time controls"
-              >
-                <div class="flex h-10 shrink-0 items-center gap-2">
-                  <div class="text-s1 text-xl font-semibold">Detail</div>
+              <div class="flex h-10 shrink-0 items-center gap-2">
+                <div class="text-s1 text-xl font-semibold">Detail</div>
 
-                  <m-searchable-picker
-                    class="light-toolbar-hover shrink-0"
-                    label="Detail"
-                    emptyMessage="No detail options found"
-                    testId="timeSpecSelect"
-                    popupWidth="12rem"
-                    align="start"
-                    [options]="timeSpecList"
-                    [value]="timeSpecForm.controls.timeSpec.value"
-                    [isSearchEnabled]="false"
-                    [isResultListScrollable]="false"
-                    [showSelectedInList]="true"
-                    [useToolbarTextStyle]="true"
-                    (valueChange)="timeSpecChange({ timeSpec: $event })"
-                  ></m-searchable-picker>
-                </div>
-
-                <div class="flex min-w-0 flex-wrap items-start gap-y-2">
-                  <div
-                    class="text-s1 me-2 flex h-10 items-center text-xl font-semibold"
-                    >Time</div
-                  >
-
-                  <m-fraction-ts
-                    *ngFor="let fraction of fractions"
-                    class="min-w-0"
-                    [fraction]="fraction"
-                    [timeSpec]="timeSpecForm.controls['timeSpec'].value"
-                    [isFirst]="true"
-                    [isReportTimeWindow]="true"
-                    [fractionIndex]="0"
-                    (fractionUpdate)="fractionUpdate($event)"
-                  ></m-fraction-ts>
-
-                  <div
-                    class="text-a500 flex h-10 w-8 shrink-0 items-center"
-                    tp="Exceeded time columns limit ({{
-                      report.timeColumnsLimit
-                    }}). Change time detail or reduce time filter window."
-                    *ngIf="report?.isTimeColumnsLimitExceeded === true"
-                  >
-                    <m-exclamation-icon></m-exclamation-icon>
-                  </div>
-
-                  <div
-                    class="text-r1 flex h-10 w-8 shrink-0 items-center"
-                    tp="The left boundary value of the time range must be less than the right boundary value"
-                    *ngIf="
-                      report?.timeRangeFraction?.type === 'TsIsBetween' &&
-                      report?.rangeStart >= report?.rangeEnd
-                    "
-                  >
-                    <m-exclamation-icon></m-exclamation-icon>
-                  </div>
-                </div>
+                <m-searchable-picker
+                  class="light-toolbar-hover shrink-0"
+                  label="Detail"
+                  emptyMessage="No detail options found"
+                  testId="timeSpecSelect"
+                  popupWidth="12rem"
+                  align="start"
+                  [options]="timeSpecList"
+                  [value]="timeSpecForm.controls.timeSpec.value"
+                  [isSearchEnabled]="false"
+                  [isResultListScrollable]="false"
+                  [showSelectedInList]="true"
+                  [useToolbarTextStyle]="true"
+                  (valueChange)="timeSpecChange({ timeSpec: $event })"
+                ></m-searchable-picker>
               </div>
 
-              <div class="min-h-0 min-w-0 flex-1">
-                <router-outlet></router-outlet>
+              <div class="flex min-w-0 flex-wrap items-start gap-y-2">
+                <div
+                  class="text-s1 me-2 flex h-10 items-center text-xl font-semibold"
+                  >Time</div
+                >
+
+                <m-fraction-ts
+                  *ngFor="let fraction of fractions"
+                  class="min-w-0"
+                  [fraction]="fraction"
+                  [timeSpec]="timeSpecForm.controls['timeSpec'].value"
+                  [isFirst]="true"
+                  [isReportTimeWindow]="true"
+                  [fractionIndex]="0"
+                  (fractionUpdate)="fractionUpdate($event)"
+                ></m-fraction-ts>
+
+                <div
+                  class="text-a500 flex h-10 w-8 shrink-0 items-center"
+                  tp="Exceeded time columns limit ({{
+                    report.timeColumnsLimit
+                  }}). Change time detail or reduce time filter window."
+                  *ngIf="report?.isTimeColumnsLimitExceeded === true"
+                >
+                  <m-exclamation-icon></m-exclamation-icon>
+                </div>
+
+                <div
+                  class="text-r1 flex h-10 w-8 shrink-0 items-center"
+                  tp="The left boundary value of the time range must be less than the right boundary value"
+                  *ngIf="
+                    report?.timeRangeFraction?.type === 'TsIsBetween' &&
+                    report?.rangeStart >= report?.rangeEnd
+                  "
+                >
+                  <m-exclamation-icon></m-exclamation-icon>
+                </div>
               </div>
             </div>
 
+            <div class="min-h-0 min-w-0 flex-1">
+              <router-outlet></router-outlet>
+            </div>
+          </div>
+
+          <div
+            *ngIf="showMetricsChart === true"
+            class="bg-m0 flex h-[40%] min-h-[120px] w-full shrink-0 flex-col rounded px-3 shadow"
+          >
             <div
-              *ngIf="showMetricsChart === true"
-              class="bg-m0 flex h-[40%] min-h-[120px] w-full flex-col rounded px-3 shadow"
+              class="relative h-2 w-full flex-grow flex-row"
+              *ngIf="isShow === true"
             >
-              <div
-                class="relative h-2 w-full flex-grow flex-row"
-                *ngIf="isShow === true"
-              >
-                <div class="h-full flex-1 flex-grow flex-col">
+              <div class="h-full flex-1 flex-grow flex-col">
+                <div
+                  class="flex h-full flex-1 flex-row space-x-5 pb-5 pl-5 pr-5 pt-5"
+                >
                   <div
-                    class="flex h-full flex-1 flex-row space-x-5 pb-5 pl-5 pr-5 pt-5"
+                    class="flex h-full flex-col pb-2"
+                    [ngClass]="{
+                      'w-2/3': report.chart.series.length > 0,
+                      'w-full': report.chart.series.length === 0
+                    }"
                   >
                     <div
-                      class="flex h-full flex-col pb-2"
-                      [ngClass]="{
-                        'w-2/3': report.chart.series.length > 0,
-                        'w-full': report.chart.series.length === 0
-                      }"
+                      *ngIf="dataPoints.length === 0"
+                      class="text-s1 flex h-full w-full select-none items-center justify-center text-xl"
+                      >No rows with chart enabled</div
                     >
-                      <div
-                        *ngIf="dataPoints.length === 0"
-                        class="text-s1 flex h-full w-full select-none items-center justify-center text-xl"
-                        >No rows with chart enabled</div
-                      >
-
-                      <div
-                        *ngIf="
-                          dataPoints.length > 0 && selectedDataRowsLength === 0
-                        "
-                        class="text-s1 flex h-full w-full select-none items-center justify-center text-xl"
-                        >No rows with charts enabled</div
-                      >
-
-                      <m-chart-box
-                        *ngIf="
-                          dataPoints.length > 0 &&
-                          selectedDataRowsLength > 0 &&
-                          recordsWithValuesLength > 0 &&
-                          !!eChartInitOpts &&
-                          !!eChartOptions
-                        "
-                        [eChartInitOpts]="eChartInitOpts"
-                        [eChartOptions]="eChartOptions"
-                        [chartInstanceId]="'metrics-chart'"
-                        style="height: 100%"
-                      ></m-chart-box>
-
-                      <div
-                        *ngIf="
-                          dataPoints.length > 0 &&
-                          selectedDataRowsLength > 0 &&
-                          recordsWithValuesLength === 0
-                        "
-                        class="text-s1 flex h-full w-full select-none items-center justify-center text-xl"
-                      >
-                        <div *ngIf="newQueriesLength > 0"
-                          >Run queries to get data</div
-                        >
-
-                        <div
-                          *ngIf="
-                            newQueriesLength === 0 && runningQueriesLength > 0
-                          "
-                          >Queries are running</div
-                        >
-
-                        <div
-                          *ngIf="
-                            newQueriesLength === 0 && runningQueriesLength === 0
-                          "
-                          >The result has no data</div
-                        >
-                      </div>
-                    </div>
 
                     <div
-                      *ngIf="report.chart.series.length > 0"
-                      class="flex h-full w-2/5 flex-shrink-0 flex-col overflow-y-auto border-l"
-                      [ngClass]="{
-                        'border-s300': report.chart.isValid === true,
-                        'border-r600': report.chart.isValid === false
-                      }"
+                      *ngIf="
+                        dataPoints.length > 0 && selectedDataRowsLength === 0
+                      "
+                      class="text-s1 flex h-full w-full select-none items-center justify-center text-xl"
+                      >No rows with charts enabled</div
                     >
-                      <ng-scrollbar
-                        [orientation]="'vertical'"
-                        [visibility]="'hover'"
-                        [appearance]="'compact'"
+
+                    <m-chart-box
+                      *ngIf="
+                        dataPoints.length > 0 &&
+                        selectedDataRowsLength > 0 &&
+                        recordsWithValuesLength > 0 &&
+                        !!eChartInitOpts &&
+                        !!eChartOptions
+                      "
+                      [eChartInitOpts]="eChartInitOpts"
+                      [eChartOptions]="eChartOptions"
+                      [chartInstanceId]="'metrics-chart'"
+                      style="height: 100%"
+                    ></m-chart-box>
+
+                    <div
+                      *ngIf="
+                        dataPoints.length > 0 &&
+                        selectedDataRowsLength > 0 &&
+                        recordsWithValuesLength === 0
+                      "
+                      class="text-s1 flex h-full w-full select-none items-center justify-center text-xl"
+                    >
+                      <div *ngIf="newQueriesLength > 0"
+                        >Run queries to get data</div
                       >
-                        <m-chart-editor
-                          [chart]="report.chart"
-                          [isReport]="true"
-                          [report]="report"
-                          [seriesParts]="seriesParts"
-                        ></m-chart-editor>
-                      </ng-scrollbar>
+
+                      <div
+                        *ngIf="
+                          newQueriesLength === 0 && runningQueriesLength > 0
+                        "
+                        >Queries are running</div
+                      >
+
+                      <div
+                        *ngIf="
+                          newQueriesLength === 0 && runningQueriesLength === 0
+                        "
+                        >The result has no data</div
+                      >
                     </div>
+                  </div>
+
+                  <div
+                    *ngIf="report.chart.series.length > 0"
+                    class="flex h-full w-2/5 flex-shrink-0 flex-col overflow-y-auto border-l"
+                    [ngClass]="{
+                      'border-s300': report.chart.isValid === true,
+                      'border-r600': report.chart.isValid === false
+                    }"
+                  >
+                    <ng-scrollbar
+                      [orientation]="'vertical'"
+                      [visibility]="'hover'"
+                      [appearance]="'compact'"
+                    >
+                      <m-chart-editor
+                        [chart]="report.chart"
+                        [isReport]="true"
+                        [report]="report"
+                        [seriesParts]="seriesParts"
+                      ></m-chart-editor>
+                    </ng-scrollbar>
                   </div>
                 </div>
               </div>
