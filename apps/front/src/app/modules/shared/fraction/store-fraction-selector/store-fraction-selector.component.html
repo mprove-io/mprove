@@ -33,12 +33,12 @@
         bindValue="value"
       >
         <ng-template #pickerLabel let-item="item">
-          <div class="ml-1 truncate">{{ item.label || item.value }}</div>
+          <div class="truncate">{{ item.label || item.value }}</div>
         </ng-template>
 
         <ng-template #pickerOption let-item="item">
           <div class="flex flex-row">
-            <div class="ml-1 truncate">{{ item.label || item.value }}</div>
+            <div class="truncate">{{ item.label || item.value }}</div>
           </div>
         </ng-template>
       </m-form-picker>

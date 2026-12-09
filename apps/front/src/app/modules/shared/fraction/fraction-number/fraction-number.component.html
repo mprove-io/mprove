@@ -18,7 +18,7 @@
     >
       <ng-template #pickerLabel let-item="item">
         <div
-          class="ml-1 truncate"
+          class="truncate"
           [ngClass]="{
             'text-yellow-700': item.operator === fractionOperatorAnd
           }"
@@ -28,13 +28,13 @@
 
       <ng-template #pickerOption let-item="item">
         <div
-          class="flex flex-row"
+          class="flex flex-row gap-1"
           [ngClass]="{
             'text-yellow-700': item.operator === fractionOperatorAnd
           }"
         >
-          <div class="ml-1">{{ item.operator | uppercase }} -</div>
-          <div class="ml-1 truncate">{{ item.label }}</div>
+          <div>{{ item.operator | uppercase }} -</div>
+          <div class="truncate">{{ item.label }}</div>
         </div>
       </ng-template>
     </m-form-picker>
@@ -124,11 +124,11 @@
       bindValue="value"
     >
       <ng-template #pickerLabel let-item="item">
-        <div class="ml-1 truncate">{{ item.label }}</div>
+        <div class="truncate">{{ item.label }}</div>
       </ng-template>
 
       <ng-template #pickerOption let-item="item">
-        <div class="ml-1 truncate">{{ item.label }}</div>
+        <div class="truncate">{{ item.label }}</div>
       </ng-template>
     </m-form-picker>
   </div>

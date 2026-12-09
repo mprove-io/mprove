@@ -1436,6 +1436,12 @@ ngneat-dialog .aligned-fields {
     max-inline-size: min(100%, 24rem, 55vw);
   }
 
+  .searchable-picker-trigger.list-toolbar-action,
+  .fraction-value-trigger,
+  .calendar-trigger {
+    @apply px-2.5;
+  }
+
   .form-picker-trigger.list-toolbar-action {
     @apply h-9;
   }
@@ -1521,7 +1527,7 @@ ngneat-dialog .aligned-fields {
   }
 
   .parameter-chip-action {
-    @apply w-8 px-0;
+    @apply w-7 px-0;
   }
 
   .parameter-toolbar-fractions .parameter-chip-action,
