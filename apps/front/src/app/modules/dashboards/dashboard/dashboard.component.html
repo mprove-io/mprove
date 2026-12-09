@@ -9,16 +9,6 @@
       aria-label="Dashboard controls"
     >
       <ng-container *ngTemplateOutlet="dashboardToolbar().main"></ng-container>
-
-      <div
-        class="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-5 gap-y-2"
-        role="group"
-        aria-label="Tile controls"
-      >
-        <ng-container
-          *ngTemplateOutlet="dashboardToolbar().tile"
-        ></ng-container>
-      </div>
     </div>
 
     <hr class="border-s300 mx-5 shrink-0 border-t" />
@@ -158,6 +148,12 @@
                   </div>
                 </ktd-grid-item>
               </ktd-grid>
+
+              <div class="flex pb-8" role="group" aria-label="Tile controls">
+                <ng-container
+                  *ngTemplateOutlet="dashboardToolbar().tile"
+                ></ng-container>
+              </div>
             </div>
           </ng-scrollbar>
         </div>

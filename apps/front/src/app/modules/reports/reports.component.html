@@ -728,28 +728,6 @@
                   </div>
                 </ng-template>
               </div>
-
-              <div
-                *ngIf="report"
-                class="ml-auto flex min-w-0 flex-wrap items-start justify-end gap-x-5 gap-y-2"
-                role="group"
-                aria-label="Metric controls"
-              >
-                <div
-                  class="flex h-10 shrink-0 items-center"
-                  [tp]="templateExplorer"
-                  [tpIsEnabled]="isExplorer === false"
-                >
-                  <button
-                    type="button"
-                    data-cy="metricsAddRowButton"
-                    class="panel-outline-action"
-                    (click)="addMetric()"
-                    [disabled]="isExplorer === false"
-                    >Add Metric</button
-                  >
-                </div>
-              </div>
             </div>
 
             <hr class="border-s300 mx-5 shrink-0 border-t" />
@@ -823,8 +801,23 @@
               *ngIf="report"
               class="flex min-h-20 min-w-0 shrink-0 flex-wrap content-center items-center gap-x-5 gap-y-2 px-5 py-4 [&_button.searchable-picker-trigger]:px-1.5"
               role="group"
-              aria-label="Report time controls"
+              aria-label="Report row controls"
             >
+              <div
+                class="flex h-10 shrink-0 items-center"
+                [tp]="templateExplorer"
+                [tpIsEnabled]="isExplorer === false"
+              >
+                <button
+                  type="button"
+                  data-cy="metricsAddRowButton"
+                  class="panel-outline-action"
+                  (click)="addMetric()"
+                  [disabled]="isExplorer === false"
+                  >Add Metric</button
+                >
+              </div>
+
               <div class="flex h-10 shrink-0 items-center gap-2">
                 <div class="text-s1 text-xl font-semibold">Detail</div>
 

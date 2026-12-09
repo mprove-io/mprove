@@ -5,9 +5,11 @@
     'h-[77vh]': showNav === false
   }"
 >
-  <div class="dialog-heading line-clamp-2 shrink-0 select-none">{{
-    title
-  }}</div>
+  <div
+    class="dialog-heading line-clamp-3 shrink-0 select-none whitespace-normal break-words"
+  >
+    {{ title }}
+  </div>
 
   <div
     *ngIf="isShowInit === false && showNav === true"
