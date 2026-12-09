@@ -63,7 +63,11 @@
         (dblclick)="$event.stopPropagation()"
         (mousedown)="$event.stopPropagation()"
       >
-        <m-report-filters [report]="report" [row]="params.data">
+        <m-report-filters
+          class="block w-max"
+          [report]="report"
+          [row]="params.data"
+        >
           <button
             type="button"
             data-cy="rowAddParameterButton"

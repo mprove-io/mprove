@@ -23,10 +23,7 @@
 
     <hr class="border-s300 mx-5 shrink-0 border-t" />
 
-    <div
-      #dashboardParameters
-      class="panel-toolbar-section light-toolbar-hover flex-nowrap gap-x-4"
-    >
+    <div class="panel-toolbar-section light-toolbar-hover flex-nowrap gap-x-4">
       <m-dashboard-filters class="block min-w-0" [dashboard]="dashboard">
         <div class="parameter-toolbar-header">
           <div class="font-semibold">Parameters</div>
@@ -88,7 +85,6 @@
                 (dragStarted)="onLayoutChangeStarted()"
               >
                 <ktd-grid-item
-                  class="group/dashboard-tile"
                   [transition]="null"
                   *ngFor="
                     let item of layout();
@@ -98,11 +94,11 @@
                   [id]="item.id"
                 >
                   <div
-                    class="absolute bottom-6 left-0 right-5 top-0 [&_.tile-control_svg]:size-5"
+                    class="group/tile absolute bottom-6 left-0 right-5 top-0 [&_.tile-control_svg]:size-5"
                   >
                     <div
                       ktdGridDragHandle
-                      class="tile-control drag-handle invisible group-hover/dashboard-tile:visible"
+                      class="tile-control catalog-row-action drag-handle invisible group-hover/tile:visible"
                     >
                       <m-drag-icon aria-hidden="true"></m-drag-icon>
                     </div>
@@ -117,6 +113,7 @@
                       [mconfig]="item.tile.mconfig"
                       [query]="item.tile.query"
                       [showTileParameters]="showTileParameters()"
+                      [tileParameterHeight]="tileParameterHeight()"
                     >
                       @if (showTileParameters() && item.tile.mconfig) {
                         <m-dashboard-filters
@@ -131,7 +128,7 @@
 
                     <button
                       type="button"
-                      class="tile-control delete-handle pointer-events-none opacity-0 focus-visible:opacity-100 group-hover/dashboard-tile:pointer-events-auto group-hover/dashboard-tile:opacity-100"
+                      class="tile-control catalog-row-action delete-handle pointer-events-none opacity-0 focus-visible:opacity-100 group-hover/tile:pointer-events-auto group-hover/tile:opacity-100"
                       [attr.aria-label]="'Delete tile: ' + item.tile.title"
                       (click)="deleteTile(i)"
                     >
@@ -154,7 +151,7 @@
 
                     <div
                       ktdGridResizeHandle
-                      class="tile-control resize-handle invisible group-hover/dashboard-tile:visible"
+                      class="tile-control catalog-row-action resize-handle invisible group-hover/tile:visible"
                     >
                       <m-resize-icon aria-hidden="true"></m-resize-icon>
                     </div>

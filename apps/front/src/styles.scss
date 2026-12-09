@@ -477,7 +477,7 @@ dialog.error-dialog-layer {
     }
   }
 
-  .catalog-row-action:enabled:hover:not(:active) {
+  .catalog-row-action:not(:disabled):hover:not(:active) {
     @apply bg-m-basic-hover-extra;
 
     .bg-selected-row & {
@@ -1465,7 +1465,7 @@ ngneat-dialog .aligned-fields {
     padding-block: var(--parameter-toolbar-divider-spacing);
 
     > .parameter-toolbar-filters {
-      @apply bg-s200 max-h-[200px] min-w-0 flex-[1_1_12rem] overflow-auto rounded border px-3 py-1.5;
+      @apply bg-s200 min-w-0 flex-[1_1_12rem] rounded border px-3 py-1.5;
       border-color: inherit;
 
       &:not(:has(> m-parameter-chip)) {
@@ -1563,6 +1563,20 @@ ngneat-dialog .aligned-fields {
   }
 }
 
+.parameter-toolbar-panel:has(> .parameter-toolbar-header)
+  > .parameter-toolbar-filters,
+.tile-parameter-list {
+  @apply max-h-[200px] overflow-auto;
+}
+
+.tile-parameter-list {
+  @apply block [scrollbar-color:transparent_transparent] [scrollbar-width:thin] group-hover/tile:[scrollbar-color:rgb(0_0_0/15%)_transparent] [&::-webkit-scrollbar-thumb]:bg-transparent group-hover/tile:[&::-webkit-scrollbar-thumb]:bg-black/15;
+
+  > .parameter-toolbar-panel {
+    @apply w-max max-w-none;
+  }
+}
+
 .parameter-toolbar-toggle {
   @apply text-s500 hover:bg-m-basic-hover flex h-10 shrink-0 cursor-pointer select-none items-center gap-3 rounded-md px-2.5 text-lg;
 
@@ -1575,7 +1589,8 @@ ngneat-dialog .aligned-fields {
   --mprove-font-base: theme('fontSize.ui-15');
 }
 
-.parameter-toolbar-panel:has(m-parameter-chip) + .parameter-toolbar-add-filter {
+:is(.parameter-toolbar-panel, .tile-parameter-list):has(m-parameter-chip)
+  + .parameter-toolbar-add-filter {
   @apply mt-1;
 }
 

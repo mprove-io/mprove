@@ -14,7 +14,6 @@ import {
   type TemplateRef,
   ViewChild,
   ViewChildren,
-  viewChild,
   viewChildren
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -80,10 +79,6 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   pageTitle = DASHBOARD_PAGE_TITLE;
 
   @ViewChild('scrollable') scrollable: any;
-
-  private readonly dashboardParametersRef = viewChild<ElementRef<HTMLElement>>(
-    'dashboardParameters'
-  );
 
   private readonly tileFilterRefs = viewChildren<
     unknown,
@@ -242,34 +237,24 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     private cd: ChangeDetectorRef
   ) {
     afterRenderEffect(onCleanup => {
-      let dashboardParameters: HTMLElement =
-        this.dashboardParametersRef()?.nativeElement;
+      let tileParameterSections: HTMLElement[] = this.tileFilterRefs()
+        .map(ref => ref.nativeElement.closest<HTMLElement>('.tile-parameters'))
+        .filter(section => isDefined(section));
 
-      let tileFilters: HTMLElement[] = this.tileFilterRefs().map(
-        ref => ref.nativeElement
-      );
+      if (tileParameterSections.length === 0) {
+        this.measuredParameterHeight.set(0);
 
-      if (isUndefined(dashboardParameters)) {
         return;
       }
 
       let observer: ResizeObserver = new ResizeObserver(() => {
         this.measureParameterHeight({
-          dashboardParameters: dashboardParameters,
-          tileFilters: tileFilters
+          tileParameterSections: tileParameterSections
         });
       });
 
-      observer.observe(dashboardParameters, { box: 'border-box' });
-
-      tileFilters.forEach(filters => {
-        let section: HTMLElement = filters.closest('.tile-parameters-scroll');
-
-        observer.observe(filters, { box: 'border-box' });
-
-        if (isDefined(section)) {
-          observer.observe(section, { box: 'border-box' });
-        }
+      tileParameterSections.forEach(section => {
+        observer.observe(section, { box: 'border-box' });
       });
 
       onCleanup(() => observer.disconnect());
@@ -277,37 +262,20 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private measureParameterHeight(item: {
-    dashboardParameters: HTMLElement;
-    tileFilters: HTMLElement[];
+    tileParameterSections: HTMLElement[];
   }): void {
-    let { dashboardParameters, tileFilters } = item;
+    let { tileParameterSections } = item;
 
-    let dashboardHeight: number =
-      dashboardParameters.getBoundingClientRect().height;
+    let parameterHeight: number = tileParameterSections.reduce(
+      (height, section) => {
+        let sectionHeight: number =
+          section.getBoundingClientRect().height +
+          Number.parseFloat(getComputedStyle(section).marginBlockEnd);
 
-    let parameterHeight: number = tileFilters.reduce((height, filters) => {
-      let section: HTMLElement = filters.closest('.tile-parameters-scroll');
-
-      if (isUndefined(section)) {
-        return height;
-      }
-
-      let addFilter: HTMLElement = filters.querySelector(
-        '.parameter-toolbar-add-filter'
-      );
-
-      let addFilterHeight: number = isDefined(addFilter)
-        ? addFilter.getBoundingClientRect().height +
-          Number.parseFloat(getComputedStyle(addFilter).marginBlockStart)
-        : 0;
-
-      let sectionHeight: number =
-        section.getBoundingClientRect().height +
-        Number.parseFloat(getComputedStyle(section).marginBlockEnd);
-
-      // Reserve room for the tile's Add Filter control and any taller tile parameter section.
-      return Math.max(height, dashboardHeight + addFilterHeight, sectionHeight);
-    }, dashboardHeight);
+        return Math.max(height, sectionHeight);
+      },
+      0
+    );
 
     this.measuredParameterHeight.set(Math.ceil(parameterHeight));
   }

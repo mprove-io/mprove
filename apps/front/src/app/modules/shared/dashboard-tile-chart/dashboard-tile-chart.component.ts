@@ -55,6 +55,9 @@ export class DashboardTileChartComponent implements OnInit, OnChanges {
   @Input()
   showTileParameters: boolean;
 
+  @Input()
+  tileParameterHeight = 0;
+
   spinnerNameDashboardTileChart: string = makeId();
 
   qData: QDataRow[];
@@ -126,7 +129,7 @@ export class DashboardTileChartComponent implements OnInit, OnChanges {
     });
   }
 
-  showChart() {
+  showChart(): void {
     this.myDialogService.showChart({
       apiService: this.apiService,
       mconfig: this.mconfig,
@@ -138,9 +141,5 @@ export class DashboardTileChartComponent implements OnInit, OnChanges {
       listen: this.tile.listen,
       isToDuplicateQuery: true
     });
-  }
-
-  stopClick(event?: MouseEvent) {
-    event.stopPropagation();
   }
 }

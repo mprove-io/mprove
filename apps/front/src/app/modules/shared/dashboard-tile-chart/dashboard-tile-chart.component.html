@@ -1,23 +1,25 @@
-<div
-  class="bg-m0 group/tile h-full w-full rounded border border-[var(--ui-line-color)]"
->
-  <div class="mx-5 h-full">
-    <div class="flex h-full w-full flex-col">
+<div class="bg-m0 h-full w-full rounded border border-[var(--ui-line-color)]">
+  <div class="flex h-full w-full flex-col">
+    <div
+      class="hover:bg-m-basic-hover group-has-[.drag-handle:hover]/tile:bg-m-basic-hover flex shrink-0 cursor-pointer flex-col rounded-t px-5 pt-8"
+      (click)="showChart()"
+    >
       <div
-        class="text-s1 mb-5 mt-8 flex flex-shrink-0 flex-row items-start justify-center text-lg"
+        class="text-s1 mb-5 flex flex-shrink-0 flex-row items-start justify-center text-lg"
       >
         <div class="h-9 w-9 flex-shrink-0"></div>
 
-        <div
-          class="text-s1 hover:text-m500 ml-3 flex max-h-[60px] flex-grow cursor-pointer flex-col items-center justify-start"
-          (click)="showChart()"
+        <button
+          type="button"
+          class="text-s1 focus-visible:outline-m600 ml-3 flex max-h-[60px] min-w-0 flex-grow flex-col items-center justify-start rounded focus-visible:outline focus-visible:outline-2"
+          aria-haspopup="dialog"
         >
-          <div
+          <span
             class="mt-[2px] line-clamp-2 flex max-h-[60px] select-none flex-col items-center text-center font-semibold"
           >
             {{ title }}
-          </div>
-        </div>
+          </span>
+        </button>
 
         <div class="relative ml-3 flex h-9 w-9 flex-shrink-0">
           <ngx-spinner
@@ -33,53 +35,55 @@
           </ngx-spinner>
         </div>
       </div>
+    </div>
 
+    <div
+      class="flex shrink-0 flex-col"
+      [style.min-height.px]="tileParameterHeight"
+    >
       <div
         *ngIf="
           showTileParameters === true &&
           (tile.hasAccessToModel || tile.mconfig?.extendedFilters.length > 0)
         "
-        class="tile-parameters-scroll mb-5 max-h-[120px] min-w-0 shrink-0 overflow-auto pb-1 [scrollbar-color:transparent_transparent] [scrollbar-width:thin] group-hover/tile:[scrollbar-color:rgb(0_0_0/15%)_transparent] [&::-webkit-scrollbar-thumb]:bg-transparent group-hover/tile:[&::-webkit-scrollbar-thumb]:bg-black/15"
+        class="tile-parameters mx-5 mb-5 min-w-0 shrink-0 pb-1 pt-2"
       >
-        <div class="w-max">
-          <ng-content select="[tile-parameters]"></ng-content>
-        </div>
+        <ng-content select="[tile-parameters]"></ng-content>
       </div>
+    </div>
 
-      <div
-        class="bg-m0 flex w-full flex-grow cursor-default overflow-auto rounded pb-10"
+    <div
+      class="mx-5 flex flex-grow overflow-auto rounded pb-10"
+      [ngClass]="{
+        'px-7': mconfig?.chart.type !== 'single'
+      }"
+    >
+      <m-chart-view
+        #chartView
+        *ngIf="!!qData && !!mconfig?.mconfigId"
         [ngClass]="{
-          'px-7': mconfig?.chart.type !== 'single'
+          'pt-3':
+            mconfig?.chart.type === 'table' ||
+            mconfig?.chart.type === 'pivot_table',
+          'max-w-max':
+            (mconfig?.chart.type === 'table' ||
+              mconfig?.chart.type === 'pivot_table') &&
+            isSelectValid === true &&
+            mconfig?.chart.isValid === true &&
+            qData?.length > 0
         }"
-        (click)="stopClick($event)"
-      >
-        <m-chart-view
-          #chartView
-          *ngIf="!!qData && !!mconfig?.mconfigId"
-          [ngClass]="{
-            'pt-3':
-              mconfig?.chart.type === 'table' ||
-              mconfig?.chart.type === 'pivot_table',
-            'max-w-max':
-              (mconfig?.chart.type === 'table' ||
-                mconfig?.chart.type === 'pivot_table') &&
-              isSelectValid === true &&
-              mconfig?.chart.isValid === true &&
-              qData?.length > 0
-          }"
-          class="h-full w-full"
-          [isTableHeaderWide]="false"
-          [modelType]="mconfig.modelType"
-          [mconfigFields]="mconfig.fields"
-          [mconfigTimezone]="mconfig.timezone"
-          [qData]="qData"
-          [chart]="mconfig.chart"
-          [isAnimation]="false"
-          [isStoreModel]="mconfig?.modelType === 'Store'"
-          [queryStatus]="query?.status"
-          [chartInstanceId]="'dashboard-tile-mconfig-id-' + mconfig?.mconfigId"
-        ></m-chart-view>
-      </div>
+        class="h-full w-full"
+        [isTableHeaderWide]="false"
+        [modelType]="mconfig.modelType"
+        [mconfigFields]="mconfig.fields"
+        [mconfigTimezone]="mconfig.timezone"
+        [qData]="qData"
+        [chart]="mconfig.chart"
+        [isAnimation]="false"
+        [isStoreModel]="mconfig?.modelType === 'Store'"
+        [queryStatus]="query?.status"
+        [chartInstanceId]="'dashboard-tile-mconfig-id-' + mconfig?.mconfigId"
+      ></m-chart-view>
     </div>
   </div>
 </div>

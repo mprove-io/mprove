@@ -1,4 +1,5 @@
 <m-parameter-filters
+  [class.tile-parameter-list]="!!tile"
   [fields]="fields"
   [structId]="dashboard.structId"
   [dashboardId]="tile ? undefined : dashboard.dashboardId"
@@ -11,18 +12,19 @@
     select=".parameter-toolbar-header"
     ngProjectAs=".parameter-toolbar-header"
   ></ng-content>
-  @if (tile?.hasAccessToModel) {
-    <m-searchable-picker
-      class="parameter-toolbar-add-filter light-toolbar-hover [&_button]:text-s500 flex [&_button]:h-8 [&_button]:cursor-pointer"
-      [options]="filterOptions"
-      label="Filter fields"
-      compact
-      popupWidth="var(--field-picker-popup-width)"
-      placeholder="Add Filter"
-      emptyMessage="No available fields"
-      testId="tileAddParameterButton"
-      align="start"
-      (valueChange)="addFilter({ fieldId: $event })"
-    ></m-searchable-picker>
-  }
 </m-parameter-filters>
+
+@if (tile?.hasAccessToModel) {
+  <m-searchable-picker
+    class="parameter-toolbar-add-filter light-toolbar-hover [&_button]:text-s500 flex [&_button]:h-8 [&_button]:cursor-pointer"
+    [options]="filterOptions"
+    label="Filter fields"
+    compact
+    popupWidth="var(--field-picker-popup-width)"
+    placeholder="Add Filter"
+    emptyMessage="No available fields"
+    testId="tileAddParameterButton"
+    align="start"
+    (valueChange)="addFilter({ fieldId: $event })"
+  ></m-searchable-picker>
+}
