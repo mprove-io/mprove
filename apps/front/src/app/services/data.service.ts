@@ -24,6 +24,7 @@ import type { Query } from '#common/types/blockml/parts/query/query';
 import type { DataPoint } from '#common/types/front/chart/data-point';
 import type { DataRow } from '#common/types/front/report/row/data-row';
 import type { TimeSpec } from '#common/types/shared/time/timespec';
+import { chartDensity } from '#front/app/constants/chart-style';
 import { frontFormatTsUnix } from '../functions/front-format-ts-unix';
 import { StructQuery } from '../queries/struct.query';
 import { UiQuery } from '../queries/ui.query';
@@ -1256,9 +1257,9 @@ export class DataService {
           ? (chartSeriesElement.type as any)
           : 'line',
         symbol: 'circle',
-        symbolSize: 8,
+        symbolSize: 8 * chartDensity,
         lineStyle: {
-          width: 3
+          width: 3 * chartDensity
         },
         yAxisIndex: chartSeriesElement?.yAxisIndex,
         cursor: 'default',
@@ -1271,9 +1272,9 @@ export class DataService {
           value: [dataPoint.columnId * 1000, dataPoint[rowName]]
         })),
         tooltip: {
-          borderWidth: 2,
+          borderWidth: 2 * chartDensity,
           textStyle: {
-            fontSize: 16
+            fontSize: 16 * chartDensity
           },
           formatter: (p: any) => {
             let timeSpec = this.uiQuery.getValue().timeSpec;

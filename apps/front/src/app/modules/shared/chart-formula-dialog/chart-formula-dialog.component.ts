@@ -13,6 +13,13 @@ import type { ChartPointsData } from '#common/types/front/chart/chart-points-dat
 import type { DataPoint } from '#common/types/front/chart/data-point';
 import type { DataRow } from '#common/types/front/report/row/data-row';
 import type { TimeSpec } from '#common/types/shared/time/timespec';
+import {
+  chartGrid,
+  chartLegendStyle,
+  chartTooltipStyle,
+  chartXAxisLabelStyle,
+  chartYAxisLabelStyle
+} from '#front/app/constants/chart-style';
 import { frontFormatTsUnix } from '#front/app/functions/front-format-ts-unix';
 import { UiQuery } from '#front/app/queries/ui.query';
 import { DataService } from '#front/app/services/data.service';
@@ -67,24 +74,13 @@ export class ChartFormulaDialogComponent implements OnInit {
     this.eChartOptions = (<EChartsOption>{
       animation: false,
       useUTC: true,
-      grid: {
-        left: 100,
-        right: 50,
-        top: 95,
-        bottom: 35
-      },
+      grid: chartGrid,
       textStyle: {
         fontFamily: 'sans-serif'
       },
-      legend: {
-        top: 20,
-        padding: [0, 0, 0, 0],
-        textStyle: {
-          fontSize: 15,
-          fontFamily: "'Montserrat', sans-serif"
-        }
-      },
+      legend: chartLegendStyle,
       tooltip: {
+        ...chartTooltipStyle,
         confine: true,
         trigger: 'axis',
         order: 'valueDesc',
@@ -96,9 +92,9 @@ export class ChartFormulaDialogComponent implements OnInit {
         axisLabel: (
           ['hours', 'minutes', 'timestamps'] satisfies TimeSpec[]
         ).some(candidate => candidate === this.uiQuery.getValue().timeSpec)
-          ? { fontSize: 13 }
+          ? chartXAxisLabelStyle
           : {
-              fontSize: 13,
+              ...chartXAxisLabelStyle,
               formatter: (value: any) => {
                 let timeSpec = this.uiQuery.getValue().timeSpec;
 
@@ -111,9 +107,7 @@ export class ChartFormulaDialogComponent implements OnInit {
       },
       yAxis: {
         type: 'value',
-        axisLabel: {
-          fontSize: 14
-        }
+        axisLabel: chartYAxisLabelStyle
       },
       series: this.dataService.metricsRowToSeries({
         isMiniChart: false,

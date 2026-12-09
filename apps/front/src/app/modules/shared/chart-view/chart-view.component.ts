@@ -24,6 +24,14 @@ import type { MconfigChart } from '#common/types/blockml/parts/mconfig/mconfig-c
 import type { ModelType } from '#common/types/blockml/parts/model/model-type';
 import type { QueryStatus } from '#common/types/blockml/parts/query/query-status';
 import type { TimeSpec } from '#common/types/shared/time/timespec';
+import {
+  chartDensity,
+  chartGrid,
+  chartLegendStyle,
+  chartTooltipStyle,
+  chartXAxisLabelStyle,
+  chartYAxisLabelStyle
+} from '#front/app/constants/chart-style';
 import { frontFormatTsUnix } from '#front/app/functions/front-format-ts-unix';
 import { getSelectValid } from '#front/app/functions/get-select-valid';
 import { StructQuery } from '#front/app/queries/struct.query';
@@ -33,8 +41,6 @@ import {
   SeriesDataElement
 } from '#front/app/services/data.service';
 import { FormatNumberService } from '#front/app/services/format-number.service';
-
-const chartDensity = 2 / 3;
 
 @Component({
   standalone: false,
@@ -110,43 +116,23 @@ export class ChartViewComponent implements OnChanges {
     let eChartOptions: EChartsOption = {
       animation: this.isAnimation,
       useUTC: true,
-      grid: {
-        left: 100 * chartDensity,
-        right:
-          this.chart.series.map(x => x.yAxisIndex).filter(yi => yi > 0).length >
-          0
-            ? 100 * chartDensity
-            : 50 * chartDensity,
-        top: 95 * chartDensity,
-        bottom: 35 * chartDensity
-      },
+      grid: chartGrid,
       textStyle: {
         fontFamily: 'sans-serif'
       },
-      legend:
-        this.chart.type === 'pie'
-          ? { show: false }
-          : {
-              top: 20 * chartDensity,
-              padding: [0, 0, 0, 0],
-              textStyle: {
-                fontSize: 15 * chartDensity,
-                fontFamily: "'Montserrat', sans-serif"
-              }
-            },
-      tooltip:
-        this.chart.type === 'line' || this.chart.type === 'bar'
+      legend: this.chart.type === 'pie' ? { show: false } : chartLegendStyle,
+      tooltip: {
+        ...chartTooltipStyle,
+        confine: true,
+        ...(this.chart.type === 'line' || this.chart.type === 'bar'
           ? {
-              confine: true,
               trigger: 'axis',
               order: 'valueDesc',
               valueFormatter: (value: any) =>
                 `${isDefined(value) ? value.toFixed(2) : 'Null'}`
             }
-          : {
-              confine: true,
-              trigger: 'item'
-            }
+          : { trigger: 'item' })
+      }
     } as EChartsOption;
 
     let checkSelectResult = getSelectValid({
@@ -244,7 +230,7 @@ export class ChartViewComponent implements OnChanges {
           ? {
               type: 'time',
               axisLabel: {
-                fontSize: 13 * chartDensity,
+                ...chartXAxisLabelStyle,
                 formatter: (value: any) => {
                   let storeTimeSpec: TimeSpec =
                     xField.detail === 'timestamps'
@@ -278,7 +264,7 @@ export class ChartViewComponent implements OnChanges {
             ? {
                 type: 'time',
                 axisLabel: {
-                  fontSize: 13 * chartDensity,
+                  ...chartXAxisLabelStyle,
                   formatter: tsFormatter
                 }
               }
@@ -286,15 +272,11 @@ export class ChartViewComponent implements OnChanges {
               ? {
                   type: 'value',
                   scale: this.chart.xAxis.scale,
-                  axisLabel: {
-                    fontSize: 13 * chartDensity
-                  }
+                  axisLabel: chartXAxisLabelStyle
                 }
               : {
                   type: 'category',
-                  axisLabel: {
-                    fontSize: 13 * chartDensity
-                  }
+                  axisLabel: chartXAxisLabelStyle
                 };
 
         let yAxis =
@@ -306,9 +288,7 @@ export class ChartViewComponent implements OnChanges {
         eChartOptions.yAxis = yAxis.map(y => {
           let newY: YAXisOption = Object.assign({}, y, <YAXisOption>{
             type: 'value',
-            axisLabel: {
-              fontSize: 14 * chartDensity
-            }
+            axisLabel: chartYAxisLabelStyle
           });
 
           return newY;
@@ -319,7 +299,7 @@ export class ChartViewComponent implements OnChanges {
 
       if (this.eChartsTypes.indexOf(this.chart.type) > -1) {
         let tooltip = {
-          borderWidth: 2,
+          borderWidth: 2 * chartDensity,
           textStyle: {
             fontSize: 16 * chartDensity
           },
@@ -377,9 +357,9 @@ export class ChartViewComponent implements OnChanges {
                 type: 'line',
                 yAxisIndex: chartSeriesElement.yAxisIndex,
                 symbol: 'circle',
-                symbolSize: 8,
+                symbolSize: 8 * chartDensity,
                 lineStyle: {
-                  width: 2.5
+                  width: 2.5 * chartDensity
                 },
                 name: seriesDataElement?.seriesName,
                 data: seriesDataElement?.seriesPoints.map(x => ({
@@ -411,8 +391,8 @@ export class ChartViewComponent implements OnChanges {
                 type: 'scatter',
                 yAxisIndex: chartSeriesElement.yAxisIndex,
                 symbolSize: isDefined(this.chart.sizeField)
-                  ? (data: any) => 5 + data[2] * 25
-                  : 10,
+                  ? (data: any) => (5 + data[2] * 25) * chartDensity
+                  : 10 * chartDensity,
                 name: seriesDataElement?.seriesName,
                 data: seriesDataElement?.seriesPoints.map(x => ({
                   name: seriesDataElement?.seriesName,
@@ -430,7 +410,13 @@ export class ChartViewComponent implements OnChanges {
                 type: 'pie',
                 name: seriesDataElement?.seriesName,
                 label: {
-                  fontSize: 12 * chartDensity
+                  fontSize: 12 * chartDensity,
+                  bleedMargin: 10 * chartDensity,
+                  distanceToLabelLine: 5 * chartDensity
+                },
+                labelLine: {
+                  length: 15 * chartDensity,
+                  length2: 15 * chartDensity
                 },
                 data: seriesDataElement?.seriesPoints.map(x => ({
                   name: x.xValueFmt,
@@ -470,6 +456,22 @@ export class ChartViewComponent implements OnChanges {
           });
 
         eChartOptions.series = dataSeries;
+
+        if (this.chart.type === 'pie' && dataSeries.length > 0) {
+          // Narrow charts need a larger share of their width for outside labels.
+          eChartOptions.media = [
+            { query: { maxWidth: 450 }, radius: '55%' },
+            { query: { maxWidth: 300 }, radius: '35%' },
+            { radius: '75%' }
+          ].map(({ query, radius }) => ({
+            query: query,
+            option: {
+              series: dataSeries.map(series =>
+                series.type === 'pie' ? { radius: radius } : {}
+              )
+            }
+          }));
+        }
       }
     }
 

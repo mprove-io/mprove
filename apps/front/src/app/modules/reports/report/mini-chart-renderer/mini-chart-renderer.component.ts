@@ -4,6 +4,7 @@ import { ICellRendererParams } from 'ag-grid-community';
 import { EChartsInitOpts, EChartsOption } from 'echarts';
 import type { RowType } from '#common/types/blockml/parts/report/row/row-type';
 import type { DataRow } from '#common/types/front/report/row/data-row';
+import { chartDensity } from '#front/app/constants/chart-style';
 import { UiQuery } from '#front/app/queries/ui.query';
 import { DataService } from '#front/app/services/data.service';
 
@@ -54,8 +55,8 @@ export class MiniChartRendererComponent implements ICellRendererAngularComp {
         grid: {
           left: 0,
           right: 0,
-          top: 5,
-          bottom: 5
+          top: 5 * chartDensity,
+          bottom: 5 * chartDensity
         },
         textStyle: {
           fontFamily: 'sans-serif'

@@ -55,7 +55,14 @@
     <div
       class="mx-5 flex flex-grow overflow-auto rounded pb-10"
       [ngClass]="{
-        'px-7': mconfig?.chart.type !== 'single'
+        'px-7':
+          mconfig?.chart.type === 'table' ||
+          mconfig?.chart.type === 'pivot_table',
+        'px-2.5':
+          mconfig?.chart.type === 'line' ||
+          mconfig?.chart.type === 'bar' ||
+          mconfig?.chart.type === 'scatter' ||
+          mconfig?.chart.type === 'pie'
       }"
     >
       <m-chart-view

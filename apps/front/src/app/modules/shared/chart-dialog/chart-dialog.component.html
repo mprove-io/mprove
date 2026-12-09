@@ -215,6 +215,11 @@
         'border-s300 aspect-[3/1] border':
           mconfig?.chart.type !== 'table' &&
           mconfig?.chart.type !== 'pivot_table',
+        'px-[calc(var(--dialog-inset)*0.5)]':
+          mconfig?.chart.type === 'line' ||
+          mconfig?.chart.type === 'bar' ||
+          mconfig?.chart.type === 'scatter' ||
+          mconfig?.chart.type === 'pie',
         'pb-6 pt-5': mconfig?.chart.type !== 'table'
       }"
       [modelType]="mconfig?.modelType"

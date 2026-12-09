@@ -61,6 +61,13 @@ import type { RowType } from '#common/types/blockml/parts/report/row/row-type';
 import type { DataPoint } from '#common/types/front/chart/data-point';
 import type { SeriesPart } from '#common/types/front/chart/series-part';
 import type { TimeSpec } from '#common/types/shared/time/timespec';
+import {
+  chartGrid,
+  chartLegendStyle,
+  chartTooltipStyle,
+  chartXAxisLabelStyle,
+  chartYAxisLabelStyle
+} from '#front/app/constants/chart-style';
 import { frontFormatTsUnix } from '#front/app/functions/front-format-ts-unix';
 import { makeQueryParams } from '#front/app/functions/make-query-params';
 import { spaceUnitToReportUnit } from '#front/app/functions/space/space-unit-to-report-unit';
@@ -510,29 +517,13 @@ export class ReportsComponent implements OnInit, OnDestroy {
         this.eChartOptions = (<EChartsOption>{
           animation: false,
           useUTC: true,
-          grid: {
-            left: 100,
-            right:
-              this.report.chart.series
-                .map(x => x.yAxisIndex)
-                .filter(yi => yi > 0).length > 0
-                ? 100
-                : 50,
-            top: 95,
-            bottom: 35
-          },
+          grid: chartGrid,
           textStyle: {
             fontFamily: 'sans-serif'
           },
-          legend: {
-            top: 20,
-            padding: [0, 0, 0, 0],
-            textStyle: {
-              fontSize: 15,
-              fontFamily: "'Montserrat', sans-serif"
-            }
-          },
+          legend: chartLegendStyle,
           tooltip: {
+            ...chartTooltipStyle,
             confine: true,
             trigger: 'axis',
             order: 'valueDesc',
@@ -544,9 +535,9 @@ export class ReportsComponent implements OnInit, OnDestroy {
             axisLabel: (
               ['hours', 'minutes', 'timestamps'] satisfies TimeSpec[]
             ).some(candidate => candidate === this.uiQuery.getValue().timeSpec)
-              ? { fontSize: 13 }
+              ? chartXAxisLabelStyle
               : {
-                  fontSize: 13,
+                  ...chartXAxisLabelStyle,
                   formatter: (value: any) => {
                     let timeSpec = this.uiQuery.getValue().timeSpec;
 
@@ -559,9 +550,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
           },
           yAxis: yAxis.map(y => {
             (y as any).type = 'value';
-            (y as any).axisLabel = {
-              fontSize: 14
-            };
+            (y as any).axisLabel = chartYAxisLabelStyle;
             return y;
           }),
           series:
