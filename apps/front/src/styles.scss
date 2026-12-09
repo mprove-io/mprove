@@ -1388,7 +1388,7 @@ ngneat-dialog .aligned-fields {
     @apply col-span-2 grid grid-cols-subgrid;
 
     > .fraction-operator {
-      @apply text-s500 col-start-1 h-9 w-auto px-1.5;
+      @apply text-s500 col-start-1 w-auto px-1.5;
     }
 
     > div:not(.fraction-operator) {
@@ -1566,7 +1566,7 @@ ngneat-dialog .aligned-fields {
 .parameter-toolbar-panel:has(> .parameter-toolbar-header)
   > .parameter-toolbar-filters,
 .tile-parameter-list {
-  @apply max-h-[200px] overflow-auto;
+  @apply max-h-[160px] overflow-auto;
 }
 
 .tile-parameter-list {
