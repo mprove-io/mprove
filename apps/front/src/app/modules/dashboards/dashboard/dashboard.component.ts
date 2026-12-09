@@ -1,5 +1,4 @@
 import {
-  AfterViewInit,
   afterRenderEffect,
   ChangeDetectorRef,
   Component,
@@ -12,8 +11,8 @@ import {
   type Signal,
   signal,
   type TemplateRef,
-  ViewChild,
   ViewChildren,
+  viewChild,
   viewChildren
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -24,6 +23,7 @@ import {
   type KtdGridLayout,
   ktdGridCompact
 } from '@katoid/angular-grid-layout';
+import type { NgScrollbar } from 'ngx-scrollbar';
 import { fromEvent, merge, Subscription } from 'rxjs';
 import { debounceTime, filter, tap } from 'rxjs/operators';
 import { DASHBOARD_PAGE_TITLE } from '#common/constants/page-titles';
@@ -73,12 +73,14 @@ class LayoutItem {
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss']
 })
-export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
+export class DashboardComponent implements OnInit, OnDestroy {
   restrictedUserAlias = RESTRICTED_USER_ALIAS;
 
   pageTitle = DASHBOARD_PAGE_TITLE;
 
-  @ViewChild('scrollable') scrollable: any;
+  private readonly scrollable = viewChild<NgScrollbar>('scrollable');
+
+  readonly isTilePanelScrolled = signal(false);
 
   private readonly tileFilterRefs = viewChildren<
     unknown,
@@ -221,7 +223,6 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   );
 
   private resizeSubscription: Subscription;
-  private scrollSubscription: Subscription;
 
   constructor(
     private dashboardQuery: DashboardQuery,
@@ -236,6 +237,28 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     private uiQuery: UiQuery,
     private cd: ChangeDetectorRef
   ) {
+    afterRenderEffect(onCleanup => {
+      let viewport: HTMLElement = this.scrollable()?.nativeElement;
+
+      this.isTilePanelScrolled.set((viewport?.scrollTop ?? 0) > 0);
+
+      if (isUndefined(viewport)) {
+        return;
+      }
+
+      let scrollSubscription: Subscription = fromEvent(viewport, 'scroll')
+        .pipe(
+          tap(() => this.isTilePanelScrolled.set(viewport.scrollTop > 0)),
+          debounceTime(100)
+        )
+        .subscribe(() => {
+          this.randomId = makeId();
+          this.cd.detectChanges();
+        });
+
+      onCleanup(() => scrollSubscription.unsubscribe());
+    });
+
     afterRenderEffect(onCleanup => {
       let tileParameterSections: HTMLElement[] = this.tileFilterRefs()
         .map(ref => ref.nativeElement.closest<HTMLElement>('.tile-parameters'))
@@ -304,19 +327,6 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
       this.cd.detectChanges();
     }, item?.timeoutMs || 0);
-  }
-
-  ngAfterViewInit() {
-    if (isDefined(this.dashboard)) {
-      this.scrollSubscription = merge(
-        fromEvent(this.scrollable.nativeElement, 'scroll')
-      )
-        .pipe(debounceTime(100))
-        .subscribe((event: any) => {
-          this.randomId = makeId();
-          this.cd.detectChanges();
-        });
-    }
   }
 
   goToFile() {
@@ -433,7 +443,6 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy() {
     this.resizeSubscription?.unsubscribe();
-    this.scrollSubscription?.unsubscribe();
 
     this.dashboardQuery.reset();
   }
