@@ -1,3 +1,5 @@
+@let rowReportId = pendingReportId;
+
 <div class="flex h-full flex-col">
   <m-standard-table
     class="catalog-table"
@@ -19,7 +21,9 @@
       <tbody>
         <tr
           *ngFor="let item of filteredReports; trackBy: trackByFn"
-          class="hover:bg-m-basic-hover group hover:cursor-pointer"
+          class="group hover:cursor-pointer"
+          [class.bg-selected-row]="item.reportId === rowReportId"
+          [class.hover:bg-m-basic-hover]="item.reportId !== rowReportId"
           (click)="navigateToReport(item.reportId)"
         >
           <td class="standard-table-action">

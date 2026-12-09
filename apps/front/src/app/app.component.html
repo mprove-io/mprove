@@ -1,6 +1,7 @@
 @if (spinnerService.isVisible()) {
   <div
     class="fixed inset-0 z-[99999] grid place-items-center"
+    [class.pointer-events-none]="!spinnerService.isInteractionBlocked()"
     data-cy="loadingSpinner"
     role="status"
     aria-label="Loading page"

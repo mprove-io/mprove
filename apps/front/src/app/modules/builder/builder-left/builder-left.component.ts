@@ -21,6 +21,7 @@ import {
   PATH_BRANCH,
   PATH_BUILDER,
   PATH_ENV,
+  PATH_FILE,
   PATH_ORG,
   PATH_PROJECT,
   PATH_REPO,
@@ -30,7 +31,6 @@ import { decodeFilePath } from '#common/functions/decode-file-path/decode-file-p
 import { encodeFilePath } from '#common/functions/encode-file-path/encode-file-path';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isDefinedAndNotEmpty } from '#common/functions/is-defined-and-not-empty/is-defined-and-not-empty';
-import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import type { ToBackendMoveCatalogNodeOutput } from '#common/types/backend/routes/catalogs/move-catalog-node/move-catalog-node-output';
 import type { ToBackendMoveCatalogNodeRequest } from '#common/types/backend/routes/catalogs/move-catalog-node/move-catalog-node-request';
 import type { DiskCatalogNode } from '#common/types/disk/parts/catalog/disk-catalog-node';
@@ -118,8 +118,15 @@ export class BuilderLeftComponent implements OnDestroy {
     tap(x => (this.secondFileNodeId = x))
   );
 
-  fileNodeId: string;
   fileId: string;
+
+  get highlightedFileId(): string {
+    let fileId: string =
+      this.navigateService.getPendingItemId({ route: PATH_FILE }) ??
+      this.fileId;
+
+    return fileId;
+  }
 
   file: FileState;
   file$ = this.fileQuery.select().pipe(
@@ -128,29 +135,6 @@ export class BuilderLeftComponent implements OnDestroy {
 
       this.fileId = x.fileId;
 
-      if (isUndefined(x.fileId)) {
-        this.fileNodeId = undefined;
-        this.cd.detectChanges();
-        return;
-      }
-
-      let projectId;
-
-      this.navQuery
-        .select()
-        .pipe(
-          tap(y => {
-            projectId = y.projectId;
-          }),
-          take(1)
-        )
-        .subscribe();
-
-      let filePath = decodeFilePath({ filePath: x.fileId });
-
-      let fIdAr = filePath.split('/');
-
-      this.fileNodeId = [projectId, ...fIdAr].join('/');
       this.cd.detectChanges();
     })
   );

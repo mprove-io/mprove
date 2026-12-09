@@ -31,6 +31,7 @@ import { REPORTS_PAGE_TITLE } from '#common/constants/page-titles';
 import {
   EMPTY_REPORT_ID,
   MALLOY_FILTER_ANY,
+  PATH_REPORT,
   PATH_REPORTS,
   PATH_REPORTS_LIST,
   PERSONAL_SPACE_ID,
@@ -651,6 +652,14 @@ export class ReportsComponent implements OnInit, OnDestroy {
   private timer: any;
 
   lastUrl: string;
+
+  get highlightedReportId(): string {
+    let reportId: string =
+      this.navigateService.getPendingItemId({ route: PATH_REPORT }) ??
+      this.report?.reportId;
+
+    return reportId;
+  }
 
   get toolbarListPath(): string {
     let path: string = this.navigateService.getOptimisticLastPath({

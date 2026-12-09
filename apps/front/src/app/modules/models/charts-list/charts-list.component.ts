@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { tap } from 'rxjs/operators';
 import { CHARTS_LIST_PAGE_TITLE } from '#common/constants/page-titles';
+import { PATH_CHART } from '#common/constants/top';
 import type { ChartUnit } from '#common/types/backend/parts/chart/chart-unit';
 import { FilteredChartsQuery } from '#front/app/queries/filtered-charts.query';
 import { MemberQuery } from '#front/app/queries/member.query';
@@ -50,6 +51,14 @@ export class ChartsListComponent {
     private myDialogService: MyDialogService,
     private navigateService: NavigateService
   ) {}
+
+  get pendingChartId(): string {
+    let chartId: string = this.navigateService.getPendingItemId({
+      route: PATH_CHART
+    });
+
+    return chartId;
+  }
 
   navigateToChart(chartItem: ChartUnit) {
     this.navigateService.navigateToChart({

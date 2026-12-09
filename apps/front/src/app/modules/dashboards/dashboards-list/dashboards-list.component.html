@@ -1,3 +1,5 @@
+@let rowDashboardId = pendingDashboardId;
+
 <div class="flex h-full flex-col">
   <m-standard-table
     class="catalog-table"
@@ -19,7 +21,9 @@
       <tbody>
         <tr
           *ngFor="let item of dashboardUnitsFiltered; trackBy: trackByFn"
-          class="hover:bg-m-basic-hover group hover:cursor-pointer"
+          class="group hover:cursor-pointer"
+          [class.bg-selected-row]="item.dashboardId === rowDashboardId"
+          [class.hover:bg-m-basic-hover]="item.dashboardId !== rowDashboardId"
           (click)="navigateToDashboard(item.dashboardId)"
         >
           <td class="standard-table-action">

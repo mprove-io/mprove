@@ -4,7 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { combineLatest } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { MODELS_LIST_PAGE_TITLE } from '#common/constants/page-titles';
-
+import { PATH_MODEL, PATH_MODELS_LIST } from '#common/constants/top';
 import { encodeFilePath } from '#common/functions/encode-file-path/encode-file-path';
 import { isDefinedAndNotEmpty } from '#common/functions/is-defined-and-not-empty/is-defined-and-not-empty';
 import type { ModelX } from '#common/types/backend/parts/model/model-x';
@@ -81,6 +81,15 @@ export class ModelsListComponent implements OnInit {
     private navigateService: NavigateService,
     private title: Title
   ) {}
+
+  get pendingModelId(): string {
+    let modelId: string = this.navigateService.getPendingItemId({
+      route: PATH_MODEL,
+      trailingPath: PATH_MODELS_LIST
+    });
+
+    return modelId;
+  }
 
   ngOnInit(): void {
     this.title.setTitle(this.pageTitle);

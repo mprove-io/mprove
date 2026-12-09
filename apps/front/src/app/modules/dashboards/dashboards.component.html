@@ -1,3 +1,5 @@
+@let rowDashboardId = highlightedDashboardId;
+
 <div class="flex h-full cursor-default flex-col bg-[var(--rail-background)]">
   <div class="-ms-2 flex h-2 flex-1 flex-row overflow-y-hidden ps-2">
     <div
@@ -393,9 +395,9 @@
                           (click)="navToDashboard(dPart.dashboardId)"
                           [ngClass]="{
                             'bg-selected-row':
-                              dPart.dashboardId === dashboard?.dashboardId,
+                              dPart.dashboardId === rowDashboardId,
                             'hover:bg-m-basic-hover':
-                              dPart.dashboardId !== dashboard?.dashboardId
+                              dPart.dashboardId !== rowDashboardId
                           }"
                         >
                           <m-document-icon
@@ -524,9 +526,9 @@
                               [style.padding-left.px]="(node.level - 1) * 12"
                               [ngClass]="{
                                 'bg-selected-row':
-                                  node.data.unitId === dashboard?.dashboardId,
+                                  node.data.unitId === rowDashboardId,
                                 'hover:bg-m-basic-hover':
-                                  node.data.unitId !== dashboard?.dashboardId
+                                  node.data.unitId !== rowDashboardId
                               }"
                             >
                               <m-document-icon

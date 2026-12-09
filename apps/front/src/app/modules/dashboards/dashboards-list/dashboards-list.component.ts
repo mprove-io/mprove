@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { tap } from 'rxjs/operators';
+import { PATH_DASHBOARD } from '#common/constants/top';
 import type { DashboardUnit } from '#common/types/backend/parts/dashboard/dashboard-unit';
 import { DashboardUnitsFilteredQuery } from '#front/app/queries/dashboard-units-filtered.query';
 import { MemberQuery } from '#front/app/queries/member.query';
@@ -39,6 +40,14 @@ export class DashboardsListComponent {
     private memberQuery: MemberQuery,
     private navigateService: NavigateService
   ) {}
+
+  get pendingDashboardId(): string {
+    let dashboardId: string = this.navigateService.getPendingItemId({
+      route: PATH_DASHBOARD
+    });
+
+    return dashboardId;
+  }
 
   navigateToDashboard(dashboardId: string) {
     this.navigateService.navigateToDashboard({ dashboardId: dashboardId });

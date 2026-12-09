@@ -15,6 +15,7 @@ import { from, interval, of, Subscription } from 'rxjs';
 import { concatMap, delay, filter, startWith, take, tap } from 'rxjs/operators';
 import { DASHBOARDS_PAGE_TITLE } from '#common/constants/page-titles';
 import {
+  PATH_DASHBOARD,
   PATH_DASHBOARDS,
   PATH_DASHBOARDS_LIST,
   PERSONAL_SPACE_ID,
@@ -319,6 +320,14 @@ export class DashboardsComponent implements OnInit, OnDestroy {
     });
 
   lastUrl: string;
+
+  get highlightedDashboardId(): string {
+    let dashboardId: string =
+      this.navigateService.getPendingItemId({ route: PATH_DASHBOARD }) ??
+      this.dashboard?.dashboardId;
+
+    return dashboardId;
+  }
 
   get toolbarListPath(): string {
     let path: string = this.navigateService.getOptimisticLastPath({

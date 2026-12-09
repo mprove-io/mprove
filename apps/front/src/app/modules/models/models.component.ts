@@ -191,7 +191,16 @@ export class ModelsComponent implements OnInit, OnDestroy {
 
     return path;
   }
+
   selectedChartId: string | undefined;
+
+  get highlightedChartId(): string {
+    let chartId: string =
+      this.navigateService.getPendingItemId({ route: PATH_CHART }) ??
+      this.selectedChartId;
+
+    return chartId;
+  }
 
   modelTreeLevels: ModelTreeLevel = 'FlatTime';
   modelTreeLevels$ = this.uiQuery.modelTreeLevels$.pipe(

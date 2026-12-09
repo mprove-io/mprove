@@ -1,3 +1,5 @@
+@let rowReportId = highlightedReportId;
+
 <div class="bg-m1 flex h-full cursor-default flex-col">
   <ng-template #templateExplorer>
     <div *ngIf="isExplorer === false">Explorer role required</div>
@@ -362,9 +364,8 @@
                           class="group ml-5 mr-5 flex h-11 flex-row items-center rounded pr-2 hover:cursor-pointer"
                           (click)="navToReport(r)"
                           [ngClass]="{
-                            'bg-selected-row': r.reportId === report.reportId,
-                            'hover:bg-m-basic-hover':
-                              r.reportId !== report.reportId
+                            'bg-selected-row': r.reportId === rowReportId,
+                            'hover:bg-m-basic-hover': r.reportId !== rowReportId
                           }"
                         >
                           <m-document-icon
@@ -492,9 +493,9 @@
                               [style.padding-left.px]="(node.level - 1) * 12"
                               [ngClass]="{
                                 'bg-selected-row':
-                                  node.data.unitId === report.reportId,
+                                  node.data.unitId === rowReportId,
                                 'hover:bg-m-basic-hover':
-                                  node.data.unitId !== report.reportId
+                                  node.data.unitId !== rowReportId
                               }"
                             >
                               <m-document-icon

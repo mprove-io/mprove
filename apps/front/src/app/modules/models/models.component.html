@@ -1,3 +1,5 @@
+@let rowChartId = highlightedChartId;
+
 <div class="flex h-full cursor-default flex-col bg-[var(--rail-background)]">
   <div class="-ms-2 flex h-2 flex-1 flex-row overflow-y-hidden ps-2">
     <div
@@ -600,8 +602,8 @@
                       })
                     "
                     [ngClass]="{
-                      'bg-selected-row': itemChartId === selectedChartId,
-                      'hover:bg-m-basic-hover': itemChartId !== selectedChartId,
+                      'bg-selected-row': itemChartId === rowChartId,
+                      'hover:bg-m-basic-hover': itemChartId !== rowChartId,
                       'ml-5': itemIsDraft === true
                     }"
                   >

@@ -1,4 +1,5 @@
 import {
+  computed,
   Injectable,
   type OnDestroy,
   type Signal,
@@ -45,7 +46,11 @@ export class SpinnerService implements OnDestroy {
 
   readonly isVisible: Signal<boolean> = this.visible.asReadonly();
 
-  private operationCount = 0;
+  private operationCount: WritableSignal<number> = signal(0);
+
+  readonly isInteractionBlocked: Signal<boolean> = computed(
+    () => this.operationCount() > 0
+  );
 
   private localCountByName: Map<string, number> = new Map<string, number>();
 
@@ -91,13 +96,13 @@ export class SpinnerService implements OnDestroy {
   appTrack<T>(): MonoTypeOperatorFunction<T> {
     let operator: MonoTypeOperatorFunction<T> = source =>
       defer(() => {
-        this.operationCount++;
+        this.operationCount.update(count => count + 1);
 
         this.updateVisibility();
 
         let response: Observable<T> = source.pipe(
           finalize(() => {
-            this.operationCount--;
+            this.operationCount.update(count => count - 1);
 
             this.updateVisibility();
           })
@@ -161,7 +166,7 @@ export class SpinnerService implements OnDestroy {
 
     clearTimeout(this.visibilityTimer);
 
-    if (this.operationCount > 0 || this.navigationIds.size > 0) {
+    if (this.isInteractionBlocked() || this.navigationIds.size > 0) {
       if (this.visible() === false) {
         // A child may start work during initialization, after the root view was
         // checked. Update the rendered indicator on the next turn instead.
@@ -187,7 +192,7 @@ export class SpinnerService implements OnDestroy {
     // Defer even a zero-duration hide so redirects and request-to-route handoffs
     // can acquire ownership without briefly hiding the shared spinner.
     this.visibilityTimer = setTimeout(() => {
-      if (this.operationCount === 0 && this.navigationIds.size === 0) {
+      if (!this.isInteractionBlocked() && this.navigationIds.size === 0) {
         this.visible.set(false);
       }
     }, remainingMs);

@@ -1,5 +1,11 @@
 import { computed, Injectable, type Signal } from '@angular/core';
-import { type Navigation, Router } from '@angular/router';
+import {
+  type Navigation,
+  PRIMARY_OUTLET,
+  Router,
+  type UrlSegment,
+  type UrlTree
+} from '@angular/router';
 import { tap } from 'rxjs/operators';
 import {
   PATH_BRANCH,
@@ -39,13 +45,36 @@ export class NavigateService {
   readonly pendingRouteSegments: Signal<string[]> = computed(() => {
     let navigation: Navigation = this.router.currentNavigation();
 
-    let url: string = (
-      navigation?.finalUrl ?? navigation?.extractedUrl
-    )?.toString();
+    let url: UrlTree = navigation?.finalUrl ?? navigation?.extractedUrl;
 
-    let segments: string[] = url?.split(/[?#]/)[0].split('/').slice(1) ?? [];
+    let segments: string[] =
+      url?.root.children[PRIMARY_OUTLET]?.segments.map(
+        segment => segment.path
+      ) ?? [];
 
     return segments;
+  });
+
+  private pendingProjectRouteSegments: Signal<string[]> = computed(() => {
+    let segments: string[] = this.pendingRouteSegments();
+
+    let currentSegments: UrlSegment[] =
+      this.router.lastSuccessfulNavigation()?.finalUrl?.root.children[
+        PRIMARY_OUTLET
+      ]?.segments ?? [];
+
+    // The project route is /org/:org/project/:project/repo/:repo/branch/:branch/env/:env.
+    let projectRouteLength = 10;
+
+    let routeSegments: string[] =
+      currentSegments.length >= projectRouteLength &&
+      currentSegments
+        .slice(0, projectRouteLength)
+        .every((segment, index) => segment.path === segments[index])
+        ? segments.slice(projectRouteLength)
+        : [];
+
+    return routeSegments;
   });
 
   nav: NavState;
@@ -93,6 +122,22 @@ export class NavigateService {
     let path: string = this.pendingRouteSegments().at(-1) ?? lastPath;
 
     return path;
+  }
+
+  getPendingItemId(item: { route: string; trailingPath?: string }): string {
+    let { route, trailingPath } = item;
+
+    let segments: string[] = this.pendingProjectRouteSegments();
+
+    let idIndex: number = segments.length - (isDefined(trailingPath) ? 2 : 1);
+
+    let itemId: string =
+      segments[idIndex - 1] === route &&
+      (isDefined(trailingPath) === false || segments.at(-1) === trailingPath)
+        ? segments[idIndex]
+        : undefined;
+
+    return itemId;
   }
 
   async navigateToProfile() {
