@@ -1,0 +1,68 @@
+$outline-color: color-mix(in srgb, var(--table-outline-color) 70%, transparent);
+
+.data-table-header-cell {
+  --data-table-header-fill: var(--table-header-background);
+
+  border-inline-end: 1px solid
+    color-mix(in srgb, var(--ui-line-color) 60%, transparent);
+  border-block-start: 1px solid $outline-color;
+  border-block-end: 1px solid
+    color-mix(in srgb, var(--table-header-divider-color) 70%, transparent);
+
+  // Blend translucent borders against the same surface as the report header.
+  background:
+    linear-gradient(
+        var(--data-table-header-fill),
+        var(--data-table-header-fill)
+      )
+      padding-box,
+    var(--table-header-background) border-box;
+
+  &.dimension-header {
+    --data-table-header-fill: #{theme('backgroundColor.m150')};
+  }
+
+  &.measure-header {
+    --data-table-header-fill: #{theme('backgroundColor.g2')};
+  }
+}
+
+tbody > tr > td {
+  border-block-end: 1px solid
+    color-mix(in srgb, var(--ui-line-color) 65%, transparent);
+  border-inline-end: 1px solid
+    color-mix(in srgb, var(--ui-line-color) 40%, transparent);
+}
+
+thead > tr > th:first-child .data-table-header-cell,
+tbody > tr > td:first-child {
+  border-inline-start: 1px solid $outline-color;
+}
+
+thead > tr > th:last-child .data-table-header-cell,
+tbody > tr > td:last-child {
+  border-inline-end-color: $outline-color;
+}
+
+thead > tr > th:first-child .data-table-header-cell {
+  @apply rounded-ss-md;
+}
+
+thead > tr > th:last-child .data-table-header-cell {
+  @apply rounded-se-md;
+}
+
+table:has(> tbody:empty) .data-table-header-cell,
+tbody > tr:last-child > td {
+  border-block-end-color: $outline-color;
+}
+
+table:has(> tbody:empty) > thead > tr > th:first-child .data-table-header-cell,
+tbody > tr:last-child > td:first-child {
+  @apply rounded-es-md;
+}
+
+table:has(> tbody:empty) > thead > tr > th:last-child .data-table-header-cell,
+tbody > tr:last-child > td:last-child {
+  @apply rounded-ee-md;
+}

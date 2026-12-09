@@ -6,7 +6,8 @@ import { QDataRow } from '#front/app/services/data.service';
 @Component({
   standalone: false,
   selector: 'm-chart-table',
-  templateUrl: './chart-table.component.html'
+  templateUrl: './chart-table.component.html',
+  styleUrl: '../data-table/data-table.scss'
 })
 export class ChartTableComponent {
   @Input()

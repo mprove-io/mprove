@@ -24,7 +24,7 @@ import { StructService } from '#front/app/services/struct.service';
   standalone: false,
   selector: 'm-main-table',
   templateUrl: './main-table.component.html',
-  styleUrls: ['main-table.component.scss']
+  styleUrls: ['../data-table/data-table.scss', 'main-table.component.scss']
 })
 export class MainTableComponent {
   readonly fieldClassDimension: FieldClass = 'dimension';

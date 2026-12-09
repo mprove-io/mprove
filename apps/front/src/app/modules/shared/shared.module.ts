@@ -38,6 +38,7 @@ import { ColorMenuComponent } from './color-menu/color-menu.component';
 import { DashboardEditListenersDialogComponent } from './dashboard-edit-listeners-dialog/dashboard-edit-listeners-dialog.component';
 import { DashboardSaveAsDialogComponent } from './dashboard-save-as-dialog/dashboard-save-as-dialog.component';
 import { DashboardTileChartComponent } from './dashboard-tile-chart/dashboard-tile-chart.component';
+import { DataTableHeaderDirective } from './data-table/data-table-header.directive';
 import { FieldLabelComponent } from './field-label/field-label.component';
 import { FieldResultComponent } from './field-result/field-result.component';
 import { FormPickerComponent } from './form-picker/form-picker.component';
@@ -358,6 +359,7 @@ let sharedComponents = [
     Grid,
     UiSwitchModule,
     NgScrollbarModule,
+    DataTableHeaderDirective,
     AutoRunPickerComponent,
     FormPickerComponent,
     CalendarSelectorComponent,
