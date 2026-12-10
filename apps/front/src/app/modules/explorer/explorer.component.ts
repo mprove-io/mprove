@@ -4,7 +4,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { combineLatest } from 'rxjs';
 import { filter, map, tap } from 'rxjs/operators';
 import { EXPLORER_PAGE_TITLE } from '#common/constants/page-titles';
-import { PATH_NEW_SESSION, PATH_SESSION } from '#common/constants/top';
+import { PATH_SESSION } from '#common/constants/top';
 import { ExplorerTabsQuery } from '#front/app/queries/explorer-tabs.query';
 import { NavQuery, NavState } from '#front/app/queries/nav.query';
 import { SessionQuery } from '#front/app/queries/session.query';
@@ -37,8 +37,6 @@ export class ExplorerComponent implements OnInit {
   );
 
   isSessionRoute = false;
-
-  isNewSessionRoute = false;
 
   showContent = true;
 
@@ -96,7 +94,6 @@ export class ExplorerComponent implements OnInit {
 
       let wasSessionRoute = this.isSessionRoute;
       this.isSessionRoute = ar.includes(PATH_SESSION);
-      this.isNewSessionRoute = ar.includes(PATH_NEW_SESSION);
 
       if (wasSessionRoute && !this.isSessionRoute) {
         this.explorerTabService.stopAllPolling();
@@ -183,7 +180,6 @@ export class ExplorerComponent implements OnInit {
 
     let ar = this.router.url.split('?')[0].split('/');
     this.isSessionRoute = ar.includes(PATH_SESSION);
-    this.isNewSessionRoute = ar.includes(PATH_NEW_SESSION);
 
     this.uiQuery.updatePart({
       showContent: true,

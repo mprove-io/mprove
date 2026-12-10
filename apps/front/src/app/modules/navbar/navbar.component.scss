@@ -327,6 +327,19 @@
   .workspace-page-inset {
     @apply ps-6;
     background: var(--rail-background);
+
+    // Let History's viewport-wide backdrop and panel stack above navigation.
+    &:has(> m-explorer > m-explorer-history) {
+      isolation: auto;
+    }
+  }
+
+  &:not(.side-menu) .explorer-history-header {
+    block-size: calc(var(--top-nav-height) + 2px);
+  }
+
+  &.side-menu .explorer-history-header {
+    @apply mt-6 h-11;
   }
 
   .rail-label {
