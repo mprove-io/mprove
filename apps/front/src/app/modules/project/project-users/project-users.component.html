@@ -10,7 +10,7 @@
       <div tp="Admin role required" [tpIsEnabled]="isAdmin === false">
         <button
           data-cy="projectUsersInviteMemberButton"
-          class="bg-m600 text-m0 disabled:bg-s400 h-11 w-full select-none truncate rounded-md px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
+          class="bg-m600 text-m0 disabled:bg-s400 rounded-m-md h-11 w-full select-none truncate px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
           type="button"
           (click)="inviteMember()"
           [disabled]="isAdmin === false"
@@ -255,7 +255,7 @@
 
                   <button
                     data-cy="projectUsersAddRoleButton"
-                    class="flex h-8 w-8 items-center justify-center rounded-md focus:outline-none"
+                    class="rounded-m-md flex h-8 w-8 items-center justify-center focus:outline-none"
                     [ngClass]="{
                       'text-s400 cursor-default':
                         isAdmin === false ||
@@ -278,7 +278,7 @@
                   <div *ngFor="let role of member.roles; let n = index">
                     <div class="flex items-center">
                       <div
-                        class="line-clamp-1 rounded-md bg-blue-100 px-2 text-blue-800"
+                        class="rounded-m-md line-clamp-1 bg-blue-100 px-2 text-blue-800"
                         [title]="role"
                         >{{ role }}</div
                       >
@@ -289,7 +289,7 @@
                       >
                         <button
                           data-cy="projectUsersRemoveRoleButton"
-                          class="flex h-8 w-8 items-center justify-center rounded-md focus:outline-none"
+                          class="rounded-m-md flex h-8 w-8 items-center justify-center focus:outline-none"
                           [ngClass]="{
                             'text-s1 hover:bg-m-basic-hover': isAdmin === true,
                             'text-s300 cursor-default': isAdmin === false

@@ -122,7 +122,7 @@
     }
 
     &::-webkit-scrollbar-thumb {
-      border-radius: theme('borderRadius.md');
+      border-radius: var(--mprove-radius-medium);
       background-color: var(--report-grid-scrollbar-thumb);
     }
 

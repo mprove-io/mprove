@@ -76,6 +76,11 @@ module.exports = {
     // groupLevel: 10,
     // groupScope: 'scope',
     extend: {
+      borderRadius: {
+        'm-md': 'var(--mprove-radius-medium)',
+        'm-lg': 'var(--mprove-radius-large)',
+        'm-checkbox': 'var(--mprove-radius-checkbox)'
+      },
       fontSize: {
         ...Object.fromEntries(
           Object.entries(defaultTheme.fontSize).map(

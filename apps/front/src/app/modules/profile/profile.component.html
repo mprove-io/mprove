@@ -7,7 +7,7 @@
         >{{ pageTitle }}</div
       >
     </div>
-    <div class="bg-m0 mt-6 h-2 flex-1 rounded-md shadow">
+    <div class="bg-m0 rounded-m-lg mt-6 h-2 flex-1 shadow">
       <div class="h-full w-full overflow-auto">
         <ng-scrollbar
           [orientation]="'auto'"
@@ -175,7 +175,7 @@
                 >
                   <button
                     data-cy="profileDeleteApiKeyButton"
-                    class="text-s500 enabled:hover:bg-m-basic-hover disabled:text-s400 flex h-9 w-9 items-center justify-center rounded-md focus:outline-none disabled:cursor-default"
+                    class="text-s500 enabled:hover:bg-m-basic-hover disabled:text-s400 rounded-m-md flex h-9 w-9 items-center justify-center focus:outline-none disabled:cursor-default"
                     (click)="deleteApiKey()"
                     [disabled]="alias === restrictedUserAlias"
                   >
@@ -203,7 +203,7 @@
                   [tpIsEnabled]="alias === restrictedUserAlias"
                 >
                   <button
-                    class="text-s500 enabled:hover:bg-m-basic-hover disabled:text-s400 flex h-9 w-9 items-center justify-center rounded-md focus:outline-none disabled:cursor-default"
+                    class="text-s500 enabled:hover:bg-m-basic-hover disabled:text-s400 rounded-m-md flex h-9 w-9 items-center justify-center focus:outline-none disabled:cursor-default"
                     (click)="deleteCodexAuth()"
                     [disabled]="alias === restrictedUserAlias"
                   >

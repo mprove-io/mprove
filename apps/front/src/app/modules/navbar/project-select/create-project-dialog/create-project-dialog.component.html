@@ -18,7 +18,7 @@
       autocomplete="off"
       spellcheck="false"
       data-cy="createProjectDialogProjectNameInput"
-      class="form-input border-s3 focus:border-m600 mt-2 select-none rounded-md"
+      class="form-input border-s3 focus:border-m600 rounded-m-md mt-2 select-none"
       [ngClass]="{
         'border-r600':
           createProjectForm.controls['projectName'].invalid &&
@@ -84,7 +84,7 @@
         autocomplete="off"
         spellcheck="false"
         data-cy="createProjectDialogGitUrlInput"
-        class="form-input border-s3 focus:border-m600 mt-3 w-full select-none rounded-md"
+        class="form-input border-s3 focus:border-m600 rounded-m-md mt-3 w-full select-none"
         [ngClass]="{
           'border-r600':
             createProjectForm.controls['projectGitUrl'].invalid &&
@@ -135,7 +135,7 @@
         role="checkbox"
         [attr.aria-checked]="isDeployKeyAdded === true"
         data-cy="createProjectDialogGitCloneCheckbox"
-        class="hover:bg-m-basic-hover mt-5 flex h-9 cursor-pointer flex-row items-center rounded-md"
+        class="hover:bg-m-basic-hover rounded-m-md mt-5 flex h-9 cursor-pointer flex-row items-center"
         (click)="isDeployKeyAddedOnClick($event)"
       >
         <span
@@ -158,7 +158,7 @@
     <div class="mt-8 flex flex-row items-center">
       <button
         data-cy="createProjectDialogCreateButton"
-        class="bg-m600 text-m0 w-28 select-none rounded-md py-3 font-medium focus:outline-none"
+        class="bg-m600 text-m0 rounded-m-md w-28 select-none py-3 font-medium focus:outline-none"
         type="submit"
         [ngClass]="{
           'bg-m600':
@@ -174,7 +174,7 @@
 
       <button
         data-cy="createProjectDialogCancelButton"
-        class="border-m600 text-m600 ml-3 w-28 select-none rounded-md border py-3 font-medium focus:outline-none"
+        class="border-m600 text-m600 rounded-m-md ml-3 w-28 select-none border py-3 font-medium focus:outline-none"
         type="button"
         (click)="cancel()"
         >Cancel</button

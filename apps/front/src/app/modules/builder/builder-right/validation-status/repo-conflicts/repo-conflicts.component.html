@@ -31,7 +31,7 @@
     <div *ngIf="repo?.conflicts" class="h-2">
       <div
         *ngFor="let conflict of repo.conflicts"
-        class="hover:bg-m-basic-hover rounded-md px-6 py-2 text-base hover:cursor-pointer"
+        class="hover:bg-m-basic-hover rounded-m-md px-6 py-2 text-base hover:cursor-pointer"
         (click)="goToFileLine(conflict)"
       >
         <div *ngIf="conflict.lineNumber !== 0" class="flex w-full flex-row">

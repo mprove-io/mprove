@@ -1,9 +1,9 @@
 <div
-  class="bg-m0 h-full w-full rounded-md border border-[var(--ui-line-color)]"
+  class="bg-m0 rounded-m-md h-full w-full border border-[var(--ui-line-color)]"
 >
   <div class="flex h-full w-full flex-col">
     <div
-      class="hover:bg-m-basic-hover group-has-[.drag-handle:hover]/tile:bg-m-basic-hover flex shrink-0 cursor-pointer flex-col rounded-t-md px-5 pt-8"
+      class="hover:bg-m-basic-hover group-has-[.drag-handle:hover]/tile:bg-m-basic-hover rounded-t-m-md flex shrink-0 cursor-pointer flex-col px-5 pt-8"
       (click)="showChart()"
     >
       <div
@@ -13,7 +13,7 @@
 
         <button
           type="button"
-          class="text-s1 focus-visible:outline-m600 ml-3 flex min-w-0 flex-grow flex-col items-center justify-start rounded-md focus-visible:outline focus-visible:outline-2"
+          class="text-s1 focus-visible:outline-m600 rounded-m-md ml-3 flex min-w-0 flex-grow flex-col items-center justify-start focus-visible:outline focus-visible:outline-2"
           aria-haspopup="dialog"
         >
           <span
@@ -55,7 +55,7 @@
     </div>
 
     <div
-      class="mx-5 flex flex-grow overflow-auto rounded-md pb-10"
+      class="rounded-m-md mx-5 flex flex-grow overflow-auto pb-10"
       [ngClass]="{
         'px-7':
           mconfig?.chart.type === 'table' ||

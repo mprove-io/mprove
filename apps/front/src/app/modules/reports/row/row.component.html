@@ -10,7 +10,7 @@
           type="button"
           data-cy="deleteRowButton"
           aria-label="Delete row"
-          class="hover:bg-m-basic-hover text-s500 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
+          class="hover:bg-m-basic-hover text-s500 rounded-m-md flex h-9 w-9 flex-shrink-0 items-center justify-center focus:outline-none"
           (click)="deleteRow()"
         >
           <m-trash-icon></m-trash-icon>
@@ -101,7 +101,7 @@
             <input
               autocomplete="off"
               data-cy="formatNumberInput"
-              class="form-input border-s3 focus:border-m600 w-[150px] resize-none rounded-md"
+              class="form-input border-s3 focus:border-m600 rounded-m-md w-[150px] resize-none"
               [ngClass]="{
                 'border-r600':
                   formatNumberForm.controls['formatNumber'].invalid &&
@@ -135,7 +135,7 @@
           <input
             autocomplete="off"
             data-cy="currencyPrefixInput"
-            class="form-input border-s3 focus:border-m600 w-full resize-none rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-full resize-none"
             [ngClass]="{
               'border-r600':
                 currencyPrefixForm.controls['currencyPrefix'].invalid &&
@@ -168,7 +168,7 @@
           <input
             autocomplete="off"
             data-cy="currencySuffixInput"
-            class="form-input border-s3 focus:border-m600 w-full resize-none rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-full resize-none"
             [ngClass]="{
               'border-r600':
                 currencySuffixForm.controls['currencySuffix'].invalid &&
@@ -212,7 +212,7 @@
       <input
         autocomplete="off"
         data-cy="nameInput"
-        class="form-input border-s3 focus:border-m600 w-full min-w-[100px] resize-none rounded-md"
+        class="form-input border-s3 focus:border-m600 rounded-m-md w-full min-w-[100px] resize-none"
         [ngClass]="{
           'border-r600':
             nameForm.controls['name'].invalid &&
@@ -241,7 +241,7 @@
     <div [formGroup]="formulaForm" class="relative flex max-w-[550px] flex-1">
       <textarea
         data-cy="formulaInput"
-        class="form-input border-s3 focus:border-m600 placeholder-s400 max-h-[150px] min-h-[95px] w-full min-w-[300px] resize-y rounded-md font-mono"
+        class="form-input border-s3 focus:border-m600 placeholder-s400 rounded-m-md max-h-[150px] min-h-[95px] w-full min-w-[300px] resize-y font-mono"
         [ngClass]="{
           'border-r600':
             formulaForm.controls['formula'].invalid &&

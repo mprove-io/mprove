@@ -10,7 +10,7 @@
       <div tp="Admin role required" [tpIsEnabled]="isAdmin === false">
         <button
           data-cy="projectRolesAddRoleButton"
-          class="bg-m600 text-m0 disabled:bg-s400 h-11 w-full select-none truncate rounded-md px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
+          class="bg-m600 text-m0 disabled:bg-s400 rounded-m-md h-11 w-full select-none truncate px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
           type="button"
           (click)="addRole()"
           [disabled]="isAdmin === false"
@@ -79,7 +79,7 @@
 
                   <button
                     data-cy="projectRolesAddGivenButton"
-                    class="flex h-8 w-8 items-center justify-center rounded-md focus:outline-none"
+                    class="rounded-m-md flex h-8 w-8 items-center justify-center focus:outline-none"
                     [ngClass]="{
                       'text-s400 cursor-default':
                         isAdmin === false || role.gvs.length >= givens.length,
@@ -107,7 +107,7 @@
 
                   <div
                     *ngFor="let gv of role.gvs"
-                    class="hover:bg-m-basic-hover group -mx-2 flex flex-row items-start rounded-md px-2 py-2"
+                    class="hover:bg-m-basic-hover rounded-m-md group -mx-2 flex flex-row items-start px-2 py-2"
                   >
                     <div class="min-w-16 flex-auto pr-3 font-medium">
                       {{ gv.givenId }}
@@ -142,7 +142,7 @@
                     >
                       <button
                         data-cy="projectRolesRemoveGivenButton"
-                        class="catalog-row-action invisible flex h-8 w-8 items-center justify-center rounded-md focus:outline-none group-hover:visible"
+                        class="catalog-row-action rounded-m-md invisible flex h-8 w-8 items-center justify-center focus:outline-none group-hover:visible"
                         [ngClass]="{
                           'text-s400 cursor-default': isAdmin === false,
                           'text-s1': isAdmin === true

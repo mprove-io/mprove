@@ -22,7 +22,7 @@
         draftVariantStartIndex !== undefined && $index >= draftVariantStartIndex
       ) {
         <input
-          class="form-input border-s3 focus:border-m600 min-w-0 rounded-md"
+          class="form-input border-s3 focus:border-m600 rounded-m-md min-w-0"
           autocomplete="off"
           spellcheck="false"
           placeholder="Variant name"
@@ -57,7 +57,7 @@
         <button
           *ngIf="isBuilder"
           type="button"
-          class="flex h-7 w-7 items-center justify-center rounded-md focus:outline-none"
+          class="rounded-m-md flex h-7 w-7 items-center justify-center focus:outline-none"
           [class.text-m600]="row.isBuilderRecommended"
           [class.text-s300]="row.isBuilderRecommended === false"
           [attr.aria-label]="'Recommend ' + row.variant + ' for Builder'"
@@ -82,7 +82,7 @@
         <button
           *ngIf="isExplorer"
           type="button"
-          class="flex h-7 w-7 items-center justify-center rounded-md focus:outline-none"
+          class="rounded-m-md flex h-7 w-7 items-center justify-center focus:outline-none"
           [class.text-m600]="row.isExplorerRecommended"
           [class.text-s300]="row.isExplorerRecommended === false"
           [attr.aria-label]="'Recommend ' + row.variant + ' for Explorer'"
@@ -96,7 +96,7 @@
       <button
         *ngIf="allowManualVariants && row.variant !== 'default'"
         type="button"
-        class="text-s500 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
+        class="text-s500 rounded-m-md flex h-10 w-10 flex-shrink-0 items-center justify-center focus:outline-none"
         [attr.aria-label]="'Remove ' + row.variant"
         (click)="removeVariant({ row: row, index: $index })"
       >

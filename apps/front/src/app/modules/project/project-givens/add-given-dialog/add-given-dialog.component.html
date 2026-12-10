@@ -18,7 +18,7 @@
           autocomplete="off"
           spellcheck="false"
           data-cy="addGivenDialogGivenIdInput"
-          class="form-input border-s3 focus:border-m600 rounded-md"
+          class="form-input border-s3 focus:border-m600 rounded-m-md"
           [ngClass]="{
             'border-r600':
               addGivenForm.controls['givenId'].invalid &&
@@ -85,7 +85,7 @@
           autocomplete="off"
           spellcheck="false"
           data-cy="addGivenDialogValuesInput"
-          class="form-input border-s3 focus:border-m600 rounded-md"
+          class="form-input border-s3 focus:border-m600 rounded-m-md"
           [ngClass]="{
             'border-r600':
               addGivenForm.controls['values'].invalid &&
@@ -101,7 +101,7 @@
           spellcheck="false"
           data-cy="addGivenDialogValuesInput"
           rows="7"
-          class="form-textarea border-s3 focus:border-m600 resize-none rounded-md"
+          class="form-textarea border-s3 focus:border-m600 rounded-m-md resize-none"
           [ngClass]="{
             'border-r600':
               addGivenForm.controls['values'].invalid &&
@@ -119,14 +119,14 @@
     <div class="dialog-actions">
       <button
         data-cy="addGivenDialogAddButton"
-        class="bg-m600 text-m0 w-28 rounded-md py-3 text-base font-medium focus:outline-none"
+        class="bg-m600 text-m0 rounded-m-md w-28 py-3 text-base font-medium focus:outline-none"
         type="submit"
         >Add</button
       >
 
       <button
         data-cy="addGivenDialogCancelButton"
-        class="border-m600 text-m600 w-28 rounded-md border py-3 text-base font-medium focus:outline-none"
+        class="border-m600 text-m600 rounded-m-md w-28 border py-3 text-base font-medium focus:outline-none"
         type="button"
         (click)="cancel()"
         >Cancel</button

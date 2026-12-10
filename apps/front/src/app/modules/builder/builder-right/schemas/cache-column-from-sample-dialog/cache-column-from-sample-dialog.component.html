@@ -7,7 +7,7 @@
 
   <label class="text-s500 mt-7 text-base">Sample size</label>
   <input
-    class="form-input focus:border-m600 border-s400 mt-2 h-10 rounded-md"
+    class="form-input focus:border-m600 border-s400 rounded-m-md mt-2 h-10"
     type="number"
     min="1"
     step="1"
@@ -17,13 +17,13 @@
   <div class="mt-8 flex justify-end">
     <button
       type="button"
-      class="border-s400 text-s500 hover:bg-m-basic-hover mr-3 rounded-md border px-5 py-2 text-base focus:outline-none"
+      class="border-s400 text-s500 hover:bg-m-basic-hover rounded-m-md mr-3 border px-5 py-2 text-base focus:outline-none"
       (click)="ref.close()"
       >Cancel</button
     >
     <button
       type="button"
-      class="text-m0 bg-m600 rounded-md px-5 py-2 text-base focus:outline-none"
+      class="text-m0 bg-m600 rounded-m-md px-5 py-2 text-base focus:outline-none"
       [ngClass]="{
         'bg-s400 cursor-default':
           !sampleSize || sampleSize < 1 || sampleSize % 1 !== 0

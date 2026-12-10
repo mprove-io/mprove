@@ -24,7 +24,7 @@
         autocomplete="off"
         spellcheck="false"
         data-cy="editReportInfoDialogTitleInput"
-        class="form-input border-s3 focus:border-m600 h-10 w-96 rounded-md"
+        class="form-input border-s3 focus:border-m600 rounded-m-md h-10 w-96"
         [ngClass]="{
           'border-r600':
             titleForm.controls['title'].invalid &&
@@ -108,7 +108,7 @@
         >
           <ng-template #pickerLabel let-item="item">
             <div
-              class="truncate rounded-md bg-green-200 px-2 text-base text-green-700"
+              class="rounded-m-md truncate bg-green-200 px-2 text-base text-green-700"
               >{{ item.roleId }}</div
             >
           </ng-template>
@@ -121,7 +121,7 @@
         <div class="ml-[14px] mt-2 flex w-96 flex-wrap gap-2 text-base">
           <span
             *ngFor="let accessRole of combinedAccessRoles"
-            class="truncate rounded-md px-2"
+            class="rounded-m-md truncate px-2"
             [ngClass]="{
               'bg-green-200 text-green-700': accessRole.isDirect,
               'bg-slate-200 text-slate-700': !accessRole.isDirect
@@ -137,7 +137,7 @@
   <div class="mt-9">
     <button
       data-cy="editReportInfoDialogCreateButton"
-      class="bg-m600 text-m0 w-28 rounded-md py-3 text-base font-medium focus:outline-none"
+      class="bg-m600 text-m0 rounded-m-md w-28 py-3 text-base font-medium focus:outline-none"
       type="button"
       (click)="validation.show(); save()"
       >Save</button
@@ -145,7 +145,7 @@
 
     <button
       data-cy="editReportInfoDialogCancelButton"
-      class="border-m600 text-m600 ml-3 w-28 rounded-md border py-3 text-base font-medium focus:outline-none"
+      class="border-m600 text-m600 rounded-m-md ml-3 w-28 border py-3 text-base font-medium focus:outline-none"
       type="button"
       (click)="cancel()"
       >Cancel</button

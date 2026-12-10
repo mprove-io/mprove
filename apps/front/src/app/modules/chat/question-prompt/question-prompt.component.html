@@ -1,6 +1,6 @@
 <div
   *ngIf="question && question.questions?.length > 0"
-  class="border-s300 flex max-h-[55vh] flex-col rounded-md border bg-white"
+  class="border-s300 rounded-m-md flex max-h-[55vh] flex-col border bg-white"
 >
   <!-- Scrollable content -->
   <ng-scrollbar
@@ -40,7 +40,7 @@
               [attr.aria-checked]="
                 q.multiple ? isSelected(qIdx, opt.label) : null
               "
-              class="hover:bg-m-basic-hover flex w-[89%] items-center gap-4 rounded-md border border-transparent px-5 py-2.5 text-left focus:outline-none"
+              class="hover:bg-m-basic-hover rounded-m-md flex w-[89%] items-center gap-4 border border-transparent px-5 py-2.5 text-left focus:outline-none"
               [ngClass]="{
                 'border-m600': isSelected(qIdx, opt.label)
               }"
@@ -92,7 +92,7 @@
             <!-- Custom answer row -->
             <div
               *ngIf="q.custom !== false"
-              class="flex w-[89%] items-center gap-4 rounded-md border border-transparent px-5 py-2.5"
+              class="rounded-m-md flex w-[89%] items-center gap-4 border border-transparent px-5 py-2.5"
               [ngClass]="{
                 'border-m600': isCustomActive(qIdx)
               }"
@@ -156,7 +156,7 @@
   >
     <button
       type="button"
-      class="text-s500 hover:text-s1 text-ui-17 rounded-md px-4 py-2 focus:outline-none"
+      class="text-s500 hover:text-s1 text-ui-17 rounded-m-md px-4 py-2 focus:outline-none"
       (click)="dismiss()"
     >
       Cancel
@@ -167,7 +167,7 @@
     >
       <button
         type="button"
-        class="text-ui-17 rounded-md px-4 py-2 text-white focus:outline-none"
+        class="text-ui-17 rounded-m-md px-4 py-2 text-white focus:outline-none"
         [ngClass]="{
           'bg-s400 cursor-default': isSendDisabled,
           'bg-m600 hover:opacity-90': !isSendDisabled

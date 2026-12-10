@@ -151,7 +151,7 @@
 
             <button
               *ngIf="i === 0"
-              class="hover:bg-m-basic-hover invisible ml-5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md focus:outline-none group-hover:visible"
+              class="hover:bg-m-basic-hover rounded-m-md invisible ml-5 flex h-9 w-9 flex-shrink-0 items-center justify-center focus:outline-none group-hover:visible"
               (click)="
                 addListener({
                   tile: tile,
@@ -165,7 +165,7 @@
 
             <button
               *ngIf="i > 0"
-              class="hover:bg-m-basic-hover invisible ml-5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md focus:outline-none group-hover:visible"
+              class="hover:bg-m-basic-hover rounded-m-md invisible ml-5 flex h-9 w-9 flex-shrink-0 items-center justify-center focus:outline-none group-hover:visible"
               (click)="
                 removeListener({
                   event: $event,
@@ -187,7 +187,7 @@
   <div class="mt-9">
     <button
       data-cy="editListenDialogApplyButton"
-      class="bg-m600 text-m0 w-28 rounded-md py-3 text-base font-medium focus:outline-none"
+      class="bg-m600 text-m0 rounded-m-md w-28 py-3 text-base font-medium focus:outline-none"
       type="button"
       (click)="apply()"
       >Apply</button
@@ -195,7 +195,7 @@
 
     <button
       data-cy="editListenDialogCancelButton"
-      class="border-m600 text-m600 ml-3 w-28 rounded-md border py-3 text-base font-medium focus:outline-none"
+      class="border-m600 text-m600 rounded-m-md ml-3 w-28 border py-3 text-base font-medium focus:outline-none"
       type="button"
       (click)="cancel()"
       >Cancel</button

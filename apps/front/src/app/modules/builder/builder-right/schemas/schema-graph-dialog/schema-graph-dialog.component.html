@@ -529,7 +529,7 @@
           ) {
             <!-- Schema row -->
             <div
-              class="hover:bg-m-basic-hover group flex h-11 cursor-pointer select-none flex-row items-center rounded-md pr-5"
+              class="hover:bg-m-basic-hover rounded-m-md group flex h-11 cursor-pointer select-none flex-row items-center pr-5"
               (click)="toggleSchemaExpanded({ schemaNode: schemaNode })"
             >
               <div class="flex flex-row items-center pl-4">
@@ -577,7 +577,7 @@
                 type="button"
                 tp="Copy schema name"
                 tpPlacement="top"
-                class="text-s500 invisible ml-auto flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md hover:text-blue-500 focus:outline-none group-hover:visible"
+                class="text-s500 invisible ml-auto flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-m-md hover:text-blue-500 focus:outline-none group-hover:visible"
                 (click)="
                   copyToClipboard({
                     text: schemaNode.schemaName,
@@ -593,7 +593,7 @@
             @if (schemaNode.expanded) {
               @for (tableNode of schemaNode.tables; track tableNode.tableName) {
                 <div
-                  class="group flex h-11 cursor-pointer select-none flex-row items-center rounded-md pr-5"
+                  class="rounded-m-md group flex h-11 cursor-pointer select-none flex-row items-center pr-5"
                   [ngClass]="{
                     'bg-green-100': selectedTableKey === tableNode.tableFullId,
                     'hover:bg-m-basic-hover':
@@ -638,7 +638,7 @@
                     type="button"
                     tp="Copy table name"
                     tpPlacement="top"
-                    class="text-s500 invisible ml-auto flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md hover:text-blue-500 focus:outline-none group-hover:visible"
+                    class="text-s500 invisible ml-auto flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-m-md hover:text-blue-500 focus:outline-none group-hover:visible"
                     (click)="
                       copyToClipboard({
                         text: tableNode.tableName,

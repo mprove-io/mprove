@@ -9,7 +9,7 @@
     <button
       tp="Refresh sessions"
       type="button"
-      class="hover:bg-m-basic-hover ml-5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
+      class="hover:bg-m-basic-hover rounded-m-md ml-5 flex h-9 w-9 flex-shrink-0 items-center justify-center focus:outline-none"
       (click)="loadSessions()"
     >
       <m-refresh-icon></m-refresh-icon>
@@ -74,7 +74,7 @@
       <div class="mt-2 h-full w-full pb-6">
         <div
           *ngFor="let session of sessions; trackBy: trackBySessionId"
-          class="hover:bg-m-basic-hover group ml-6 mr-6 flex h-11 cursor-pointer select-none flex-row items-center rounded-md pl-5 pr-2"
+          class="hover:bg-m-basic-hover rounded-m-md group ml-6 mr-6 flex h-11 cursor-pointer select-none flex-row items-center pl-5 pr-2"
           (click)="openSession(session)"
         >
           <div
@@ -126,7 +126,7 @@
           >
             <button
               *ngIf="session.status !== 'Archived'"
-              class="catalog-row-action invisible flex h-8 w-8 items-center justify-center rounded-md focus:outline-none group-hover:visible"
+              class="catalog-row-action rounded-m-md invisible flex h-8 w-8 items-center justify-center focus:outline-none group-hover:visible"
               [ngClass]="{
                 'text-s400 cursor-default': session.status === 'New'
               }"
@@ -143,7 +143,7 @@
             class="ml-3 flex h-9 w-9 flex-shrink-0 items-center justify-center"
           >
             <button
-              class="catalog-row-action flex h-8 w-8 items-center justify-center rounded-md opacity-0 focus-visible:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100"
+              class="catalog-row-action rounded-m-md flex h-8 w-8 items-center justify-center opacity-0 focus-visible:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100"
               aria-label="Session options"
               [cdkMenuTriggerFor]="templateSessionMenu"
               mPopupDismissal

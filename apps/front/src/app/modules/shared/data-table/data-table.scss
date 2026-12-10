@@ -51,11 +51,11 @@ tbody > tr > td:last-child {
 }
 
 thead > tr > th:first-child .data-table-header-cell {
-  @apply rounded-ss-md;
+  @apply rounded-ss-m-md;
 }
 
 thead > tr > th:last-child .data-table-header-cell {
-  @apply rounded-se-md;
+  @apply rounded-se-m-md;
 }
 
 table:has(> tbody:empty) .data-table-header-cell,
@@ -65,10 +65,10 @@ tbody > tr:last-child > td {
 
 table:has(> tbody:empty) > thead > tr > th:first-child .data-table-header-cell,
 tbody > tr:last-child > td:first-child {
-  @apply rounded-es-md;
+  @apply rounded-es-m-md;
 }
 
 table:has(> tbody:empty) > thead > tr > th:last-child .data-table-header-cell,
 tbody > tr:last-child > td:last-child {
-  @apply rounded-ee-md;
+  @apply rounded-ee-m-md;
 }

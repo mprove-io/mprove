@@ -17,7 +17,7 @@ import { NgScrollbarModule } from 'ngx-scrollbar';
   templateUrl: './standard-table.component.html',
   host: {
     class:
-      'bg-m0 flex min-h-0 flex-1 flex-col overflow-hidden rounded-md shadow [container-type:inline-size]'
+      'bg-m0 flex min-h-0 flex-1 flex-col overflow-hidden rounded-m-lg shadow [container-type:inline-size]'
   }
 })
 export class StandardTableComponent {

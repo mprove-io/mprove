@@ -12,7 +12,7 @@
 </div>
 
 <div
-  class="flex items-end gap-2 overflow-hidden rounded-md border"
+  class="rounded-m-lg flex items-end gap-2 overflow-hidden border"
   [ngClass]="{
     'border-s300 focus-within:border-s500': !effectiveDisabled,
     'border-s200 bg-s100': effectiveDisabled
@@ -36,7 +36,7 @@
 
   <button
     type="button"
-    class="bg-m600 focus-visible:outline-m600 disabled:bg-s300 mb-[0.375rem] mr-2 flex size-[1.5rem] shrink-0 items-center justify-center rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 enabled:cursor-pointer disabled:cursor-default"
+    class="bg-m600 focus-visible:outline-m600 disabled:bg-s300 rounded-m-md mb-[0.375rem] mr-2 flex size-[1.5rem] shrink-0 items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 enabled:cursor-pointer disabled:cursor-default"
     [attr.aria-label]="isWorking && !messageText.trim() ? 'Stop' : 'Send'"
     (click)="isWorking && !messageText.trim() ? onStop() : onSend()"
     [disabled]="

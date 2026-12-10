@@ -42,7 +42,7 @@
           >
             <div
               data-cy="modelTreeItem"
-              class="bg-m0 flex w-full select-none flex-row rounded-md"
+              class="bg-m0 rounded-m-md flex w-full select-none flex-row"
               [ngClass]="{
                 'pl-3': node.isField === false,
                 'cursor-pointer':
@@ -53,7 +53,7 @@
               (click)="flatNodeOnClick(node)"
             >
               <div
-                class="relative flex w-full flex-row items-center rounded-md"
+                class="rounded-m-md relative flex w-full flex-row items-center"
                 [ngClass]="getFieldRowClasses({ node: node, flatIndex: i })"
               >
                 <div class="flex min-w-[2px] flex-row items-center">
@@ -165,7 +165,7 @@
                   *ngIf="node.isField === true"
                   type="button"
                   data-cy="filesTreeFilterButton"
-                  class="group invisible flex h-10 flex-shrink-0 items-center justify-center rounded-md focus:outline-none [.group-bar:hover_&]:visible"
+                  class="group invisible flex h-10 flex-shrink-0 items-center justify-center rounded-m-md focus:outline-none [.group-bar:hover_&]:visible"
                   [ngClass]="{
                     'text-m600': node.isFiltered === true,
                     'text-s1': node.isFiltered === false
@@ -178,7 +178,7 @@
                   (click)="filterField(node, $event)"
                 >
                   <div
-                    class="flex h-8 w-9 flex-shrink-0 flex-row items-center justify-center rounded-md"
+                    class="flex h-8 w-9 flex-shrink-0 flex-row items-center justify-center rounded-m-md"
                     [ngClass]="{
                       'group-hover:bg-m200':
                         node.required === false ||
@@ -242,7 +242,7 @@
           >
             <div
               data-cy="modelTreeItem"
-              class="bg-m0 flex w-full select-none flex-row rounded-md"
+              class="bg-m0 rounded-m-md flex w-full select-none flex-row"
               [ngClass]="{
                 'pl-3': node.data.isField === false,
                 'cursor-pointer':
@@ -253,7 +253,7 @@
               (click)="nestedNodeOnClick(node)"
             >
               <div
-                class="relative flex w-full flex-row items-center rounded-md"
+                class="rounded-m-md relative flex w-full flex-row items-center"
                 [ngClass]="
                   getFieldRowClasses({ node: node.data, treeNode: node })
                 "
@@ -380,7 +380,7 @@
                   *ngIf="node.data.isField === true"
                   type="button"
                   data-cy="filesTreeFilterButton"
-                  class="group invisible flex h-10 flex-shrink-0 items-center justify-center rounded-md focus:outline-none [.group-bar:hover_&]:visible"
+                  class="group invisible flex h-10 flex-shrink-0 items-center justify-center rounded-m-md focus:outline-none [.group-bar:hover_&]:visible"
                   [ngClass]="{
                     'text-m600': node.data.isFiltered === true,
                     'text-s1': node.data.isFiltered === false
@@ -393,7 +393,7 @@
                   (click)="filterField(node, $event)"
                 >
                   <div
-                    class="flex h-8 w-9 flex-shrink-0 flex-row items-center justify-center rounded-md"
+                    class="flex h-8 w-9 flex-shrink-0 flex-row items-center justify-center rounded-m-md"
                     [ngClass]="{
                       'group-hover:bg-m200':
                         node.data.required === false ||

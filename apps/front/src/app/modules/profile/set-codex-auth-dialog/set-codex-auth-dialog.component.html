@@ -65,13 +65,13 @@
   <div class="mt-8 flex flex-row items-center">
     <button
       *ngIf="errorMessage"
-      class="bg-m600 text-m0 w-28 select-none rounded-md py-3 font-medium focus:outline-none"
+      class="bg-m600 text-m0 rounded-m-md w-28 select-none py-3 font-medium focus:outline-none"
       type="button"
       (click)="retry()"
       >Retry</button
     >
     <button
-      class="border-m600 text-m600 select-none rounded-md border py-3 font-medium focus:outline-none"
+      class="border-m600 text-m600 rounded-m-md select-none border py-3 font-medium focus:outline-none"
       [ngClass]="{ 'ml-3 w-28': errorMessage, 'w-28': !errorMessage }"
       type="button"
       (click)="close()"

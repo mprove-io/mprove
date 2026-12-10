@@ -44,13 +44,13 @@
     gap: 12px;
     padding-block: var(--nav-padding-block-start);
     padding-inline: var(--nav-logo-inset) 16px;
-    @apply bg-m0 select-none rounded-md shadow;
+    @apply bg-m0 select-none shadow;
     position: relative;
     z-index: 1;
   }
 
   .top-nav-logo {
-    @apply rounded-md;
+    @apply rounded-m-md;
 
     padding-inline: var(--rail-item-padding-inline) 12px;
     transition: background-color 120ms ease;
@@ -211,7 +211,7 @@
   .rail-account-trigger {
     block-size: auto;
     align-items: center;
-    border-radius: theme('borderRadius.md');
+    border-radius: var(--mprove-radius-medium);
   }
 
   .rail-account-trigger,
@@ -259,7 +259,7 @@
         gap: 8px;
         padding: 8px;
         border: 1px solid var(--rail-line);
-        border-radius: theme('borderRadius.md');
+        border-radius: var(--mprove-radius-large);
         @apply bg-m0 text-sm;
         box-shadow: var(--rail-popup-shadow);
 
@@ -391,7 +391,7 @@
     display: flex;
     align-items: center;
     min-height: 22px;
-    border-radius: theme('borderRadius.md');
+    border-radius: var(--mprove-radius-medium);
     text-align: start;
   }
 
@@ -607,7 +607,7 @@
   min-height: var(--rail-item-min-height);
   margin-bottom: 2px;
   padding: 2px var(--rail-item-padding-inline);
-  border-radius: theme('borderRadius.md');
+  border-radius: var(--mprove-radius-medium);
   color: var(--rail-muted);
   font-weight: 400;
   text-align: start;
@@ -761,7 +761,7 @@
 }
 
 .searchable-picker-action-row {
-  @apply rounded-md;
+  @apply rounded-m-md;
 
   &:is(:hover, :has(:focus-visible, [aria-expanded='true'])) {
     background: var(--rail-hover);
@@ -774,7 +774,7 @@
 
 .branch-picker-actions-trigger {
   > m-dots-vertical-icon {
-    @apply grid size-[24px] place-items-center rounded-md;
+    @apply rounded-m-md grid size-[24px] place-items-center;
   }
 
   &:is(:hover, :focus-visible, [aria-expanded='true']) > m-dots-vertical-icon {

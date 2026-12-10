@@ -29,7 +29,7 @@
 
     <!-- <button
       type="button"
-      class="hover:bg-m200 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
+      class="hover:bg-m200 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-m-md focus:outline-none"
       (click)="closeOverlay()"
     >
       <m-chevron-right-icon></m-chevron-right-icon>
@@ -61,7 +61,7 @@
 
             <div
               *ngFor="let session of group.sessions; trackBy: trackBySessionId"
-              class="hover:bg-m-basic-hover group mx-4 flex h-11 cursor-pointer select-none flex-row items-center rounded-md pl-3 pr-2"
+              class="hover:bg-m-basic-hover rounded-m-md group mx-4 flex h-11 cursor-pointer select-none flex-row items-center pl-3 pr-2"
               (click)="openSession(session)"
             >
               <div class="flex min-w-0 flex-1 flex-row items-center">
@@ -96,7 +96,7 @@
                 class="ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center"
               >
                 <button
-                  class="catalog-row-action flex h-8 w-8 items-center justify-center rounded-md opacity-0 focus-visible:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100"
+                  class="catalog-row-action rounded-m-md flex h-8 w-8 items-center justify-center opacity-0 focus-visible:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100"
                   aria-label="Session options"
                   [cdkMenuTriggerFor]="templateSessionMenu"
                   mPopupDismissal

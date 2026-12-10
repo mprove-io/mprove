@@ -5,7 +5,7 @@
     <input
       spellcheck="false"
       autocomplete="off"
-      class="form-input focus:border-m600 border-s400 ml-3 h-10 w-56 select-none rounded-md"
+      class="form-input focus:border-m600 border-s400 rounded-m-md ml-3 h-10 w-56 select-none"
       placeholder="Search"
       [ngClass]="{
         'bg-p200': !!searchWord
@@ -16,7 +16,7 @@
 
     <div class="ml-3 h-9 w-9 flex-shrink-0" *ngIf="!!searchWord">
       <m-delete-icon
-        class="text-s1 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
+        class="text-s1 rounded-m-md flex h-9 w-9 flex-shrink-0 items-center justify-center focus:outline-none"
         [ngClass]="{
           'bg-p200 hover:bg-p300 cursor-pointer': !!searchWord
         }"
@@ -67,7 +67,7 @@
     <button
       tp="Refresh schemas"
       type="button"
-      class="hover:bg-m-basic-hover ml-3 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
+      class="hover:bg-m-basic-hover rounded-m-md ml-3 flex h-9 w-9 flex-shrink-0 items-center justify-center focus:outline-none"
       (click)="loadSchemas({ isRefreshExistingCache: true })"
     >
       <m-refresh-icon></m-refresh-icon>
@@ -95,7 +95,7 @@
       tp="Graph"
       tpPlacement="top"
       type="button"
-      class="hover:bg-m200 text-s500 mr-10 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
+      class="hover:bg-m200 text-s500 mr-10 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-m-md focus:outline-none"
       (click)="graphAllOnClick()"
     >
       <m-network-icon></m-network-icon>
@@ -131,7 +131,7 @@
         >
           <ng-template #treeNodeTemplate let-node="node">
             <div
-              class="group flex h-11 w-full select-none flex-row items-center rounded-md pr-5"
+              class="rounded-m-md group flex h-11 w-full select-none flex-row items-center pr-5"
               [ngClass]="{
                 'cursor-pointer': node.hasChildren,
                 'hover:bg-m-basic-hover': true
@@ -186,7 +186,7 @@
                   *ngIf="showQuestionMarks && node.data.description"
                   type="button"
                   [tp]="node.data.description"
-                  class="text-s500 ml-2 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
+                  class="text-s500 rounded-m-md ml-2 flex h-8 w-8 flex-shrink-0 items-center justify-center focus:outline-none"
                   (click)="$event.stopPropagation()"
                 >
                   <m-question-mark-circle-icon></m-question-mark-circle-icon>
@@ -202,7 +202,7 @@
                 type="button"
                 tp="Has columns recommended to cache unique values, but cache is empty"
                 tpPlacement="top"
-                class="text-a500 ml-2 mr-1 mt-1 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
+                class="text-a500 rounded-m-md ml-2 mr-1 mt-1 flex h-8 w-8 flex-shrink-0 items-center justify-center focus:outline-none"
                 (click)="$event.stopPropagation()"
               >
                 <m-exclamation-icon></m-exclamation-icon>
@@ -213,7 +213,7 @@
                 type="button"
                 tp="Copy schema name"
                 tpPlacement="top"
-                class="hover:bg-m200 hover:text-s1 text-s500 invisible ml-auto flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md focus:outline-none group-hover:visible"
+                class="hover:bg-m200 hover:text-s1 text-s500 invisible ml-auto flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-m-md focus:outline-none group-hover:visible"
                 (click)="
                   copyToClipboard({
                     text: node.data.schemaDisplayName,
@@ -229,7 +229,7 @@
                 type="button"
                 tp="Graph"
                 tpPlacement="top"
-                class="catalog-row-action hover:text-s1 text-s500 ml-2 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
+                class="catalog-row-action hover:text-s1 text-s500 rounded-m-md ml-2 flex h-8 w-8 flex-shrink-0 items-center justify-center focus:outline-none"
                 (click)="graphOnClick({ node: node, event: $event })"
               >
                 <m-network-icon></m-network-icon>
@@ -240,7 +240,7 @@
                 type="button"
                 tp="Copy table name"
                 tpPlacement="top"
-                class="hover:bg-m200 hover:text-s1 text-s500 invisible ml-auto flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md focus:outline-none group-hover:visible"
+                class="hover:bg-m200 hover:text-s1 text-s500 invisible ml-auto flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-m-md focus:outline-none group-hover:visible"
                 (click)="
                   copyToClipboard({
                     text: node.data.tableName,
@@ -256,7 +256,7 @@
                 type="button"
                 tp="Sample"
                 tpPlacement="top"
-                class="text-s500 ml-2 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
+                class="text-s500 rounded-m-md ml-2 flex h-8 w-8 flex-shrink-0 items-center justify-center focus:outline-none"
                 [ngClass]="{
                   'catalog-row-action hover:text-s1':
                     sampleSpinnerNodeId !== node.data.id,
@@ -283,7 +283,7 @@
                   <button
                     #referencesTrigger
                     type="button"
-                    class="catalog-row-action text-s1 mr-2 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
+                    class="catalog-row-action text-s1 rounded-m-md mr-2 flex h-8 w-8 flex-shrink-0 items-center justify-center focus:outline-none"
                     aria-label="Column references"
                     aria-haspopup="dialog"
                     [attr.aria-expanded]="referencesPanel.isOpen()"
@@ -371,7 +371,7 @@
                         ? 'Example: ' + node.data.example
                         : node.data.description
                   "
-                  class="text-s500 ml-2 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
+                  class="text-s500 rounded-m-md ml-2 flex h-8 w-8 flex-shrink-0 items-center justify-center focus:outline-none"
                   (click)="$event.stopPropagation()"
                 >
                   <m-question-mark-circle-icon></m-question-mark-circle-icon>
@@ -383,7 +383,7 @@
                 type="button"
                 tp="Copy column name"
                 tpPlacement="top"
-                class="hover:bg-m200 hover:text-s1 text-s500 invisible ml-auto flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md focus:outline-none group-hover:visible"
+                class="hover:bg-m200 hover:text-s1 text-s500 invisible ml-auto flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-m-md focus:outline-none group-hover:visible"
                 (click)="
                   copyToClipboard({
                     text: node.data.columnName,
@@ -408,7 +408,7 @@
 
                 <button
                   type="button"
-                  class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
+                  class="rounded-m-md flex h-8 w-8 flex-shrink-0 items-center justify-center focus:outline-none"
                   [ngClass]="{
                     'text-blue-500':
                       node.data.cachedColumn?.status === 'completed',

@@ -10,7 +10,7 @@
       <div tp="Admin role required" [tpIsEnabled]="isAdmin === false">
         <button
           data-cy="projectProvidersAddProviderButton"
-          class="bg-m600 text-m0 disabled:bg-s400 h-11 w-full select-none truncate rounded-md px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
+          class="bg-m600 text-m0 disabled:bg-s400 rounded-m-md h-11 w-full select-none truncate px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
           type="button"
           (click)="addProvider()"
           [disabled]="isAdmin === false"
@@ -127,7 +127,7 @@
                 <div tp="Admin role required" [tpIsEnabled]="isAdmin === false">
                   <button
                     data-cy="projectProvidersAddModelButton"
-                    class="flex h-8 w-8 items-center justify-center rounded-md focus:outline-none"
+                    class="rounded-m-md flex h-8 w-8 items-center justify-center focus:outline-none"
                     [ngClass]="{
                       'text-s400 cursor-default': isAdmin === false,
                       'text-m600 hover:bg-m-basic-hover': isAdmin === true
@@ -153,7 +153,7 @@
                       class="ml-auto flex flex-shrink-0 select-none gap-2 text-xs"
                     >
                       <span
-                        class="rounded-md px-2.5 py-1 text-sm"
+                        class="rounded-m-md px-2.5 py-1 text-sm"
                         [ngClass]="{
                           'bg-g100 text-g700':
                             model.isOpencodeSupported && model.isBuilder,
@@ -171,7 +171,7 @@
                         >Builder</span
                       >
                       <span
-                        class="rounded-md px-2.5 py-1 text-sm"
+                        class="rounded-m-md px-2.5 py-1 text-sm"
                         [ngClass]="{
                           'bg-g100 text-g700': model.isExplorer,
                           'bg-s150 text-s400': model.isExplorer === false
@@ -215,7 +215,7 @@
                     >
                       <button
                         data-cy="projectProvidersEditModelButton"
-                        class="flex h-8 w-8 items-center justify-center rounded-md focus:outline-none"
+                        class="rounded-m-md flex h-8 w-8 items-center justify-center focus:outline-none"
                         [ngClass]="{
                           'text-s400 cursor-default': isAdmin === false,
                           'text-s1 hover:bg-m-basic-hover': isAdmin === true
@@ -240,7 +240,7 @@
                     >
                       <button
                         data-cy="projectProvidersDeleteModelButton"
-                        class="flex h-8 w-8 items-center justify-center rounded-md focus:outline-none"
+                        class="rounded-m-md flex h-8 w-8 items-center justify-center focus:outline-none"
                         [ngClass]="{
                           'text-s300 cursor-default': isAdmin === false,
                           'text-s1 hover:bg-m-basic-hover': isAdmin === true

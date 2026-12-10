@@ -15,7 +15,7 @@
       autocomplete="off"
       spellcheck="false"
       data-cy="renameFolderDialogFolderNameInput"
-      class="form-input border-s3 focus:border-m600 mt-9 rounded-md"
+      class="form-input border-s3 focus:border-m600 rounded-m-md mt-9"
       [ngClass]="{
         'border-r600':
           renameFolderForm.controls['folderName'].invalid &&
@@ -31,14 +31,14 @@
     <div class="mt-6">
       <button
         data-cy="renameFolderDialogSaveButton"
-        class="bg-m600 text-m0 w-28 rounded-md py-3 text-base font-medium focus:outline-none"
+        class="bg-m600 text-m0 rounded-m-md w-28 py-3 text-base font-medium focus:outline-none"
         type="submit"
         >Save</button
       >
 
       <button
         data-cy="renameFolderDialogCancelButton"
-        class="border-m600 text-m600 ml-3 w-28 rounded-md border py-3 text-base font-medium focus:outline-none"
+        class="border-m600 text-m600 rounded-m-md ml-3 w-28 border py-3 text-base font-medium focus:outline-none"
         type="button"
         (click)="cancel()"
         >Cancel</button

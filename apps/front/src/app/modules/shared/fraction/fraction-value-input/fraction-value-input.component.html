@@ -32,7 +32,7 @@
     @if (edit(); as currentEdit) {
       <form
         #validationForm="ngForm"
-        class="bg-m0 border-s200 flex w-96 max-w-[calc(100vw-1rem)] flex-col rounded-md border p-4 shadow-lg"
+        class="bg-m0 border-s200 rounded-m-lg flex w-96 max-w-[calc(100vw-1rem)] flex-col border p-4 shadow-lg"
         role="dialog"
         aria-modal="true"
         [attr.aria-label]="'Edit ' + label()"
@@ -50,7 +50,7 @@
           [attr.data-cy]="testId()"
           [attr.aria-label]="label()"
           [attr.inputmode]="inputMode()"
-          class="form-input border-s3 focus:border-m600 rounded-md"
+          class="form-input border-s3 focus:border-m600 rounded-m-md"
           [class.border-r600]="
             currentEdit.control.invalid && currentEdit.control.touched
           "
@@ -79,7 +79,7 @@
                 >
                   <button
                     type="button"
-                    class="popup-list-row text-s500 enabled:hover:bg-m-basic-hover aria-pressed:text-m600 block w-full truncate rounded-md text-start enabled:cursor-pointer disabled:opacity-50"
+                    class="popup-list-row text-s500 enabled:hover:bg-m-basic-hover aria-pressed:text-m600 rounded-m-md block w-full truncate text-start enabled:cursor-pointer disabled:opacity-50"
                     [disabled]="suggestion.disabled === true"
                     [attr.aria-pressed]="
                       currentEdit.control.value === suggestion.name
@@ -95,12 +95,12 @@
 
         <div class="mt-3 flex gap-2">
           <button
-            class="bg-m600 text-m0 w-28 rounded-md py-2 text-base font-medium"
+            class="bg-m600 text-m0 rounded-m-md w-28 py-2 text-base font-medium"
             type="submit"
             >Save</button
           >
           <button
-            class="border-m600 text-m600 w-28 rounded-md border py-2 text-base font-medium"
+            class="border-m600 text-m600 rounded-m-md w-28 border py-2 text-base font-medium"
             type="button"
             (click)="close()"
             >Cancel</button
@@ -113,7 +113,7 @@
   <input
     autocomplete="off"
     spellcheck="false"
-    class="form-input border-s3 focus:border-m600 rounded-md"
+    class="form-input border-s3 focus:border-m600 rounded-m-md"
     [class]="inputClass()"
     [class.border-r600]="control().invalid && control().touched"
     [attr.data-cy]="testId()"

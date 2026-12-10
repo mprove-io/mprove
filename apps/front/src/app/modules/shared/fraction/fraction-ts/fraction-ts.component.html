@@ -85,7 +85,7 @@
         [attr.data-cy]="dialog.data.testId"
         [attr.aria-label]="dialog.data.label"
         [attr.inputmode]="dialog.data.isNumeric ? 'numeric' : null"
-        class="form-input border-s3 focus:border-m600 mt-9 rounded-md"
+        class="form-input border-s3 focus:border-m600 rounded-m-md mt-9"
         [class.border-r600]="
           dialog.data.control.invalid && dialog.data.control.touched
         "
@@ -95,13 +95,13 @@
 
       <div class="mt-6">
         <button
-          class="bg-m600 text-m0 w-28 rounded-md py-3 text-base font-medium"
+          class="bg-m600 text-m0 rounded-m-md w-28 py-3 text-base font-medium"
           type="submit"
           >Save</button
         >
 
         <button
-          class="border-m600 text-m600 ml-3 w-28 rounded-md border py-3 text-base font-medium"
+          class="border-m600 text-m600 rounded-m-md ml-3 w-28 border py-3 text-base font-medium"
           type="button"
           (click)="dialog.close()"
           >Cancel</button

@@ -1,6 +1,6 @@
 <div class="flex h-full cursor-default flex-col">
   <div
-    class="bg-m0 relative z-10 flex min-w-[2px] flex-shrink-0 flex-col rounded-t-md px-3"
+    class="bg-m0 rounded-t-m-lg relative z-10 flex min-w-[2px] flex-shrink-0 flex-col px-3"
     [class.shadow-sm]="isTilePanelScrolled()"
     *ngIf="!!dashboard"
   >
@@ -63,7 +63,7 @@
             [visibility]="'hover'"
             [appearance]="'compact'"
           >
-            <div class="bg-m0 flex-1 rounded-b-md pl-8 pr-4 pt-6">
+            <div class="bg-m0 rounded-b-m-lg flex-1 pl-8 pr-4 pt-6">
               <ktd-grid
                 [ngClass]="{
                   invisible: isShow === false

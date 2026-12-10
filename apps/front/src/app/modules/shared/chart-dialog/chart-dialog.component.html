@@ -26,7 +26,7 @@
       >
         <button
           type="button"
-          class="text-s500 hover:bg-m-basic-hover hover:text-m600 aria-pressed:text-m600 flex h-10 items-center gap-2 rounded-md px-2.5 text-lg/5"
+          class="text-s500 hover:bg-m-basic-hover hover:text-m600 aria-pressed:text-m600 rounded-m-md flex h-10 items-center gap-2 px-2.5 text-lg/5"
           [attr.aria-pressed]="groupMetricChartType === 'line'"
           (click)="groupMetricChartTypeChange({ newChartType: 'line' })"
         >
@@ -39,7 +39,7 @@
 
         <button
           type="button"
-          class="text-s500 hover:bg-m-basic-hover hover:text-m600 aria-pressed:text-m600 flex h-10 items-center gap-2 rounded-md px-2.5 text-lg/5"
+          class="text-s500 hover:bg-m-basic-hover hover:text-m600 aria-pressed:text-m600 rounded-m-md flex h-10 items-center gap-2 px-2.5 text-lg/5"
           [attr.aria-pressed]="groupMetricChartType === 'pivot_table'"
           (click)="groupMetricChartTypeChange({ newChartType: 'pivot_table' })"
         >
@@ -127,7 +127,7 @@
 
       <button
         data-cy="chartDialogRunButton"
-        class="text-m0 ml-5 flex h-12 w-24 flex-shrink-0 select-none items-center justify-center rounded-md text-base font-medium focus:outline-none"
+        class="text-m0 rounded-m-md ml-5 flex h-12 w-24 flex-shrink-0 select-none items-center justify-center text-base font-medium focus:outline-none"
         [ngClass]="{
           'bg-s400 cursor-default':
             isRunButtonPressed === true || query?.status === 'Running',
@@ -170,7 +170,7 @@
       >
         <button
           data-cy="chartDialogExploreButton"
-          class="text-m0 h-12 select-none rounded-md px-6 text-base font-medium focus:outline-none"
+          class="text-m0 rounded-m-md h-12 select-none px-6 text-base font-medium focus:outline-none"
           [ngClass]="{
             'bg-m600 cursor-pointer':
               isExplorer === true && canAccessModel === true,
@@ -206,7 +206,7 @@
     }"
   >
     <m-chart-view
-      class="h-full w-full overflow-auto rounded-md"
+      class="rounded-m-md h-full w-full overflow-auto"
       [ngClass]="{
         'pt-3': mconfig?.chart.type === 'table',
         'max-w-max':
@@ -288,7 +288,7 @@
     </div>
 
     <div
-      class="border-s300 ml-10 flex max-h-[150px] min-w-0 flex-1 overflow-auto rounded-md border bg-white p-3"
+      class="border-s300 rounded-m-md ml-10 flex max-h-[150px] min-w-0 flex-1 overflow-auto border bg-white p-3"
       *ngIf="isGivens === true"
     >
       <pre class="text-s1 text-sm leading-6">{{ appliedGivensJson }}</pre>

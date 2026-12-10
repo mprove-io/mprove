@@ -40,7 +40,7 @@
           autocomplete="off"
           spellcheck="false"
           data-cy="editRoleGivenDialogValuesInput"
-          class="form-input border-s3 focus:border-m600 rounded-md"
+          class="form-input border-s3 focus:border-m600 rounded-m-md"
           [ngClass]="{
             'border-r600':
               editRoleGivenForm.controls['values'].invalid &&
@@ -56,7 +56,7 @@
           spellcheck="false"
           data-cy="editRoleGivenDialogValuesInput"
           rows="7"
-          class="form-textarea border-s3 focus:border-m600 resize-none rounded-md"
+          class="form-textarea border-s3 focus:border-m600 rounded-m-md resize-none"
           [ngClass]="{
             'border-r600':
               editRoleGivenForm.controls['values'].invalid &&
@@ -74,14 +74,14 @@
     <div class="mt-6">
       <button
         data-cy="editRoleGivenDialogSaveButton"
-        class="bg-m600 text-m0 w-28 rounded-md py-3 text-base font-medium focus:outline-none"
+        class="bg-m600 text-m0 rounded-m-md w-28 py-3 text-base font-medium focus:outline-none"
         type="submit"
         >Save</button
       >
 
       <button
         data-cy="editRoleGivenDialogCancelButton"
-        class="border-m600 text-m600 ml-3 w-28 rounded-md border py-3 text-base font-medium focus:outline-none"
+        class="border-m600 text-m600 rounded-m-md ml-3 w-28 border py-3 text-base font-medium focus:outline-none"
         type="button"
         (click)="cancel()"
         >Cancel</button

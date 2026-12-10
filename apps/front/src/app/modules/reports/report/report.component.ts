@@ -57,7 +57,7 @@ const reportGridMinCenterWidth = 50;
 export class ReportComponent {
   gridTheme = themeAlpine.withParams({
     wrapperBorder: '1px solid var(--table-outline-color)',
-    wrapperBorderRadius: 6,
+    wrapperBorderRadius: 'var(--mprove-radius-medium)',
     headerRowBorder: '1px solid var(--table-header-divider-color)',
     headerColumnBorder: { ref: 'columnBorder' },
     headerColumnResizeHandleColor: 'transparent',

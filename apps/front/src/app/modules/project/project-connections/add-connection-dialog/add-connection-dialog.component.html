@@ -15,7 +15,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogConnectionIdInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             [ngClass]="{
               'border-r600':
                 addForm.controls['connectionId'].invalid &&
@@ -95,7 +95,7 @@
           <textarea
             rows="7"
             data-cy="addConnectionDialogBigqueryServiceAccountCredentialsInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] resize-none whitespace-nowrap rounded-md font-mono"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px] resize-none whitespace-nowrap font-mono"
             [ngClass]="{
               'border-r600':
                 addBigqueryForm.controls['serviceAccountCredentials'].invalid &&
@@ -118,7 +118,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogBigqueryQuerySizeLimitGbInput"
-            class="form-input border-s3 focus:border-m600 w-80 rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-80"
             [ngClass]="{
               'border-r600':
                 addBigqueryForm.controls['bigqueryQuerySizeLimitGb'].invalid &&
@@ -165,7 +165,7 @@
               autocomplete="off"
               spellcheck="false"
               data-cy="addConnectionDialogClickhouseHostInput"
-              class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+              class="form-input border-s3 focus:border-m600 w-[400px] rounded-m-md"
               [ngClass]="{
                 'border-r600':
                   addClickhouseForm.controls['host'].invalid &&
@@ -187,7 +187,7 @@
               autocomplete="off"
               spellcheck="false"
               data-cy="addConnectionDialogClickhousePortInput"
-              class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+              class="form-input border-s3 focus:border-m600 w-[400px] rounded-m-md"
               [ngClass]="{
                 'border-r600':
                   addClickhouseForm.controls['port'].invalid &&
@@ -210,7 +210,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogClickhouseUserInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 w-[400px] rounded-m-md"
             [ngClass]="{
               'border-r600':
                 addClickhouseForm.controls['username'].invalid &&
@@ -232,7 +232,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogClickhousePasswordInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 w-[400px] rounded-m-md"
             [ngClass]="{
               'border-r600':
                 addClickhouseForm.controls['password'].invalid &&
@@ -261,7 +261,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogMotherduckTokenInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             [ngClass]="{
               'border-r600':
                 addMotherduckForm.controls['motherduckToken'].invalid &&
@@ -283,7 +283,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogMotherduckDatabaseInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             [ngClass]="{
               'border-r600':
                 addMotherduckForm.controls['database'].invalid &&
@@ -377,7 +377,7 @@
               autocomplete="off"
               spellcheck="false"
               data-cy="addConnectionDialogPostgresHostInput"
-              class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+              class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
               [ngClass]="{
                 'border-r600':
                   addPostgresForm.controls['host'].invalid &&
@@ -399,7 +399,7 @@
               autocomplete="off"
               spellcheck="false"
               data-cy="addConnectionDialogPostgresInternalHostInput"
-              class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+              class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
               formControlName="internalHost"
               placeholder="Optional"
             />
@@ -414,7 +414,7 @@
               autocomplete="off"
               spellcheck="false"
               data-cy="addConnectionDialogPostgresPortInput"
-              class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+              class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
               [ngClass]="{
                 'border-r600':
                   addPostgresForm.controls['port'].invalid &&
@@ -436,7 +436,7 @@
               autocomplete="off"
               spellcheck="false"
               data-cy="addConnectionDialogPostgresInternalPortInput"
-              class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+              class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
               formControlName="internalPort"
               placeholder="Optional"
             />
@@ -455,7 +455,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogPostgresDatabaseInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             [ngClass]="{
               'border-r600':
                 addPostgresForm.controls['database'].invalid &&
@@ -477,7 +477,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogPostgresUserInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             [ngClass]="{
               'border-r600':
                 addPostgresForm.controls['username'].invalid &&
@@ -499,7 +499,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogPostgresPasswordInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             [ngClass]="{
               'border-r600':
                 addPostgresForm.controls['password'].invalid &&
@@ -529,7 +529,7 @@
               autocomplete="off"
               spellcheck="false"
               data-cy="addConnectionDialogMysqlHostInput"
-              class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+              class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
               [ngClass]="{
                 'border-r600':
                   addMysqlForm.controls['host'].invalid &&
@@ -551,7 +551,7 @@
               autocomplete="off"
               spellcheck="false"
               data-cy="addConnectionDialogMysqlInternalHostInput"
-              class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+              class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
               formControlName="internalHost"
               placeholder="Optional"
             />
@@ -566,7 +566,7 @@
               autocomplete="off"
               spellcheck="false"
               data-cy="addConnectionDialogMysqlPortInput"
-              class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+              class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
               [ngClass]="{
                 'border-r600':
                   addMysqlForm.controls['port'].invalid &&
@@ -588,7 +588,7 @@
               autocomplete="off"
               spellcheck="false"
               data-cy="addConnectionDialogMysqlInternalPortInput"
-              class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+              class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
               formControlName="internalPort"
               placeholder="Optional"
             />
@@ -607,7 +607,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogMysqlDatabaseInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             [ngClass]="{
               'border-r600':
                 addMysqlForm.controls['database'].invalid &&
@@ -629,7 +629,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogMysqlUserInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             [ngClass]="{
               'border-r600':
                 addMysqlForm.controls['user'].invalid &&
@@ -651,7 +651,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogMysqlPasswordInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             [ngClass]="{
               'border-r600':
                 addMysqlForm.controls['password'].invalid &&
@@ -681,7 +681,7 @@
               autocomplete="off"
               spellcheck="false"
               data-cy="addConnectionDialogTrinoServerInput"
-              class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+              class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
               [ngClass]="{
                 'border-r600':
                   addTrinoForm.controls['server'].invalid &&
@@ -704,7 +704,7 @@
               autocomplete="off"
               spellcheck="false"
               data-cy="addConnectionDialogTrinoInternalServerInput"
-              class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+              class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
               formControlName="internalServer"
               placeholder="Optional"
             />
@@ -720,7 +720,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogTrinoCatalogInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             [ngClass]="{
               'border-r600':
                 addTrinoForm.controls['catalog'].invalid &&
@@ -742,7 +742,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogTrinoSchemaInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             [ngClass]="{
               'border-r600':
                 addTrinoForm.controls['schema'].invalid &&
@@ -764,7 +764,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogTrinoUserInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             [ngClass]="{
               'border-r600':
                 addTrinoForm.controls['user'].invalid &&
@@ -786,7 +786,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogTrinoPasswordInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             [ngClass]="{
               'border-r600':
                 addTrinoForm.controls['password'].invalid &&
@@ -816,7 +816,7 @@
               autocomplete="off"
               spellcheck="false"
               data-cy="addConnectionDialogPrestoServerInput"
-              class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+              class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
               [ngClass]="{
                 'border-r600':
                   addPrestoForm.controls['server'].invalid &&
@@ -839,7 +839,7 @@
               autocomplete="off"
               spellcheck="false"
               data-cy="addConnectionDialogPrestoInternalServerInput"
-              class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+              class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
               formControlName="internalServer"
               placeholder="Optional"
             />
@@ -854,7 +854,7 @@
               autocomplete="off"
               spellcheck="false"
               data-cy="addConnectionDialogPrestoPortInput"
-              class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+              class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
               [ngClass]="{
                 'border-r600':
                   addPrestoForm.controls['port'].invalid &&
@@ -876,7 +876,7 @@
               autocomplete="off"
               spellcheck="false"
               data-cy="addConnectionDialogPrestoInternalPortInput"
-              class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+              class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
               formControlName="internalPort"
               placeholder="Optional"
             />
@@ -895,7 +895,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogPrestoCatalogInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             [ngClass]="{
               'border-r600':
                 addPrestoForm.controls['catalog'].invalid &&
@@ -917,7 +917,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogPrestoSchemaInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             [ngClass]="{
               'border-r600':
                 addPrestoForm.controls['schema'].invalid &&
@@ -939,7 +939,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogPrestoUserInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             [ngClass]="{
               'border-r600':
                 addPrestoForm.controls['user'].invalid &&
@@ -961,7 +961,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogPrestoPasswordInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             [ngClass]="{
               'border-r600':
                 addPrestoForm.controls['password'].invalid &&
@@ -990,7 +990,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogSnowflakeAccountInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             [ngClass]="{
               'border-r600':
                 addSnowflakeForm.controls['account'].invalid &&
@@ -1012,7 +1012,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogSnowflakeWarehouseInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             [ngClass]="{
               'border-r600':
                 addSnowflakeForm.controls['warehouse'].invalid &&
@@ -1034,7 +1034,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogSnowflakeDatabaseInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             [ngClass]="{
               'border-r600':
                 addSnowflakeForm.controls['database'].invalid &&
@@ -1057,7 +1057,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogSnowflakeUserInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             [ngClass]="{
               'border-r600':
                 addSnowflakeForm.controls['username'].invalid &&
@@ -1079,7 +1079,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogSnowflakePasswordInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             [ngClass]="{
               'border-r600':
                 addSnowflakeForm.controls['password'].invalid &&
@@ -1108,7 +1108,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogDatabricksHostInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             [ngClass]="{
               'border-r600':
                 addDatabricksForm.controls['host'].invalid &&
@@ -1130,7 +1130,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogDatabricksInternalHostInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             formControlName="internalHost"
             placeholder="Optional"
           />
@@ -1145,7 +1145,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogDatabricksPathInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             [ngClass]="{
               'border-r600':
                 addDatabricksForm.controls['path'].invalid &&
@@ -1189,7 +1189,7 @@
               autocomplete="off"
               spellcheck="false"
               data-cy="addConnectionDialogDatabricksOauthClientIdInput"
-              class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+              class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
               [ngClass]="{
                 'border-r600':
                   addDatabricksForm.controls['oauthClientId'].invalid &&
@@ -1211,7 +1211,7 @@
               autocomplete="off"
               spellcheck="false"
               data-cy="addConnectionDialogDatabricksOauthClientSecretInput"
-              class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+              class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
               [ngClass]="{
                 'border-r600':
                   addDatabricksForm.controls['oauthClientSecret'].invalid &&
@@ -1241,7 +1241,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogDatabricksTokenInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             [ngClass]="{
               'border-r600':
                 addDatabricksForm.controls['token'].invalid &&
@@ -1264,7 +1264,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogDatabricksDefaultCatalogInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             [ngClass]="{
               'border-r600':
                 addDatabricksForm.controls['defaultCatalog'].invalid &&
@@ -1287,7 +1287,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogDatabricksDefaultSchemaInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             [ngClass]="{
               'border-r600':
                 addDatabricksForm.controls['defaultSchema'].invalid &&
@@ -1316,7 +1316,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogApiBaseUrlInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             [ngClass]="{
               'border-r600':
                 addApiForm.controls['baseUrl'].invalid &&
@@ -1348,7 +1348,7 @@
                 class="mb-6 grid max-w-[500px] grid-cols-[auto_auto_minmax(0,1fr)_auto_minmax(0,2fr)] items-center gap-3"
               >
                 <button
-                  class="text-s500 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
+                  class="text-s500 rounded-m-md flex h-9 w-9 flex-shrink-0 items-center justify-center focus:outline-none"
                   (click)="apiRemoveHeader(i)"
                 >
                   <m-trash-icon></m-trash-icon>
@@ -1357,7 +1357,7 @@
                 <div class="text-s1 text-[11px]/7 font-semibold">Key</div>
 
                 <input
-                  class="form-input border-s3 focus:border-m600 w-full min-w-0 rounded-md"
+                  class="form-input border-s3 focus:border-m600 rounded-m-md w-full min-w-0"
                   autocomplete="off"
                   spellcheck="false"
                   data-cy="addConnectionApiHeaderKeyInput"
@@ -1369,7 +1369,7 @@
                 >
 
                 <input
-                  class="form-input border-s3 focus:border-m600 w-full min-w-0 rounded-md"
+                  class="form-input border-s3 focus:border-m600 rounded-m-md w-full min-w-0"
                   autocomplete="off"
                   spellcheck="false"
                   data-cy="addConnectionApiHeaderValueInput"
@@ -1403,7 +1403,7 @@
           <textarea
             rows="7"
             data-cy="addConnectionDialogGoogleApiServiceAccountCredentialsInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] resize-none whitespace-nowrap rounded-md font-mono"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px] resize-none whitespace-nowrap font-mono"
             [ngClass]="{
               'border-r600':
                 addGoogleApiForm.controls['serviceAccountCredentials']
@@ -1428,7 +1428,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="addConnectionDialogGoogleApiBaseUrlInput"
-            class="form-input border-s3 focus:border-m600 w-[400px] rounded-md"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             [ngClass]="{
               'border-r600':
                 addGoogleApiForm.controls['baseUrl'].invalid &&
@@ -1460,7 +1460,7 @@
                 class="mb-6 grid max-w-[500px] grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-3"
               >
                 <button
-                  class="text-s500 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
+                  class="text-s500 rounded-m-md flex h-9 w-9 flex-shrink-0 items-center justify-center focus:outline-none"
                   (click)="removeScope(i)"
                 >
                   <m-trash-icon></m-trash-icon>
@@ -1469,7 +1469,7 @@
                 <div class="text-s1 text-[11px]/7">Scope</div>
 
                 <input
-                  class="form-input border-s3 focus:border-m600 w-full min-w-0 rounded-md"
+                  class="form-input border-s3 focus:border-m600 rounded-m-md w-full min-w-0"
                   autocomplete="off"
                   spellcheck="false"
                   data-cy="addConnectionDialogGoogleApiScope"
@@ -1518,7 +1518,7 @@
                 class="mb-6 grid max-w-[500px] grid-cols-[auto_auto_minmax(0,1fr)_auto_minmax(0,2fr)] items-center gap-3"
               >
                 <button
-                  class="text-s500 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
+                  class="text-s500 rounded-m-md flex h-9 w-9 flex-shrink-0 items-center justify-center focus:outline-none"
                   (click)="googleApiRemoveHeader(i)"
                 >
                   <m-trash-icon></m-trash-icon>
@@ -1527,7 +1527,7 @@
                 <div class="text-s1 text-[11px]/7 font-semibold">Key</div>
 
                 <input
-                  class="form-input border-s3 focus:border-m600 w-full min-w-0 rounded-md"
+                  class="form-input border-s3 focus:border-m600 rounded-m-md w-full min-w-0"
                   autocomplete="off"
                   spellcheck="false"
                   data-cy="addConnectionDialogGoogleApiHeaderKeyInput"
@@ -1539,7 +1539,7 @@
                 >
 
                 <input
-                  class="form-input border-s3 focus:border-m600 w-full min-w-0 rounded-md"
+                  class="form-input border-s3 focus:border-m600 rounded-m-md w-full min-w-0"
                   autocomplete="off"
                   spellcheck="false"
                   data-cy="addConnectionDialogGoogleApiHeaderValueInput"
@@ -1564,7 +1564,7 @@
     <div class="mt-6 flex flex-wrap items-start gap-3">
       <button
         data-cy="addConnectionDialogAddButton"
-        class="bg-m600 text-m0 w-28 rounded-md py-3 text-base font-medium focus:outline-none"
+        class="bg-m600 text-m0 rounded-m-md w-28 py-3 text-base font-medium focus:outline-none"
         type="button"
         (click)="add()"
         >Add</button
@@ -1572,7 +1572,7 @@
 
       <button
         data-cy="addConnectionDialogCancelButton"
-        class="border-m600 text-m600 w-28 rounded-md border py-3 text-base font-medium focus:outline-none"
+        class="border-m600 text-m600 rounded-m-md w-28 border py-3 text-base font-medium focus:outline-none"
         type="button"
         (click)="cancel()"
         >Cancel</button
@@ -1611,7 +1611,7 @@
 
           <button
             data-cy="addConnectionDialogTestConnectionButton"
-            class="bg-m600 text-m0 w-60 rounded-md py-3 text-base font-medium focus:outline-none"
+            class="bg-m600 text-m0 rounded-m-md w-60 py-3 text-base font-medium focus:outline-none"
             type="button"
             (click)="testConnection()"
             >Test Connection</button
@@ -1644,7 +1644,7 @@
 
           <button
             data-cy="addConnectionDialogTestInternalHostButton"
-            class="text-m0 w-60 rounded-md py-3 text-base font-medium focus:outline-none"
+            class="text-m0 rounded-m-md w-60 py-3 text-base font-medium focus:outline-none"
             [ngClass]="
               isInternalFieldsComplete() ? 'bg-m600' : 'bg-s400 cursor-default'
             "

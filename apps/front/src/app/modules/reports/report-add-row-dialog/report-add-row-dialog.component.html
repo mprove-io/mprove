@@ -18,7 +18,7 @@
       <button
         type="button"
         data-cy="reportAddRowDialogMetricCheckbox"
-        class="text-s500 hover:text-m600 aria-pressed:text-m600 h-10 rounded-md px-2.5 text-lg aria-pressed:underline aria-pressed:underline-offset-4"
+        class="text-s500 hover:text-m600 aria-pressed:text-m600 rounded-m-md h-10 px-2.5 text-lg aria-pressed:underline aria-pressed:underline-offset-4"
         [attr.aria-pressed]="rowType === 'metric'"
         (click)="metricOnClick()"
       >
@@ -28,7 +28,7 @@
       <button
         type="button"
         data-cy="reportAddRowDialogFormulaCheckbox"
-        class="text-s500 hover:text-m600 aria-pressed:text-m600 h-10 rounded-md px-2.5 text-lg aria-pressed:underline aria-pressed:underline-offset-4"
+        class="text-s500 hover:text-m600 aria-pressed:text-m600 rounded-m-md h-10 px-2.5 text-lg aria-pressed:underline aria-pressed:underline-offset-4"
         [attr.aria-pressed]="rowType === 'formula'"
         (click)="formulaOnClick()"
       >
@@ -38,7 +38,7 @@
       <button
         type="button"
         data-cy="reportAddRowDialogHeaderCheckbox"
-        class="text-s500 hover:text-m600 aria-pressed:text-m600 h-10 rounded-md px-2.5 text-lg aria-pressed:underline aria-pressed:underline-offset-4"
+        class="text-s500 hover:text-m600 aria-pressed:text-m600 rounded-m-md h-10 px-2.5 text-lg aria-pressed:underline aria-pressed:underline-offset-4"
         [attr.aria-pressed]="rowType === 'header'"
         (click)="headerOnClick()"
       >
@@ -48,7 +48,7 @@
       <button
         type="button"
         data-cy="reportAddRowDialogEmptyCheckbox"
-        class="text-s500 hover:text-m600 aria-pressed:text-m600 h-10 rounded-md px-2.5 text-lg aria-pressed:underline aria-pressed:underline-offset-4"
+        class="text-s500 hover:text-m600 aria-pressed:text-m600 rounded-m-md h-10 px-2.5 text-lg aria-pressed:underline aria-pressed:underline-offset-4"
         [attr.aria-pressed]="rowType === 'empty'"
         (click)="emptyOnClick()"
       >
@@ -134,7 +134,7 @@
               id="report-add-row-formula"
               data-cy="newFormulaInput"
               rows="2"
-              class="form-input border-s3 focus:border-m600 placeholder-s400 w-full resize-none rounded-md border font-mono text-lg transition-[border-color] focus:!border"
+              class="form-input border-s3 focus:border-m600 placeholder-s400 rounded-m-md w-full resize-none border font-mono text-lg transition-[border-color] focus:!border"
               [ngClass]="{
                 'border-r600':
                   newFormulaForm.controls['formula'].invalid &&
@@ -157,7 +157,7 @@
   <div class="mt-2 flex flex-row items-center pt-5">
     <button
       data-cy="reportAddRowDialogSaveButton"
-      class="bg-m600 text-m0 w-28 select-none rounded-md py-3 text-base font-medium focus:outline-none"
+      class="bg-m600 text-m0 rounded-m-md w-28 select-none py-3 text-base font-medium focus:outline-none"
       type="button"
       (click)="validation.show(); save()"
       >Add</button
@@ -165,7 +165,7 @@
 
     <button
       data-cy="reportAddRowDialogCancelButton"
-      class="border-m600 text-m600 ml-3 w-28 rounded-md border py-3 text-base font-medium focus:outline-none"
+      class="border-m600 text-m600 rounded-m-md ml-3 w-28 border py-3 text-base font-medium focus:outline-none"
       type="button"
       (click)="cancel()"
       >Cancel</button

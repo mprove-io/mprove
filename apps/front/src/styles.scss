@@ -4,6 +4,13 @@
 
 $form-input-height: 30px;
 
+$panel-outline-action-height: 28px;
+
+$panel-toolbar-nav-min-height: max(
+  theme('spacing.20'),
+  2 * theme('spacing.5') + $form-input-height
+);
+
 html,
 body {
   width: 100%;
@@ -24,6 +31,9 @@ body {
 
 :root {
   --mprove-text-color: rgb(0 0 0 / 85%);
+  --mprove-radius-medium: 0.3125rem;
+  --mprove-radius-large: 0.375rem;
+  --mprove-radius-checkbox: 0.25rem;
   --m-basic-hover: rgb(24 24 27 / 4%); // Default hover fill on white surfaces.
   --popup-surface-line: rgba(24, 24, 27, 0.09);
   --popup-surface-shadow: 0 3px 10px rgb(24 24 27 / 10%);
@@ -52,7 +62,7 @@ body {
   max-height: calc(100dvh - 1rem);
   overflow-y: auto;
   border: 1px solid var(--popup-surface-line);
-  border-radius: theme('borderRadius.md');
+  border-radius: var(--mprove-radius-large);
   background: #fff;
   box-shadow: var(--popup-surface-shadow);
 }
@@ -245,7 +255,7 @@ dialog.error-dialog-layer {
     $header-surface: theme('backgroundColor.m0');
     $header-outset: calc(var(--standard-table-padding-inline) + $outline-width);
 
-    @apply max-w-full border-separate border-spacing-0 rounded-md;
+    @apply rounded-m-md max-w-full border-separate border-spacing-0;
 
     --standard-table-padding-inline: #{theme('spacing.2')};
 
@@ -266,7 +276,7 @@ dialog.error-dialog-layer {
 
       // Draw the top outline with the sticky header, after the row that sets column widths.
       &::after {
-        @apply pointer-events-none absolute bottom-0 -z-10 rounded-t-md;
+        @apply rounded-t-m-md pointer-events-none absolute bottom-0 -z-10;
 
         inset-inline: calc(-1 * $header-outset);
         top: -$outline-width;
@@ -337,7 +347,7 @@ dialog.error-dialog-layer {
 
   .standard-table-icon-action,
   .standard-checkbox-button {
-    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-md;
+    @apply rounded-m-md flex h-9 w-9 shrink-0 items-center justify-center;
 
     &:enabled:hover {
       background-color: var(--m-basic-hover);
@@ -406,6 +416,8 @@ dialog.error-dialog-layer {
   }
 
   m-standard-table.selected-givens-table {
+    @apply rounded-m-md;
+
     // Let the table contents contribute to the dialog's intrinsic width.
     container-type: normal;
 
@@ -429,13 +441,13 @@ dialog.error-dialog-layer {
   }
 
   .standard-checkbox-box {
-    @apply flex h-5 w-5 shrink-0 items-center justify-center rounded border-[1.65px];
+    @apply rounded-m-checkbox flex h-5 w-5 shrink-0 items-center justify-center border-[1.65px];
   }
 
   .panel-outline-action {
-    @apply bg-m0 shrink-0 select-none rounded-md border font-normal text-[#626978];
+    @apply bg-m0 rounded-m-md shrink-0 select-none border font-normal text-[#626978];
 
-    height: 28px;
+    height: $panel-outline-action-height;
     padding: 0 8px;
     border-color: color-mix(in srgb, currentColor 55%, transparent);
     font-size: 11px;
@@ -492,14 +504,17 @@ dialog.error-dialog-layer {
   .panel-toolbar-nav {
     @apply flex shrink-0 flex-wrap items-center px-5 py-3;
 
-    min-height: max(
-      theme('spacing.20'),
-      2 * theme('spacing.5') + $form-input-height
-    );
+    min-height: $panel-toolbar-nav-min-height;
 
     :is(m-chart-options, m-dashboard-options, m-report-options) > button {
       @apply h-10;
     }
+  }
+
+  .chart-visualization-panel {
+    padding-block: calc(
+      ($panel-toolbar-nav-min-height - $panel-outline-action-height) / 2
+    );
   }
 
   .chart-setting-group {
@@ -511,7 +526,7 @@ dialog.error-dialog-layer {
   }
 
   :is(.chart-setting-row, .chart-setting-switch, .chart-setting-disclosure) {
-    @apply text-s500 hover:bg-m-basic-hover flex h-11 w-full items-center rounded-md pr-2;
+    @apply text-s500 hover:bg-m-basic-hover rounded-m-md flex h-11 w-full items-center pr-2;
     padding-inline-start: calc(
       0.5rem + var(--chart-setting-group-indent, 0px) +
         var(--chart-setting-row-indent, 0px)
@@ -540,7 +555,7 @@ dialog.error-dialog-layer {
   }
 
   .chart-setting-switch {
-    @apply cursor-pointer select-none gap-3 rounded-md text-base;
+    @apply rounded-m-md cursor-pointer select-none gap-3 text-base;
   }
 
   .chart-setting-disclosure {
@@ -548,7 +563,7 @@ dialog.error-dialog-layer {
   }
 
   .list-toolbar-action {
-    @apply h-10 rounded-md px-2.5;
+    @apply rounded-m-md h-10 px-2.5;
 
     &:hover:not(
         :disabled,
@@ -580,7 +595,7 @@ input:is(
     [type='tel'],
     [type='url']
   ) {
-  @apply form-input focus:border-m600 font-ms rounded-md font-normal;
+  @apply form-input focus:border-m600 font-ms rounded-m-md font-normal;
 
   height: $form-input-height;
   padding: 0 10px;
@@ -640,8 +655,14 @@ m-validation:not(.ng-submitted *, .validation-attempted *) {
     a.panel-outline-action,
     input:is([type='button'], [type='submit'], [type='reset']),
     [role='button']
-  ):not(.rounded-full, [role='checkbox'], [role='radio'], [role='switch']) {
-  @apply rounded-md;
+  ):not(
+    .rounded-full,
+    .rounded-m-lg,
+    [role='checkbox'],
+    [role='radio'],
+    [role='switch']
+  ) {
+  @apply rounded-m-md;
 }
 
 :where(
@@ -734,7 +755,7 @@ m-validation:not(.ng-submitted *, .validation-attempted *) {
 }
 
 ::-webkit-scrollbar-thumb {
-  border-radius: theme('borderRadius.md');
+  border-radius: var(--mprove-radius-medium);
   background-color: rgba(0, 0, 0, 0.15);
 }
 
@@ -746,7 +767,7 @@ m-validation:not(.ng-submitted *, .validation-attempted *) {
 }
 
 .thin-scrollbar::-webkit-scrollbar-thumb {
-  border-radius: theme('borderRadius.md');
+  border-radius: var(--mprove-radius-medium);
   background-color: transparent;
 }
 
@@ -779,7 +800,7 @@ m-validation:not(.ng-submitted *, .validation-attempted *) {
 }
 
 .cm-scroller::-webkit-scrollbar-thumb {
-  border-radius: theme('borderRadius.md');
+  border-radius: var(--mprove-radius-medium);
   background: transparent;
 }
 
@@ -820,7 +841,7 @@ ng-scrollbar {
   --scrollbar-thumb-color: rgb(0 0 0 / 15%);
   --scrollbar-thumb-hover-color: rgb(0 0 0 / 25%);
   --scrollbar-track-color: transparent;
-  --scrollbar-thumb-shape: #{theme('borderRadius.md')};
+  --scrollbar-thumb-shape: var(--mprove-radius-medium);
   --scrollbar-thickness: 10;
   --scrollbar-hover-opacity-transition-enter-duration: 200ms;
   --scrollbar-hover-opacity-transition-leave-duration: 500ms;
@@ -893,7 +914,7 @@ m-mini-charts-icon > svg:where(:not(.rail *, .rail-popup *)) {
 }
 
 .tippy-box {
-  @apply rounded-md text-base;
+  @apply rounded-m-md text-base;
 }
 
 @font-face {
@@ -1021,10 +1042,10 @@ ngneat-dialog {
 
   --dialog-inset: clamp(16px, 3vw, 24px);
   --dialog-section-gap: #{theme('spacing.9')};
-  --dialog-content-border-radius: #{theme('borderRadius.md')};
+  --dialog-content-border-radius: var(--mprove-radius-large);
 
   .ngneat-close-dialog {
-    @apply rounded-md;
+    @apply rounded-m-md;
   }
 
   :where(button, a[href]).text-m0:is(.bg-m600, .bg-r1, .bg-s400) {
@@ -1349,7 +1370,7 @@ ngneat-dialog .aligned-fields {
 }
 
 .parameter-toolbar-chip {
-  @apply flex shrink-0 items-start rounded-md text-base;
+  @apply rounded-m-md flex shrink-0 items-start text-base;
 
   @media (hover: hover) {
     &:not(:hover):not(:focus-within) .parameter-chip-action {
@@ -1452,7 +1473,7 @@ ngneat-dialog .aligned-fields {
 }
 
 .parameter-toolbar-panel {
-  @apply bg-s200 text-s2 w-fit max-w-full rounded-md border px-3 py-1.5;
+  @apply bg-s200 text-s2 rounded-m-md w-fit max-w-full border px-3 py-1.5;
 
   --parameter-toolbar-divider-spacing: #{theme('spacing.1')};
   border-color: color-mix(in srgb, var(--ui-line-color) 60%, transparent);
@@ -1475,7 +1496,7 @@ ngneat-dialog .aligned-fields {
     padding-block: var(--parameter-toolbar-divider-spacing);
 
     > .parameter-toolbar-filters {
-      @apply bg-s200 min-w-0 flex-auto rounded-md border px-3 py-1.5;
+      @apply bg-s200 rounded-m-md min-w-0 flex-auto border px-3 py-1.5;
       border-color: inherit;
 
       &:not(:has(> m-parameter-chip)) {
@@ -1588,7 +1609,7 @@ ngneat-dialog .aligned-fields {
 }
 
 .parameter-toolbar-toggle {
-  @apply text-s500 hover:bg-m-basic-hover flex h-10 shrink-0 cursor-pointer select-none items-center gap-3 rounded-md px-2.5 text-lg;
+  @apply text-s500 hover:bg-m-basic-hover rounded-m-md flex h-10 shrink-0 cursor-pointer select-none items-center gap-3 px-2.5 text-lg;
 
   margin-block-start: theme('spacing.1');
 }
@@ -1687,7 +1708,7 @@ m-session-input {
   pre {
     background-color: #1e1e1e;
     color: #d4d4d4;
-    border-radius: theme('borderRadius.md');
+    border-radius: var(--mprove-radius-large);
     overflow-x: auto;
   }
 
@@ -1696,7 +1717,7 @@ m-session-input {
     color: #92400e;
     font-weight: 400;
     padding: 0.125rem 0.25rem;
-    border-radius: theme('borderRadius.md');
+    border-radius: var(--mprove-radius-medium);
     font-size: 0.8em;
     border: 1px solid #fde68a;
   }
