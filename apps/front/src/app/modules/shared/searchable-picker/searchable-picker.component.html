@@ -171,6 +171,9 @@
       [class.max-h-72]="!isDialogSized && isResultListScrollable()"
       [class.overflow-y-auto]="isResultListScrollable()"
       [style.height]="isResultListScrollable() ? resultListHeight() : null"
+      [style.max-height]="
+        isResultListScrollable() ? resultListMaxHeight() : null
+      "
     >
       @if (isTwoColumnLayout) {
         <div

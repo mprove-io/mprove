@@ -451,12 +451,4 @@ export class SessionInputComponent implements OnChanges {
     let idxs = uf.filter(haystack, term);
     return idxs != null && idxs.length > 0;
   }
-
-  variantsSearchFn(term: string, variant: SessionVariantOption) {
-    let haystack = [`${variant.value}`];
-    let opts = {};
-    let uf = new uFuzzy(opts);
-    let idxs = uf.filter(haystack, term);
-    return idxs != null && idxs.length > 0;
-  }
 }

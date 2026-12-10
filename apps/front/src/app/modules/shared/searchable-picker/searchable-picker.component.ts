@@ -81,6 +81,7 @@ export class SearchablePickerComponent {
   readonly popupWidth = input<string>();
   readonly compact = input(false, { transform: booleanAttribute });
   readonly resultListHeight = input<string>();
+  readonly resultListMaxHeight = input<string>();
   readonly isInline = input(false);
   readonly useDialogSizing = input(false);
   readonly rightColumnGroup = input<string>();

@@ -1452,7 +1452,7 @@ ngneat-dialog .aligned-fields {
 }
 
 .parameter-toolbar-panel {
-  @apply bg-s200 text-s2 w-fit max-w-full rounded border px-3 py-1.5;
+  @apply bg-s200 text-s2 w-fit max-w-full rounded-md border px-3 py-1.5;
 
   --parameter-toolbar-divider-spacing: #{theme('spacing.1')};
   border-color: color-mix(in srgb, var(--ui-line-color) 60%, transparent);
@@ -1475,7 +1475,7 @@ ngneat-dialog .aligned-fields {
     padding-block: var(--parameter-toolbar-divider-spacing);
 
     > .parameter-toolbar-filters {
-      @apply bg-s200 min-w-0 flex-auto rounded border px-3 py-1.5;
+      @apply bg-s200 min-w-0 flex-auto rounded-md border px-3 py-1.5;
       border-color: inherit;
 
       &:not(:has(> m-parameter-chip)) {
