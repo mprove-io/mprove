@@ -6,6 +6,7 @@ import type { ToolPart } from '@opencode-ai/sdk/v2';
 import { VS_LIGHT_THEME_EXTRA_SINGLE_SESSION_READ } from '#common/constants/code-themes/themes';
 import type { SessionApi } from '#common/types/backend/parts/session/session-api';
 import type { ChartType } from '#common/types/blockml/parts/chart/chart-type';
+import { chartTypeIconPath } from '#front/app/constants/chart-type-icon-path';
 import { environment } from '#front/environments/environment';
 import { ExplorerTabsQuery } from '../../../queries/explorer-tabs.query';
 import { ExplorerTabService } from '../../../services/explorer-tab.service';
@@ -188,6 +189,10 @@ const TOOL_TITLE_MAP: Record<string, string> = {
   templateUrl: './session-messages-content.component.html'
 })
 export class SessionMessagesContentComponent {
+  readonly chartTypeIconPath = chartTypeIconPath;
+
+  readonly activeTabId$ = this.explorerTabsQuery.activeTabId$;
+
   showPromptEnabled = environment.showPromptEnabled;
 
   @Input() turns: ChatTurn[] = [];
@@ -397,20 +402,28 @@ export class SessionMessagesContentComponent {
     });
   }
 
-  getMetaText(msg: ChatMessage): string {
+  getMetaText(item: { message: ChatMessage }): string {
+    let { message } = item;
+
     let parts: string[] = [];
-    if (msg.agentName) {
+
+    if (this.session?.type !== 'Explorer' && message.agentName) {
       parts.push(
-        msg.agentName.charAt(0).toUpperCase() + msg.agentName.slice(1)
+        message.agentName.charAt(0).toUpperCase() + message.agentName.slice(1)
       );
     }
-    if (msg.modelId) {
-      parts.push(msg.modelId);
+
+    if (message.modelId) {
+      parts.push(message.modelId);
     }
-    if (msg.variant) {
-      parts.push(msg.variant);
+
+    if (message.variant) {
+      parts.push(message.variant);
     }
-    return parts.join(' \u00B7 ');
+
+    let metaText: string = parts.join(' \u00B7 ');
+
+    return metaText;
   }
 
   getQuestionStatus(toolPart: ToolPart): string {

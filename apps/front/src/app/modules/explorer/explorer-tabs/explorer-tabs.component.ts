@@ -5,6 +5,7 @@ import {
   Input,
   Output
 } from '@angular/core';
+import { chartTypeIconPath } from '#front/app/constants/chart-type-icon-path';
 
 import type { ExplorerTab } from '../explorer-tab.interface';
 
@@ -15,6 +16,8 @@ import type { ExplorerTab } from '../explorer-tab.interface';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ExplorerTabsComponent {
+  readonly chartTypeIconPath = chartTypeIconPath;
+
   @Input() tabs: ExplorerTab[] = [];
   @Input() activeTabId: string | null = null;
 

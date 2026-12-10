@@ -1,58 +1,31 @@
 <div
-  class="border-s200 flex w-full flex-row flex-wrap items-stretch overflow-visible border-b"
+  class="before:border-s200 relative flex w-full flex-row flex-wrap items-stretch overflow-visible before:pointer-events-none before:absolute before:inset-x-0 before:bottom-0 before:border-b"
 >
   <div
     *ngFor="let tab of tabs; trackBy: trackByTabId"
-    class="text-s1 hover:bg-m-basic-hover rounded-m-md group relative flex min-h-12 min-w-36 max-w-[30rem] flex-shrink-0 cursor-pointer select-none flex-row items-center gap-x-2 px-4 pb-3 pt-4 text-base first:pl-8"
+    class="text-s1 hover:bg-m-basic-hover group relative flex min-h-12 min-w-36 max-w-[30rem] flex-shrink-0 cursor-pointer select-none flex-row items-center gap-x-2 px-4 pb-3 pt-4 text-base first:pl-8"
     (click)="onSelect(tab)"
   >
-    <div
-      *ngIf="tab.chartType"
-      class="flex h-6 w-6 flex-shrink-0 items-center justify-center [&_svg]:h-6 [&_svg]:w-6"
-      [ngClass]="{
-        'text-m600': tab.id === activeTabId,
-        'text-s400': tab.id !== activeTabId
-      }"
-    >
-      <m-chart-table-icon
-        *ngIf="tab.chartType === 'table'"
-      ></m-chart-table-icon>
-
-      <m-chart-line-icon *ngIf="tab.chartType === 'line'"></m-chart-line-icon>
-
-      <m-chart-bar-icon *ngIf="tab.chartType === 'bar'"></m-chart-bar-icon>
-
-      <m-chart-scatter-icon
-        *ngIf="tab.chartType === 'scatter'"
-      ></m-chart-scatter-icon>
-
-      <m-chart-single-icon
-        *ngIf="tab.chartType === 'single'"
-      ></m-chart-single-icon>
-
-      <m-chart-pie-icon *ngIf="tab.chartType === 'pie'"></m-chart-pie-icon>
-
-      <m-chart-pivot-table-icon
-        *ngIf="tab.chartType === 'pivot_table'"
-      ></m-chart-pivot-table-icon>
-    </div>
+    <img
+      *ngIf="tab.chartType as chartType"
+      class="size-6 shrink-0"
+      [src]="chartTypeIconPath[chartType]"
+      alt=""
+    />
 
     <button
       type="button"
       class="text-ui-17 min-w-0 flex-1 truncate text-left font-medium focus:outline-none"
-      [ngClass]="{
-        'text-m600': tab.id === activeTabId,
-        'text-s500': tab.id !== activeTabId
-      }"
       >{{ tab.label }}</button
     >
 
     <button
       type="button"
-      class="catalog-row-action text-s400 hover:text-s500 rounded-m-md flex h-7 w-7 flex-shrink-0 items-center justify-center focus:outline-none [&_svg]:h-5 [&_svg]:w-5"
+      class="catalog-row-action text-s400 hover:text-s500 rounded-m-md flex size-9 flex-shrink-0 items-center justify-center focus:outline-none [&_svg]:h-5 [&_svg]:w-5"
       [ngClass]="{
         invisible: tab.id !== activeTabId
       }"
+      [attr.aria-label]="'Close ' + tab.label"
       (click)="onClose($event, tab)"
       [disabled]="tab.id !== activeTabId"
     >

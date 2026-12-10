@@ -1,7 +1,7 @@
 <!-- First message from session (before events arrive) -->
 <ng-container *ngIf="turns.length === 0 && session?.firstMessage">
   <div class="user-message mb-8 ml-4 mr-8">
-    <div class="flex justify-start">
+    <div class="flex justify-end">
       <div
         class="border-s200 bg-s100 rounded-m-lg max-w-[90%] border px-5 py-3"
       >
@@ -23,6 +23,7 @@
 </ng-container>
 
 <!-- Turn-based message rendering -->
+@let activeTabId = activeTabId$ | async;
 <ng-container
   *ngFor="
     let turn of turns;
@@ -33,7 +34,7 @@
 >
   <!-- User message -->
   <div *ngIf="turn.userMessage" class="user-message mb-8 ml-4 mr-8">
-    <div class="flex justify-start">
+    <div class="flex justify-end">
       <div
         class="border-s200 bg-s100 rounded-m-lg max-w-[90%] border px-5 py-3"
       >
@@ -42,14 +43,10 @@
         }}</div>
       </div>
     </div>
-    <!-- Meta info: agent / model / variant -->
-    <div class="ml-4 mt-1 flex items-center justify-start gap-3">
-      <span
-        *ngIf="turn.userMessage.agentName || turn.userMessage.modelId"
-        class="text-s500 text-base font-medium"
-        >{{ getMetaText(turn.userMessage) }}</span
-      >
-
+    <!-- Prompt and message metadata -->
+    <div
+      class="light-toolbar-hover mr-4 mt-1 flex items-center justify-end gap-3"
+    >
       <button
         *ngIf="
           showPromptEnabled &&
@@ -58,90 +55,104 @@
           turn.userMessage.systemPrompt
         "
         type="button"
-        class="text-m600 hover:text-m700 text-base font-medium focus:outline-none"
+        class="list-toolbar-action text-s1 text-base font-semibold"
         (click)="
           openSystemPrompt({ systemPrompt: turn.userMessage.systemPrompt })
         "
-        >Show Prompt</button
+        >Prompt</button
       >
+
+      @let metaText = getMetaText({ message: turn.userMessage });
+      <span *ngIf="metaText" class="text-s500 text-base font-medium">{{
+        metaText
+      }}</span>
     </div>
   </div>
 
   <!-- Response div wrapping all non-user content for this turn -->
-  <div class="response-div mb-8 mr-8">
+  <div class="response-div light-toolbar-hover mb-8 mr-8">
     <div
       *ngFor="
         let msg of turn.responses;
         let isLastResponse = last;
+        let responseIndex = index;
         trackBy: trackByIndex
       "
-      class="mb-4"
+      [class.mb-4]="
+        isLastResponse ||
+        msg.role !== 'tool' ||
+        turn.responses[responseIndex + 1].role !== 'tool'
+      "
     >
       <!-- Agent message -->
       <div *ngIf="msg.role === 'agent'" class="ml-10">
-        <div class="rounded-m-lg px-4 py-3">
+        <div class="rounded-m-lg py-2 pl-4">
           <div
             class="prose prose-gray max-w-none break-words text-xl text-gray-800"
           >
             <remark
+              class="[&>remark-node>:first-child]:!mt-0 [&>remark-node>:last-child]:!mb-0"
               [markdown]="
                 isLast && isLastResponse && isSessionBusy
                   ? getStreamingMarkdown({ text: msg.text })
                   : msg.text
               "
             >
-              <ng-template [remarkTemplate]="'link'" let-node>
+              <ng-template
+                [remarkTemplate]="'link'"
+                let-node
+                let-parent="parent"
+              >
                 <ng-container
                   *ngIf="parseMproveTabUrl(node.url) as tabId; else extLink"
                 >
                   <button
                     type="button"
-                    class="text-m600 ml-2 mt-1 inline-flex items-start gap-2 text-left align-middle leading-6"
+                    class="list-toolbar-action text-s1 inline-flex h-auto min-h-10 items-center py-1 text-left align-middle text-lg leading-6"
+                    [ngClass]="
+                      parent?.type === 'paragraph' &&
+                      parent.children.length === 1
+                        ? '-ml-14 w-[calc(100%+theme(spacing.14))] max-w-none'
+                        : 'w-full'
+                    "
+                    [attr.aria-current]="tabId === activeTabId ? 'true' : null"
                     [title]="node.title ?? ''"
                     (click)="onMproveTabLinkClick(tabId)"
                   >
-                    @let chartType = getMproveTabChartType({ tabId: tabId });
-                    <span
-                      class="inline-flex h-6 w-6 flex-shrink-0 items-center justify-center align-middle [&_svg]:h-6 [&_svg]:w-6"
-                      aria-hidden="true"
-                    >
-                      <m-link-icon *ngIf="!chartType"></m-link-icon>
+                    <span class="relative inline-flex min-w-0 items-center">
+                      <m-arrow-right-icon
+                        class="shrink-0"
+                        aria-hidden="true"
+                      ></m-arrow-right-icon>
 
-                      <m-chart-table-icon
-                        *ngIf="chartType === 'table'"
-                      ></m-chart-table-icon>
+                      @let chartType = getMproveTabChartType({ tabId: tabId });
+                      <span
+                        class="ml-2 mr-3 inline-flex h-6 w-6 flex-shrink-0 items-center justify-center align-middle [&_svg]:h-6 [&_svg]:w-6"
+                        aria-hidden="true"
+                      >
+                        <m-link-icon *ngIf="!chartType"></m-link-icon>
 
-                      <m-chart-line-icon
-                        *ngIf="chartType === 'line'"
-                      ></m-chart-line-icon>
+                        <img
+                          *ngIf="chartType"
+                          class="size-6"
+                          [src]="chartTypeIconPath[chartType]"
+                          alt=""
+                        />
+                      </span>
 
-                      <m-chart-bar-icon
-                        *ngIf="chartType === 'bar'"
-                      ></m-chart-bar-icon>
-
-                      <m-chart-scatter-icon
-                        *ngIf="chartType === 'scatter'"
-                      ></m-chart-scatter-icon>
-
-                      <m-chart-single-icon
-                        *ngIf="chartType === 'single'"
-                      ></m-chart-single-icon>
-
-                      <m-chart-pie-icon
-                        *ngIf="chartType === 'pie'"
-                      ></m-chart-pie-icon>
-
-                      <m-chart-pivot-table-icon
-                        *ngIf="chartType === 'pivot_table'"
-                      ></m-chart-pivot-table-icon>
+                      <span class="block truncate" [remarkNode]="node"></span>
+                      <span
+                        *ngIf="tabId === activeTabId"
+                        class="bg-m600 pointer-events-none absolute inset-x-0 -bottom-2 h-[2px]"
+                        aria-hidden="true"
+                      ></span>
                     </span>
-
-                    <span [remarkNode]="node"></span>
                   </button>
                 </ng-container>
 
                 <ng-template #extLink>
                   <a
+                    class="!text-s1 font-semibold !no-underline"
                     [href]="node.url"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -165,7 +176,7 @@
 
               <ng-template [remarkTemplate]="'image'" let-node>
                 <a
-                  class="block"
+                  class="!text-s1 block font-semibold !no-underline"
                   [href]="node.url"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -184,30 +195,29 @@
           msg.toolPart &&
           msg.toolPart.tool === 'question'
         "
-        class="ml-[34px] flex items-start gap-3"
+        class="flex items-start gap-2"
       >
         <span
-          class="mt-4 h-2.5 w-2.5 flex-shrink-0 rounded-full"
-          [ngClass]="{
-            'bg-amber-400':
-              msg.toolPart.state?.status === 'pending' ||
-              msg.toolPart.state?.status === 'running',
-            'bg-g500': msg.toolPart.state?.status === 'completed',
-            'bg-red-500': msg.toolPart.state?.status === 'error'
-          }"
-        ></span>
-        <div
-          class="border-s200 rounded-m-lg max-w-[90%] overflow-hidden border"
+          class="flex h-10 w-6 shrink-0 translate-x-2.5 items-center justify-center"
         >
-          <div class="flex items-center gap-2 px-3 py-2">
+          <span
+            class="h-2.5 w-2.5 rounded-full"
+            [ngClass]="{
+              'bg-amber-400':
+                msg.toolPart.state?.status === 'pending' ||
+                msg.toolPart.state?.status === 'running',
+              'bg-g500': msg.toolPart.state?.status === 'completed',
+              'bg-red-500': msg.toolPart.state?.status === 'error'
+            }"
+          ></span>
+        </span>
+        <div class="max-w-[90%]">
+          <div class="flex min-h-10 items-center gap-2 px-2.5">
             <span class="text-s1 text-lg font-medium">{{
               getQuestionStatus(msg.toolPart)
             }}</span>
           </div>
-          <div
-            *ngIf="getToolOutput(msg.toolPart)"
-            class="border-s200 border-t px-3 py-2"
-          >
+          <div *ngIf="getToolOutput(msg.toolPart)" class="px-2.5 py-2">
             <div class="text-s1 whitespace-pre-wrap break-words text-xl">{{
               getToolOutput(msg.toolPart)
             }}</div>
@@ -215,96 +225,63 @@
         </div>
       </div>
 
-      <!-- Tool call: BASH with inline output -->
-      <div
-        *ngIf="
-          msg.role === 'tool' && msg.toolPart && msg.toolPart.tool === 'bash'
-        "
-        class="ml-[34px] flex items-start gap-3"
-      >
-        <span
-          class="mt-4 h-2.5 w-2.5 flex-shrink-0 rounded-full"
-          [ngClass]="{
-            'bg-amber-400':
-              msg.toolPart.state?.status === 'pending' ||
-              msg.toolPart.state?.status === 'running',
-            'bg-g500': msg.toolPart.state?.status === 'completed',
-            'bg-red-500': msg.toolPart.state?.status === 'error'
-          }"
-        ></span>
-        <div class="border-s200 rounded-m-lg min-w-0 flex-1 border">
-          <!-- Header -->
-          <div class="flex w-full items-center gap-2 px-3 py-2">
-            <span class="text-s1 text-lg font-medium">{{
-              getToolTitle(msg.toolPart.tool)
-            }}</span>
-            <span
-              *ngIf="getToolSubtitle(msg.toolPart)"
-              class="text-s500 min-w-0 flex-1 truncate text-lg"
-              >{{ getToolSubtitle(msg.toolPart) }}</span
-            >
-          </div>
-
-          <!-- Inline output preview -->
-          <div
-            *ngIf="getToolOutput(msg.toolPart)"
-            class="border-s200 hover:bg-m-basic-hover rounded-b-m-lg min-h-[40px] cursor-pointer overflow-hidden border-t px-3 pt-2"
-            (click)="openToolOutput(msg.toolPart)"
-          >
-            <pre
-              class="text-s1 whitespace-pre-wrap break-words font-mono text-base"
-              >{{ getBashOutputPreview(msg.toolPart) }}</pre
-            >
-          </div>
-        </div>
-      </div>
-
-      <!-- Tool call: NON-BASH (existing behavior) -->
+      <!-- Tool call, with an inline preview for shell output -->
       <div
         *ngIf="
           msg.role === 'tool' &&
           msg.toolPart &&
-          msg.toolPart.tool !== 'question' &&
-          msg.toolPart.tool !== 'bash'
+          msg.toolPart.tool !== 'question'
         "
-        class="ml-[34px] flex items-start gap-3"
       >
-        <span
-          class="mt-4 h-2.5 w-2.5 flex-shrink-0 rounded-full"
-          [ngClass]="{
-            'bg-amber-400':
-              msg.toolPart.state?.status === 'pending' ||
-              msg.toolPart.state?.status === 'running',
-            'bg-g500': msg.toolPart.state?.status === 'completed',
-            'bg-red-500': msg.toolPart.state?.status === 'error'
-          }"
-        ></span>
-        <div
-          class="border-s200 rounded-m-lg min-w-0 flex-1 overflow-hidden border"
+        @let isBash = msg.toolPart.tool === 'bash';
+        @let isToolClickable =
+          isBash ? !!getToolOutput(msg.toolPart) : hasToolContent(msg.toolPart);
+        <button
+          type="button"
+          class="list-toolbar-action flex h-auto min-h-10 w-full items-start gap-2 text-left font-medium"
+          [disabled]="!isToolClickable"
+          (click)="openToolOutput(msg.toolPart)"
         >
-          <button
-            class="hover:bg-m-basic-hover flex w-full items-center gap-2 px-3 py-2 text-left focus:outline-none disabled:hover:bg-transparent"
-            [disabled]="!hasToolContent(msg.toolPart)"
-            (click)="openToolOutput(msg.toolPart)"
-          >
-            <span class="text-s1 text-lg font-medium">{{
-              getToolTitle(msg.toolPart.tool)
-            }}</span>
+          <span class="flex h-10 w-6 shrink-0 items-center justify-center">
             <span
-              *ngIf="getToolSubtitle(msg.toolPart)"
-              class="text-s500 min-w-0 flex-1 truncate text-lg"
-              >{{ getToolSubtitle(msg.toolPart) }}</span
+              class="h-2.5 w-2.5 rounded-full"
+              [ngClass]="{
+                'bg-amber-400':
+                  msg.toolPart.state?.status === 'pending' ||
+                  msg.toolPart.state?.status === 'running',
+                'bg-g500': msg.toolPart.state?.status === 'completed',
+                'bg-red-500': msg.toolPart.state?.status === 'error'
+              }"
+            ></span>
+          </span>
+          <span class="min-w-0 flex-1">
+            <span class="flex min-h-10 items-center gap-2">
+              <span
+                class="text-s1 text-lg"
+                [class.font-semibold]="isToolClickable"
+                >{{ getToolTitle(msg.toolPart.tool) }}</span
+              >
+              <span
+                *ngIf="getToolSubtitle(msg.toolPart)"
+                class="text-s500 min-w-0 flex-1 truncate text-lg"
+                >{{ getToolSubtitle(msg.toolPart) }}</span
+              >
+            </span>
+            <span
+              *ngIf="isBash && isToolClickable"
+              class="text-s1 block whitespace-pre-wrap break-words pb-2 font-mono text-base"
+              >{{ getBashOutputPreview(msg.toolPart) }}</span
             >
-          </button>
-        </div>
+          </span>
+        </button>
       </div>
 
       <!-- Tool call (fallback without toolPart) -->
       <div
         *ngIf="msg.role === 'tool' && !msg.toolPart"
-        class="ml-10 flex justify-start"
+        class="ml-8 flex justify-start"
       >
-        <div class="border-s200 rounded-m-lg max-w-[90%] border px-3 py-2">
+        <div class="max-w-[90%] px-2.5 py-2">
           <div class="text-s600 break-words text-lg">{{ msg.text }}</div>
         </div>
       </div>

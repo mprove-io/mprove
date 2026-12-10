@@ -75,6 +75,7 @@ import type { ModelField } from '#common/types/blockml/parts/model/model-field';
 import type { ModelFieldY } from '#common/types/blockml/parts/model/model-field-y';
 import type { Query } from '#common/types/blockml/parts/query/query';
 import type { QueryPart } from '#common/types/front/query-info/query-part';
+import { chartTypeIconPath } from '#front/app/constants/chart-type-icon-path';
 import { getSelectValid } from '#front/app/functions/get-select-valid';
 import type { EditChartValue } from '#front/app/modules/models/edit-chart-value-dialog/edit-chart-value-dialog.component';
 import type { CatalogItemMatch } from '#front/app/modules/shared/catalog-search/match-catalog-items';
@@ -654,37 +655,37 @@ export class ModelsComponent implements OnInit, OnDestroy {
     {
       label: 'Table',
       value: 'table',
-      iconPath: 'assets/charts/table.svg'
+      iconPath: chartTypeIconPath.table
     },
     {
       label: 'Pivot Table',
       value: 'pivot_table',
-      iconPath: 'assets/charts/pivot_table.svg'
+      iconPath: chartTypeIconPath.pivot_table
     },
     {
       label: 'Line',
       value: 'line',
-      iconPath: 'assets/charts/line.svg'
+      iconPath: chartTypeIconPath.line
     },
     {
       label: 'Bar',
       value: 'bar',
-      iconPath: 'assets/charts/bar_vertical.svg'
+      iconPath: chartTypeIconPath.bar
     },
     {
       label: 'Scatter',
       value: 'scatter',
-      iconPath: 'assets/charts/scatter.svg'
+      iconPath: chartTypeIconPath.scatter
     },
     {
       label: 'Single',
       value: 'single',
-      iconPath: 'assets/charts/single.svg'
+      iconPath: chartTypeIconPath.single
     },
     {
       label: 'Pie',
       value: 'pie',
-      iconPath: 'assets/charts/pie.svg'
+      iconPath: chartTypeIconPath.pie
     }
   ];
 
