@@ -12,7 +12,7 @@
 </div>
 
 <div
-  class="overflow-hidden rounded-3xl border-[1.5px]"
+  class="flex items-end gap-2 overflow-hidden rounded-md border"
   [ngClass]="{
     'border-s300 focus-within:border-s500': !effectiveDisabled,
     'border-s200 bg-s100': effectiveDisabled
@@ -22,37 +22,37 @@
     [orientation]="'vertical'"
     [visibility]="'hover'"
     [appearance]="'compact'"
-    class="max-h-[300px] min-h-16"
+    class="max-h-[300px] min-w-0 flex-1"
   >
-    <div class="flex w-full flex-row items-end pl-5 pr-2">
-      <textarea
-        class="text-s1 min-w-0 flex-1 resize-none bg-transparent py-4 text-xl leading-relaxed placeholder-gray-400 [field-sizing:content] focus:outline-none"
-        placeholder="Ask anything..."
-        [(ngModel)]="messageText"
-        (keydown)="onKeyDown($event)"
-        [disabled]="effectiveDisabled"
-        rows="1"
-      ></textarea>
-
-      <button
-        class="bg-m600 sticky bottom-2 mb-2 ml-3 flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full focus:outline-none enabled:cursor-pointer disabled:cursor-default"
-        (click)="isWorking && !messageText.trim() ? onStop() : onSend()"
-        [disabled]="
-          !(isWorking && !messageText.trim()) &&
-          (!messageText.trim() || effectiveDisabled || !modelExtraId)
-        "
-      >
-        <m-stop-icon
-          *ngIf="isWorking && !messageText.trim()"
-          class="text-white"
-        ></m-stop-icon>
-        <m-arrow-up-icon
-          *ngIf="!(isWorking && !messageText.trim())"
-          class="text-white"
-        ></m-arrow-up-icon>
-      </button>
-    </div>
+    <textarea
+      class="session-input-textarea block min-h-14 w-full resize-none bg-transparent py-3 pl-4 pr-2 text-[0.875rem]/[1.25rem] text-[color:var(--mprove-text-color)] placeholder-gray-500 [field-sizing:content] focus:outline-none"
+      placeholder="Ask anything..."
+      [(ngModel)]="messageText"
+      (keydown)="onKeyDown($event)"
+      [disabled]="effectiveDisabled"
+      rows="1"
+    ></textarea>
   </ng-scrollbar>
+
+  <button
+    type="button"
+    class="bg-m600 focus-visible:outline-m600 disabled:bg-s300 mb-2.5 mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 enabled:cursor-pointer disabled:cursor-default"
+    [attr.aria-label]="isWorking && !messageText.trim() ? 'Stop' : 'Send'"
+    (click)="isWorking && !messageText.trim() ? onStop() : onSend()"
+    [disabled]="
+      !(isWorking && !messageText.trim()) &&
+      (!messageText.trim() || effectiveDisabled || !modelExtraId)
+    "
+  >
+    <m-stop-icon
+      *ngIf="isWorking && !messageText.trim()"
+      class="text-white"
+    ></m-stop-icon>
+    <m-arrow-up-icon
+      *ngIf="!(isWorking && !messageText.trim())"
+      class="text-white [&_svg]:h-5 [&_svg]:w-5"
+    ></m-arrow-up-icon>
+  </button>
 </div>
 
 <div
@@ -61,18 +61,16 @@
     !(isRestrictedUser && sessionType === 'Explorer') &&
     (projectHasE2bApiKey || sessionType === 'Explorer')
   "
-  class="mt-4 flex h-10 flex-row items-center justify-center space-x-3"
+  class="mt-1 flex min-w-0 items-center justify-center gap-1 px-1"
 >
   <div *ngIf="sessionType !== 'Explorer'" class="h-10 w-10 flex-shrink-0">
     <m-auto-accept-toggle [sessionId]="sessionId"></m-auto-accept-toggle>
   </div>
 
-  <div *ngIf="sessionType === 'Explorer'" class="h-10 w-10 flex-shrink-0"></div>
-
   <m-form-picker
     #sessionAgentSelect
     *ngIf="sessionType !== 'Explorer'"
-    class="session-agents-select select-none text-base"
+    class="session-agents-select min-w-0 select-none text-base"
     [items]="agents"
     [clearable]="false"
     [searchable]="true"
@@ -85,7 +83,7 @@
 
   <m-form-picker
     #sessionModelSelect
-    class="session-models-select select-none text-base"
+    class="session-models-select min-w-0 select-none text-base"
     [class.session-models-select-error]="!modelExtraId && messageText.trim()"
     [items]="models"
     bindLabel="label"
@@ -137,7 +135,7 @@
 
   <m-form-picker
     #sessionVariantSelect
-    class="session-variants-select select-none text-base"
+    class="session-variants-select min-w-0 select-none text-base"
     [items]="variants"
     bindLabel="label"
     bindValue="value"
@@ -160,7 +158,7 @@
     </ng-template>
   </m-form-picker>
 
-  <div class="h-10 w-10 flex-shrink-0">
+  <div class="w-8 shrink-0">
     <m-context-usage-circle
       [modelExtraId]="modelExtraId"
       (usageWarningChange)="showUsageWarning = $event"
@@ -171,7 +169,7 @@
   </div>
 </div>
 
-<div *ngIf="scrollableInput" class="mt-5">
+<div *ngIf="scrollableInput" class="mt-5 empty:mt-0">
   <ng-container [ngTemplateOutlet]="errorMessages"></ng-container>
 </div>
 

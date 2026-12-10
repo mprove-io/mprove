@@ -1,4 +1,4 @@
-<div class="relative flex h-full w-full flex-col items-center">
+<div class="relative flex h-full w-full flex-col items-center justify-center">
   <div
     *ngIf="chatScope === 'builder'"
     class="aligned-fields absolute left-0 top-0 z-10 mt-12 gap-y-3 pl-16 pr-6"
@@ -49,12 +49,8 @@
     </div>
   </div>
 
-  <div class="flex-1"></div>
-
-  <div
-    class="flex w-full max-w-[860px] flex-shrink-0 flex-col items-center px-6 pt-10"
-  >
-    <div class="w-full">
+  <div class="w-full flex-shrink-0 px-6">
+    <div class="mx-auto max-w-[860px] px-6">
       <m-session-input
         [(modelExtraId)]="modelExtraId"
         [(agent)]="agent"
@@ -66,7 +62,5 @@
       ></m-session-input>
     </div>
   </div>
-
-  <div class="flex-1"></div>
 </div>
 <div *ngIf="navBranch$ | async"></div>

@@ -617,6 +617,10 @@ textarea:is(.form-input, .form-textarea):not(:focus, .border-r600) {
   font-size: 0.875em;
 }
 
+.session-input-textarea::placeholder {
+  font-size: 0.8125rem;
+}
+
 // Most forms use Angular's submitted state; multi-form dialogs opt in as a unit.
 m-validation:not(.ng-submitted *, .validation-attempted *) {
   visibility: hidden;
