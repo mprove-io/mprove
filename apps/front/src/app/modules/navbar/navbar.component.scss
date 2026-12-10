@@ -29,7 +29,7 @@
   --nav-padding-block-start: 4px;
   --nav-logo-inset: 8px;
   --top-nav-row-height: 40px;
-  --top-nav-branch-min-width: 96px;
+  --top-nav-workspace-selectors-min-width: 192px;
   --top-nav-height: calc(
     var(--top-nav-row-height) + 2 * var(--nav-padding-block-start)
   );
@@ -98,7 +98,18 @@
     max-width: 100%;
   }
 
-  .top-nav-selectors > :is(m-org-menu, m-project-menu, .rail-picker) {
+  .rail-workspace-selectors {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .rail-env-slot {
+    width: max-content;
+    max-width: min(var(--top-nav-selector-width), 100%);
+  }
+
+  .top-nav-selectors > :is(m-org-menu, m-project-menu) {
     width: max-content;
     max-width: min(var(--top-nav-selector-width), 100%);
   }
@@ -146,8 +157,13 @@
       margin-block-start: auto;
     }
 
-    .top-nav-pages > :is(.rail-page-section-start, .rail-branch-slot) {
+    .top-nav-pages > :is(.rail-page-section-start, .rail-workspace-selectors) {
       margin-block-start: 16px;
+    }
+
+    .rail-workspace-selectors {
+      flex-direction: column;
+      align-items: stretch;
     }
 
     .rail-picker-select,
@@ -194,6 +210,7 @@
     }
 
     .rail-branch-slot,
+    .rail-env-slot,
     .top-nav-selectors > *,
     .top-nav-pages > .rail-item {
       width: 100%;
@@ -278,17 +295,22 @@
       &.top-nav-selectors-collapsed .top-nav-selectors > *,
       &.top-nav-pages-collapsed .top-nav-selectors > *,
       &.top-nav-branch-collapsed .top-nav-selectors > *,
-      &.top-nav-branch-collapsed .rail-branch-slot {
+      &.top-nav-branch-collapsed :is(.rail-branch-slot, .rail-env-slot) {
         width: 100%;
         max-width: none;
         margin-block: 0;
       }
 
       &.top-nav-pages-collapsed {
+        .rail-workspace-selectors {
+          flex-shrink: 1;
+          min-width: var(--top-nav-workspace-selectors-min-width);
+          margin-inline: 0 auto;
+        }
+
         .rail-branch-slot {
           flex-shrink: 1;
-          min-width: var(--top-nav-branch-min-width);
-          margin-inline: 0 auto;
+          min-width: 0;
         }
       }
 
@@ -297,8 +319,9 @@
           margin-inline-end: auto;
         }
 
-        .rail-branch-slot {
-          margin-inline: 0;
+        .rail-workspace-selectors {
+          flex-direction: column;
+          align-items: stretch;
         }
 
         .rail-branch-slot > .rail-picker {
@@ -472,8 +495,28 @@
       max-width: 100%;
     }
 
+    .top-nav:is(.top-nav-measuring, :not(.top-nav-branch-collapsed)) {
+      .rail-branch-slot {
+        width: max-content;
+        max-width: 9rem;
+      }
+
+      m-branch-select.rail-picker {
+        padding-inline-end: 0;
+
+        &:has(> .rail-picker-spinner) .rail-picker-value {
+          visibility: hidden;
+        }
+
+        > .rail-picker-spinner {
+          inset-inline-end: var(--rail-item-padding-inline);
+        }
+      }
+    }
+
     .rail-branch-slot,
-    .top-nav-selectors > :is(m-org-menu, m-project-menu, .rail-picker) {
+    .rail-env-slot,
+    .top-nav-selectors > :is(m-org-menu, m-project-menu) {
       // Keep the existing navbar row height around a smaller hover area.
       margin-block: calc(
         (var(--top-nav-row-height) - var(--rail-item-min-height)) / 2
@@ -546,24 +589,6 @@
 
     .top-nav-selectors > :is(m-org-menu, m-project-menu) {
       max-width: none;
-    }
-
-    .top-nav:is(
-        .top-nav-measuring,
-        :not(
-            .top-nav-selectors-collapsed,
-            .top-nav-pages-collapsed,
-            .top-nav-branch-collapsed
-          )
-      )
-      .top-nav-selectors {
-      .rail-picker > m-env-select {
-        padding-inline-end: 0;
-      }
-
-      m-env-select > .rail-picker-spinner {
-        inset-inline-end: calc(var(--rail-picker-spinner-size) / -2);
-      }
     }
 
     .rail-context-trigger {

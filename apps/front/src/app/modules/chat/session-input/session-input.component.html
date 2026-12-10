@@ -61,8 +61,17 @@
     !(isRestrictedUser && sessionType === 'Explorer') &&
     (projectHasE2bApiKey || sessionType === 'Explorer')
   "
-  class="mt-1 flex min-w-0 items-center justify-center px-1"
+  class="mt-1 flex min-w-0 items-center justify-center px-1 after:w-6 after:shrink-0"
 >
+  <div class="flex w-6 shrink-0 justify-center">
+    <span *ngIf="modelsLoading" role="status" aria-label="Loading models">
+      <span
+        class="border-s200 border-t-m600 block size-4 animate-spin rounded-full border-2 motion-reduce:animate-none"
+        aria-hidden="true"
+      ></span>
+    </span>
+  </div>
+
   <div *ngIf="sessionType !== 'Explorer'" class="me-1 h-10 w-10 flex-shrink-0">
     <m-auto-accept-toggle [sessionId]="sessionId"></m-auto-accept-toggle>
   </div>
@@ -93,11 +102,13 @@
     [searchable]="true"
     [searchFn]="modelsSearchFn"
     [loading]="modelsLoading"
+    [showLoadingIndicator]="false"
+    [isCentered]="true"
     [(ngModel)]="modelExtraId"
     (ngModelChange)="onModelSelect()"
     (open)="openModelSelect()"
     [disabled]="disabled"
-    placeholder="Select LLM"
+    label="Select model"
   >
     <ng-template #pickerLabel let-item="item">
       <div class="flex items-center truncate">
@@ -110,17 +121,17 @@
     </ng-template>
 
     <ng-template #pickerGroup let-providerId="group">
-      <div class="flex items-center gap-1.5">
+      <div class="flex items-center gap-2 ps-3">
         <m-provider-icon
           [providerId]="providerId"
-          class="text-s500 flex-shrink-0"
+          class="text-s500 w-5 shrink-0"
         ></m-provider-icon>
         <span>{{ providerNameById[providerId] }}</span>
       </div>
     </ng-template>
 
     <ng-template #pickerOption let-item="item">
-      <div class="ml-1 flex items-center gap-2 truncate">
+      <div class="flex items-center gap-2 truncate ps-10">
         <div class="flex min-w-0 items-center truncate">
           <span class="truncate">{{ item.modelName }}</span>
         </div>

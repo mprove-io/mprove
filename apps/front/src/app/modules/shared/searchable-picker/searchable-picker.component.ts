@@ -1,4 +1,5 @@
 import { A11yModule } from '@angular/cdk/a11y';
+import { Dialog, type DialogRef } from '@angular/cdk/dialog';
 import { type ConnectedPosition, OverlayModule } from '@angular/cdk/overlay';
 import { NgTemplateOutlet } from '@angular/common';
 import {
@@ -8,17 +9,22 @@ import {
   ChangeDetectorRef,
   Component,
   computed,
+  DestroyRef,
   type ElementRef,
+  effect,
+  inject,
   input,
   output,
   type Signal,
   signal,
   type TemplateRef,
+  ViewContainerRef,
   viewChild
 } from '@angular/core';
 import uFuzzy from '@leeoniya/ufuzzy';
 import { TippyDirective } from '@ngneat/helipopper';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
+import { PopupDismissalService } from '#front/app/services/popup-dismissal.service';
 import { PopupDismissalDirective } from '../popup-dismissal.directive';
 
 export type SearchablePickerOption = {
@@ -83,6 +89,7 @@ export class SearchablePickerComponent {
   readonly resultListHeight = input<string>();
   readonly resultListMaxHeight = input<string>();
   readonly isInline = input(false);
+  readonly isCentered = input(false);
   readonly useDialogSizing = input(false);
   readonly rightColumnGroup = input<string>();
   readonly useToolbarTextStyle = input(false);
@@ -256,6 +263,12 @@ export class SearchablePickerComponent {
     viewChild<ElementRef<HTMLDivElement>>('searchResults');
   private readonly trigger =
     viewChild<ElementRef<HTMLButtonElement>>('trigger');
+  private readonly centeredContent =
+    viewChild<TemplateRef<unknown>>('centeredContent');
+  private readonly dialog = inject(Dialog);
+  private readonly viewContainerRef = inject(ViewContainerRef);
+  private readonly popupDismissal = inject(PopupDismissalService);
+  private dialogRef?: DialogRef;
   isOpen = false;
   activeIndex = 0;
 
@@ -271,6 +284,17 @@ export class SearchablePickerComponent {
           ?.focus();
       }
     });
+
+    effect(() => {
+      if (this.isDisabled() && this.dialogRef) {
+        this.close();
+      }
+    });
+
+    inject(DestroyRef).onDestroy(() => {
+      this.isOpen = false;
+      this.dialogRef?.close();
+    });
   }
 
   open(): void {
@@ -281,6 +305,39 @@ export class SearchablePickerComponent {
     this.term.set('');
     this.activeIndex = 0;
     this.isOpen = true;
+
+    if (this.isCentered() && !this.isInline()) {
+      let dialog: DialogRef = this.dialog.open(this.centeredContent(), {
+        viewContainerRef: this.viewContainerRef,
+        ariaLabel: this.label(),
+        ariaModal: true,
+        autoFocus: this.isSearchEnabled()
+          ? 'input[type="search"]'
+          : 'first-tabbable',
+        restoreFocus: this.trigger()?.nativeElement,
+        disableClose: true,
+        width: 'min(42rem, calc(100vw - 2rem))',
+        maxHeight: 'min(34rem, calc(100dvh - 2rem))'
+      });
+
+      this.dialogRef = dialog;
+
+      this.popupDismissal.opened({
+        popup: dialog,
+        close: () => dialog.close()
+      });
+
+      dialog.backdropClick.subscribe(event =>
+        this.popupDismissal.dismiss({ popup: dialog, backdropEvent: event })
+      );
+
+      dialog.closed.subscribe(() => {
+        this.popupDismissal.closed({ popup: dialog });
+        this.dialogRef = undefined;
+        this.close();
+      });
+    }
+
     this.cd.markForCheck();
     this.opened.emit();
   }
@@ -317,8 +374,18 @@ export class SearchablePickerComponent {
       return;
     }
 
+    if (this.dialogRef) {
+      this.dialogRef.close();
+
+      return;
+    }
+
     this.isOpen = false;
-    this.trigger()?.nativeElement.blur();
+
+    if (!this.isCentered()) {
+      this.trigger()?.nativeElement.blur();
+    }
+
     this.cd.markForCheck();
     this.closed.emit();
   }
@@ -326,7 +393,15 @@ export class SearchablePickerComponent {
   select(item: { value: string }): void {
     let { value } = item;
 
-    if (this.isDisabled() || (!this.isMultiple() && value === this.value())) {
+    if (this.isDisabled()) {
+      return;
+    }
+
+    if (!this.isMultiple() && value === this.value()) {
+      if (this.dialogRef) {
+        this.close();
+      }
+
       return;
     }
 

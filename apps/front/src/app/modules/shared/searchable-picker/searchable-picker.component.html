@@ -60,7 +60,7 @@
     cdkConnectedOverlay
     mPopupDismissal
     [cdkConnectedOverlayOrigin]="origin"
-    [cdkConnectedOverlayOpen]="isOpen && !isDisabled()"
+    [cdkConnectedOverlayOpen]="!isCentered() && isOpen && !isDisabled()"
     [cdkConnectedOverlayPositions]="positions()"
     [cdkConnectedOverlayViewportMargin]="8"
     [cdkConnectedOverlayPush]="true"
@@ -85,10 +85,25 @@
   </ng-template>
 }
 
-<ng-template #pickerContent>
-  @let isDialogSized = isInline() || useDialogSizing();
+<ng-template #centeredContent>
   <div
-    [class]="isInline() ? 'flex h-full flex-col' : ''"
+    class="rail-popup searchable-picker-popup searchable-picker-compact flex flex-col overflow-hidden"
+    style="--searchable-picker-width: 100%; max-height: inherit"
+  >
+    <ng-container *ngTemplateOutlet="pickerContent"></ng-container>
+  </div>
+</ng-template>
+
+<ng-template #pickerContent>
+  @let isDialogSized = isInline() || isCentered() || useDialogSizing();
+  <div
+    [class]="
+      isCentered()
+        ? 'flex min-h-0 flex-auto flex-col pt-2'
+        : isInline()
+          ? 'flex h-full flex-col'
+          : ''
+    "
     (keydown)="moveFocus({ event: $event, resultList: searchResults })"
   >
     @if (headerTemplate(); as header) {
@@ -139,7 +154,7 @@
           #searchInput
           type="search"
           [attr.data-cy]="isInline() ? testId() : null"
-          [attr.aria-label]="'Search ' + label()"
+          [attr.aria-label]="isCentered() ? 'Search' : 'Search ' + label()"
           placeholder="Search"
           [disabled]="isDisabled()"
           autocomplete="off"
@@ -155,19 +170,24 @@
       class="relative min-h-0 gap-y-[var(--picker-group-gap)]"
       style="
         --picker-option-row-height: calc(var(--rail-item-min-height) + 2px);
-        --picker-group-gap: 14px;
       "
+      [style.--picker-group-gap]="isCentered() ? '4px' : '14px'"
       [class.grid]="visibleGroups().length > 1"
       [class.gap-x-6]="visibleGroups().length > 1"
       [class]="
         (isTwoColumnLayout
           ? 'sm:grid-cols-[1fr_1.3fr] sm:grid-rows-[auto_1fr]'
           : '') +
-        (!isInline() && useDialogSizing() && isResultListScrollable()
+        (!isInline() &&
+        !isCentered() &&
+        useDialogSizing() &&
+        isResultListScrollable()
           ? ' max-h-[min(32rem,65dvh)]'
           : '')
       "
       [class.flex-1]="isInline()"
+      [class.flex-auto]="isCentered()"
+      [class.content-start]="isCentered()"
       [class.max-h-72]="!isDialogSized && isResultListScrollable()"
       [class.overflow-y-auto]="isResultListScrollable()"
       [style.height]="isResultListScrollable() ? resultListHeight() : null"
@@ -175,7 +195,7 @@
         isResultListScrollable() ? resultListMaxHeight() : null
       "
     >
-      @if (isTwoColumnLayout) {
+      @if (isTwoColumnLayout && !isCentered()) {
         <div
           aria-hidden="true"
           class="pointer-events-none absolute inset-y-0 -start-3 hidden border-s border-[var(--rail-line)] sm:col-start-2 sm:row-start-1 sm:block"
@@ -201,7 +221,7 @@
           [attr.role]="group.label ? 'group' : null"
           [attr.aria-label]="group.label"
         >
-          @if (groupIndex > 0) {
+          @if (groupIndex > 0 && !isCentered()) {
             <div
               aria-hidden="true"
               class="pointer-events-none absolute inset-x-0 top-[calc(var(--picker-group-gap)/-2)] border-t border-[var(--ui-line-color)]"

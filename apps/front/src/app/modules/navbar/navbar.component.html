@@ -2,7 +2,8 @@
 @let popupPositions = isSideMenu ? sidePopupPositions : topPopupPositions;
 @let selectorPopupPositions =
   isSideMenu ? sidePopupPositions : topSelectorPopupPositions;
-@let isBranchPinned = !isSideMenu && topNavOverflowStage === 'pages';
+@let isWorkspaceSelectorGroupPinned =
+  !isSideMenu && topNavOverflowStage === 'pages';
 @let isWorkspacePage =
   activePage === pathBuilder ||
   activePage === pathExplorer ||
@@ -69,8 +70,10 @@
         class="top-nav-branch-overflow"
         cdkScrollable
       >
-        @if (isBranchPinned) {
-          <ng-container *ngTemplateOutlet="branchSelector"></ng-container>
+        @if (isWorkspaceSelectorGroupPinned) {
+          <ng-container
+            *ngTemplateOutlet="workspaceSelectorGroup"
+          ></ng-container>
         }
 
         <div
@@ -169,8 +172,10 @@
               >
             </button>
 
-            @if (!isBranchPinned) {
-              <ng-container *ngTemplateOutlet="branchSelector"></ng-container>
+            @if (!isWorkspaceSelectorGroupPinned) {
+              <ng-container
+                *ngTemplateOutlet="workspaceSelectorGroup"
+              ></ng-container>
             }
           </nav>
           <div
@@ -191,13 +196,6 @@
             <m-project-menu
               [popupPositions]="selectorPopupPositions"
             ></m-project-menu>
-            <section
-              *ngIf="!!nav?.projectId"
-              class="rail-picker"
-              aria-label="Environment"
-            >
-              <m-env-select></m-env-select>
-            </section>
             <m-org-menu
               [popupPositions]="
                 isSideMenu ? sideOrgPopupPositions : selectorPopupPositions
@@ -222,14 +220,15 @@
   </div>
 </div>
 
-<ng-template #branchSelector>
-  <section
-    *ngIf="!!nav?.projectId"
-    class="rail-branch-slot"
-    aria-label="Branch"
-  >
-    <m-branch-select class="rail-picker"></m-branch-select>
-  </section>
+<ng-template #workspaceSelectorGroup>
+  <div *ngIf="!!nav?.projectId" class="rail-workspace-selectors">
+    <section class="rail-branch-slot" aria-label="Branch">
+      <m-branch-select class="rail-picker"></m-branch-select>
+    </section>
+    <section class="rail-picker rail-env-slot" aria-label="Environment">
+      <m-env-select></m-env-select>
+    </section>
+  </div>
 </ng-template>
 
 <div *ngIf="nav$ | async"></div>

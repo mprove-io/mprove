@@ -24,6 +24,7 @@
     [useToolbarTextStyle]="true"
     align="start"
     [isSidePlacementPreferred]="sidePlacement()"
+    [isCentered]="isCentered()"
     [label]="label() || placeholder() || 'Option'"
     [placeholder]="emptySelectionLabel"
     [emptyMessage]="loading() ? 'Loading…' : notFoundText()"
@@ -82,7 +83,7 @@
       }}</span>
     }
   </span>
-  @if (loading()) {
+  @if (loading() && showLoadingIndicator()) {
     <span
       class="form-picker-loading shrink-0"
       role="status"

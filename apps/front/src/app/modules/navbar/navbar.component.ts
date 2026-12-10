@@ -387,7 +387,9 @@ export class NavbarComponent implements OnInit {
 
     let selectors: HTMLElement = navHeader.querySelector('.top-nav-selectors');
 
-    let branch: HTMLElement = navHeader.querySelector('.rail-branch-slot');
+    let workspaceSelectorGroup: HTMLElement = navHeader.querySelector(
+      '.rail-workspace-selectors'
+    );
 
     let pages: HTMLElement = navHeader.querySelector('.top-nav-pages');
 
@@ -415,8 +417,9 @@ export class NavbarComponent implements OnInit {
 
       let mainWidth: number =
         pinnedWidth +
-        (isDefined(branch) && !pages?.contains(branch)
-          ? branch.getBoundingClientRect().width + gap
+        (isDefined(workspaceSelectorGroup) &&
+        !pages?.contains(workspaceSelectorGroup)
+          ? workspaceSelectorGroup.getBoundingClientRect().width + gap
           : 0) +
         (isDefined(pages) ? pages.getBoundingClientRect().width + gap : 0);
 
@@ -426,8 +429,8 @@ export class NavbarComponent implements OnInit {
         style.getPropertyValue('--top-nav-row-height')
       );
 
-      let minBranchWidth: number = parseFloat(
-        style.getPropertyValue('--top-nav-branch-min-width')
+      let minWorkspaceSelectorGroupWidth: number = parseFloat(
+        style.getPropertyValue('--top-nav-workspace-selectors-min-width')
       );
 
       if (mainWidth + selectorsWidth <= availableWidth) {
@@ -435,8 +438,9 @@ export class NavbarComponent implements OnInit {
       } else if (mainWidth + hamburgerWidth <= availableWidth) {
         stage = 'selectors';
       } else if (
-        isDefined(branch) &&
-        pinnedWidth + hamburgerWidth + minBranchWidth + gap > availableWidth
+        isDefined(workspaceSelectorGroup) &&
+        pinnedWidth + hamburgerWidth + minWorkspaceSelectorGroupWidth + gap >
+          availableWidth
       ) {
         stage = 'branch';
       } else {
