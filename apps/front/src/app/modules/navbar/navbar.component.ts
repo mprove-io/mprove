@@ -417,13 +417,14 @@ export class NavbarComponent implements OnInit {
 
       let mainWidth: number =
         pinnedWidth +
-        (isDefined(workspaceSelectorGroup) &&
-        !pages?.contains(workspaceSelectorGroup)
+        (isDefined(workspaceSelectorGroup)
           ? workspaceSelectorGroup.getBoundingClientRect().width + gap
           : 0) +
         (isDefined(pages) ? pages.getBoundingClientRect().width + gap : 0);
 
-      let selectorsWidth: number = selectors.getBoundingClientRect().width;
+      let selectorsWidth: number =
+        selectors.getBoundingClientRect().width +
+        parseFloat(getComputedStyle(selectors).marginInlineEnd);
 
       let hamburgerWidth: number = parseFloat(
         style.getPropertyValue('--top-nav-row-height')

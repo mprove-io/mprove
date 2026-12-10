@@ -67,7 +67,11 @@ export class BranchSelectComponent {
 
   repoStatusNeedCommit: RepoStatus = 'NeedCommit';
 
+  readonly productionRepoType: RepoType = 'production';
+  readonly sessionRepoType: RepoType = 'session';
+
   readonly branchTypeClassMap = new Map<RepoType, string>([
+    ['production', 'bg-s400'],
     ['dev', 'bg-g500'],
     ['session', 'bg-m600']
   ]);

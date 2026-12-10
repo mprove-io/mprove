@@ -4,6 +4,7 @@
   class="rail-picker-select rail-labeled-select rail-env-select select-none text-base"
   (open)="openEnvSelect()"
   [loading]="envsListLoading"
+  [showLoadingIndicator]="false"
   [items]="envsList"
   [clearable]="false"
   [searchable]="false"
@@ -33,25 +34,23 @@
   </ng-template>
 </m-form-picker>
 
-@if (envsListLoading) {
-  <span
-    class="rail-picker-spinner"
-    role="status"
-    aria-label="Loading environments"
-  >
-    <span
-      class="size-4 animate-spin rounded-full border-2 border-sky-600/20 border-t-sky-600 motion-reduce:animate-none"
-      aria-hidden="true"
-    ></span>
-  </span>
-}
-
 <ng-template #envLabel let-name="name">
   <div class="rail-picker-selection">
-    <div class="rail-label">
-      <span class="rail-label-long">Environment</span>
-      <span class="rail-label-short" title="Environment">Env</span>
-    </div>
+    <span class="rail-picker-heading">
+      <span class="rail-label">
+        <span class="rail-label-long">Environment</span>
+        <span class="rail-label-short" title="Environment">Env</span>
+      </span>
+      <span class="rail-picker-spinner">
+        @if (envsListLoading) {
+          <span
+            class="size-4 animate-spin rounded-full border-2 border-sky-600/20 border-t-sky-600 motion-reduce:animate-none"
+            role="status"
+            aria-label="Loading environments"
+          ></span>
+        }
+      </span>
+    </span>
     <div class="rail-picker-value truncate capitalize">{{ name }}</div>
   </div>
 </ng-template>

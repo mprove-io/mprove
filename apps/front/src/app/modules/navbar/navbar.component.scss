@@ -29,7 +29,7 @@
   --nav-padding-block-start: 4px;
   --nav-logo-inset: 8px;
   --top-nav-row-height: 40px;
-  --top-nav-workspace-selectors-min-width: 192px;
+  --top-nav-workspace-selectors-min-width: 236px;
   --top-nav-height: calc(
     var(--top-nav-row-height) + 2 * var(--nav-padding-block-start)
   );
@@ -168,7 +168,8 @@
 
     .rail-picker-select,
     .rail-picker-select > div,
-    .rail-picker-select m-searchable-picker {
+    .rail-picker-select m-searchable-picker,
+    .rail-picker-select .form-picker-trigger > span {
       inline-size: 100%;
     }
 
@@ -183,25 +184,6 @@
       margin-inline-start: 0;
       padding-block: var(--rail-account-padding);
       padding-inline: var(--rail-item-padding-inline);
-    }
-
-    m-branch-select.rail-picker,
-    .rail-picker > m-env-select {
-      --rail-picker-title-height: 20px;
-
-      padding-inline-end: 0;
-
-      .rail-labeled-select .rail-label {
-        padding-inline-end: var(--rail-picker-spinner-space);
-        line-height: var(--rail-picker-title-height);
-      }
-
-      .rail-picker-spinner {
-        inset-block-start: var(--rail-context-padding-top);
-        inset-inline-end: var(--rail-item-padding-inline);
-        block-size: var(--rail-picker-title-height);
-        transform: none;
-      }
     }
 
     .top-nav-pages {
@@ -242,8 +224,7 @@
   &:not(.side-menu) {
     .rail-account-trigger {
       inline-size: auto;
-      margin-inline: calc(theme('spacing.2') - var(--rail-account-padding))
-        calc(-1 * var(--rail-account-padding));
+      margin-inline: 0 calc(-1 * var(--rail-account-padding));
       padding: var(--rail-account-padding);
     }
 
@@ -305,7 +286,7 @@
         .rail-workspace-selectors {
           flex-shrink: 1;
           min-width: var(--top-nav-workspace-selectors-min-width);
-          margin-inline: 0 auto;
+          margin-inline-start: auto;
         }
 
         .rail-branch-slot {
@@ -334,10 +315,6 @@
         .top-nav-selectors {
           flex-direction: column;
           align-items: stretch;
-        }
-
-        .top-nav-pages {
-          margin-inline-end: 0;
         }
 
         .top-nav-pages > .rail-item {
@@ -381,13 +358,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  m-branch-select.rail-picker,
-  .rail-picker > m-env-select {
-    // Reserve space beside the trigger even when the spinner is hidden.
-    position: relative;
-    padding-inline-end: var(--rail-picker-spinner-space);
-  }
-
   .rail-picker .form-picker-trigger {
     height: var(--rail-picker-height);
     padding-top: var(--rail-context-padding-top);
@@ -395,10 +365,6 @@
 
     &:not([aria-expanded='true']) {
       color: var(--rail-value);
-    }
-
-    .form-picker-loading {
-      display: none;
     }
   }
 
@@ -411,14 +377,12 @@
   }
 
   .rail-picker-spinner {
-    position: absolute;
-    inset-inline-end: 0;
-    inset-block-start: 50%;
     display: grid;
+    flex-shrink: 0;
     inline-size: var(--rail-picker-spinner-size);
+    block-size: var(--rail-picker-spinner-size);
     place-items: center;
     pointer-events: none;
-    transform: translateY(-50%);
   }
 
   .rail-popup-trigger {
@@ -430,18 +394,11 @@
   }
 
   .rail-context-trigger {
-    position: relative;
-    align-items: stretch;
-    flex-direction: column;
     width: 100%;
     padding: var(--rail-context-padding-top) var(--rail-item-padding-inline) 0;
 
-    > .rail-label {
+    .rail-label {
       padding-inline: 0;
-    }
-
-    > .rail-picker-spinner {
-      inset-inline-end: var(--rail-item-padding-inline);
     }
   }
 
@@ -451,21 +408,31 @@
 
   .rail-context-value,
   .rail-picker-value {
+    min-width: 0;
+    max-width: 100%;
     line-height: 26px;
   }
 
-  &.side-menu .rail-context-trigger {
-    > .rail-picker-spinner {
-      inset-block-start: var(--rail-context-padding-top);
-      block-size: 20px;
-      transform: none;
+  &.side-menu :is(.rail-context-trigger, .rail-picker-selection) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    .rail-picker-heading {
+      display: flex;
+      align-items: center;
+      gap: var(--rail-picker-spinner-gap);
+      line-height: 20px;
     }
   }
 
   &:not(.side-menu) {
     .top-nav {
+      --top-nav-item-gap: 8px;
+      --rail-picker-spinner-size: #{theme('spacing.4')};
+
       block-size: var(--top-nav-height);
-      column-gap: 8px;
+      column-gap: var(--top-nav-item-gap);
     }
 
     .top-nav-content {
@@ -473,6 +440,7 @@
     }
 
     .top-nav-pages,
+    .rail-workspace-selectors,
     .top-nav-selectors,
     .top-nav-account {
       flex: none;
@@ -482,7 +450,29 @@
       order: 2;
     }
 
-    .top-nav-pages {
+    .rail-workspace-selectors {
+      column-gap: 0;
+    }
+
+    .top-nav:is(
+        .top-nav-measuring,
+        :not(
+            .top-nav-selectors-collapsed,
+            .top-nav-pages-collapsed,
+            .top-nav-branch-collapsed
+          )
+      )
+      .top-nav-selectors {
+      column-gap: 0;
+      margin-inline-end: calc(-1 * var(--top-nav-item-gap));
+
+      > .rail-givens-trigger + m-project-menu {
+        margin-inline-start: var(--top-nav-item-gap);
+      }
+    }
+
+    .top-nav:not(.top-nav-pages-collapsed, .top-nav-branch-collapsed)
+      .rail-workspace-selectors {
       margin-inline-end: auto;
     }
 
@@ -498,19 +488,7 @@
     .top-nav:is(.top-nav-measuring, :not(.top-nav-branch-collapsed)) {
       .rail-branch-slot {
         width: max-content;
-        max-width: 9rem;
-      }
-
-      m-branch-select.rail-picker {
-        padding-inline-end: 0;
-
-        &:has(> .rail-picker-spinner) .rail-picker-value {
-          visibility: hidden;
-        }
-
-        > .rail-picker-spinner {
-          inset-inline-end: var(--rail-item-padding-inline);
-        }
+        max-width: calc(9rem + var(--rail-picker-spinner-space));
       }
     }
 
@@ -542,14 +520,10 @@
         margin-inline-start: 20px;
       }
 
-      > .rail-item.rail-page-section-start {
-        margin-inline-end: 20px;
-
-        &:has(.rail-status) {
-          flex-direction: row;
-          align-items: center;
-          gap: 6px;
-        }
+      > .rail-item.rail-page-section-start:has(.rail-status) {
+        flex-direction: row;
+        align-items: center;
+        gap: 6px;
       }
     }
 
@@ -576,46 +550,37 @@
       display: inline;
     }
 
-    .rail-picker .form-picker-trigger {
+    :is(.rail-context-trigger, .rail-picker .form-picker-trigger) {
       height: var(--rail-item-min-height);
       padding-block: var(--top-nav-selector-padding-block);
+      padding-inline: var(--rail-item-padding-inline) 4px;
     }
 
-    .rail-picker-selection {
-      display: flex;
+    :is(.rail-context-trigger, .rail-picker-selection) {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) var(--rail-picker-spinner-size);
       align-items: center;
-      gap: 6px;
+      column-gap: 2px;
+
+      > :is(.rail-context-value, .rail-picker-value) {
+        margin-inline-start: 4px;
+      }
+
+      .rail-picker-heading {
+        display: contents;
+      }
+
+      .rail-picker-spinner {
+        grid-area: 1 / 3;
+      }
     }
 
     .top-nav-selectors > :is(m-org-menu, m-project-menu) {
       max-width: none;
     }
 
-    .rail-context-trigger {
-      display: grid;
-      grid-template-columns: auto minmax(var(--rail-picker-spinner-size), 1fr);
-      align-items: center;
-      column-gap: 6px;
-      padding: 2px 6px;
-
-      > :is(.rail-context-value, .rail-picker-spinner) {
-        grid-area: 1 / 2;
-      }
-
-      // Use the value's space for the spinner so opening never resizes the nav.
-      &[aria-busy='true'] > .rail-context-value {
-        visibility: hidden;
-      }
-
-      > .rail-picker-spinner {
-        position: static;
-        transform: none;
-      }
-    }
-
     .rail-context-value,
     .rail-picker-value {
-      min-width: 0;
       line-height: 18px;
     }
   }
@@ -696,7 +661,12 @@
       [aria-pressed='true']
     )
     :where(span, div, m-field-label):not(
-      :where(m-field-result *, [aria-hidden='true'], [aria-hidden='true'] *)
+      :where(
+          m-field-result *,
+          .branch-picker-detail,
+          [aria-hidden='true'],
+          [aria-hidden='true'] *
+        )
     ) {
     color: inherit;
   }

@@ -172,12 +172,19 @@
               >
             </button>
 
-            @if (!isWorkspaceSelectorGroupPinned) {
+            @if (isSideMenu) {
               <ng-container
                 *ngTemplateOutlet="workspaceSelectorGroup"
               ></ng-container>
             }
           </nav>
+
+          @if (!isSideMenu && !isWorkspaceSelectorGroupPinned) {
+            <ng-container
+              *ngTemplateOutlet="workspaceSelectorGroup"
+            ></ng-container>
+          }
+
           <div
             id="mprove-navigation-selectors"
             class="top-nav-selectors"

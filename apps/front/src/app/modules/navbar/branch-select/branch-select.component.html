@@ -10,6 +10,7 @@
   class="rail-picker-select rail-labeled-select rail-branch-select select-none text-base"
   (open)="openBranchSelect()"
   [loading]="branchesListLoading"
+  [showLoadingIndicator]="false"
   [items]="branchesList"
   [clearable]="false"
   [searchable]="false"
@@ -35,13 +36,18 @@
   <ng-template #pickerOption let-item="item">
     @let separator = ' - ';
     @let separatorIndex = item.extraName.indexOf(separator);
+    @let isSession = item.repoType === sessionRepoType;
     <ng-container
       *ngTemplateOutlet="
         branchLabel;
         context: {
           branch: item,
-          name: item.extraName.slice(0, separatorIndex),
-          detail: item.extraName.slice(separatorIndex + separator.length)
+          name: isSession
+            ? item.branchId
+            : item.extraName.slice(0, separatorIndex),
+          detail: isSession
+            ? item.repoType
+            : item.extraName.slice(separatorIndex + separator.length)
         }
       "
     ></ng-container>
@@ -190,18 +196,20 @@
   </ng-template>
 </m-form-picker>
 
-@if (branchesListLoading) {
-  <span class="rail-picker-spinner" role="status" aria-label="Loading branches">
-    <span
-      class="size-4 animate-spin rounded-full border-2 border-sky-600/20 border-t-sky-600 motion-reduce:animate-none"
-      aria-hidden="true"
-    ></span>
-  </span>
-}
-
 <ng-template #branchSelection let-branch="branch">
   <div class="rail-picker-selection">
-    <div class="rail-label">Branch</div>
+    <span class="rail-picker-heading">
+      <span class="rail-label">Branch</span>
+      <span class="rail-picker-spinner">
+        @if (branchesListLoading) {
+          <span
+            class="size-4 animate-spin rounded-full border-2 border-sky-600/20 border-t-sky-600 motion-reduce:animate-none"
+            role="status"
+            aria-label="Loading branches"
+          ></span>
+        }
+      </span>
+    </span>
     <div class="rail-picker-value">
       @if (branch) {
         <ng-container
@@ -225,7 +233,10 @@
 >
   <div class="flex min-w-0 items-center gap-2">
     <span class="truncate" [attr.title]="name">{{ name }}</span>
-    @if (branchTypeClassMap.get(branch.repoType); as branchTypeClass) {
+    @let branchTypeClass = branchTypeClassMap.get(branch.repoType);
+    @if (
+      branchTypeClass && (detail || branch.repoType !== productionRepoType)
+    ) {
       <span
         class="size-2 shrink-0 rounded-full"
         [ngClass]="branchTypeClass"
@@ -235,7 +246,11 @@
       ></span>
     }
     @if (detail) {
-      <span class="truncate" [attr.title]="detail">{{ detail }}</span>
+      <span
+        class="branch-picker-detail truncate text-[color:var(--rail-muted)]"
+        [attr.title]="detail"
+        >{{ detail }}</span
+      >
     }
   </div>
 </ng-template>

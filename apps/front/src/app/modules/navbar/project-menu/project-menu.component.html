@@ -15,19 +15,21 @@
   [cdkMenuPosition]="popupPositions"
   [mDeferredMenuTrigger]="loadMenuItems$"
 >
-  <span class="rail-label">Project</span>
+  <span class="rail-picker-heading">
+    <span class="rail-label">Project</span>
+    <span class="rail-picker-spinner" aria-hidden="true">
+      @if (menuTrigger.isLoading()) {
+        <span
+          class="size-4 animate-spin rounded-full border-2 border-sky-600/20 border-t-sky-600 motion-reduce:animate-none"
+        ></span>
+      }
+    </span>
+  </span>
   <span
     class="rail-context-value truncate capitalize"
     [attr.title]="nav?.projectName"
     >{{ nav?.projectName || 'Select' }}</span
   >
-  @if (menuTrigger.isLoading()) {
-    <span class="rail-picker-spinner" aria-hidden="true">
-      <span
-        class="size-4 animate-spin rounded-full border-2 border-sky-600/20 border-t-sky-600 motion-reduce:animate-none"
-      ></span>
-    </span>
-  }
 </button>
 
 <ng-template #projectMenu>
