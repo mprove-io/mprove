@@ -69,14 +69,27 @@
 
   <!-- Response div wrapping all non-user content for this turn -->
   <div class="response-div mb-8 mr-8">
-    <div *ngFor="let msg of turn.responses; trackBy: trackByIndex" class="mb-4">
+    <div
+      *ngFor="
+        let msg of turn.responses;
+        let isLastResponse = last;
+        trackBy: trackByIndex
+      "
+      class="mb-4"
+    >
       <!-- Agent message -->
       <div *ngIf="msg.role === 'agent'" class="ml-10">
         <div class="rounded-m-lg px-4 py-3">
           <div
             class="prose prose-gray max-w-none break-words text-xl text-gray-800"
           >
-            <remark [markdown]="msg.text">
+            <remark
+              [markdown]="
+                isLast && isLastResponse && isSessionBusy
+                  ? getStreamingMarkdown({ text: msg.text })
+                  : msg.text
+              "
+            >
               <ng-template [remarkTemplate]="'link'" let-node>
                 <ng-container
                   *ngIf="parseMproveTabUrl(node.url) as tabId; else extLink"
@@ -87,43 +100,41 @@
                     [title]="node.title ?? ''"
                     (click)="onMproveTabLinkClick(tabId)"
                   >
-                    <ng-container
-                      *ngIf="
-                        getMproveTabChartType({ tabId: tabId }) as chartType
-                      "
+                    @let chartType = getMproveTabChartType({ tabId: tabId });
+                    <span
+                      class="inline-flex h-6 w-6 flex-shrink-0 items-center justify-center align-middle [&_svg]:h-6 [&_svg]:w-6"
+                      aria-hidden="true"
                     >
-                      <span
-                        class="inline-flex h-6 w-6 flex-shrink-0 items-center justify-center align-middle [&_svg]:h-6 [&_svg]:w-6"
-                      >
-                        <m-chart-table-icon
-                          *ngIf="chartType === 'table'"
-                        ></m-chart-table-icon>
+                      <m-link-icon *ngIf="!chartType"></m-link-icon>
 
-                        <m-chart-line-icon
-                          *ngIf="chartType === 'line'"
-                        ></m-chart-line-icon>
+                      <m-chart-table-icon
+                        *ngIf="chartType === 'table'"
+                      ></m-chart-table-icon>
 
-                        <m-chart-bar-icon
-                          *ngIf="chartType === 'bar'"
-                        ></m-chart-bar-icon>
+                      <m-chart-line-icon
+                        *ngIf="chartType === 'line'"
+                      ></m-chart-line-icon>
 
-                        <m-chart-scatter-icon
-                          *ngIf="chartType === 'scatter'"
-                        ></m-chart-scatter-icon>
+                      <m-chart-bar-icon
+                        *ngIf="chartType === 'bar'"
+                      ></m-chart-bar-icon>
 
-                        <m-chart-single-icon
-                          *ngIf="chartType === 'single'"
-                        ></m-chart-single-icon>
+                      <m-chart-scatter-icon
+                        *ngIf="chartType === 'scatter'"
+                      ></m-chart-scatter-icon>
 
-                        <m-chart-pie-icon
-                          *ngIf="chartType === 'pie'"
-                        ></m-chart-pie-icon>
+                      <m-chart-single-icon
+                        *ngIf="chartType === 'single'"
+                      ></m-chart-single-icon>
 
-                        <m-chart-pivot-table-icon
-                          *ngIf="chartType === 'pivot_table'"
-                        ></m-chart-pivot-table-icon>
-                      </span>
-                    </ng-container>
+                      <m-chart-pie-icon
+                        *ngIf="chartType === 'pie'"
+                      ></m-chart-pie-icon>
+
+                      <m-chart-pivot-table-icon
+                        *ngIf="chartType === 'pivot_table'"
+                      ></m-chart-pivot-table-icon>
+                    </span>
 
                     <span [remarkNode]="node"></span>
                   </button>

@@ -224,6 +224,18 @@ export class SessionMessagesContentComponent {
     return index;
   }
 
+  getStreamingMarkdown(item: { text: string }): string {
+    let { text } = item;
+
+    // Keep an unfinished inline link out of Remark's plain-text output.
+    let markdown: string = text.replace(
+      /(?<![\\[!])!?\[(?:\\.|[^[\]\\\r\n])*(?:\](?:\([^)\r\n]*)?)?$/u,
+      ''
+    );
+
+    return markdown;
+  }
+
   constructor(
     private myDialogService: MyDialogService,
     private explorerTabsQuery: ExplorerTabsQuery,

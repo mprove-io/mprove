@@ -62,7 +62,7 @@
       >
         <ng-container *ngIf="showContent">
           <m-explorer-tabs
-            *ngIf="isSessionRoute"
+            *ngIf="isSessionRoute && tabs.length > 0"
             class="flex-shrink-0"
             [tabs]="tabs"
             [activeTabId]="activeTabId"
