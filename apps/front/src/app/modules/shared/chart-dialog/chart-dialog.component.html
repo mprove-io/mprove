@@ -170,7 +170,7 @@
       >
         <button
           data-cy="chartDialogExploreButton"
-          class="text-m0 h-12 select-none rounded px-6 text-base font-medium focus:outline-none"
+          class="text-m0 h-12 select-none rounded-md px-6 text-base font-medium focus:outline-none"
           [ngClass]="{
             'bg-m600 cursor-pointer':
               isExplorer === true && canAccessModel === true,
@@ -206,7 +206,7 @@
     }"
   >
     <m-chart-view
-      class="h-full w-full overflow-auto rounded"
+      class="h-full w-full overflow-auto rounded-md"
       [ngClass]="{
         'pt-3': mconfig?.chart.type === 'table',
         'max-w-max':
@@ -288,7 +288,7 @@
     </div>
 
     <div
-      class="border-s300 ml-10 flex max-h-[150px] min-w-0 flex-1 overflow-auto rounded border bg-white p-3"
+      class="border-s300 ml-10 flex max-h-[150px] min-w-0 flex-1 overflow-auto rounded-md border bg-white p-3"
       *ngIf="isGivens === true"
     >
       <pre class="text-s1 text-sm leading-6">{{ appliedGivensJson }}</pre>

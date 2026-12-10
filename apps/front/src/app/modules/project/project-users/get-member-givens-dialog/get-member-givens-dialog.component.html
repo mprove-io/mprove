@@ -92,14 +92,14 @@
                   <div class="flex flex-row flex-wrap gap-2">
                     <div
                       *ngIf="item.isProjectDefault === true"
-                      class="bg-m100 text-s1 rounded px-2 py-1"
+                      class="bg-m100 text-s1 rounded-md px-2 py-1"
                     >
                       project
                     </div>
 
                     <div
                       *ngFor="let roleId of item.roleIds"
-                      class="bg-m100 text-s1 rounded px-2 py-1"
+                      class="bg-m100 text-s1 rounded-md px-2 py-1"
                     >
                       {{ roleId }}
                     </div>

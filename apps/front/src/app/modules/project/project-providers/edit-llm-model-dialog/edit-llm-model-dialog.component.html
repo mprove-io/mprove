@@ -46,7 +46,7 @@
               autocomplete="off"
               spellcheck="false"
               data-cy="editLlmModelDialogNameInput"
-              class="form-input border-s3 focus:border-m600 min-w-0 rounded"
+              class="form-input border-s3 focus:border-m600 min-w-0 rounded-md"
               formControlName="name"
               placeholder="Optional"
             />
@@ -63,7 +63,7 @@
                 min="1"
                 autocomplete="off"
                 data-cy="editLlmModelDialogContextLimitInput"
-                class="form-input border-s3 focus:border-m600 min-w-0 rounded [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                class="form-input border-s3 focus:border-m600 min-w-0 rounded-md [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 formControlName="contextLimit"
               />
               <m-validation
@@ -80,7 +80,7 @@
                 min="1"
                 autocomplete="off"
                 data-cy="editLlmModelDialogInputLimitInput"
-                class="form-input border-s3 focus:border-m600 min-w-0 rounded [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                class="form-input border-s3 focus:border-m600 min-w-0 rounded-md [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 formControlName="inputLimit"
                 placeholder="Optional"
               />
@@ -98,7 +98,7 @@
                 min="1"
                 autocomplete="off"
                 data-cy="editLlmModelDialogOutputLimitInput"
-                class="form-input border-s3 focus:border-m600 min-w-0 rounded [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                class="form-input border-s3 focus:border-m600 min-w-0 rounded-md [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 formControlName="outputLimit"
                 placeholder="Optional"
               />
@@ -184,14 +184,14 @@
       <div class="mt-[60px] flex items-center">
         <button
           data-cy="editLlmModelDialogSaveButton"
-          class="bg-m600 text-m0 w-28 rounded py-3 text-base font-medium focus:outline-none disabled:cursor-default"
+          class="bg-m600 text-m0 w-28 rounded-md py-3 text-base font-medium focus:outline-none disabled:cursor-default"
           [disabled]="!!variantsDiscoveryErrorMessage"
           type="submit"
           >Save</button
         >
         <button
           data-cy="editLlmModelDialogCancelButton"
-          class="border-m600 text-m600 ml-3 w-28 rounded border py-3 text-base font-medium focus:outline-none"
+          class="border-m600 text-m600 ml-3 w-28 rounded-md border py-3 text-base font-medium focus:outline-none"
           type="button"
           (click)="cancel()"
           >Cancel</button
@@ -231,7 +231,7 @@
         <button
           type="button"
           tp="Refresh model"
-          class="hover:bg-m-basic-hover text-s500 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+          class="hover:bg-m-basic-hover text-s500 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
           [class.cursor-default]="isRefreshing"
           [disabled]="isRefreshing"
           (click)="refreshModel()"
@@ -261,7 +261,7 @@
                 autocomplete="off"
                 spellcheck="false"
                 data-cy="editLlmModelDialogNameInput"
-                class="form-input border-s3 focus:border-m600 min-w-0 rounded"
+                class="form-input border-s3 focus:border-m600 min-w-0 rounded-md"
                 formControlName="name"
                 placeholder="Optional"
               />
@@ -279,7 +279,7 @@
                 min="1"
                 autocomplete="off"
                 data-cy="editLlmModelDialogContextLimitInput"
-                class="form-input border-s3 focus:border-m600 min-w-0 rounded [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                class="form-input border-s3 focus:border-m600 min-w-0 rounded-md [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 formControlName="contextLimit"
               />
               <m-validation
@@ -296,7 +296,7 @@
                 min="1"
                 autocomplete="off"
                 data-cy="editLlmModelDialogInputLimitInput"
-                class="form-input border-s3 focus:border-m600 min-w-0 rounded [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                class="form-input border-s3 focus:border-m600 min-w-0 rounded-md [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 formControlName="inputLimit"
                 placeholder="Optional"
               />
@@ -314,7 +314,7 @@
                 min="1"
                 autocomplete="off"
                 data-cy="editLlmModelDialogOutputLimitInput"
-                class="form-input border-s3 focus:border-m600 min-w-0 rounded [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                class="form-input border-s3 focus:border-m600 min-w-0 rounded-md [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 formControlName="outputLimit"
                 placeholder="Optional"
               />
@@ -331,7 +331,7 @@
             ref.data.model.isManual === true
           "
           data-cy="editLlmModelDialogManualModelInfo"
-          class="border-s300 bg-s100 text-s400 absolute inset-0 flex items-center justify-center rounded border p-4 text-sm"
+          class="border-s300 bg-s100 text-s400 absolute inset-0 flex items-center justify-center rounded-md border p-4 text-sm"
         >
           Model Info not available
         </div>
@@ -341,7 +341,7 @@
             ref.data.provider.type !== 'OpenAICompatible' &&
             ref.data.model.isManual !== true
           "
-          class="border-s300 bg-s100 absolute inset-0 flex flex-col rounded border p-4 text-sm"
+          class="border-s300 bg-s100 absolute inset-0 flex flex-col rounded-md border p-4 text-sm"
         >
           <div class="grid grid-cols-[11rem_1fr] gap-x-3 gap-y-2">
             <ng-container *ngIf="model.isOpencodeSupported === false">
@@ -425,7 +425,7 @@
             <div class="text-s400 mb-2">Provider model JSON</div>
             <pre
               data-cy="editLlmModelDialogProviderModelInfo"
-              class="bg-m0 min-h-0 w-full min-w-0 max-w-full flex-1 select-text overflow-auto whitespace-pre rounded p-3 text-xs"
+              class="bg-m0 min-h-0 w-full min-w-0 max-w-full flex-1 select-text overflow-auto whitespace-pre rounded-md p-3 text-xs"
               >{{ model.providerModelInfo | json }}</pre
             >
           </div>

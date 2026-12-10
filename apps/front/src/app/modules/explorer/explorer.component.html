@@ -15,7 +15,7 @@
           <button
             data-cy="explorerNewChatButton"
             type="button"
-            class="bg-m600 text-m0 h-11 w-full select-none truncate rounded px-5 py-2 text-base font-medium focus:outline-none"
+            class="bg-m600 text-m0 h-11 w-full select-none truncate rounded-md px-5 py-2 text-base font-medium focus:outline-none"
             title="New Session"
             (click)="newChat()"
             >New Session</button
@@ -50,14 +50,14 @@
 
     <div class="mt-6 flex h-2 min-h-0 flex-1 flex-row gap-6">
       <div
-        class="bg-m0 flex h-full w-1/4 flex-shrink-0 flex-col rounded shadow"
+        class="bg-m0 flex h-full w-1/4 flex-shrink-0 flex-col rounded-md shadow"
       >
         <div *ngIf="showContent" class="flex flex-1 overflow-hidden">
           <router-outlet></router-outlet>
         </div>
       </div>
 
-      <div class="bg-m0 flex min-h-0 min-w-0 flex-1 flex-col rounded shadow">
+      <div class="bg-m0 flex min-h-0 min-w-0 flex-1 flex-col rounded-md shadow">
         <ng-container *ngIf="showContent">
           <m-explorer-tabs
             *ngIf="isSessionRoute"
@@ -102,7 +102,7 @@
                   <div class="text-r1 mb-2 text-xl font-semibold">Errors</div>
                   @for (e of content.errors; track e) {
                     <div
-                      class="bg-r100 text-r700 mb-2 w-fit max-w-full rounded px-4 py-3"
+                      class="bg-r100 text-r700 mb-2 w-fit max-w-full rounded-md px-4 py-3"
                     >
                       <div class="text-r1 font-semibold">{{ e.title }}</div>
                       <div class="mt-1 whitespace-pre-wrap break-words">{{

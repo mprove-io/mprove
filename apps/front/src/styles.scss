@@ -52,7 +52,7 @@ body {
   max-height: calc(100dvh - 1rem);
   overflow-y: auto;
   border: 1px solid var(--popup-surface-line);
-  border-radius: 8px;
+  border-radius: theme('borderRadius.md');
   background: #fff;
   box-shadow: var(--popup-surface-shadow);
 }
@@ -511,7 +511,7 @@ dialog.error-dialog-layer {
   }
 
   :is(.chart-setting-row, .chart-setting-switch, .chart-setting-disclosure) {
-    @apply text-s500 hover:bg-m-basic-hover flex h-11 w-full items-center rounded pr-2;
+    @apply text-s500 hover:bg-m-basic-hover flex h-11 w-full items-center rounded-md pr-2;
     padding-inline-start: calc(
       0.5rem + var(--chart-setting-group-indent, 0px) +
         var(--chart-setting-row-indent, 0px)
@@ -734,7 +734,7 @@ m-validation:not(.ng-submitted *, .validation-attempted *) {
 }
 
 ::-webkit-scrollbar-thumb {
-  border-radius: 3px;
+  border-radius: theme('borderRadius.md');
   background-color: rgba(0, 0, 0, 0.15);
 }
 
@@ -746,7 +746,7 @@ m-validation:not(.ng-submitted *, .validation-attempted *) {
 }
 
 .thin-scrollbar::-webkit-scrollbar-thumb {
-  border-radius: 3px;
+  border-radius: theme('borderRadius.md');
   background-color: transparent;
 }
 
@@ -779,7 +779,7 @@ m-validation:not(.ng-submitted *, .validation-attempted *) {
 }
 
 .cm-scroller::-webkit-scrollbar-thumb {
-  border-radius: 3px;
+  border-radius: theme('borderRadius.md');
   background: transparent;
 }
 
@@ -820,16 +820,11 @@ ng-scrollbar {
   --scrollbar-thumb-color: rgb(0 0 0 / 15%);
   --scrollbar-thumb-hover-color: rgb(0 0 0 / 25%);
   --scrollbar-track-color: transparent;
+  --scrollbar-thumb-shape: #{theme('borderRadius.md')};
   --scrollbar-thickness: 10;
   --scrollbar-hover-opacity-transition-enter-duration: 200ms;
   --scrollbar-hover-opacity-transition-leave-duration: 500ms;
   --scrollbar-hover-opacity-transition-leave-delay: 0ms;
-}
-
-scrollbar-thumb-y {
-  // border-right: 2.5px solid transparent !important;
-  // background-clip: padding-box !important;
-  border-radius: 6px !important;
 }
 
 // @import '~ngx-ui-switch/ui-switch.component.scss';
@@ -898,7 +893,7 @@ m-mini-charts-icon > svg:where(:not(.rail *, .rail-popup *)) {
 }
 
 .tippy-box {
-  @apply text-base;
+  @apply rounded-md text-base;
 }
 
 @font-face {
@@ -1026,6 +1021,11 @@ ngneat-dialog {
 
   --dialog-inset: clamp(16px, 3vw, 24px);
   --dialog-section-gap: #{theme('spacing.9')};
+  --dialog-content-border-radius: #{theme('borderRadius.md')};
+
+  .ngneat-close-dialog {
+    @apply rounded-md;
+  }
 
   :where(button, a[href]).text-m0:is(.bg-m600, .bg-r1, .bg-s400) {
     @apply border border-transparent;
@@ -1349,7 +1349,7 @@ ngneat-dialog .aligned-fields {
 }
 
 .parameter-toolbar-chip {
-  @apply flex shrink-0 items-start rounded text-base;
+  @apply flex shrink-0 items-start rounded-md text-base;
 
   @media (hover: hover) {
     &:not(:hover):not(:focus-within) .parameter-chip-action {
@@ -1687,7 +1687,7 @@ m-session-input {
   pre {
     background-color: #1e1e1e;
     color: #d4d4d4;
-    border-radius: 0.5rem;
+    border-radius: theme('borderRadius.md');
     overflow-x: auto;
   }
 
@@ -1696,7 +1696,7 @@ m-session-input {
     color: #92400e;
     font-weight: 400;
     padding: 0.125rem 0.25rem;
-    border-radius: 0.25rem;
+    border-radius: theme('borderRadius.md');
     font-size: 0.8em;
     border: 1px solid #fde68a;
   }

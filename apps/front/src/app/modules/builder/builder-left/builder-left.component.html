@@ -11,7 +11,7 @@
             spellcheck="false"
             autocomplete="off"
             data-cy="dashboardsSearchInput"
-            class="form-input focus:border-m600 border-s400 ml-3 h-10 w-56 select-none rounded"
+            class="form-input focus:border-m600 border-s400 ml-3 h-10 w-56 select-none rounded-md"
             placeholder="Search Files"
             [ngClass]="{
               'bg-p200': !!word
@@ -23,7 +23,7 @@
           <div class="h-9 w-9">
             <m-delete-icon
               *ngIf="!!word"
-              class="text-s1 ml-3 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+              class="text-s1 ml-3 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
               [ngClass]="{
                 'bg-p200 hover:bg-p300 cursor-pointer': !!word
               }"
@@ -97,7 +97,7 @@
             <div *ngIf="!!word" class="mr-5">
               <div
                 *ngFor="let fileItem of filteredFileItems"
-                class="group flex flex-row items-center rounded py-2 pl-3 pr-3 hover:cursor-pointer"
+                class="group flex flex-row items-center rounded-md py-2 pl-3 pr-3 hover:cursor-pointer"
                 [ngClass]="{
                   'bg-selected-row': rowFileId === fileItem.fileId,
                   'hover:bg-m-basic-hover': rowFileId !== fileItem.fileId
@@ -147,7 +147,7 @@
                   <div
                     data-cy="filesTreeItem"
                     (click)="nodeOnClick(node)"
-                    class="mycls group flex w-full cursor-pointer select-none flex-row rounded"
+                    class="mycls group flex w-full cursor-pointer select-none flex-row rounded-md"
                     [style.padding-left.px]="(node.level - 2) * 12"
                     [ngClass]="{
                       'bg-selected-row':
@@ -157,7 +157,7 @@
                     }"
                   >
                     <div
-                      class="relative flex w-full flex-row items-center rounded py-1 pr-2"
+                      class="relative flex w-full flex-row items-center rounded-md py-1 pr-2"
                       [ngClass]="{
                         'pl-3': !node.data.isFolder,
                         'pl-4':
@@ -238,7 +238,7 @@
                           <button
                             #optionsTrigger
                             type="button"
-                            class="catalog-row-action flex h-8 w-8 items-center justify-center rounded"
+                            class="catalog-row-action flex h-8 w-8 items-center justify-center rounded-md"
                             aria-label="Repository item options"
                             aria-haspopup="dialog"
                             [attr.aria-expanded]="productionPanel.isOpen()"
@@ -344,7 +344,7 @@
           >
             <div
               *ngFor="let change of repo.changesToCommit"
-              class="ml-6 mr-5 flex flex-row items-center rounded py-2 pl-3 pr-6 hover:cursor-pointer"
+              class="ml-6 mr-5 flex flex-row items-center rounded-md py-2 pl-3 pr-6 hover:cursor-pointer"
               [ngClass]="{
                 'bg-selected-row': rowFileId === change.fileId,
                 'hover:bg-m-basic-hover': rowFileId !== change.fileId
@@ -383,7 +383,7 @@
           >
             <div
               *ngFor="let change of repo.changesToPush"
-              class="ml-6 mr-5 flex flex-row items-center rounded py-2 pl-3 pr-6 hover:cursor-pointer"
+              class="ml-6 mr-5 flex flex-row items-center rounded-md py-2 pl-3 pr-6 hover:cursor-pointer"
               [ngClass]="{
                 'bg-selected-row': rowFileId === change.fileId,
                 'hover:bg-m-basic-hover': rowFileId !== change.fileId

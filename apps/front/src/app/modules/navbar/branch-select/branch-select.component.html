@@ -57,7 +57,7 @@
     <ng-template #pickerOptionActions let-item="item">
       <button
         type="button"
-        class="branch-picker-actions-trigger text-s500 flex size-[var(--popup-list-row-height)] shrink-0 cursor-pointer items-center justify-center rounded"
+        class="branch-picker-actions-trigger text-s500 flex size-[var(--popup-list-row-height)] shrink-0 cursor-pointer items-center justify-center rounded-md"
         data-cy="branchSelectOptionsMenuButton"
         [attr.aria-label]="'Actions for ' + item.extraName"
         [cdkMenuTriggerFor]="branchActionsMenu"

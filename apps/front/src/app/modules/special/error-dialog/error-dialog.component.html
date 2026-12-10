@@ -26,7 +26,7 @@
       <div
         *ngIf="displayData"
         data-cy="errorDialogDisplayData"
-        class="bg-m1 border-s300 col-span-full max-h-[260px] overflow-auto whitespace-pre-wrap rounded border p-3"
+        class="bg-m1 border-s300 col-span-full max-h-[260px] overflow-auto whitespace-pre-wrap rounded-md border p-3"
         >{{ displayData }}</div
       >
     </div>
@@ -34,14 +34,14 @@
 
   <div class="mt-8 flex flex-row">
     <button
-      class="bg-m600 text-m0 flex rounded px-5 py-3 text-base font-medium focus:outline-none"
+      class="bg-m600 text-m0 flex rounded-md px-5 py-3 text-base font-medium focus:outline-none"
       (click)="leftButtonClick()"
       >{{ leftButtonText || 'Ok' }}</button
     >
 
     <button
       *ngIf="!!rightButtonText"
-      class="bg-m600 text-m0 ml-5 flex rounded px-5 py-3 text-base font-medium focus:outline-none"
+      class="bg-m600 text-m0 ml-5 flex rounded-md px-5 py-3 text-base font-medium focus:outline-none"
       (click)="rightButtonClick()"
       >{{ rightButtonText || 'Ok' }}</button
     >

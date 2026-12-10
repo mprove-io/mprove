@@ -32,7 +32,7 @@
           autocomplete="off"
           spellcheck="false"
           data-cy="editProviderDialogNameInput"
-          class="form-input border-s3 focus:border-m600 w-full rounded"
+          class="form-input border-s3 focus:border-m600 w-full rounded-md"
           formControlName="name"
         />
         <div
@@ -60,7 +60,7 @@
           autocomplete="off"
           spellcheck="false"
           data-cy="editProviderDialogBaseUrlInput"
-          class="form-input border-s3 focus:border-m600 w-full rounded"
+          class="form-input border-s3 focus:border-m600 w-full rounded-md"
           [ngClass]="{
             'border-r600':
               editProviderForm.controls['baseURL'].invalid &&
@@ -87,7 +87,7 @@
           autocomplete="off"
           spellcheck="false"
           data-cy="editProviderDialogApiKeyInput"
-          class="form-input border-s3 focus:border-m600 w-full rounded"
+          class="form-input border-s3 focus:border-m600 w-full rounded-md"
           formControlName="apiKey"
           [placeholder]="
             ref.data.provider.type === 'OpenAICompatible'
@@ -134,7 +134,7 @@
           class="flex flex-col gap-3 sm:flex-row sm:items-start"
         >
           <button
-            class="text-s500 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+            class="text-s500 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
             type="button"
             (click)="removeHeader({ index: i })"
             aria-label="Remove header"
@@ -145,7 +145,7 @@
             <input
               autocomplete="off"
               spellcheck="false"
-              class="form-input border-s3 focus:border-m600 w-full rounded"
+              class="form-input border-s3 focus:border-m600 w-full rounded-md"
               formControlName="key"
               placeholder="Key"
             />
@@ -157,7 +157,7 @@
             <input
               autocomplete="off"
               spellcheck="false"
-              class="form-input border-s3 focus:border-m600 w-full rounded"
+              class="form-input border-s3 focus:border-m600 w-full rounded-md"
               formControlName="value"
               placeholder="Will be empty after Save if not set"
               type="text"
@@ -192,7 +192,7 @@
           class="flex flex-col gap-3 sm:flex-row sm:items-start"
         >
           <button
-            class="text-s500 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+            class="text-s500 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
             type="button"
             (click)="removeQueryParam({ index: i })"
             aria-label="Remove query parameter"
@@ -203,7 +203,7 @@
             <input
               autocomplete="off"
               spellcheck="false"
-              class="form-input border-s3 focus:border-m600 w-full rounded"
+              class="form-input border-s3 focus:border-m600 w-full rounded-md"
               formControlName="key"
               placeholder="Key"
             />
@@ -215,7 +215,7 @@
             <input
               autocomplete="off"
               spellcheck="false"
-              class="form-input border-s3 focus:border-m600 w-full rounded"
+              class="form-input border-s3 focus:border-m600 w-full rounded-md"
               formControlName="value"
               placeholder="Value"
               type="text"
@@ -233,14 +233,14 @@
     <div class="mt-6 flex items-center">
       <button
         data-cy="editProviderDialogSaveButton"
-        class="bg-m600 text-m0 w-28 rounded py-3 text-base font-medium focus:outline-none disabled:cursor-default"
+        class="bg-m600 text-m0 w-28 rounded-md py-3 text-base font-medium focus:outline-none disabled:cursor-default"
         type="submit"
         [disabled]="ref.data.provider.type === 'OpenAICodex'"
         >Save</button
       >
       <button
         data-cy="editProviderDialogCancelButton"
-        class="border-m600 text-m600 ml-3 w-28 rounded border py-3 text-base font-medium focus:outline-none"
+        class="border-m600 text-m600 ml-3 w-28 rounded-md border py-3 text-base font-medium focus:outline-none"
         type="button"
         (click)="cancel()"
         >Cancel</button

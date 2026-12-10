@@ -53,7 +53,7 @@
           autocomplete="off"
           spellcheck="false"
           data-cy="newFileDialogNameInput"
-          class="form-input border-s3 focus:border-m600 h-[36px] w-[450px] rounded"
+          class="form-input border-s3 focus:border-m600 h-[36px] w-[450px] rounded-md"
           [ngClass]="{
             'border-r600':
               newForm.controls['name'].invalid &&
@@ -68,14 +68,14 @@
     <div class="mt-3">
       <button
         data-cy="newFileDialogCreateButton"
-        class="bg-m600 text-m0 w-28 rounded py-3 text-base font-medium focus:outline-none"
+        class="bg-m600 text-m0 w-28 rounded-md py-3 text-base font-medium focus:outline-none"
         type="submit"
         >Create</button
       >
 
       <button
         data-cy="newFileDialogCancelButton"
-        class="border-m600 text-m600 ml-3 w-28 rounded border py-3 text-base font-medium focus:outline-none"
+        class="border-m600 text-m600 ml-3 w-28 rounded-md border py-3 text-base font-medium focus:outline-none"
         type="button"
         (click)="cancel()"
         >Cancel</button

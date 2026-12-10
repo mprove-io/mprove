@@ -1,6 +1,6 @@
 <div
   *ngIf="question && question.questions?.length > 0"
-  class="border-s300 flex max-h-[55vh] flex-col rounded-lg border bg-white"
+  class="border-s300 flex max-h-[55vh] flex-col rounded-md border bg-white"
 >
   <!-- Scrollable content -->
   <ng-scrollbar
@@ -156,7 +156,7 @@
   >
     <button
       type="button"
-      class="text-s500 hover:text-s1 text-ui-17 rounded px-4 py-2 focus:outline-none"
+      class="text-s500 hover:text-s1 text-ui-17 rounded-md px-4 py-2 focus:outline-none"
       (click)="dismiss()"
     >
       Cancel
@@ -167,7 +167,7 @@
     >
       <button
         type="button"
-        class="text-ui-17 rounded px-4 py-2 text-white focus:outline-none"
+        class="text-ui-17 rounded-md px-4 py-2 text-white focus:outline-none"
         [ngClass]="{
           'bg-s400 cursor-default': isSendDisabled,
           'bg-m600 hover:opacity-90': !isSendDisabled

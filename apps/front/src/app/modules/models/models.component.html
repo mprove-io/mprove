@@ -57,7 +57,7 @@
               <button
                 type="button"
                 data-cy="chartsNewChartButton"
-                class="bg-m600 disabled:bg-s400 text-m0 h-11 flex-shrink-0 select-none rounded px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
+                class="bg-m600 disabled:bg-s400 text-m0 h-11 flex-shrink-0 select-none rounded-md px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
                 (click)="newChart()"
                 [disabled]="isExplorer === false && !!model?.modelId"
                 >New Chart</button
@@ -253,7 +253,7 @@
                 type="button"
                 *ngIf="query?.status === 'Running'"
                 data-cy="modelCancelButton"
-                class="bg-r600 text-m0 ml-6 flex h-12 w-24 items-center justify-center rounded py-2 text-base font-medium focus:outline-none"
+                class="bg-r600 text-m0 ml-6 flex h-12 w-24 items-center justify-center rounded-md py-2 text-base font-medium focus:outline-none"
                 [ngClass]="{
                   'cursor-default': isCancelButtonPressed === true
                 }"
@@ -294,7 +294,7 @@
 
       <div class="mt-6 flex h-2 w-full flex-1 flex-row">
         <div
-          class="bg-m0 flex h-full w-[var(--charts-sidebar-width)] flex-shrink-0 flex-col rounded shadow"
+          class="bg-m0 flex h-full w-[var(--charts-sidebar-width)] flex-shrink-0 flex-col rounded-md shadow"
         >
           <div class="flex flex-1 flex-col" *ngIf="showSchema === true">
             <div
@@ -313,7 +313,7 @@
                 spellcheck="false"
                 autocomplete="off"
                 data-cy="chartsSearchFieldsInput"
-                class="form-input focus:border-m600 border-s400 ml-3 h-10 w-56 min-w-0 select-none rounded"
+                class="form-input focus:border-m600 border-s400 ml-3 h-10 w-56 min-w-0 select-none rounded-md"
                 placeholder="Search Fields"
                 [ngClass]="{
                   'bg-p200': !!searchSchemaWord
@@ -327,7 +327,7 @@
                 *ngIf="!!searchSchemaWord"
               >
                 <m-delete-icon
-                  class="text-s1 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                  class="text-s1 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
                   [ngClass]="{
                     'bg-p200 hover:bg-p300 cursor-pointer': !!searchSchemaWord
                   }"
@@ -337,7 +337,7 @@
 
               <button
                 type="button"
-                class="text-s1 hover:bg-m-basic-hover ml-3 flex h-9 w-9 flex-shrink-0 cursor-pointer select-none flex-row items-center justify-center rounded"
+                class="text-s1 hover:bg-m-basic-hover ml-3 flex h-9 w-9 flex-shrink-0 cursor-pointer select-none flex-row items-center justify-center rounded-md"
                 aria-label="Flatten time fields"
                 [attr.aria-pressed]="modelTreeLevels === 'FlatTime'"
                 (click)="toggleModelTreeLevels()"
@@ -397,7 +397,7 @@
 
                       <button
                         type="button"
-                        class="hover:bg-m-basic-hover text-s500 ml-auto flex h-9 flex-shrink-0 items-center justify-center rounded px-2"
+                        class="hover:bg-m-basic-hover text-s500 ml-auto flex h-9 flex-shrink-0 items-center justify-center rounded-md px-2"
                         aria-label="Delete drafts"
                         tp="Delete drafts"
                         (click)="deleteDrafts()"
@@ -439,7 +439,7 @@
                   <button
                     tp="by model"
                     type="button"
-                    class="hover:bg-m-basic-hover ml-auto flex h-9 w-9 flex-shrink-0 cursor-pointer select-none items-center justify-center rounded focus:outline-none"
+                    class="hover:bg-m-basic-hover ml-auto flex h-9 w-9 flex-shrink-0 cursor-pointer select-none items-center justify-center rounded-md focus:outline-none"
                     [ngClass]="{
                       'text-m600': chartsByModel === true,
                       'text-s500': chartsByModel === false
@@ -450,7 +450,7 @@
                   </button>
 
                   <button
-                    class="hover:bg-m-basic-hover ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                    class="hover:bg-m-basic-hover ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
                     type="button"
                     (click)="
                       setFavoritesOnly({
@@ -469,7 +469,7 @@
                   </button>
 
                   <button
-                    class="hover:bg-m-basic-hover text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                    class="hover:bg-m-basic-hover text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
                     type="button"
                     aria-label="Collapse folders"
                     tp="Fold"
@@ -492,11 +492,11 @@
                       <div
                         *ngIf="node.data.type === 'spaceFolder'"
                         data-cy="chartsTreeItem"
-                        class="group/bar flex h-11 w-full select-none flex-row rounded pr-5 hover:cursor-pointer"
+                        class="group/bar flex h-11 w-full select-none flex-row rounded-md pr-5 hover:cursor-pointer"
                         (click)="chartsTreeNodeOnClick({ node: node })"
                       >
                         <div
-                          class="hover:bg-m-basic-hover relative flex w-full flex-row items-center rounded pl-2"
+                          class="hover:bg-m-basic-hover relative flex w-full flex-row items-center rounded-md pl-2"
                           [style.padding-left.px]="(node.level - 1) * 12"
                         >
                           <div class="ml-4 flex flex-shrink-0">
@@ -591,7 +591,7 @@
                 >
                   <div
                     [attr.chartId]="itemChartId"
-                    class="group mr-5 flex h-11 flex-row items-center rounded pr-2 hover:cursor-pointer"
+                    class="group mr-5 flex h-11 flex-row items-center rounded-md pr-2 hover:cursor-pointer"
                     [style.padding-left.px]="
                       itemLevel > 1 ? (itemLevel - 1) * 12 : null
                     "
@@ -649,7 +649,7 @@
                       *ngIf="
                         itemIsDraft === false && itemChartId !== emptyChartId
                       "
-                      class="catalog-row-action hover:text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none group-hover:visible"
+                      class="catalog-row-action hover:text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md focus:outline-none group-hover:visible"
                       type="button"
                       (click)="
                         toggleFavoriteChart({
@@ -676,7 +676,7 @@
                         chart.draft !== true || itemChartId !== chart.chartId
                       "
                       data-cy="chartsDeleteDraftButton"
-                      class="catalog-row-action text-s500 ml-2 flex h-9 flex-shrink-0 items-center justify-center rounded px-2 focus:outline-none"
+                      class="catalog-row-action text-s500 ml-2 flex h-9 flex-shrink-0 items-center justify-center rounded-md px-2 focus:outline-none"
                       (click)="deleteDraftChart($event, itemChartUnit)"
                     >
                       <m-trash-icon></m-trash-icon>
@@ -723,7 +723,7 @@
         >
           <div class="ml-6 flex h-full flex-grow">
             <div
-              class="bg-m0 flex min-w-[2px] flex-grow flex-col rounded shadow"
+              class="bg-m0 flex min-w-[2px] flex-grow flex-col rounded-md shadow"
               *ngIf="
                 lastUrl !== pathChartsList &&
                 lastUrl !== pathModelsList &&
@@ -754,7 +754,9 @@
             lastUrl !== pathModelsList
           "
         >
-          <div class="bg-m0 flex min-w-0 shrink-0 flex-col rounded px-3 shadow">
+          <div
+            class="bg-m0 flex min-w-0 shrink-0 flex-col rounded-md px-3 shadow"
+          >
             <div
               class="panel-toolbar-nav gap-x-4 gap-y-2"
               role="group"
@@ -977,7 +979,7 @@
           </div>
 
           <div
-            class="bg-m0 flex min-h-48 flex-[0_1_50%] rounded py-5 pl-8 pr-6 shadow"
+            class="bg-m0 flex min-h-48 flex-[0_1_50%] rounded-md py-5 pl-8 pr-6 shadow"
           >
             <div
               *ngIf="mconfig?.select.length === 0"
@@ -1081,7 +1083,7 @@
           </div>
 
           <div
-            class="bg-m0 flex min-h-48 w-full flex-[0_2_50%] flex-col rounded px-3 shadow"
+            class="bg-m0 flex min-h-48 w-full flex-[0_2_50%] flex-col rounded-md px-3 shadow"
           >
             <div class="flex min-h-0 flex-1 flex-col">
               @let rightIsShow = isQueryInfoOpen();

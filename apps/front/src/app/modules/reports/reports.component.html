@@ -54,7 +54,7 @@
               <button
                 type="button"
                 data-cy="metricsNewReportButton"
-                class="text-m0 h-11 w-full select-none truncate rounded px-5 py-2 text-base font-medium focus:outline-none"
+                class="text-m0 h-11 w-full select-none truncate rounded-md px-5 py-2 text-base font-medium focus:outline-none"
                 title="New Report"
                 [ngClass]="{
                   'bg-m600': isExplorer === true,
@@ -108,7 +108,7 @@
             ></m-catalog-search>
 
             <!-- <button
-            class="ml-2 flex h-9 select-none items-center justify-center rounded border border-2 w-[36px] py-3 text-lg font-semibold focus:outline-none"
+            class="ml-2 flex h-9 select-none items-center justify-center rounded-md border border-2 w-[36px] py-3 text-lg font-semibold focus:outline-none"
             [ngClass]="{
               'text-m500':
                 timeSpecForm.controls['timeSpec'].value === timeSpecTimestamps,
@@ -120,7 +120,7 @@
           > -->
 
             <!-- <button
-            class="ml-2 flex h-9 select-none items-center justify-center rounded border border-2 w-[36px] py-3 text-lg font-semibold focus:outline-none"
+            class="ml-2 flex h-9 select-none items-center justify-center rounded-md border border-2 w-[36px] py-3 text-lg font-semibold focus:outline-none"
             [ngClass]="{
               'text-m500':
                 timeSpecForm.controls['timeSpec'].value === timeSpecMinutes,
@@ -132,7 +132,7 @@
           > -->
 
             <!-- <button
-            class="ml-2 flex h-9 select-none items-center justify-center rounded border border-2 w-[36px] py-3 text-lg font-semibold focus:outline-none"
+            class="ml-2 flex h-9 select-none items-center justify-center rounded-md border border-2 w-[36px] py-3 text-lg font-semibold focus:outline-none"
             [ngClass]="{
               'text-m500':
                 timeSpecForm.controls['timeSpec'].value === timeSpecHours,
@@ -144,7 +144,7 @@
           > -->
 
             <!-- <button
-                class="ml-5 flex h-9 w-[36px] select-none items-center justify-center rounded border border-2 py-3 text-lg font-semibold focus:outline-none"
+                class="ml-5 flex h-9 w-[36px] select-none items-center justify-center rounded-md border border-2 py-3 text-lg font-semibold focus:outline-none"
                 [ngClass]="{
                   'text-m500':
                     timeSpecForm.controls['timeSpec'].value ===
@@ -159,7 +159,7 @@
               </button> -->
 
             <!-- <button
-                class="ml-2 flex h-9 w-[36px] select-none items-center justify-center rounded border border-2 py-3 text-lg font-semibold focus:outline-none"
+                class="ml-2 flex h-9 w-[36px] select-none items-center justify-center rounded-md border border-2 py-3 text-lg font-semibold focus:outline-none"
                 [ngClass]="{
                   'text-m500':
                     timeSpecForm.controls['timeSpec'].value ===
@@ -172,7 +172,7 @@
               > -->
 
             <!-- <button
-                class="ml-2 flex h-9 w-[36px] select-none items-center justify-center rounded border border-2 py-3 text-lg font-semibold focus:outline-none"
+                class="ml-2 flex h-9 w-[36px] select-none items-center justify-center rounded-md border border-2 py-3 text-lg font-semibold focus:outline-none"
                 [ngClass]="{
                   'text-m500':
                     timeSpecForm.controls['timeSpec'].value === timeSpecYears,
@@ -184,7 +184,7 @@
               > -->
 
             <!-- <button
-                class="ml-5 flex h-9 w-[36px] select-none items-center justify-center rounded border border-2 py-3 text-lg font-semibold focus:outline-none"
+                class="ml-5 flex h-9 w-[36px] select-none items-center justify-center rounded-md border border-2 py-3 text-lg font-semibold focus:outline-none"
                 [ngClass]="{
                   'text-m500':
                     timeSpecForm.controls['timeSpec'].value === timeSpecDays,
@@ -197,7 +197,7 @@
               </button> -->
 
             <!-- <button
-                class="ml-2 flex h-9 w-[36px] select-none items-center justify-center rounded border border-2 py-3 text-lg font-semibold focus:outline-none"
+                class="ml-2 flex h-9 w-[36px] select-none items-center justify-center rounded-md border border-2 py-3 text-lg font-semibold focus:outline-none"
                 [ngClass]="{
                   'text-m500':
                     timeSpecForm.controls['timeSpec'].value === timeSpecWeeks,
@@ -209,7 +209,7 @@
               > -->
 
             <!-- <button
-                class="ml-2 flex h-9 w-[36px] select-none items-center justify-center rounded border border-2 py-3 text-lg font-semibold focus:outline-none"
+                class="ml-2 flex h-9 w-[36px] select-none items-center justify-center rounded-md border border-2 py-3 text-lg font-semibold focus:outline-none"
                 [ngClass]="{
                   'text-m500':
                     timeSpecForm.controls['timeSpec'].value === timeSpecMonths,
@@ -307,7 +307,7 @@
           class="flex w-[var(--left-panel-width)] flex-shrink-0"
           *ngIf="isShowLeft === true"
         >
-          <div class="bg-m0 flex w-full flex-grow rounded shadow">
+          <div class="bg-m0 flex w-full flex-grow rounded-md shadow">
             <div class="text-s1 flex w-full flex-col text-base">
               <div
                 *ngIf="showMetrics === false"
@@ -348,7 +348,7 @@
                           <button
                             *ngIf="alias !== restrictedUserAlias"
                             type="button"
-                            class="hover:bg-m-basic-hover text-s500 ml-auto flex h-9 flex-shrink-0 items-center justify-center rounded px-2"
+                            class="hover:bg-m-basic-hover text-s500 ml-auto flex h-9 flex-shrink-0 items-center justify-center rounded-md px-2"
                             aria-label="Delete drafts"
                             tp="Delete drafts"
                             (click)="deleteDrafts()"
@@ -361,7 +361,7 @@
                           *ngIf="
                             alias !== restrictedUserAlias && r.draft === true
                           "
-                          class="group ml-5 mr-5 flex h-11 flex-row items-center rounded pr-2 hover:cursor-pointer"
+                          class="group ml-5 mr-5 flex h-11 flex-row items-center rounded-md pr-2 hover:cursor-pointer"
                           (click)="navToReport(r)"
                           [ngClass]="{
                             'bg-selected-row': r.reportId === rowReportId,
@@ -385,7 +385,7 @@
                               r.reportId !== report.reportId
                             "
                             data-cy="reportsDeleteDraftButton"
-                            class="catalog-row-action text-s500 ml-2 flex h-9 flex-shrink-0 items-center justify-center rounded px-2 focus:outline-none"
+                            class="catalog-row-action text-s500 ml-2 flex h-9 flex-shrink-0 items-center justify-center rounded-md px-2 focus:outline-none"
                             (click)="deleteDraftReport($event, r)"
                           >
                             <m-trash-icon></m-trash-icon>
@@ -399,7 +399,7 @@
                         >
 
                         <button
-                          class="hover:bg-m-basic-hover ml-auto flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                          class="hover:bg-m-basic-hover ml-auto flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
                           type="button"
                           (click)="
                             setFavoritesOnly({
@@ -420,7 +420,7 @@
                         </button>
 
                         <button
-                          class="hover:bg-m-basic-hover text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                          class="hover:bg-m-basic-hover text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
                           type="button"
                           aria-label="Collapse folders"
                           tp="Fold"
@@ -440,11 +440,11 @@
                           <ng-template #treeNodeTemplate let-node="node">
                             <div
                               *ngIf="node.data.type === 'spaceFolder'"
-                              class="group/bar flex h-11 w-full select-none flex-row rounded pr-5 hover:cursor-pointer"
+                              class="group/bar flex h-11 w-full select-none flex-row rounded-md pr-5 hover:cursor-pointer"
                               (click)="reportTreeNodeOnClick({ node: node })"
                             >
                               <div
-                                class="hover:bg-m-basic-hover relative flex w-full flex-row items-center rounded pl-2"
+                                class="hover:bg-m-basic-hover relative flex w-full flex-row items-center rounded-md pl-2"
                                 [style.padding-left.px]="(node.level - 1) * 12"
                               >
                                 <div class="ml-4 flex flex-shrink-0">
@@ -488,7 +488,7 @@
                             <div
                               *ngIf="node.data.type === 'spaceUnit'"
                               [attr.reportId]="node.data.unitId"
-                              class="group mr-5 flex h-11 flex-row items-center rounded pr-2 hover:cursor-pointer"
+                              class="group mr-5 flex h-11 flex-row items-center rounded-md pr-2 hover:cursor-pointer"
                               (click)="reportTreeNodeOnClick({ node: node })"
                               [style.padding-left.px]="(node.level - 1) * 12"
                               [ngClass]="{
@@ -510,7 +510,7 @@
                               <div class="flex flex-grow"></div>
 
                               <button
-                                class="catalog-row-action hover:text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none group-hover:visible"
+                                class="catalog-row-action hover:text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md focus:outline-none group-hover:visible"
                                 type="button"
                                 (click)="
                                   toggleFavoriteReport({
@@ -573,7 +573,7 @@
                     spellcheck="false"
                     autocomplete="off"
                     data-cy="reportsSearchMetricsInput"
-                    class="form-input focus:border-m600 border-s400 ml-3 h-10 w-56 rounded"
+                    class="form-input focus:border-m600 border-s400 ml-3 h-10 w-56 rounded-md"
                     placeholder="Search Metrics"
                     [ngClass]="{
                       'bg-p200': !!searchMetricsWord
@@ -585,7 +585,7 @@
                   <div class="h-9 w-9">
                     <m-delete-icon
                       *ngIf="!!searchMetricsWord"
-                      class="text-s1 ml-3 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                      class="text-s1 ml-3 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
                       [ngClass]="{
                         'bg-p200 hover:bg-p300 cursor-pointer':
                           !!searchMetricsWord
@@ -610,7 +610,7 @@
 
         <div
           *ngIf="lastUrl === pathReports"
-          class="bg-m0 flex min-w-[2px] flex-grow flex-col rounded shadow"
+          class="bg-m0 flex min-w-[2px] flex-grow flex-col rounded-md shadow"
         >
           <div
             class="text-s1 mb-[80px] flex h-full w-full select-none items-center justify-center text-xl"
@@ -634,7 +634,7 @@
           *ngIf="lastUrl !== pathReports && lastUrl !== pathReportsList"
           class="-m-2 flex min-h-0 min-w-[2px] flex-grow flex-col gap-6 overflow-y-auto p-2"
         >
-          <div class="bg-m0 flex shrink-0 flex-col rounded px-3 shadow">
+          <div class="bg-m0 flex shrink-0 flex-col rounded-md px-3 shadow">
             <div
               class="panel-toolbar-nav w-full select-none gap-x-4 gap-y-2"
               role="group"
@@ -795,7 +795,7 @@
           </div>
 
           <div
-            class="bg-m0 flex min-h-[120px] w-full flex-1 flex-col rounded px-3 shadow"
+            class="bg-m0 flex min-h-[120px] w-full flex-1 flex-col rounded-md px-3 shadow"
           >
             <div
               *ngIf="report"
@@ -885,7 +885,7 @@
 
           <div
             *ngIf="showMetricsChart === true"
-            class="bg-m0 flex h-[40%] min-h-[120px] w-full shrink-0 flex-col rounded px-3.5 shadow"
+            class="bg-m0 flex h-[40%] min-h-[120px] w-full shrink-0 flex-col rounded-md px-3.5 shadow"
           >
             <div
               class="relative h-2 w-full flex-grow flex-row"

@@ -1,7 +1,7 @@
 <button
   #trigger
   type="button"
-  class="border-s500 h-7 w-7 rounded border-2 align-middle focus:outline-none"
+  class="border-s500 h-7 w-7 rounded-md border-2 align-middle focus:outline-none"
   [ngStyle]="{ 'background-color': color }"
   aria-label="Choose color"
   aria-haspopup="dialog"
@@ -28,19 +28,19 @@
 
     <div class="bg-m0 flex flex-row justify-between">
       <button
-        class="bg-m600 text-m0 block rounded px-3 py-2 font-medium focus:outline-none"
+        class="bg-m600 text-m0 block rounded-md px-3 py-2 font-medium focus:outline-none"
         (click)="panel.close(); save()"
         >Save</button
       >
 
       <button
-        class="bg-m600 text-m0 block rounded px-3 py-2 font-medium focus:outline-none"
+        class="bg-m600 text-m0 block rounded-md px-3 py-2 font-medium focus:outline-none"
         (click)="panel.close(); cancel()"
         >Cancel</button
       >
 
       <button
-        class="bg-m600 text-m0 block rounded px-3 py-2 font-medium focus:outline-none"
+        class="bg-m600 text-m0 block rounded-md px-3 py-2 font-medium focus:outline-none"
         (click)="panel.close(); clear()"
         >Undef</button
       >

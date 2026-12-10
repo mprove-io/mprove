@@ -3,7 +3,7 @@
   width: 250px;
   background: white;
   border: 1px solid #d1d5db;
-  border-radius: 6px;
+  border-radius: theme('borderRadius.md');
   overflow: hidden;
   font-size: 12px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
@@ -44,7 +44,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 3px;
+  border-radius: theme('borderRadius.md');
   background: rgba(255, 255, 255, 0.3);
   color: white;
   font-size: 10px;
@@ -60,7 +60,7 @@
 }
 
 ::ng-deep .node-column {
-  display: flex;
+  @apply flex rounded-md;
   align-items: center;
   padding: 3px 10px;
   border-bottom: 1px solid var(--ui-line-color);
@@ -113,7 +113,7 @@
   font-size: 9px;
   font-weight: 700;
   padding: 1px 4px;
-  border-radius: 3px;
+  border-radius: theme('borderRadius.md');
 }
 
 ::ng-deep .node-col-badge.pk {
@@ -138,7 +138,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 2px;
+  border-radius: theme('borderRadius.md');
   background: transparent;
   color: #9ca3af;
   font-size: 9px;

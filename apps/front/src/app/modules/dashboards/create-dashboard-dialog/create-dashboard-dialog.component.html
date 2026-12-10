@@ -25,7 +25,7 @@
         autocomplete="off"
         spellcheck="false"
         data-cy="dashboardsCreateDialogTitleInput"
-        class="form-input border-s3 focus:border-m600 h-9 w-96 rounded"
+        class="form-input border-s3 focus:border-m600 h-9 w-96 rounded-md"
         [ngClass]="{
           'border-r600':
             titleForm.controls['title'].invalid &&
@@ -126,7 +126,7 @@
   <div class="mt-9">
     <button
       data-cy="createBranchDialogCreateButton"
-      class="bg-m600 text-m0 w-28 rounded py-3 text-base font-medium focus:outline-none"
+      class="bg-m600 text-m0 w-28 rounded-md py-3 text-base font-medium focus:outline-none"
       type="button"
       (click)="validation.show(); create()"
       >Create</button
@@ -134,7 +134,7 @@
 
     <button
       data-cy="createBranchDialogCancelButton"
-      class="border-m600 text-m600 ml-3 w-28 rounded border py-3 text-base font-medium focus:outline-none"
+      class="border-m600 text-m600 ml-3 w-28 rounded-md border py-3 text-base font-medium focus:outline-none"
       type="button"
       (click)="cancel()"
       >Cancel</button

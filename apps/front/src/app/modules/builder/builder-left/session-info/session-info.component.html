@@ -135,7 +135,7 @@
               >
                 <div
                   *ngIf="todo.status === 'completed'"
-                  class="bg-s400 flex h-5 w-5 items-center justify-center rounded"
+                  class="bg-s400 flex h-5 w-5 items-center justify-center rounded-md"
                 >
                   <m-check-icon class="text-m0 h-3.5 w-3.5"></m-check-icon>
                 </div>
@@ -149,12 +149,12 @@
 
                 <div
                   *ngIf="todo.status === 'pending'"
-                  class="border-s400 h-5 w-5 rounded border"
+                  class="border-s400 h-5 w-5 rounded-md border"
                 ></div>
 
                 <div
                   *ngIf="todo.status === 'cancelled'"
-                  class="border-s400 bg-s200 flex h-5 w-5 items-center justify-center rounded border"
+                  class="border-s400 bg-s200 flex h-5 w-5 items-center justify-center rounded-md border"
                 >
                   <div class="bg-s400 h-[1px] w-2"></div>
                 </div>

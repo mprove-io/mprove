@@ -17,7 +17,7 @@
       autocomplete="off"
       spellcheck="false"
       data-cy="createFileDialogFileNameInput"
-      class="form-input border-s3 focus:border-m600 mt-2 h-[36px] rounded"
+      class="form-input border-s3 focus:border-m600 mt-2 h-[36px] rounded-md"
       [ngClass]="{
         'border-r600':
           createFileForm.controls['fileName'].invalid &&
@@ -33,14 +33,14 @@
     <div class="mt-9">
       <button
         data-cy="createFileDialogCreateButton"
-        class="bg-m600 text-m0 w-28 rounded py-3 text-base font-medium focus:outline-none"
+        class="bg-m600 text-m0 w-28 rounded-md py-3 text-base font-medium focus:outline-none"
         type="submit"
         >Create</button
       >
 
       <button
         data-cy="createFileDialogCancelButton"
-        class="border-m600 text-m600 ml-3 w-28 rounded border py-3 text-base font-medium focus:outline-none"
+        class="border-m600 text-m600 ml-3 w-28 rounded-md border py-3 text-base font-medium focus:outline-none"
         type="button"
         (click)="cancel()"
         >Cancel</button

@@ -5,10 +5,10 @@
   }
 
   &.model-field-selection-start::after {
-    @apply rounded-t border-t;
+    @apply rounded-t-md border-t;
   }
 
   &.model-field-selection-end::after {
-    @apply rounded-b border-b;
+    @apply rounded-b-md border-b;
   }
 }

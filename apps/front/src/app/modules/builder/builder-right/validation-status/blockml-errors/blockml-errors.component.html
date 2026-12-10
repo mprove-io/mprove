@@ -45,7 +45,7 @@
           <div class="flex w-full flex-row pr-5">
             <div
               data-cy="blockmlErrorsTreeItem"
-              class="flex min-h-[44px] w-full select-none flex-row rounded pl-5"
+              class="flex min-h-[44px] w-full select-none flex-row rounded-md pl-5"
               [ngClass]="{
                 'cursor-pointer': node.data.isError === false,
                 'text-m600 font-semibold':
@@ -95,7 +95,7 @@
 
                     <div
                       *ngFor="let line of node.data.lines"
-                      class="hover:bg-m-basic-hover flex pl-5 text-base hover:cursor-pointer"
+                      class="hover:bg-m-basic-hover flex rounded-md pl-5 text-base hover:cursor-pointer"
                       [ngClass]="{
                         'py-2': line.fileId !== ''
                       }"

@@ -14,7 +14,7 @@
       >
       <span
         *ngIf="dataItem.diff.status"
-        class="rounded px-1.5 py-0.5 text-xs"
+        class="rounded-md px-1.5 py-0.5 text-xs"
         [ngClass]="{
           'bg-green-50 text-green-700':
             dataItem.diff.status === 'added' ||
@@ -29,7 +29,7 @@
   <div class="flex-1 px-4 py-4">
     <div
       *ngIf="diffNotice"
-      class="border-s200 bg-s100 text-s2 mb-3 rounded border px-3 py-2 text-sm"
+      class="border-s200 bg-s100 text-s2 mb-3 rounded-md border px-3 py-2 text-sm"
     >
       {{ diffNotice }}
     </div>
@@ -46,7 +46,7 @@
     ></diff-editor>
     <pre
       *ngIf="rawPatch"
-      class="bg-s100 max-h-[65vh] overflow-auto rounded p-4 text-xs"
+      class="bg-s100 max-h-[65vh] overflow-auto rounded-md p-4 text-xs"
       >{{ rawPatch }}</pre
     >
   </div>

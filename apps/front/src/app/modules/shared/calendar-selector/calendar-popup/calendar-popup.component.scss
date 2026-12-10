@@ -26,7 +26,7 @@
 }
 
 button.calendar-set {
-  @apply text-m0 h-8 justify-self-center rounded px-4 text-sm disabled:cursor-default;
+  @apply text-m0 h-8 justify-self-center rounded-md px-4 text-sm disabled:cursor-default;
 }
 
 .calendar-columns {
@@ -98,7 +98,7 @@ button.calendar-set {
 }
 
 button:not(:where(.panel-outline-action)) {
-  @apply cursor-pointer rounded;
+  @apply cursor-pointer rounded-md;
 
   &:not(:where(.calendar-set, [aria-pressed='true'])) {
     @apply hover:bg-m-basic-hover;

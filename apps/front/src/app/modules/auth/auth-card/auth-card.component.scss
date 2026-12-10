@@ -81,7 +81,7 @@ m-auth-card {
 
     a {
       padding: 4px 8px;
-      border-radius: 6px;
+      border-radius: theme('borderRadius.md');
       font-size: var(--mprove-font-base);
       font-weight: 500;
       line-height: var(--mprove-leading-base);
@@ -123,7 +123,7 @@ m-auth-card {
     min-height: 34px;
     margin-top: 12px;
     padding: 7px 12px;
-    border-radius: 6px;
+    border-radius: theme('borderRadius.md');
     background: var(--auth-accent);
     color: var(--auth-surface);
     font-weight: 500;
@@ -219,7 +219,7 @@ m-auth-card {
     width: 36px;
     height: 36px;
     margin: 0 auto 16px;
-    border-radius: 8px;
+    border-radius: theme('borderRadius.md');
     background: var(--auth-accent-soft);
     color: var(--auth-accent-ink);
 

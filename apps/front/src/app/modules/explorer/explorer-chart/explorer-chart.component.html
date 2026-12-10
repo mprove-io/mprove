@@ -36,7 +36,7 @@
 
           <button
             data-cy="explorerChartExploreButton"
-            class="text-m0 bg-m600 ml-5 h-12 cursor-pointer select-none rounded px-6 text-base font-medium focus:outline-none"
+            class="text-m0 bg-m600 ml-5 h-12 cursor-pointer select-none rounded-md px-6 text-base font-medium focus:outline-none"
             (click)="explore({ event: $event })"
           >
             Explore
@@ -59,7 +59,7 @@
       </div>
 
       <div
-        class="bg-m0 flex min-h-0 w-full flex-grow cursor-default justify-start overflow-auto rounded"
+        class="bg-m0 flex min-h-0 w-full flex-grow cursor-default justify-start overflow-auto rounded-md"
         (click)="stopClick({ event: $event })"
       >
         <m-chart-view
@@ -69,7 +69,7 @@
             'w-full pt-3':
               mconfig?.chart.type === 'table' ||
               mconfig?.chart.type === 'pivot_table',
-            'border-s300 aspect-[3/1] w-2/3 rounded border pb-6 pt-5':
+            'border-s300 aspect-[3/1] w-2/3 rounded-md border pb-6 pt-5':
               mconfig?.chart.type !== 'table' &&
               mconfig?.chart.type !== 'pivot_table',
             'max-w-max':
@@ -125,7 +125,7 @@
         </div>
 
         <div
-          class="border-s300 ml-10 flex max-h-[150px] min-w-0 flex-1 overflow-auto rounded border bg-white p-3"
+          class="border-s300 ml-10 flex max-h-[150px] min-w-0 flex-1 overflow-auto rounded-md border bg-white p-3"
           *ngIf="isGivens === true"
         >
           <pre class="text-s1 text-sm leading-6">{{ appliedGivensJson }}</pre>

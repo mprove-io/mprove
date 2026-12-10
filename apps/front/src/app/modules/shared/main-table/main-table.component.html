@@ -84,7 +84,7 @@
 
             <button
               *ngIf="column.sorting?.desc === false"
-              class="flex h-8 w-8 items-center justify-center rounded focus:outline-none"
+              class="flex h-8 w-8 items-center justify-center rounded-md focus:outline-none"
               [ngClass]="{
                 invisible: isDrag === true,
                 'hover:bg-m-basic-hover text-m500': canAccessModel !== false,
@@ -98,7 +98,7 @@
 
             <button
               *ngIf="column.sorting?.desc === true"
-              class="flex h-8 w-8 items-center justify-center rounded focus:outline-none"
+              class="flex h-8 w-8 items-center justify-center rounded-md focus:outline-none"
               (click)="sort(column.id, true)"
               [ngClass]="{
                 invisible: isDrag === true,
@@ -112,7 +112,7 @@
 
             <button
               *ngIf="!column.sorting"
-              class="invisible flex h-8 w-8 items-center justify-center rounded focus:outline-none"
+              class="invisible flex h-8 w-8 items-center justify-center rounded-md focus:outline-none"
               [ngClass]="{
                 'group-hover:visible': isDrag === false,
                 'hover:bg-m-basic-hover text-s500': canAccessModel !== false,
@@ -126,7 +126,7 @@
           </div>
 
           <!-- <button
-                class="invisible flex h-8 w-8 items-center justify-center rounded focus:outline-none"
+                class="invisible flex h-8 w-8 items-center justify-center rounded-md focus:outline-none"
                 [ngClass]="{
                 'group-hover:visible': isDrag === false,
                   'text-s300 cursor-default':
@@ -161,7 +161,7 @@
               </button> -->
 
           <!-- <button
-                class="invisible flex h-8 w-8 items-center justify-center rounded focus:outline-none"
+                class="invisible flex h-8 w-8 items-center justify-center rounded-md focus:outline-none"
                 [ngClass]="{
                 'group-hover:visible': isDrag === false,
                   'text-s300 cursor-default':
@@ -193,7 +193,7 @@
             [tpIsEnabled]="canAccessModel !== false && column.required === true"
           >
             <button
-              class="invisible flex h-8 w-8 items-center justify-center rounded focus:outline-none"
+              class="invisible flex h-8 w-8 items-center justify-center rounded-md focus:outline-none"
               [ngClass]="{
                 'group-hover:visible': isDrag === false,
                 'text-s300 cursor-default':
@@ -213,7 +213,7 @@
             [tpIsEnabled]="canAccessModel !== false && column.required === true"
           >
             <button
-              class="invisible flex h-8 w-8 items-center justify-center rounded focus:outline-none"
+              class="invisible flex h-8 w-8 items-center justify-center rounded-md focus:outline-none"
               [ngClass]="{
                 'group-hover:visible': isDrag === false,
                 'text-s300 cursor-default':

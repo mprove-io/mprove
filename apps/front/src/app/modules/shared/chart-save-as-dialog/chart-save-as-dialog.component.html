@@ -188,7 +188,7 @@
             >
               <ng-template #pickerLabel let-item="item">
                 <div
-                  class="truncate rounded bg-green-200 px-2 text-base text-green-700"
+                  class="truncate rounded-md bg-green-200 px-2 text-base text-green-700"
                   >{{ item.roleId }}</div
                 >
               </ng-template>
@@ -201,7 +201,7 @@
             <div class="ml-[14px] mt-2 flex w-96 flex-wrap gap-2 text-base">
               <span
                 *ngFor="let accessRole of combinedAccessRoles"
-                class="truncate rounded px-2"
+                class="truncate rounded-md px-2"
                 [ngClass]="{
                   'bg-green-200 text-green-700': accessRole.isDirect,
                   'bg-slate-200 text-slate-700': !accessRole.isDirect
@@ -334,7 +334,7 @@
       <textarea
         spellcheck="false"
         data-cy="chartSaveAsDialogTitleInput"
-        class="form-input border-s3 focus:border-m600 h-[120px] w-[600px] resize-none rounded"
+        class="form-input border-s3 focus:border-m600 h-[120px] w-[600px] resize-none rounded-md"
         [ngClass]="{
           'border-r600':
             titleForm.controls['title'].invalid &&
@@ -365,7 +365,7 @@
         autocomplete="off"
         spellcheck="false"
         data-cy="chartSaveAsDialogRolesInput"
-        class="form-input border-s3 focus:border-m600 h-9 w-96 rounded"
+        class="form-input border-s3 focus:border-m600 h-9 w-96 rounded-md"
         [ngClass]="{
           'border-r600':
             rolesForm.controls['roles'].invalid &&
@@ -380,7 +380,7 @@
   <div class="mt-9">
     <button
       data-cy="chartSaveAsDialogSaveButton"
-      class="bg-m600 text-m0 w-28 rounded py-3 text-base font-medium focus:outline-none"
+      class="bg-m600 text-m0 w-28 rounded-md py-3 text-base font-medium focus:outline-none"
       type="button"
       [ngClass]="{
         'bg-m600': isSaveDisabled() === false,
@@ -393,7 +393,7 @@
 
     <button
       data-cy="chartSaveAsDialogCancelButton"
-      class="border-m600 text-m600 ml-3 w-28 rounded border py-3 text-base font-medium focus:outline-none"
+      class="border-m600 text-m600 ml-3 w-28 rounded-md border py-3 text-base font-medium focus:outline-none"
       type="button"
       (click)="cancel()"
       >Cancel</button

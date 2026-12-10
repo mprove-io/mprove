@@ -26,7 +26,7 @@
               <button
                 type="button"
                 data-cy="dashboardsNewDashboardButton"
-                class="text-m0 h-11 w-full select-none truncate rounded px-5 py-2 text-base font-medium focus:outline-none"
+                class="text-m0 h-11 w-full select-none truncate rounded-md px-5 py-2 text-base font-medium focus:outline-none"
                 title="New Dashboard"
                 [ngClass]="{
                   'bg-m600':
@@ -337,7 +337,7 @@
           *ngIf="showDashboardsLeftPanel === true"
         >
           <div class="flex w-full flex-col">
-            <div class="bg-m0 flex w-full flex-grow rounded shadow">
+            <div class="bg-m0 flex w-full flex-grow rounded-md shadow">
               <div class="text-s1 flex w-full flex-col text-base">
                 <div class="flex flex-1 flex-col">
                   <div
@@ -377,7 +377,7 @@
                           <button
                             *ngIf="alias !== restrictedUserAlias"
                             type="button"
-                            class="hover:bg-m-basic-hover text-s500 ml-auto flex h-9 flex-shrink-0 items-center justify-center rounded px-2"
+                            class="hover:bg-m-basic-hover text-s500 ml-auto flex h-9 flex-shrink-0 items-center justify-center rounded-md px-2"
                             aria-label="Delete drafts"
                             tp="Delete drafts"
                             (click)="deleteDrafts()"
@@ -391,7 +391,7 @@
                             alias !== restrictedUserAlias &&
                             dPart.draft === true
                           "
-                          class="group ml-5 mr-5 flex h-11 flex-row items-center rounded pr-2 hover:cursor-pointer"
+                          class="group ml-5 mr-5 flex h-11 flex-row items-center rounded-md pr-2 hover:cursor-pointer"
                           (click)="navToDashboard(dPart.dashboardId)"
                           [ngClass]="{
                             'bg-selected-row':
@@ -417,7 +417,7 @@
                               dPart.dashboardId !== dashboard?.dashboardId
                             "
                             data-cy="dashboardsDeleteDraftButton"
-                            class="catalog-row-action text-s500 ml-2 flex h-9 flex-shrink-0 items-center justify-center rounded px-2 focus:outline-none"
+                            class="catalog-row-action text-s500 ml-2 flex h-9 flex-shrink-0 items-center justify-center rounded-md px-2 focus:outline-none"
                             (click)="deleteDraftDashboard($event, dPart)"
                           >
                             <m-trash-icon></m-trash-icon>
@@ -431,7 +431,7 @@
                         >
 
                         <button
-                          class="hover:bg-m-basic-hover ml-auto flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                          class="hover:bg-m-basic-hover ml-auto flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
                           type="button"
                           (click)="
                             setFavoritesOnly({
@@ -450,7 +450,7 @@
                         </button>
 
                         <button
-                          class="hover:bg-m-basic-hover text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+                          class="hover:bg-m-basic-hover text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
                           type="button"
                           aria-label="Collapse folders"
                           tp="Fold"
@@ -473,11 +473,11 @@
                           <ng-template #treeNodeTemplate let-node="node">
                             <div
                               *ngIf="node.data.type === 'spaceFolder'"
-                              class="group/bar flex h-11 w-full select-none flex-row rounded pr-5 hover:cursor-pointer"
+                              class="group/bar flex h-11 w-full select-none flex-row rounded-md pr-5 hover:cursor-pointer"
                               (click)="dashboardTreeNodeOnClick({ node: node })"
                             >
                               <div
-                                class="hover:bg-m-basic-hover relative flex w-full flex-row items-center rounded pl-2"
+                                class="hover:bg-m-basic-hover relative flex w-full flex-row items-center rounded-md pl-2"
                                 [style.padding-left.px]="(node.level - 1) * 12"
                               >
                                 <div class="ml-4 flex flex-shrink-0">
@@ -521,7 +521,7 @@
                             <div
                               *ngIf="node.data.type === 'spaceUnit'"
                               [attr.dashboardId]="node.data.unitId"
-                              class="group mr-5 flex h-11 flex-row items-center rounded pr-2 hover:cursor-pointer"
+                              class="group mr-5 flex h-11 flex-row items-center rounded-md pr-2 hover:cursor-pointer"
                               (click)="dashboardTreeNodeOnClick({ node: node })"
                               [style.padding-left.px]="(node.level - 1) * 12"
                               [ngClass]="{
@@ -543,7 +543,7 @@
                               <div class="flex flex-grow"></div>
 
                               <button
-                                class="catalog-row-action hover:text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none group-hover:visible"
+                                class="catalog-row-action hover:text-s500 ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md focus:outline-none group-hover:visible"
                                 type="button"
                                 (click)="
                                   toggleFavoriteDashboard({

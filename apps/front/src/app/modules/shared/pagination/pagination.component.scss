@@ -7,7 +7,7 @@
 }
 
 .pagination-page {
-  @apply h-8 min-w-9 cursor-pointer rounded px-2.5 text-lg;
+  @apply h-8 min-w-9 cursor-pointer rounded-md px-2.5 text-lg;
 
   &:hover:not([aria-current='page']) {
     @apply bg-m-basic-hover;

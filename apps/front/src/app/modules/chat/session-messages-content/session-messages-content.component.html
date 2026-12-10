@@ -2,7 +2,7 @@
 <ng-container *ngIf="turns.length === 0 && session?.firstMessage">
   <div class="user-message mb-8 ml-4 mr-8">
     <div class="flex justify-start">
-      <div class="border-s200 bg-s100 max-w-[90%] rounded-2xl border px-5 py-3">
+      <div class="border-s200 bg-s100 max-w-[90%] rounded-md border px-5 py-3">
         <div class="text-s1 whitespace-pre-wrap break-words text-xl">{{
           session.firstMessage
         }}</div>
@@ -11,7 +11,7 @@
   </div>
   <div class="response-div">
     <div *ngIf="isSessionError" class="mb-4 ml-10 flex justify-start">
-      <div class="max-w-[90%] rounded-2xl bg-red-50 px-4 py-3">
+      <div class="max-w-[90%] rounded-md bg-red-50 px-4 py-3">
         <div class="break-words text-xl text-red-700">
           Session activation failed. Please try again.
         </div>
@@ -32,7 +32,7 @@
   <!-- User message -->
   <div *ngIf="turn.userMessage" class="user-message mb-8 ml-4 mr-8">
     <div class="flex justify-start">
-      <div class="border-s200 bg-s100 max-w-[90%] rounded-2xl border px-5 py-3">
+      <div class="border-s200 bg-s100 max-w-[90%] rounded-md border px-5 py-3">
         <div class="text-s1 whitespace-pre-wrap break-words text-xl">{{
           turn.userMessage.text
         }}</div>
@@ -68,7 +68,7 @@
     <div *ngFor="let msg of turn.responses; trackBy: trackByIndex" class="mb-4">
       <!-- Agent message -->
       <div *ngIf="msg.role === 'agent'" class="ml-10">
-        <div class="rounded-2xl px-4 py-3">
+        <div class="rounded-md px-4 py-3">
           <div
             class="prose prose-gray max-w-none break-words text-xl text-gray-800"
           >
@@ -138,7 +138,7 @@
 
               <ng-template [remarkTemplate]="'code'" let-node>
                 <code-editor
-                  class="border-s200 block max-h-96 overflow-auto rounded-lg border"
+                  class="border-s200 block max-h-96 overflow-auto rounded-md border"
                   [ngModel]="node.value"
                   [readonly]="true"
                   [languages]="codeLanguages"
@@ -181,7 +181,7 @@
             'bg-red-500': msg.toolPart.state?.status === 'error'
           }"
         ></span>
-        <div class="border-s200 max-w-[90%] overflow-hidden rounded-lg border">
+        <div class="border-s200 max-w-[90%] overflow-hidden rounded-md border">
           <div class="flex items-center gap-2 px-3 py-2">
             <span class="text-s1 text-lg font-medium">{{
               getQuestionStatus(msg.toolPart)
@@ -215,7 +215,7 @@
             'bg-red-500': msg.toolPart.state?.status === 'error'
           }"
         ></span>
-        <div class="border-s200 min-w-0 flex-1 rounded-lg border">
+        <div class="border-s200 min-w-0 flex-1 rounded-md border">
           <!-- Header -->
           <div class="flex w-full items-center gap-2 px-3 py-2">
             <span class="text-s1 text-lg font-medium">{{
@@ -231,7 +231,7 @@
           <!-- Inline output preview -->
           <div
             *ngIf="getToolOutput(msg.toolPart)"
-            class="border-s200 hover:bg-m-basic-hover min-h-[40px] cursor-pointer overflow-hidden rounded-b-lg border-t px-3 pt-2"
+            class="border-s200 hover:bg-m-basic-hover min-h-[40px] cursor-pointer overflow-hidden rounded-b-md border-t px-3 pt-2"
             (click)="openToolOutput(msg.toolPart)"
           >
             <pre
@@ -263,7 +263,7 @@
           }"
         ></span>
         <div
-          class="border-s200 min-w-0 flex-1 overflow-hidden rounded-lg border"
+          class="border-s200 min-w-0 flex-1 overflow-hidden rounded-md border"
         >
           <button
             class="hover:bg-m-basic-hover flex w-full items-center gap-2 px-3 py-2 text-left focus:outline-none disabled:hover:bg-transparent"
@@ -287,14 +287,14 @@
         *ngIf="msg.role === 'tool' && !msg.toolPart"
         class="ml-10 flex justify-start"
       >
-        <div class="border-s200 max-w-[90%] rounded-lg border px-3 py-2">
+        <div class="border-s200 max-w-[90%] rounded-md border px-3 py-2">
           <div class="text-s600 break-words text-lg">{{ msg.text }}</div>
         </div>
       </div>
 
       <!-- Thought -->
       <div *ngIf="msg.role === 'thought'" class="ml-10 flex justify-start">
-        <div class="max-w-[90%] rounded-2xl px-4 py-2">
+        <div class="max-w-[90%] rounded-md px-4 py-2">
           <div class="text-s500 whitespace-pre-wrap break-words text-xl">{{
             msg.text
           }}</div>
@@ -309,7 +309,7 @@
         <span
           class="mt-4 h-2.5 w-2.5 flex-shrink-0 rounded-full bg-blue-400"
         ></span>
-        <div class="border-s200 max-w-[90%] overflow-hidden rounded-lg border">
+        <div class="border-s200 max-w-[90%] overflow-hidden rounded-md border">
           <div class="flex items-center gap-2 px-3 py-2">
             <span class="text-s1 text-lg font-medium">{{ msg.text }}</span>
           </div>
@@ -324,7 +324,7 @@
         <span
           class="mt-4 h-2.5 w-2.5 flex-shrink-0 rounded-full bg-amber-400"
         ></span>
-        <div class="border-s200 max-w-[90%] overflow-hidden rounded-lg border">
+        <div class="border-s200 max-w-[90%] overflow-hidden rounded-md border">
           <div class="flex items-center gap-2 px-3 py-2">
             <span class="text-s500 text-lg font-medium">{{ msg.text }}</span>
           </div>
@@ -333,7 +333,7 @@
 
       <!-- Error -->
       <div *ngIf="msg.role === 'error'" class="ml-10 flex justify-start">
-        <div class="max-w-[90%] rounded-2xl bg-red-50 px-4 py-3">
+        <div class="max-w-[90%] rounded-md bg-red-50 px-4 py-3">
           <div class="break-words text-xl text-red-700">{{ msg.text }}</div>
         </div>
       </div>
@@ -345,7 +345,7 @@
       class="mb-4 ml-[34px] flex items-start gap-3"
     >
       <span class="bg-g500 mt-4 h-2.5 w-2.5 flex-shrink-0 rounded-full"></span>
-      <div class="border-s200 min-w-0 flex-1 overflow-hidden rounded-lg border">
+      <div class="border-s200 min-w-0 flex-1 overflow-hidden rounded-md border">
         <div class="flex items-center gap-2 px-3 py-2">
           <span class="text-s1 text-lg font-medium">Modified</span>
           <span class="text-s500 text-lg"
@@ -363,7 +363,7 @@
         </div>
         <div
           *ngFor="let diff of turn.fileDiffs"
-          class="border-s300 hover:bg-m-basic-hover flex cursor-pointer items-center justify-between border-t px-3 py-2"
+          class="border-s300 hover:bg-m-basic-hover flex cursor-pointer items-center justify-between rounded-md border-t px-3 py-2"
           (click)="openFileDiff(diff)"
         >
           <span class="text-s500 min-w-0 truncate text-lg">{{
@@ -378,7 +378,7 @@
             >
             <span
               *ngIf="diff.status"
-              class="rounded px-1.5 py-0.5 text-lg font-medium"
+              class="rounded-md px-1.5 py-0.5 text-lg font-medium"
               [ngClass]="{
                 'text-green-700':
                   diff.status === 'added' || diff.status === 'modified',
@@ -409,7 +409,7 @@
         </div>
       </div>
       <div *ngIf="isSessionError" class="mb-4 ml-10 flex justify-start">
-        <div class="max-w-[90%] rounded-2xl bg-red-50 px-4 py-3">
+        <div class="max-w-[90%] rounded-md bg-red-50 px-4 py-3">
           <div class="break-words text-xl text-red-700">
             Session activation failed. Please try again.
           </div>
@@ -430,7 +430,7 @@
           class="mt-4 h-2.5 w-2.5 flex-shrink-0 rounded-full bg-red-500"
         ></span>
         <button
-          class="border-s200 hover:bg-m-basic-hover max-w-[90%] overflow-hidden rounded-lg border text-left focus:outline-none"
+          class="border-s200 hover:bg-m-basic-hover max-w-[90%] overflow-hidden rounded-md border text-left focus:outline-none"
           (click)="openSessionErrorDialog()"
         >
           <div class="flex items-center gap-2 px-3 py-2">

@@ -50,7 +50,7 @@
                 >
 
                 <div
-                  class="text-m0 flex h-7 min-w-7 flex-shrink-0 items-center justify-center rounded px-2 py-[1px] text-base font-normal"
+                  class="text-m0 flex h-7 min-w-7 flex-shrink-0 items-center justify-center rounded-md px-2 py-[1px] text-base font-normal"
                   [ngClass]="{
                     'bg-m500':
                       builderLeft === 'ChangesToCommit' ||
@@ -156,7 +156,7 @@
             <button
               type="button"
               data-cy="filesCommitButton"
-              class="bg-m600 text-m0 ml-3 h-11 select-none rounded px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
+              class="bg-m600 text-m0 ml-3 h-11 select-none rounded-md px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
               (click)="commit()"
               [disabled]="repo.repoStatus !== 'NeedCommit' || needSave === true"
               >Commit</button
@@ -176,7 +176,7 @@
             <button
               type="button"
               data-cy="filesPullFromRemoteButton"
-              class="text-m0 ml-3 h-11 rounded px-5 py-2 text-base font-medium focus:outline-none"
+              class="text-m0 ml-3 h-11 rounded-md px-5 py-2 text-base font-medium focus:outline-none"
               [ngClass]="{
                 'bg-s400 cursor-default':
                   repo.repoStatus !== 'NeedPull' || needSave === true,
@@ -239,7 +239,7 @@
             <button
               type="button"
               data-cy="filesPushButton"
-              class="text-m0 ml-3 h-11 select-none rounded px-5 py-2 text-base font-medium focus:outline-none"
+              class="text-m0 ml-3 h-11 select-none rounded-md px-5 py-2 text-base font-medium focus:outline-none"
               [ngClass]="{
                 'bg-m600':
                   needSave === false &&
@@ -327,7 +327,7 @@
               *ngIf="showEventsButton"
               tp="Toggle events"
               type="button"
-              class="mr-7 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded focus:outline-none"
+              class="mr-7 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md focus:outline-none"
               [ngClass]="{
                 'bg-orange-100 text-orange-700': showEvents,
                 'text-s500 hover:bg-m200': !showEvents
@@ -388,7 +388,7 @@
                 >Validation</span
               >
               <div
-                class="text-m0 flex h-7 min-w-7 flex-shrink-0 select-none items-center justify-center rounded px-2 py-[1px] font-normal"
+                class="text-m0 flex h-7 min-w-7 flex-shrink-0 select-none items-center justify-center rounded-md px-2 py-[1px] font-normal"
                 [ngClass]="{
                   'bg-m500': isValidationActive,
                   'bg-a500': !isValidationActive && nav?.needValidate === true,
@@ -409,7 +409,7 @@
       </div>
 
       <div class="mt-6 flex h-2 flex-1 flex-row gap-6">
-        <div class="bg-m0 flex w-1/4 flex-shrink-0 rounded shadow">
+        <div class="bg-m0 flex w-1/4 flex-shrink-0 rounded-md shadow">
           <m-builder-left
             [builderLeft]="builderLeft"
             [isEditor]="isEditor"
@@ -419,7 +419,7 @@
           ></m-builder-left>
         </div>
 
-        <div class="bg-m0 flex min-w-0 flex-1 flex-row gap-3 rounded shadow">
+        <div class="bg-m0 flex min-w-0 flex-1 flex-row gap-3 rounded-md shadow">
           <div class="flex flex-1 flex-col">
             <div class="flex h-full flex-grow">
               <div class="h-full w-full">

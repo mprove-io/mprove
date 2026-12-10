@@ -18,7 +18,7 @@
       autocomplete="off"
       spellcheck="false"
       data-cy="createProjectDialogProjectNameInput"
-      class="form-input border-s3 focus:border-m600 mt-2 select-none rounded"
+      class="form-input border-s3 focus:border-m600 mt-2 select-none rounded-md"
       [ngClass]="{
         'border-r600':
           createProjectForm.controls['projectName'].invalid &&
@@ -84,7 +84,7 @@
         autocomplete="off"
         spellcheck="false"
         data-cy="createProjectDialogGitUrlInput"
-        class="form-input border-s3 focus:border-m600 mt-3 w-full select-none rounded"
+        class="form-input border-s3 focus:border-m600 mt-3 w-full select-none rounded-md"
         [ngClass]="{
           'border-r600':
             createProjectForm.controls['projectGitUrl'].invalid &&
@@ -158,7 +158,7 @@
     <div class="mt-8 flex flex-row items-center">
       <button
         data-cy="createProjectDialogCreateButton"
-        class="bg-m600 text-m0 w-28 select-none rounded py-3 font-medium focus:outline-none"
+        class="bg-m600 text-m0 w-28 select-none rounded-md py-3 font-medium focus:outline-none"
         type="submit"
         [ngClass]="{
           'bg-m600':
@@ -174,7 +174,7 @@
 
       <button
         data-cy="createProjectDialogCancelButton"
-        class="border-m600 text-m600 ml-3 w-28 select-none rounded border py-3 font-medium focus:outline-none"
+        class="border-m600 text-m600 ml-3 w-28 select-none rounded-md border py-3 font-medium focus:outline-none"
         type="button"
         (click)="cancel()"
         >Cancel</button

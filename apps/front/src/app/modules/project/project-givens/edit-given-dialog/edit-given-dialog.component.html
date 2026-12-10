@@ -36,7 +36,7 @@
           autocomplete="off"
           spellcheck="false"
           data-cy="editGivenDialogValuesInput"
-          class="form-input border-s3 focus:border-m600 rounded"
+          class="form-input border-s3 focus:border-m600 rounded-md"
           [ngClass]="{
             'border-r600':
               editGivenForm.controls['values'].invalid &&
@@ -52,7 +52,7 @@
           spellcheck="false"
           data-cy="editGivenDialogValuesInput"
           rows="7"
-          class="form-textarea border-s3 focus:border-m600 resize-none rounded"
+          class="form-textarea border-s3 focus:border-m600 resize-none rounded-md"
           [ngClass]="{
             'border-r600':
               editGivenForm.controls['values'].invalid &&
@@ -70,14 +70,14 @@
     <div class="mt-6">
       <button
         data-cy="editGivenDialogSaveButton"
-        class="bg-m600 text-m0 w-28 rounded py-3 text-base font-medium focus:outline-none"
+        class="bg-m600 text-m0 w-28 rounded-md py-3 text-base font-medium focus:outline-none"
         type="submit"
         >Save</button
       >
 
       <button
         data-cy="editGivenDialogCancelButton"
-        class="border-m600 text-m600 ml-3 w-28 rounded border py-3 text-base font-medium focus:outline-none"
+        class="border-m600 text-m600 ml-3 w-28 rounded-md border py-3 text-base font-medium focus:outline-none"
         type="button"
         (click)="cancel()"
         >Cancel</button

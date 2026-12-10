@@ -1,7 +1,7 @@
 <div
   [tp]="templateRightPanel"
   [tpIsEnabled]="isDisabled === true"
-  class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded"
+  class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md"
   [ngClass]="{
     'invisible group-hover:visible': secondFileNodeId !== fileNodeId,
     'cursor-pointer': isDisabled === false,
@@ -9,7 +9,7 @@
   }"
 >
   <button
-    class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded"
+    class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md"
     [ngClass]="{
       'catalog-row-action': isDisabled === false
     }"

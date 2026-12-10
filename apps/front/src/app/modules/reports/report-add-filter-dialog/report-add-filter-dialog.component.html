@@ -25,7 +25,7 @@
             autocomplete="off"
             spellcheck="false"
             data-cy="reportAddFilterDialogLabelInput"
-            class="form-input border-s3 focus:border-m600 h-9 w-96 rounded"
+            class="form-input border-s3 focus:border-m600 h-9 w-96 rounded-md"
             [ngClass]="{
               'border-r600':
                 labelForm.controls['label'].invalid &&
@@ -393,14 +393,14 @@
   >
     <button
       data-cy="reportAddFilterDialogSaveButton"
-      class="bg-m600 text-m0 rounded px-5 py-2 text-base font-medium focus:outline-none"
+      class="bg-m600 text-m0 rounded-md px-5 py-2 text-base font-medium focus:outline-none"
       type="submit"
       >Save</button
     >
 
     <button
       data-cy="reportAddFilterDialogCancelButton"
-      class="border-m600 text-m600 ml-3 rounded border px-5 py-2 text-base font-medium focus:outline-none"
+      class="border-m600 text-m600 ml-3 rounded-md border px-5 py-2 text-base font-medium focus:outline-none"
       type="button"
       (click)="cancel()"
       >Cancel</button
