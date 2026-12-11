@@ -101,9 +101,11 @@
   }
 
   .rail-workspace-selectors {
+    --rail-workspace-selector-gap: 8px;
+
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--rail-workspace-selector-gap);
   }
 
   .rail-env-slot {
@@ -119,6 +121,7 @@
   &.side-menu {
     --side-nav-width: 9rem;
     --side-nav-section-gap: 12px;
+    --side-nav-page-section-gap: 16px;
 
     grid-template-columns: var(--side-nav-width) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
@@ -160,12 +163,18 @@
     }
 
     .top-nav-pages > :is(.rail-page-section-start, .rail-workspace-selectors) {
-      margin-block-start: 16px;
+      margin-block-start: var(--side-nav-page-section-gap);
     }
 
     .rail-workspace-selectors {
       flex-direction: column;
       align-items: stretch;
+    }
+
+    .rail-builder {
+      margin-block-start: calc(
+        var(--side-nav-page-section-gap) - var(--rail-workspace-selector-gap)
+      );
     }
 
     .rail-picker-select,
@@ -351,10 +360,6 @@
     font-weight: 600;
   }
 
-  .rail-label-short {
-    display: none;
-  }
-
   .rail-picker {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -365,9 +370,7 @@
     padding-top: var(--rail-context-padding-top);
     padding-inline: var(--rail-item-padding-inline);
 
-    &:not([aria-expanded='true']) {
-      color: var(--rail-value);
-    }
+    color: var(--rail-value);
   }
 
   .rail-picker .rail-label {
@@ -503,12 +506,12 @@
       );
     }
 
-    .top-nav-pages .rail-item {
+    :is(.top-nav-pages .rail-item, .rail-builder) {
       margin-bottom: 0;
       line-height: 18px;
     }
 
-    .top-nav-pages .rail-status {
+    .rail-builder .rail-status {
       font-weight: 400;
       line-height: 14px;
     }
@@ -517,12 +520,18 @@
         .top-nav-measuring,
         :not(.top-nav-pages-collapsed, .top-nav-branch-collapsed)
       )
-      .top-nav-pages {
+      .top-nav-pages
       > .rail-page-section-start {
-        margin-inline-start: 20px;
-      }
+      margin-inline-start: 20px;
+    }
 
-      > .rail-item.rail-page-section-start:has(.rail-status) {
+    .top-nav:is(.top-nav-measuring, :not(.top-nav-branch-collapsed))
+      .rail-builder {
+      flex: none;
+      width: auto;
+      margin-inline-start: var(--top-nav-item-gap);
+
+      &:has(.rail-status) {
         flex-direction: row;
         align-items: center;
         gap: 6px;
@@ -530,7 +539,7 @@
     }
 
     // Reserve the active label's width even when the page is inactive.
-    .top-nav-pages [data-page-label]::after {
+    .top-nav [data-page-label]::after {
       display: block;
       height: 0;
       visibility: hidden;
@@ -542,14 +551,6 @@
       flex: none;
       line-height: 16px;
       white-space: nowrap;
-    }
-
-    .rail-label-long {
-      display: none;
-    }
-
-    .rail-label-short {
-      display: inline;
     }
 
     :is(.rail-context-trigger, .rail-picker .form-picker-trigger) {

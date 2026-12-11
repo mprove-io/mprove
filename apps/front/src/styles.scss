@@ -539,10 +539,6 @@ dialog.error-dialog-layer {
     .list-toolbar-action {
       @apply h-8 px-0 text-base;
 
-      &[aria-expanded='true'] {
-        @apply text-s500;
-      }
-
       &:enabled::before {
         @apply absolute inset-0 cursor-pointer;
         content: '';
@@ -1574,10 +1570,7 @@ ngneat-dialog .aligned-fields {
   m-fraction div[class~='h-9'][class~='items-center'],
   m-fraction .list-toolbar-action {
     @apply text-base;
-
-    &:not([aria-expanded='true']) {
-      color: inherit;
-    }
+    color: inherit;
   }
 
   m-fraction .list-toolbar-action:disabled {

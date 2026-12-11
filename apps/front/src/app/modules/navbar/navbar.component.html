@@ -146,32 +146,6 @@
               <span data-page-label="Dashboards">Dashboards</span>
             </button>
 
-            <button
-              type="button"
-              class="rail-item rail-page-section-start"
-              [attr.aria-current]="selectedPage === pathBuilder ? 'page' : null"
-              (click)="navigateBuilder()"
-              [disabled]="needSave"
-            >
-              <span data-page-label="Builder">Builder</span>
-              <m-exclamation-icon
-                *ngIf="nav.needValidate === true"
-                class="text-a500 shrink-0 [&>svg]:size-6"
-                role="img"
-                aria-label="Validation needed"
-                tp="Validation needed"
-                [tpPlacement]="isSideMenu ? 'right' : 'bottom'"
-              ></m-exclamation-icon>
-              <span
-                *ngIf="
-                  nav.needValidate === false &&
-                  (struct?.errors.length > 0 || repo?.conflicts.length > 0)
-                "
-                class="rail-status"
-                >Issues</span
-              >
-            </button>
-
             @if (isSideMenu) {
               <ng-container
                 *ngTemplateOutlet="workspaceSelectorGroup"
@@ -229,12 +203,37 @@
 
 <ng-template #workspaceSelectorGroup>
   <div *ngIf="!!nav?.projectId" class="rail-workspace-selectors">
-    <section class="rail-branch-slot" aria-label="Branch">
-      <m-branch-select class="rail-picker"></m-branch-select>
-    </section>
     <section class="rail-picker rail-env-slot" aria-label="Environment">
       <m-env-select></m-env-select>
     </section>
+    <section class="rail-branch-slot" aria-label="Branch">
+      <m-branch-select class="rail-picker"></m-branch-select>
+    </section>
+    <button
+      type="button"
+      class="rail-item rail-builder"
+      [attr.aria-current]="selectedPage === pathBuilder ? 'page' : null"
+      (click)="navigateBuilder()"
+      [disabled]="needSave"
+    >
+      <span data-page-label="Builder">Builder</span>
+      <m-exclamation-icon
+        *ngIf="nav.needValidate === true"
+        class="text-a500 shrink-0 [&>svg]:size-6"
+        role="img"
+        aria-label="Validation needed"
+        tp="Validation needed"
+        [tpPlacement]="isSideMenu ? 'right' : 'bottom'"
+      ></m-exclamation-icon>
+      <span
+        *ngIf="
+          nav.needValidate === false &&
+          (struct?.errors.length > 0 || repo?.conflicts.length > 0)
+        "
+        class="rail-status"
+        >Issues</span
+      >
+    </button>
   </div>
 </ng-template>
 

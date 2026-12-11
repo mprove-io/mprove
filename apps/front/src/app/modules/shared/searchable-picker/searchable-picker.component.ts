@@ -104,6 +104,7 @@ export class SearchablePickerComponent {
   readonly testId = input<string>();
   readonly align = input<'start' | 'end'>('end');
   readonly isSidePlacementPreferred = input(false);
+  readonly sidePopupGap = input(8);
   readonly isOverlayReady = input(true);
 
   readonly opened = output<void>();
@@ -143,7 +144,7 @@ export class SearchablePickerComponent {
         originY: alignment,
         overlayX: side === 'end' ? 'start' : 'end',
         overlayY: alignment,
-        offsetX: side === 'end' ? 8 : -8
+        offsetX: side === 'end' ? this.sidePopupGap() : -this.sidePopupGap()
       }))
     );
 
