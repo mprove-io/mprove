@@ -56,127 +56,136 @@
 </div>
 
 <div
-  *ngIf="
-    showSelects &&
-    !(isRestrictedUser && sessionType === 'Explorer') &&
-    (projectHasE2bApiKey || sessionType === 'Explorer')
-  "
-  class="mt-1 flex min-w-0 items-center justify-center px-1 after:w-6 after:shrink-0"
+  class="mt-1 flex flex-wrap items-center justify-center gap-y-2 px-1 empty:mt-0"
 >
-  <div class="flex w-6 shrink-0 justify-center">
-    <span *ngIf="modelsLoading" role="status" aria-label="Loading models">
-      <span
-        class="border-s200 border-t-m600 block size-4 animate-spin rounded-full border-2 motion-reduce:animate-none"
-        aria-hidden="true"
-      ></span>
-    </span>
-  </div>
+  <ng-content select="[session-input-start-controls]"></ng-content>
 
-  <div *ngIf="sessionType !== 'Explorer'" class="me-1 h-10 w-10 flex-shrink-0">
-    <m-auto-accept-toggle [sessionId]="sessionId"></m-auto-accept-toggle>
-  </div>
-
-  <m-form-picker
-    #sessionAgentSelect
-    *ngIf="sessionType !== 'Explorer'"
-    class="session-agents-select min-w-0 select-none text-base"
-    [items]="agents"
-    [clearable]="false"
-    [searchable]="true"
-    [searchFn]="agentsSearchFn"
-    [(ngModel)]="agent"
-    (ngModelChange)="onAgentSelect()"
-    [disabled]="disabled"
-    placeholder="Agent"
-  ></m-form-picker>
-
-  <m-form-picker
-    #sessionModelSelect
-    class="session-models-select min-w-0 select-none text-base [--popup-list-padding-inline:theme(spacing[2.5])]"
-    [class.session-models-select-error]="!modelExtraId && messageText.trim()"
-    [items]="models"
-    bindLabel="label"
-    bindValue="value"
-    [groupBy]="'providerId'"
-    [clearable]="false"
-    [searchable]="true"
-    [searchFn]="modelsSearchFn"
-    [loading]="modelsLoading"
-    [showLoadingIndicator]="false"
-    [isCentered]="true"
-    [(ngModel)]="modelExtraId"
-    (ngModelChange)="onModelSelect()"
-    (open)="openModelSelect()"
-    [disabled]="disabled"
-    label="Select model"
+  <div
+    *ngIf="
+      showSelects &&
+      !(isRestrictedUser && sessionType === 'Explorer') &&
+      (projectHasE2bApiKey || sessionType === 'Explorer')
+    "
+    class="group/session-controls flex min-w-0 items-center only:flex-1 only:justify-center only:after:w-6 only:after:shrink-0"
   >
-    <ng-template #pickerLabel let-item="item">
-      <div class="flex items-center truncate">
-        <m-provider-icon
-          [providerId]="item.providerId"
-          class="text-s500 mr-2 flex-shrink-0"
-        ></m-provider-icon>
-        <span class="truncate">{{ item.modelName }}</span>
-      </div>
-    </ng-template>
+    <div
+      class="flex shrink-0 justify-center group-only/session-controls:w-6"
+      [class.w-6]="modelsLoading"
+    >
+      <span *ngIf="modelsLoading" role="status" aria-label="Loading models">
+        <span
+          class="border-s200 border-t-m600 block size-4 animate-spin rounded-full border-2 motion-reduce:animate-none"
+          aria-hidden="true"
+        ></span>
+      </span>
+    </div>
 
-    <ng-template #pickerGroup let-providerId="group">
-      <div class="flex items-center gap-2 ps-3">
-        <m-provider-icon
-          [providerId]="providerId"
-          class="text-s500 w-5 shrink-0"
-        ></m-provider-icon>
-        <span>{{ providerNameById[providerId] }}</span>
-      </div>
-    </ng-template>
+    <div *ngIf="sessionType !== 'Explorer'" class="h-10 w-10 shrink-0">
+      <m-auto-accept-toggle [sessionId]="sessionId"></m-auto-accept-toggle>
+    </div>
 
-    <ng-template #pickerOption let-item="item">
-      <div class="flex items-center gap-2 truncate ps-10">
-        <div class="flex min-w-0 items-center truncate">
+    <m-form-picker
+      #sessionAgentSelect
+      *ngIf="sessionType !== 'Explorer'"
+      class="session-agents-select min-w-0 select-none text-base"
+      [items]="agents"
+      [clearable]="false"
+      [searchable]="true"
+      [searchFn]="agentsSearchFn"
+      [(ngModel)]="agent"
+      (ngModelChange)="onAgentSelect()"
+      [disabled]="disabled"
+      placeholder="Agent"
+    ></m-form-picker>
+
+    <m-form-picker
+      #sessionModelSelect
+      class="session-models-select min-w-0 select-none text-base [--popup-list-padding-inline:theme(spacing[2.5])]"
+      [class.session-models-select-error]="!modelExtraId && messageText.trim()"
+      [items]="models"
+      bindLabel="label"
+      bindValue="value"
+      [groupBy]="'providerId'"
+      [clearable]="false"
+      [searchable]="true"
+      [searchFn]="modelsSearchFn"
+      [loading]="modelsLoading"
+      [showLoadingIndicator]="false"
+      [isCentered]="true"
+      [(ngModel)]="modelExtraId"
+      (ngModelChange)="onModelSelect()"
+      (open)="openModelSelect()"
+      [disabled]="disabled"
+      label="Select model"
+    >
+      <ng-template #pickerLabel let-item="item">
+        <div class="flex items-center truncate">
+          <m-provider-icon
+            [providerId]="item.providerId"
+            class="text-s500 mr-2 flex-shrink-0"
+          ></m-provider-icon>
           <span class="truncate">{{ item.modelName }}</span>
         </div>
-        <span
-          *ngIf="item.contextLimitFormatted"
-          class="text-s400 ml-auto flex-shrink-0 text-sm"
-          >{{ item.contextLimitFormatted }}</span
-        >
-      </div>
-    </ng-template>
-  </m-form-picker>
+      </ng-template>
 
-  <m-form-picker
-    #sessionVariantSelect
-    class="session-variants-select min-w-0 select-none text-base [--popup-list-padding-inline:theme(spacing[2.5])]"
-    [items]="variants"
-    bindLabel="label"
-    bindValue="value"
-    [clearable]="false"
-    [searchable]="false"
-    resultListMaxHeight="min(20rem, 65dvh)"
-    [(ngModel)]="variant"
-    (ngModelChange)="onVariantSelect()"
-    [disabled]="disabled"
-    placeholder="Thinking"
-  >
-    <ng-template #pickerOption let-item="item">
-      <div class="flex items-center gap-2">
-        <span>{{ item.label }}</span>
-        <m-thumbs-up-icon
-          *ngIf="item.isRecommended"
-          class="ml-auto flex-shrink-0 text-gray-400"
-        ></m-thumbs-up-icon>
-      </div>
-    </ng-template>
-  </m-form-picker>
+      <ng-template #pickerGroup let-providerId="group">
+        <div class="flex items-center gap-2 ps-3">
+          <m-provider-icon
+            [providerId]="providerId"
+            class="text-s500 w-5 shrink-0"
+          ></m-provider-icon>
+          <span>{{ providerNameById[providerId] }}</span>
+        </div>
+      </ng-template>
 
-  <div class="ms-1.5 w-8 shrink-0">
-    <m-context-usage-circle
-      [modelExtraId]="modelExtraId"
-      (usageWarningChange)="showUsageWarning = $event"
-      (usageLimitReachedChange)="
-        onUsageLimitReachedChange({ isReached: $event })
-      "
-    ></m-context-usage-circle>
+      <ng-template #pickerOption let-item="item">
+        <div class="flex items-center gap-2 truncate ps-10">
+          <div class="flex min-w-0 items-center truncate">
+            <span class="truncate">{{ item.modelName }}</span>
+          </div>
+          <span
+            *ngIf="item.contextLimitFormatted"
+            class="text-s400 ml-auto flex-shrink-0 text-sm"
+            >{{ item.contextLimitFormatted }}</span
+          >
+        </div>
+      </ng-template>
+    </m-form-picker>
+
+    <m-form-picker
+      #sessionVariantSelect
+      class="session-variants-select min-w-0 select-none text-base [--popup-list-padding-inline:theme(spacing[2.5])]"
+      [items]="variants"
+      bindLabel="label"
+      bindValue="value"
+      [clearable]="false"
+      [searchable]="false"
+      resultListMaxHeight="min(20rem, 65dvh)"
+      [(ngModel)]="variant"
+      (ngModelChange)="onVariantSelect()"
+      [disabled]="disabled"
+      placeholder="Thinking"
+    >
+      <ng-template #pickerOption let-item="item">
+        <div class="flex items-center gap-2">
+          <span>{{ item.label }}</span>
+          <m-thumbs-up-icon
+            *ngIf="item.isRecommended"
+            class="ml-auto flex-shrink-0 text-gray-400"
+          ></m-thumbs-up-icon>
+        </div>
+      </ng-template>
+    </m-form-picker>
+
+    <div class="w-8 shrink-0">
+      <m-context-usage-circle
+        [modelExtraId]="modelExtraId"
+        (usageWarningChange)="showUsageWarning = $event"
+        (usageLimitReachedChange)="
+          onUsageLimitReachedChange({ isReached: $event })
+        "
+      ></m-context-usage-circle>
+    </div>
   </div>
 </div>
 

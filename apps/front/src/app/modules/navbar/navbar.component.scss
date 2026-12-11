@@ -472,7 +472,7 @@
       margin-inline-end: calc(-1 * var(--top-nav-item-gap));
 
       > .rail-givens-trigger + m-project-menu {
-        margin-inline-start: var(--top-nav-item-gap);
+        margin-inline-start: calc(var(--rail-picker-spinner-size) - 2px);
       }
     }
 
@@ -520,9 +520,13 @@
         .top-nav-measuring,
         :not(.top-nav-pages-collapsed, .top-nav-branch-collapsed)
       )
-      .top-nav-pages
+      .top-nav-pages {
+      // Balance the space reserved for the spinner after the branch name.
+      padding-inline-end: var(--rail-picker-spinner-size);
+
       > .rail-page-section-start {
-      margin-inline-start: 20px;
+        margin-inline-start: 20px;
+      }
     }
 
     .top-nav:is(.top-nav-measuring, :not(.top-nav-branch-collapsed))

@@ -28,6 +28,7 @@
     [sidePopupGap]="2"
     [isCentered]="isCentered()"
     [label]="label() || placeholder() || 'Option'"
+    [showPopupTitle]="showPopupTitle()"
     [placeholder]="emptySelectionLabel"
     [emptyMessage]="loading() ? 'Loading…' : notFoundText()"
     triggerClass="form-picker-trigger"
@@ -85,14 +86,16 @@
       }}</span>
     }
   </span>
-  @if (loading() && showLoadingIndicator()) {
+  @if (showLoadingIndicator() && (loading() || reserveLoadingSpace())) {
     <span
       class="form-picker-loading shrink-0"
+      [class.invisible]="!loading()"
       role="status"
       aria-label="Loading"
     >
       <span
-        class="border-s200 border-t-m600 block size-4 animate-spin rounded-full border-2 motion-reduce:animate-none"
+        class="border-s200 border-t-m600 block size-4 rounded-full border-2 motion-reduce:animate-none"
+        [class.animate-spin]="loading()"
         aria-hidden="true"
       ></span>
     </span>

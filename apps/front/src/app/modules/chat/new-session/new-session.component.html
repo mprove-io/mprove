@@ -1,54 +1,4 @@
 <div class="relative flex h-full w-full flex-col items-center justify-center">
-  <div
-    *ngIf="chatScope === 'builder'"
-    class="aligned-fields absolute left-0 top-0 z-10 mt-12 gap-y-3 pl-16 pr-6"
-  >
-    <div class="aligned-field-row mt-3 items-center">
-      <div class="text-s400 shrink-0 whitespace-nowrap text-base"
-        >Base Branch</div
-      >
-      <m-form-picker
-        #newSessionBranchSelect
-        class="select-none text-base"
-        [items]="branches"
-        [clearable]="false"
-        [searchable]="true"
-        [searchFn]="branchesSearchFn"
-        [(ngModel)]="initialBranch"
-        [loading]="branchesLoading"
-        (open)="openBranchSelect()"
-        placeholder="Initial Branch"
-        bindLabel="extraName"
-        bindValue="branchId"
-      ></m-form-picker>
-    </div>
-
-    <div class="aligned-field-row items-center">
-      <div class="text-s400 shrink-0 whitespace-nowrap text-base">Env</div>
-      <m-form-picker
-        #newSessionEnvSelect
-        class="select-none text-base"
-        [items]="envs"
-        [clearable]="false"
-        [searchable]="false"
-        [(ngModel)]="baseEnvId"
-        [loading]="envsLoading"
-        (open)="openEnvSelect()"
-        placeholder="Env"
-        bindLabel="envId"
-        bindValue="envId"
-      >
-        <ng-template #pickerLabel let-item="item">
-          <div class="ml-1 truncate"> {{ item.envId }}</div>
-        </ng-template>
-
-        <ng-template #pickerOption let-item="item">
-          <div class="ml-1 truncate">{{ item.envId }}</div>
-        </ng-template>
-      </m-form-picker>
-    </div>
-  </div>
-
   <div class="w-full flex-shrink-0 px-6">
     <div class="mx-auto max-w-[860px] px-6">
       <m-session-input
@@ -59,7 +9,56 @@
         [disabled]="isSubmitting"
         [scrollableInput]="true"
         (send)="sendMessage($event)"
-      ></m-session-input>
+      >
+        <div
+          *ngIf="chatScope === 'builder'"
+          session-input-start-controls
+          class="flex min-w-0 flex-wrap items-center justify-center gap-y-2"
+        >
+          <m-form-picker
+            #newSessionBranchSelect
+            class="min-w-0 select-none text-base"
+            [items]="branches"
+            [clearable]="false"
+            [searchable]="true"
+            [searchFn]="branchesSearchFn"
+            [(ngModel)]="initialBranch"
+            [loading]="branchesLoading"
+            reserveLoadingSpace
+            (open)="openBranchSelect()"
+            label="Base Branch"
+            selectionPlaceholder="Select branch"
+            showPopupTitle
+            bindLabel="extraName"
+            bindValue="branchId"
+          ></m-form-picker>
+
+          <m-form-picker
+            #newSessionEnvSelect
+            class="min-w-0 select-none text-base"
+            [items]="envs"
+            [clearable]="false"
+            [searchable]="false"
+            [(ngModel)]="baseEnvId"
+            [loading]="envsLoading"
+            reserveLoadingSpace
+            (open)="openEnvSelect()"
+            label="Env"
+            selectionPlaceholder="Select env"
+            showPopupTitle
+            bindLabel="envId"
+            bindValue="envId"
+          >
+            <ng-template #pickerLabel let-item="item">
+              <div class="ml-1 truncate"> {{ item.envId }}</div>
+            </ng-template>
+
+            <ng-template #pickerOption let-item="item">
+              <div class="ml-1 truncate">{{ item.envId }}</div>
+            </ng-template>
+          </m-form-picker>
+        </div>
+      </m-session-input>
     </div>
   </div>
 </div>

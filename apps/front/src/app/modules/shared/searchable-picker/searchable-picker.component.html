@@ -110,6 +110,12 @@
     "
     (keydown)="moveFocus({ event: $event, resultList: searchResults })"
   >
+    @if (showPopupTitle()) {
+      <div class="searchable-picker-header px-2 py-1 text-base font-semibold">
+        {{ label() }}
+      </div>
+    }
+
     @if (headerTemplate(); as header) {
       <div class="searchable-picker-header">
         <ng-container *ngTemplateOutlet="header"></ng-container>

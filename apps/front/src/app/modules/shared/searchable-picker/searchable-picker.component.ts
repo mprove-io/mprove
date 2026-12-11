@@ -83,6 +83,7 @@ export class SearchablePickerComponent {
   readonly closeOnSelect = input(true);
   readonly value = input<string>();
   readonly label = input.required<string>();
+  readonly showPopupTitle = input(false);
   readonly placeholder = input('Select');
   readonly popupWidth = input<string>();
   readonly compact = input(false, { transform: booleanAttribute });
