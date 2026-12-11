@@ -1634,6 +1634,27 @@ li.pagination-next.disabled.ng-star-inserted {
   color: #99a1af;
 }
 
+.loading-spinner,
+.la-ball-clip-rotate > div {
+  @apply animate-spin border-solid border-sky-600/20 border-t-sky-600 motion-reduce:animate-none;
+  border-radius: 50%;
+}
+
+:is(
+    button.bg-r600,
+    button:is(.bg-m600, .auth-primary):not(:disabled, [aria-disabled='true'])
+  ) {
+  .loading-spinner,
+  .la-ball-clip-rotate > div {
+    @apply border-white/20 border-t-white;
+  }
+}
+
+// Keep the ring centered by ngx-spinner's wrapper; only its child rotates.
+.la-ball-clip-rotate > div {
+  @apply size-[32px] border-[3px];
+}
+
 // Scale only the animated graphic, not the overlay or its message.
 .ngx-spinner-overlay > div:not(.loading-text) {
   top: 57% !important;

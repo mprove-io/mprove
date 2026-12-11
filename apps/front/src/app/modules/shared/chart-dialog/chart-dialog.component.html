@@ -127,6 +127,7 @@
 
       <button
         data-cy="chartDialogRunButton"
+        aria-label="Run"
         class="text-m0 rounded-m-md ml-5 flex h-12 w-24 flex-shrink-0 select-none items-center justify-center text-base font-medium focus:outline-none"
         [ngClass]="{
           'bg-s400 cursor-default':
@@ -137,23 +138,13 @@
         (click)="run()"
         [disabled]="isRunButtonPressed === true || query?.status === 'Running'"
       >
-        <div>Run</div>
-
-        <!-- <div *ngIf="isRunButtonPressed === true">
-          <div class="relative h-9 w-9">
-            <ngx-spinner
-              [name]="spinnerNameChartDialogRun"
-              color="#0084d1"
-              bdColor="#00000000"
-              size="default"
-              type="ball-clip-rotate"
-              [fullScreen]="false"
-              [disableAnimation]="true"
-              [zIndex]="10"
-            >
-            </ngx-spinner>
-          </div>
-        </div> -->
+        <div *ngIf="isRunButtonPressed === false">Run</div>
+        <span
+          *ngIf="isRunButtonPressed"
+          class="loading-spinner size-5 border-2"
+          role="status"
+          aria-label="Starting query"
+        ></span>
       </button>
 
       <ng-template #templateChartDialogExplore>

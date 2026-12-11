@@ -102,8 +102,6 @@ export class ChartDialogComponent implements OnInit, OnDestroy {
   dimensionById = new Map<string, ModelField>();
   fieldsListLoading = false;
 
-  spinnerNameChartDialogRun: string = 'ChartDialogRun';
-
   isShowInit = true;
   isRunButtonPressed = false;
 
@@ -403,7 +401,6 @@ export class ChartDialogComponent implements OnInit, OnDestroy {
 
   startRunButtonTimer() {
     this.isRunButtonPressed = true;
-    this.spinnerService.localShow({ name: this.spinnerNameChartDialogRun });
     this.cd.detectChanges();
 
     this.runButtonTimerSubscription = from([0])
@@ -412,9 +409,6 @@ export class ChartDialogComponent implements OnInit, OnDestroy {
         startWith(1),
         tap(x => {
           if (x === 0) {
-            this.spinnerService.localHide({
-              name: this.spinnerNameChartDialogRun
-            });
             this.isRunButtonPressed = false;
             this.cd.detectChanges();
           }

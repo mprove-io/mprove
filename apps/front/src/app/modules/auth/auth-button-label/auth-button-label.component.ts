@@ -9,7 +9,7 @@ import { Component, Input } from '@angular/core';
       </span>
       @if (isBusy) {
         <span
-          class="size-[18px] animate-spin rounded-full border-2 border-current border-r-transparent [grid-area:1/1] motion-reduce:animate-none"
+          class="loading-spinner size-[18px] border-2 [grid-area:1/1]"
           aria-hidden="true"
         ></span>
       }

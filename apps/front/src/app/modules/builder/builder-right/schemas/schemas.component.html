@@ -76,7 +76,7 @@
     <div class="ml-2 flex h-7 w-7 shrink-0 items-center justify-center">
       <span
         *ngIf="isRefreshing"
-        class="border-s200 border-t-m600 size-5 animate-spin rounded-full border-2 [animation-duration:750ms] motion-reduce:animate-none"
+        class="loading-spinner size-5 border-2"
         role="status"
         aria-label="Refreshing schemas"
       ></span>
@@ -265,7 +265,7 @@
               >
                 <span
                   *ngIf="sampleSpinnerNodeId === node.data.id"
-                  class="border-s200 border-t-m600 absolute inset-y-0 right-1.5 my-auto size-5 animate-spin rounded-full border-2 [animation-duration:750ms] motion-reduce:animate-none"
+                  class="loading-spinner absolute inset-y-0 right-1.5 my-auto size-5 border-2"
                   aria-hidden="true"
                 ></span>
                 <span [class.invisible]="sampleSpinnerNodeId === node.data.id"
@@ -440,7 +440,7 @@
 
                   <span
                     *ngIf="isCachedColumnSpinning({ nodeId: node.data.id })"
-                    class="border-s200 border-t-m600 size-5 shrink-0 animate-spin rounded-full border-2 [animation-duration:750ms] motion-reduce:animate-none"
+                    class="loading-spinner size-5 shrink-0 border-2"
                     aria-hidden="true"
                   ></span>
                 </button>
