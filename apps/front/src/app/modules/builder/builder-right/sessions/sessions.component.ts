@@ -1,8 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
 import { finalize, map, take, tap } from 'rxjs/operators';
 import { PROVIDER_NAME_BY_ID } from '#common/constants/providers';
-import { PATH_NEW_SESSION } from '#common/constants/top';
 import type { SessionApi } from '#common/types/backend/parts/session/session-api';
 import type { ToBackendArchiveSessionOutput } from '#common/types/backend/routes/sessions/archive-session/archive-session-output';
 import type { ToBackendArchiveSessionRequest } from '#common/types/backend/routes/sessions/archive-session/archive-session-request';
@@ -89,7 +87,6 @@ export class SessionsComponent implements OnInit {
     private navQuery: NavQuery,
     private apiService: ApiService,
     private navigateService: NavigateService,
-    private router: Router,
     private cd: ChangeDetectorRef,
     private myDialogService: MyDialogService,
     private sessionBundleQuery: SessionBundleQuery,
@@ -163,28 +160,6 @@ export class SessionsComponent implements OnInit {
         })
       )
       .subscribe();
-  }
-
-  newSession() {
-    let ar = this.router.url.split('?')[0].split('/');
-
-    let isNewSessionRoute = ar[ar.length - 1] === PATH_NEW_SESSION;
-
-    if (!this.currentSession?.sessionId && isNewSessionRoute) {
-      return;
-    }
-
-    this.uiQuery.updatePart({ showContent: false });
-    this.sessionBundleQuery.reset();
-    this.sessionEventsQuery.reset();
-
-    let session = this.sessionQuery.getValue();
-    this.sessionQuery.update({ ...session, firstMessage: undefined });
-    this.navigateService.navigateToBuilder({
-      // repoId: PROD_REPO_ID,
-      // branchId: this.navQuery.getValue().projectDefaultBranch,
-      newSession: true
-    });
   }
 
   pauseSession(event: MouseEvent, session: SessionApiX) {

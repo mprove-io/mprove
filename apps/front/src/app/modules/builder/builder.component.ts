@@ -226,6 +226,27 @@ export class BuilderComponent implements OnInit, OnDestroy {
     this.sessionEventsQuery.reset();
   }
 
+  newSession(): void {
+    let segments: string[] = this.router.url.split('?')[0].split('/');
+
+    let session: SessionState = this.sessionQuery.getValue();
+
+    if (
+      !session?.sessionId &&
+      segments[segments.length - 1] === PATH_NEW_SESSION
+    ) {
+      return;
+    }
+
+    this.uiQuery.updatePart({ showContent: false });
+    this.sessionBundleQuery.reset();
+    this.sessionEventsQuery.reset();
+
+    this.sessionQuery.update({ ...session, firstMessage: undefined });
+
+    void this.navigateService.navigateToBuilder({ newSession: true });
+  }
+
   setBuilderRight(tab: BuilderRight) {
     if (this.secondFileNodeId) {
       this.uiQuery.updatePart({ secondFileNodeId: undefined });

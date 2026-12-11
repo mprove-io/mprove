@@ -1,17 +1,22 @@
 <div class="flex h-full cursor-default flex-col bg-[var(--rail-background)]">
   <div class="-ms-2 flex h-2 flex-1 flex-row overflow-y-hidden ps-2">
-    <div class="mb-6 mr-6 mt-6 flex min-w-[2px] flex-grow flex-col">
-      <div class="ml-6 flex h-11 flex-row items-center justify-between">
-        <div class="flex h-11 w-1/4 flex-row items-center justify-start">
-          <div class="flex select-none flex-row items-center">
+    <div
+      class="mb-6 mr-6 mt-6 flex min-w-[2px] flex-grow flex-col [--left-panel-width:max(25%,29rem)]"
+    >
+      <div class="flex h-11 flex-row items-center justify-between">
+        <div
+          class="flex h-11 w-[var(--left-panel-width)] shrink-0 items-center gap-3 pl-6"
+        >
+          <div
+            data-cy="builderTitle"
+            class="text-s1 shrink-0 select-none whitespace-nowrap text-2xl font-semibold"
+          >
+            {{ pageTitle }}
+          </div>
+
+          <div class="flex shrink-0 select-none flex-row items-center">
             <div
-              data-cy="builderTitle"
-              class="text-s1 flex select-none items-center self-center text-2xl font-semibold"
-            >
-              {{ pageTitle }}
-            </div>
-            <div
-              class="ml-3.5 flex flex-row items-center"
+              class="flex flex-row items-center"
               tp="Need to Save changes"
               [tpIsEnabled]="needSave === true"
             >
@@ -98,22 +103,29 @@
                 </div>
               }
             }
-
-            <div
-              *ngIf="nav?.repoType === 'session'"
-              class="ml-8 flex cursor-pointer flex-row items-center"
-              (click)="setBuilderLeft('Info')"
-            >
-              <button
-                class="flex w-[80px] items-center justify-center text-lg focus:outline-none"
-                [ngClass]="{
-                  'text-m500 font-semibold': builderLeft === 'Info',
-                  'text-s500': builderLeft !== 'Info'
-                }"
-                >Session</button
-              >
-            </div>
           </div>
+
+          <button
+            type="button"
+            class="bg-m600 text-m0 rounded-m-md ml-auto h-11 shrink-0 select-none whitespace-nowrap px-5 py-2 text-base font-medium focus:outline-none"
+            (click)="newSession()"
+            >New Session</button
+          >
+        </div>
+
+        <div
+          *ngIf="nav?.repoType === 'session'"
+          class="ml-8 flex shrink-0 cursor-pointer select-none flex-row items-center"
+          (click)="setBuilderLeft('Info')"
+        >
+          <button
+            class="flex w-[80px] items-center justify-center text-lg focus:outline-none"
+            [ngClass]="{
+              'text-m500 font-semibold': builderLeft === 'Info',
+              'text-s500': builderLeft !== 'Info'
+            }"
+            >Session</button
+          >
         </div>
 
         <div
@@ -409,7 +421,9 @@
       </div>
 
       <div class="mt-6 flex h-2 flex-1 flex-row gap-6">
-        <div class="bg-m0 rounded-m-lg flex w-1/4 flex-shrink-0 shadow">
+        <div
+          class="bg-m0 rounded-m-lg flex w-[var(--left-panel-width)] flex-shrink-0 shadow"
+        >
           <m-builder-left
             [builderLeft]="builderLeft"
             [isEditor]="isEditor"
