@@ -4,8 +4,8 @@ import {
   HostListener,
   ViewChild
 } from '@angular/core';
-import { NavigationEnd, Router } from '@angular/router';
-import { filter, finalize, take, tap } from 'rxjs/operators';
+import { NavigationEnd, NavigationStart, Router } from '@angular/router';
+import { filter, finalize, take, takeUntil, tap } from 'rxjs/operators';
 import {
   PATH_BRANCH,
   PATH_BUILDER,
@@ -28,6 +28,8 @@ import type { BranchItem } from '#common/types/front/repo/branch-item';
 import { checkNavMain } from '#front/app/functions/check-nav-main';
 import { makeBranchExtraId } from '#front/app/functions/make-branch-extra-id';
 import { makeBranchExtraName } from '#front/app/functions/make-branch-extra-name';
+import { makeTitle } from '#front/app/functions/make-title';
+import type { CreateBranchDialogData } from '#front/app/modules/navbar/branch-select/create-branch-dialog/create-branch-dialog.component';
 import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { FileQuery, FileState } from '#front/app/queries/file.query';
 import { MemberQuery } from '#front/app/queries/member.query';
@@ -42,6 +44,7 @@ import { ApiService } from '#front/app/services/api.service';
 import { FileService } from '#front/app/services/file.service';
 import { MyDialogService } from '#front/app/services/my-dialog.service';
 import { NavigateService } from '#front/app/services/navigate.service';
+import { SpinnerService } from '#front/app/services/spinner.service';
 import { railMenuTooltip } from '../rail-menu-tooltip';
 
 @Component({
@@ -73,7 +76,7 @@ export class BranchSelectComponent {
   readonly branchTypeClassMap = new Map<RepoType, string>([
     ['production', 'bg-s400'],
     ['dev', 'bg-g500'],
-    ['session', 'bg-m600']
+    ['session', 'bg-p500']
   ]);
 
   repo: RepoState;
@@ -160,6 +163,8 @@ export class BranchSelectComponent {
   routerEvents$ = this.router.events.pipe(
     filter(ev => ev instanceof NavigationEnd),
     tap(() => {
+      this.closePendingBranchSelect();
+
       this.cd.detectChanges();
     })
   );
@@ -178,11 +183,16 @@ export class BranchSelectComponent {
     private navigateService: NavigateService,
     private fileService: FileService,
     private myDialogService: MyDialogService,
+    private spinnerService: SpinnerService,
     private cd: ChangeDetectorRef,
     private router: Router
   ) {}
 
   openBranchSelect() {
+    if (this.branchesListLoading) {
+      return;
+    }
+
     let user: UserState;
     this.userQuery
       .select()
@@ -198,6 +208,8 @@ export class BranchSelectComponent {
       projectId: this.selectedProjectId
     };
 
+    let isLoaded = false;
+
     this.apiService
       .req({
         route: 'api/ToBackendGetBranchesList',
@@ -205,7 +217,10 @@ export class BranchSelectComponent {
       })
       .pipe(
         tap(resp => {
-          if (resp.type !== 'Success') {
+          if (
+            resp.type !== 'Success' ||
+            payload.projectId !== this.selectedProjectId
+          ) {
             return;
           }
 
@@ -248,9 +263,15 @@ export class BranchSelectComponent {
               : [...prodBranches];
 
           this.branchesListLength = this.branchesList.length;
+
+          isLoaded = true;
         }),
         take(1),
         finalize(() => {
+          if (!isLoaded) {
+            this.closePendingBranchSelect();
+          }
+
           this.branchesListLoading = false;
 
           this.cd.detectChanges();
@@ -259,18 +280,52 @@ export class BranchSelectComponent {
       .subscribe();
   }
 
-  createNewBranch(branchSelect: any, event: MouseEvent) {
+  closePendingBranchSelect(): void {
+    if (this.branchesListLoading) {
+      this.branchSelectElement?.close();
+    }
+  }
+
+  createNewBranch(item: {
+    branchSelect: FormPickerComponent<BranchItem>;
+    event: MouseEvent;
+  }): void {
+    let { branchSelect, event } = item;
+
     event.stopPropagation();
+
     branchSelect.close();
 
-    this.myDialogService.showCreateBranch({
+    let dialogData: CreateBranchDialogData = {
       apiService: this.apiService,
       orgId: this.selectedOrgId,
       projectId: this.selectedProjectId,
       branchesList: this.branchesList,
-      selectedBranchItem: this.selectedBranchItem,
-      selectedBranchExtraId: this.selectedBranchExtraId
-    });
+      selectedBranchItem: this.selectedBranchItem
+    };
+
+    this.apiService
+      .req({
+        route: 'api/ToBackendGetDevRepoStatus',
+        payload: { projectId: dialogData.projectId }
+      })
+      .pipe(
+        this.spinnerService.appTrack(),
+        takeUntil(
+          this.router.events.pipe(
+            filter(event => event instanceof NavigationStart)
+          )
+        ),
+        take(1)
+      )
+      .subscribe(resp => {
+        if (resp.type === 'Success') {
+          this.myDialogService.showCreateBranch({
+            ...dialogData,
+            devRepo: resp.output
+          });
+        }
+      });
   }
 
   mergeBranch(item: {
@@ -302,6 +357,20 @@ export class BranchSelectComponent {
     let { branchSelect, branch } = item;
 
     branchSelect.close();
+
+    if (branch.repoType === 'session') {
+      let session: SessionApi = this.sessionsList.find(
+        session => session.repoId === branch.repoId
+      );
+
+      this.myDialogService.showDeleteSession({
+        apiService: this.apiService,
+        sessionId: session?.sessionId ?? branch.repoId,
+        title: isDefined(session) ? makeTitle(session) : branch.branchId
+      });
+
+      return;
+    }
 
     let alias: string;
     this.userQuery.alias$

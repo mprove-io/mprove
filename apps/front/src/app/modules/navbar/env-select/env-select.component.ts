@@ -99,12 +99,18 @@ export class EnvSelectComponent {
   ) {}
 
   openEnvSelect() {
+    if (this.envsListLoading) {
+      return;
+    }
+
     this.envsListLoading = true;
 
     let payload: ToBackendGetEnvsListRequest['input'] = {
       projectId: this.selectedProjectId,
       isFilter: true
     };
+
+    let isLoaded = false;
 
     this.apiService
       .req({
@@ -113,7 +119,10 @@ export class EnvSelectComponent {
       })
       .pipe(
         tap(resp => {
-          if (resp.type !== 'Success') {
+          if (
+            resp.type !== 'Success' ||
+            payload.projectId !== this.selectedProjectId
+          ) {
             return;
           }
 
@@ -121,14 +130,26 @@ export class EnvSelectComponent {
 
           this.envsList = output.envsList;
           this.envsListLength = output.envsList.length;
+
+          isLoaded = true;
         }),
         take(1),
         finalize(() => {
+          if (!isLoaded) {
+            this.closePendingEnvSelect();
+          }
+
           this.envsListLoading = false;
           this.cd.detectChanges();
         })
       )
       .subscribe();
+  }
+
+  closePendingEnvSelect(): void {
+    if (this.envsListLoading) {
+      this.envSelectElement?.close();
+    }
   }
 
   envChange() {

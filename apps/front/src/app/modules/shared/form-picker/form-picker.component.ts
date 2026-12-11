@@ -54,6 +54,7 @@ export class FormPickerComponent<T = unknown> implements ControlValueAccessor {
   readonly selectionPlaceholder = input('Select');
   readonly disabled = input(false);
   readonly loading = input(false);
+  readonly waitForLoad = input(false);
   readonly showLoadingIndicator = input(true);
   readonly searchable = input(true);
   readonly multiple = input(false);

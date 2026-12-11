@@ -14,38 +14,72 @@
       >Repo</div
     >
 
-    <div
+    <button
+      type="button"
       data-cy="createProjectDialogManagedCheckbox"
       class="mt-2 flex h-9 cursor-pointer flex-row items-center"
-      (click)="prodOnClick()"
+      [attr.aria-pressed]="targetRepoType === 'production'"
+      (click)="selectRepo({ repoType: 'production' })"
     >
-      <div
+      <span
         class="border-m600 text-m0 flex h-6 w-6 items-center justify-center rounded-full border-2 focus:outline-none"
         [ngClass]="{
           'bg-m600': targetRepoType === 'production'
         }"
+        aria-hidden="true"
       >
         <m-check-icon *ngIf="targetRepoType === 'production'"></m-check-icon>
-      </div>
+      </span>
 
-      <div class="ml-5 select-none text-base">Production</div>
+      <span class="ml-5 select-none text-base">Production</span>
+    </button>
+
+    <div
+      class="mt-5 w-fit"
+      [attr.tabindex]="isDevRepoDisabled ? 0 : null"
+      [tp]="
+        isDevRepoDirty
+          ? 'Commit your changes before creating a branch in the Dev repository'
+          : 'Dev repo status is unavailable'
+      "
+      [tpIsEnabled]="isDevRepoDisabled"
+    >
+      <button
+        type="button"
+        data-cy="createProjectDialogGitCloneCheckbox"
+        class="flex h-9 cursor-pointer items-center disabled:pointer-events-none disabled:opacity-50"
+        [attr.aria-pressed]="targetRepoType === 'dev'"
+        [disabled]="isDevRepoDisabled"
+        (click)="selectRepo({ repoType: 'dev' })"
+      >
+        <span
+          class="border-m600 text-m0 flex h-6 w-6 items-center justify-center rounded-full border-2 focus:outline-none"
+          [ngClass]="{ 'bg-m600': targetRepoType === 'dev' }"
+          aria-hidden="true"
+        >
+          <m-check-icon *ngIf="targetRepoType === 'dev'"></m-check-icon>
+        </span>
+
+        <span class="ml-5 select-none text-base">Dev-{{ user?.alias }}</span>
+      </button>
     </div>
 
     <div
-      data-cy="createProjectDialogGitCloneCheckbox"
-      class="mt-5 flex h-9 cursor-pointer flex-row items-center"
-      (click)="devOnClick()"
+      class="mt-5 w-fit"
+      tabindex="0"
+      tp="Session branches are created automatically when you start a new session"
     >
-      <div
-        class="border-m600 text-m0 flex h-6 w-6 items-center justify-center rounded-full border-2 focus:outline-none"
-        [ngClass]="{
-          'bg-m600': targetRepoType !== 'production'
-        }"
+      <button
+        type="button"
+        class="flex h-9 items-center disabled:pointer-events-none disabled:opacity-50"
+        disabled
       >
-        <m-check-icon *ngIf="targetRepoType !== 'production'"></m-check-icon>
-      </div>
-
-      <div class="ml-5 select-none text-base">Dev-{{ user?.alias }}</div>
+        <span
+          class="border-m600 h-6 w-6 rounded-full border-2"
+          aria-hidden="true"
+        ></span>
+        <span class="ml-5 select-none text-base">Session</span>
+      </button>
     </div>
 
     <div class="text-s2 mt-8 select-none text-left text-base font-semibold"
@@ -77,8 +111,6 @@
       [items]="branchesList"
       [clearable]="false"
       [searchable]="false"
-      [(ngModel)]="selectedBranchExtraId"
-      (change)="branchChange($event)"
       formControlName="fromBranch"
       placeholder="Branches"
       bindLabel="extraName"
@@ -112,5 +144,4 @@
   </form>
 </div>
 
-<div *ngIf="nav$ | async"></div>
 <div *ngIf="user$ | async"></div>

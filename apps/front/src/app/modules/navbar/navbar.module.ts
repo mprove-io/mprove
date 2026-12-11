@@ -6,7 +6,6 @@ import { RouterModule } from '@angular/router';
 import { TippyDirective } from '@ngneat/helipopper';
 import { SharedModule } from '#front/app/modules/shared/shared.module';
 import { BranchSelectComponent } from './branch-select/branch-select.component';
-import { DeferredMenuTriggerDirective } from './deferred-menu-trigger.directive';
 import { EnvSelectComponent } from './env-select/env-select.component';
 import { ExpandableMenuItemDirective } from './expandable-menu-item.directive';
 import { NavbarComponent } from './navbar.component';
@@ -29,7 +28,6 @@ import { UserMenuComponent } from './user-menu/user-menu.component';
     FormsModule,
     RouterModule,
     SharedModule,
-    DeferredMenuTriggerDirective,
     ExpandableMenuItemDirective,
     ScrollingModule,
     TippyDirective

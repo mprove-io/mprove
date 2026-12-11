@@ -5,6 +5,7 @@ import { combineLatest } from 'rxjs';
 import { filter, map, tap } from 'rxjs/operators';
 import { EXPLORER_PAGE_TITLE } from '#common/constants/page-titles';
 import { PARAMETER_SESSION_ID } from '#common/constants/top';
+import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import type { ProjectExplorerSessionLink } from '#common/types/backend/parts/project-explorer-session-link';
 import {
   ExplorerTabsQuery,
@@ -199,17 +200,29 @@ export class ExplorerComponent implements OnInit {
     let sessionId: string =
       this.route.snapshot.firstChild?.params[PARAMETER_SESSION_ID];
 
+    if (isUndefined(sessionId)) {
+      this.routeSessionId = undefined;
+
+      this.isSessionRoute = false;
+
+      let nav: NavState = this.navQuery.getValue();
+
+      this.uiService.setProjectExplorerSessionLink({
+        repoId: nav.repoId,
+        branchId: nav.branchId,
+        envId: nav.envId
+      });
+
+      return;
+    }
+
     if (sessionId === this.routeSessionId) {
       return;
     }
 
     this.routeSessionId = sessionId;
 
-    this.isSessionRoute = !!sessionId;
-
-    if (!sessionId) {
-      return;
-    }
+    this.isSessionRoute = true;
 
     let state: ExplorerTabsState = this.explorerTabsQuery.getValue();
 

@@ -3,7 +3,7 @@ import { assertTypesEqual } from '#common/functions/assert-types-equal/assert-ty
 
 export type ProjectExplorerSessionLink = {
   projectId: string;
-  sessionId: string;
+  sessionId?: string;
   repoId: string;
   branchId: string;
   envId: string;
@@ -14,7 +14,7 @@ export type ProjectExplorerSessionLink = {
 export let zProjectExplorerSessionLink = z
   .object({
     projectId: z.string(),
-    sessionId: z.string(),
+    sessionId: z.string().nullish(),
     repoId: z.string(),
     branchId: z.string(),
     envId: z.string(),

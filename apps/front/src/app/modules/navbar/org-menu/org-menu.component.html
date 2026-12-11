@@ -1,7 +1,6 @@
 @let isSideMenu = isSideMenu$ | async;
 
 <button
-  #menuTrigger="mDeferredMenuTrigger"
   type="button"
   class="rail-popup-trigger rail-context-trigger"
   data-cy="orgSelect"
@@ -9,23 +8,14 @@
     nav?.orgName ? 'Organization: ' + nav.orgName : 'Select organization'
   "
   [disabled]="needSave"
-  [attr.aria-busy]="menuTrigger.isLoading()"
   [cdkMenuTriggerFor]="orgMenu"
   mPopupDismissal
   [cdkMenuPosition]="popupPositions"
-  [mDeferredMenuTrigger]="loadMenuItems$"
 >
   <span class="rail-picker-heading">
     <span class="rail-label">
       <span class="rail-label-long">Organization</span>
       <span class="rail-label-short" title="Organization">Org</span>
-    </span>
-    <span class="rail-picker-spinner" aria-hidden="true">
-      @if (menuTrigger.isLoading()) {
-        <span
-          class="size-4 animate-spin rounded-full border-2 border-sky-600/20 border-t-sky-600 motion-reduce:animate-none"
-        ></span>
-      }
     </span>
   </span>
   <span
@@ -105,24 +95,45 @@
           aria-hidden="true"
         ></m-chevron-right-icon>
         <span>Organizations</span>
+        <ng-container *ngTemplateOutlet="orgSpinner"></ng-container>
       </button>
+
+      @let response =
+        (orgListToggle.isExpanded() ? orgsResponse$ : null) | async;
+      <ng-template #orgSpinner>
+        <span class="inline-flex size-4 shrink-0">
+          @if (orgListToggle.isExpanded() && !response) {
+            <span
+              class="size-full animate-spin rounded-full border-2 border-sky-600/20 border-t-sky-600 motion-reduce:animate-none"
+              role="status"
+              aria-label="Loading organizations"
+            ></span>
+          }
+        </span>
+      </ng-template>
 
       <div id="navbar-org-list">
         @if (orgListToggle.isExpanded()) {
           <div class="max-h-40 overflow-y-auto">
-            @for (org of orgsList; track org.orgId) {
-              <button
-                type="button"
-                class="rail-item"
-                cdkMenuItem
-                [attr.aria-current]="org.orgId === nav?.orgId ? 'true' : null"
-                [cdkMenuItemDisabled]="needSave || org.orgId === nav?.orgId"
-                (cdkMenuItemTriggered)="orgChange({ orgId: org.orgId })"
+            @if (response && response.type === 'Success') {
+              @for (org of response.output.orgsList; track org.orgId) {
+                <button
+                  type="button"
+                  class="rail-item"
+                  cdkMenuItem
+                  [attr.aria-current]="org.orgId === nav?.orgId ? 'true' : null"
+                  [cdkMenuItemDisabled]="needSave || org.orgId === nav?.orgId"
+                  (cdkMenuItemTriggered)="orgChange({ orgId: org.orgId })"
+                >
+                  <span class="truncate capitalize" [attr.title]="org.name">{{
+                    org.name
+                  }}</span>
+                </button>
+              }
+            } @else if (response) {
+              <div class="rail-picker-note" role="status"
+                >Could not load organizations.</div
               >
-                <span class="truncate capitalize" [attr.title]="org.name">{{
-                  org.name
-                }}</span>
-              </button>
             }
           </div>
 

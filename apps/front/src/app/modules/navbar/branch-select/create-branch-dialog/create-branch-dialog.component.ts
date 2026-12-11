@@ -16,6 +16,7 @@ import {
 } from '@angular/forms';
 import { Router } from '@angular/router';
 import { DialogRef } from '@ngneat/dialog';
+import { TippyDirective } from '@ngneat/helipopper';
 import { take, tap } from 'rxjs/operators';
 import {
   PATH_BRANCH,
@@ -26,13 +27,14 @@ import {
   PATH_REPO,
   PROD_REPO_ID
 } from '#common/constants/top';
-import { makeCopy } from '#common/functions/make-copy/make-copy';
+import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import type { ToBackendCreateBranchRequest } from '#common/types/backend/routes/branches/create-branch/create-branch-request';
+import type { ToBackendGetDevRepoStatusOutput } from '#common/types/backend/routes/repos/get-dev-repo-status/get-dev-repo-status-output';
 import type { RepoType } from '#common/types/disk/parts/repo/repo-type';
 import type { BranchItem } from '#common/types/front/repo/branch-item';
 import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { SharedModule } from '#front/app/modules/shared/shared.module';
-import { NavQuery, NavState } from '#front/app/queries/nav.query';
+import { NavQuery } from '#front/app/queries/nav.query';
 import { UserQuery, UserState } from '#front/app/queries/user.query';
 import { ApiService } from '#front/app/services/api.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
@@ -42,8 +44,8 @@ export type CreateBranchDialogData = {
   orgId: string;
   projectId: string;
   branchesList: BranchItem[];
+  devRepo?: ToBackendGetDevRepoStatusOutput;
   selectedBranchItem: BranchItem;
-  selectedBranchExtraId: string;
 };
 
 @Component({
@@ -51,7 +53,7 @@ export type CreateBranchDialogData = {
   templateUrl: './create-branch-dialog.component.html',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [CommonModule, ReactiveFormsModule, SharedModule]
+  imports: [CommonModule, ReactiveFormsModule, SharedModule, TippyDirective]
 })
 export class CreateBranchDialogComponent implements OnInit {
   @ViewChild('createBranchSelect', { static: false })
@@ -76,25 +78,15 @@ export class CreateBranchDialogComponent implements OnInit {
     take(1)
   );
 
-  nav: NavState;
-  nav$ = this.navQuery.select().pipe(
-    tap(x => {
-      this.nav = x;
+  readonly isDevRepoDirty =
+    this.ref.data.devRepo?.repoStatus === 'NeedCommit' ||
+    this.ref.data.devRepo?.changesToCommitCount > 0 ||
+    this.ref.data.devRepo?.conflictCount > 0;
 
-      this.targetRepoType = this.nav.repoType;
-
-      this.branchesList = makeCopy<BranchItem[]>(
-        this.ref.data.branchesList
-      ).filter(y => y.repoType === this.targetRepoType);
-
-      this.cd.detectChanges();
-    })
-  );
+  readonly isDevRepoDisabled =
+    isUndefined(this.ref.data.devRepo?.repoStatus) || this.isDevRepoDirty;
 
   branchesList: BranchItem[] = [];
-
-  selectedBranchItem: BranchItem = this.ref.data.selectedBranchItem;
-  selectedBranchExtraId: string = this.ref.data.selectedBranchExtraId;
 
   targetRepoType: RepoType;
 
@@ -113,7 +105,15 @@ export class CreateBranchDialogComponent implements OnInit {
 
     this.createBranchForm = this.fb.group({
       branchId: this.fb.control<string>(branchId, [Validators.maxLength(255)]),
-      fromBranch: this.fb.control<string>(this.selectedBranchExtraId)
+      fromBranch: this.fb.control<string>(undefined, [Validators.required])
+    });
+
+    this.selectRepo({
+      repoType:
+        this.ref.data.selectedBranchItem?.repoType === 'dev' &&
+        !this.isDevRepoDisabled
+          ? 'dev'
+          : 'production'
     });
 
     setTimeout(() => {
@@ -121,36 +121,43 @@ export class CreateBranchDialogComponent implements OnInit {
     }, 0);
   }
 
-  prodOnClick() {
-    this.targetRepoType = 'production';
+  selectRepo(item: { repoType: RepoType }): void {
+    let { repoType } = item;
 
-    this.branchesList = makeCopy<BranchItem[]>(
-      this.ref.data.branchesList
-    ).filter(y => y.repoType === this.targetRepoType);
+    if (repoType === this.targetRepoType) {
+      return;
+    }
 
-    this.selectedBranchItem = this.branchesList[0];
-    this.selectedBranchExtraId = this.selectedBranchItem.extraId;
+    this.targetRepoType = repoType;
 
-    this.cd.detectChanges();
-  }
+    this.branchesList = this.ref.data.branchesList.filter(
+      branch => branch.repoType === repoType
+    );
 
-  devOnClick() {
-    this.targetRepoType = 'dev';
+    let sourceBranch: BranchItem =
+      this.branchesList.find(
+        branch => branch.extraId === this.ref.data.selectedBranchItem?.extraId
+      ) ?? this.branchesList[0];
 
-    this.branchesList = makeCopy<BranchItem[]>(
-      this.ref.data.branchesList
-    ).filter(y => y.repoType === this.targetRepoType);
-
-    this.selectedBranchItem = this.branchesList[0];
-    this.selectedBranchExtraId = this.selectedBranchItem.extraId;
-
-    this.cd.detectChanges();
+    this.createBranchForm.controls.fromBranch.setValue(sourceBranch?.extraId);
   }
 
   create() {
     this.createBranchForm.markAllAsTouched();
 
-    if (!this.createBranchForm.valid) {
+    if (
+      !this.createBranchForm.valid ||
+      this.targetRepoType === 'session' ||
+      (this.targetRepoType === 'dev' && this.isDevRepoDisabled)
+    ) {
+      return;
+    }
+
+    let sourceBranch: BranchItem = this.branchesList.find(
+      branch => branch.extraId === this.createBranchForm.value.fromBranch
+    );
+
+    if (isUndefined(sourceBranch)) {
       return;
     }
 
@@ -169,7 +176,7 @@ export class CreateBranchDialogComponent implements OnInit {
     let payload: ToBackendCreateBranchRequest['input'] = {
       projectId: this.ref.data.projectId,
       newBranchId: this.createBranchForm.value.branchId,
-      fromBranchId: this.selectedBranchItem.branchId,
+      fromBranchId: sourceBranch.branchId,
       repoId: repoId
     };
 
@@ -196,7 +203,7 @@ export class CreateBranchDialogComponent implements OnInit {
             PATH_BRANCH,
             this.createBranchForm.value.branchId,
             PATH_ENV,
-            this.nav.envId,
+            this.navQuery.getValue().envId,
             PATH_BUILDER
           ]);
         }),
@@ -204,14 +211,6 @@ export class CreateBranchDialogComponent implements OnInit {
         this.spinnerService.appTrack()
       )
       .subscribe();
-  }
-
-  branchChange(branchItem: any) {
-    this.selectedBranchItem = this.branchesList.find(
-      x => x.extraId === (branchItem as BranchItem).extraId
-    );
-
-    this.cd.detectChanges();
   }
 
   cancel() {

@@ -945,6 +945,14 @@ import {
   zToBackendCommitRepoResponse
 } from '#common/types/backend/routes/repos/commit-repo/commit-repo-response';
 import {
+  type ToBackendGetDevRepoStatusRequest,
+  zToBackendGetDevRepoStatusRequest
+} from '#common/types/backend/routes/repos/get-dev-repo-status/get-dev-repo-status-request';
+import {
+  type ToBackendGetDevRepoStatusResponse,
+  zToBackendGetDevRepoStatusResponse
+} from '#common/types/backend/routes/repos/get-dev-repo-status/get-dev-repo-status-response';
+import {
   type ToBackendGetRepoRequest,
   zToBackendGetRepoRequest
 } from '#common/types/backend/routes/repos/get-repo/get-repo-request';
@@ -1866,6 +1874,10 @@ export type ToBackendOperationRegistry = ValidateOperationRegistry<{
     request: ToBackendCommitRepoRequest;
     response: ToBackendCommitRepoResponse;
   };
+  getDevRepoStatus: {
+    request: ToBackendGetDevRepoStatusRequest;
+    response: ToBackendGetDevRepoStatusResponse;
+  };
   getRepo: {
     request: ToBackendGetRepoRequest;
     response: ToBackendGetRepoResponse;
@@ -2553,6 +2565,10 @@ export const zToBackendOperationRegistry = {
   commitRepo: {
     request: zToBackendCommitRepoRequest,
     response: zToBackendCommitRepoResponse
+  },
+  getDevRepoStatus: {
+    request: zToBackendGetDevRepoStatusRequest,
+    response: zToBackendGetDevRepoStatusResponse
   },
   getRepo: {
     request: zToBackendGetRepoRequest,

@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Result } from '@praha/byethrow';
+import type { StatusResult } from 'simple-git';
 import type { BaseProject } from '#common/types/backend/parts/project/base-project';
+import type { DiskRepoIsNotCleanForCheckoutBranchError } from '#common/types/disk/errors/disk-repo-is-not-clean-for-checkout-branch-error';
 import type { ToDiskDeleteBranchOutput } from '#common/types/disk/routes/branches/delete-branch/delete-branch-output';
 import type { ProjectLt } from '#common/types/shared/st-lt/projects/project-lt';
 import type { DiskConfig } from '#disk/config/disk-config';
@@ -9,7 +11,7 @@ import { getNodesAndFiles } from '#disk/functions/disk/get-nodes-and-files/get-n
 import { checkoutBranch } from '#disk/functions/git/checkout-branch/checkout-branch';
 import { createGit } from '#disk/functions/git/create-git/create-git';
 import { getRepoStatus } from '#disk/functions/git/get-repo-status/get-repo-status';
-import { checkRestoreOrgProjectRepoBranch } from '#disk/functions/restore/check-restore-org-project-repo-branch/check-restore-org-project-repo-branch';
+import { checkRestoreOrgProjectRepo } from '#disk/functions/restore/check-restore-org-project-repo/check-restore-org-project-repo';
 import { DiskTabService } from '#disk/services/disk-tab/disk-tab.service';
 import type { DiskResultForOperation } from '#disk/types/disk-result-for-operation';
 import { deleteBranchFromRepositories } from './delete-branch-from-repositories/delete-branch-from-repositories';
@@ -59,14 +61,13 @@ export class DeleteBranchService {
         remoteType: remoteType
       }),
       Result.bind('keyDir', v =>
-        checkRestoreOrgProjectRepoBranch({
+        checkRestoreOrgProjectRepo({
           remoteType: v.remoteType,
           orgId: v.orgId,
           orgPath: v.orgPath,
           projectId: v.projectId,
           projectLt: v.projectLt,
-          repoId: v.repoId,
-          branchId: v.branch
+          repoId: v.repoId
         })
       ),
       Result.andThrough(v =>
@@ -85,8 +86,24 @@ export class DeleteBranchService {
           passPhrase: v.passPhrase
         })
       ),
-      Result.andThrough(v =>
-        checkoutBranch({
+      Result.bind('workingTree', async v => {
+        let workingTree: StatusResult = await v.git.status();
+
+        return Result.succeed(workingTree);
+      }),
+      Result.andThrough(v => {
+        if (v.workingTree.current !== v.branch) {
+          return Result.succeed();
+        }
+
+        if (!v.workingTree.isClean()) {
+          return Result.fail({
+            code: 'DISK_REPO_IS_NOT_CLEAN_FOR_CHECKOUT_BRANCH',
+            displayData: { currentBranch: v.branch }
+          } satisfies DiskRepoIsNotCleanForCheckoutBranchError);
+        }
+
+        return checkoutBranch({
           projectId: v.projectId,
           projectDir: v.projectDir,
           repoId: v.repoId,
@@ -94,14 +111,15 @@ export class DeleteBranchService {
           branchName: v.defaultBranch,
           git: v.git,
           isFetch: false
-        })
-      ),
+        });
+      }),
       Result.andThrough(v =>
         deleteBranchFromRepositories({
           projectDir: v.projectDir,
           repoId: v.repoId,
           repoDir: v.repoDir,
           branch: v.branch,
+          isMissingBranchAllowed: v.remoteType === 'GitClone',
           git: v.git
         })
       ),

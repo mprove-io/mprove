@@ -120,6 +120,7 @@ export const toBackendOperations = [
   'saveCreateReport',
   'saveModifyReport',
   'commitRepo',
+  'getDevRepoStatus',
   'getRepo',
   'mergeRepo',
   'pullRepo',

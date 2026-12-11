@@ -30,7 +30,9 @@
           : selectedOption()?.label || placeholder())
       "
       aria-haspopup="dialog"
-      [attr.aria-expanded]="isOpen && !isDisabled()"
+      [attr.aria-expanded]="
+        isOpen && !isDisabled() && (isCentered() || isOverlayReady())
+      "
       [disabled]="isDisabled()"
       (click)="toggle()"
       (keydown.arrowdown)="$event.preventDefault(); open()"
@@ -60,7 +62,9 @@
     cdkConnectedOverlay
     mPopupDismissal
     [cdkConnectedOverlayOrigin]="origin"
-    [cdkConnectedOverlayOpen]="!isCentered() && isOpen && !isDisabled()"
+    [cdkConnectedOverlayOpen]="
+      !isCentered() && isOpen && !isDisabled() && isOverlayReady()
+    "
     [cdkConnectedOverlayPositions]="positions()"
     [cdkConnectedOverlayViewportMargin]="8"
     [cdkConnectedOverlayPush]="true"

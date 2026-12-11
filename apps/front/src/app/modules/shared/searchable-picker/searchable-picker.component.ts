@@ -104,6 +104,8 @@ export class SearchablePickerComponent {
   readonly testId = input<string>();
   readonly align = input<'start' | 'end'>('end');
   readonly isSidePlacementPreferred = input(false);
+  readonly isOverlayReady = input(true);
+
   readonly opened = output<void>();
   readonly closed = output<void>();
   readonly searchChange = output<string>();

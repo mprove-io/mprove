@@ -6,8 +6,15 @@ import {
   type OnInit
 } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
-import { defer, EMPTY, type Observable } from 'rxjs';
-import { filter, tap } from 'rxjs/operators';
+import { type Observable, of } from 'rxjs';
+import {
+  distinctUntilChanged,
+  filter,
+  map,
+  startWith,
+  switchMap,
+  tap
+} from 'rxjs/operators';
 import {
   DEMO_ORG_NAME,
   PATH_BRANCH,
@@ -32,8 +39,6 @@ import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import type { ProjectReportLink } from '#common/types/backend/parts/project-report-link';
 import type { ProjectsItem } from '#common/types/backend/parts/projects-item';
-import type { ToBackendGetProjectsListOutput } from '#common/types/backend/routes/projects/get-projects-list/get-projects-list-output';
-import type { ToBackendGetProjectsListRequest } from '#common/types/backend/routes/projects/get-projects-list/get-projects-list-request';
 import { MemberQuery } from '#front/app/queries/member.query';
 import { NavQuery, type NavState } from '#front/app/queries/nav.query';
 import { UiQuery } from '#front/app/queries/ui.query';
@@ -41,6 +46,7 @@ import { UserQuery, type UserState } from '#front/app/queries/user.query';
 import { ApiService } from '#front/app/services/api.service';
 import { MyDialogService } from '#front/app/services/my-dialog.service';
 import { NavigateService } from '#front/app/services/navigate.service';
+import type { ApiResponseForRoute } from '#front/app/types/api-response-for-route';
 import { railMenuTooltip } from '../rail-menu-tooltip';
 
 @Component({
@@ -58,43 +64,21 @@ export class ProjectMenuComponent implements OnInit {
 
   demoOrgName = DEMO_ORG_NAME;
 
-  projectsList: ProjectsItem[] = [];
-
-  private projectsOrgId?: string;
-
-  readonly loadMenuItems$: Observable<unknown> = defer(
-    (): Observable<unknown> => {
-      let orgId: string = this.nav?.orgId;
-
-      if (isUndefined(orgId)) {
-        return EMPTY;
-      }
-
-      if (this.projectsOrgId !== orgId) {
-        this.projectsOrgId = orgId;
-        this.projectsList = [];
-      }
-
-      let payload: ToBackendGetProjectsListRequest['input'] = {
-        orgId: orgId
-      };
-
-      return this.apiService
-        .req({
-          route: 'api/ToBackendGetProjectsList',
-          payload: payload
-        })
-        .pipe(
-          filter(() => orgId === this.nav?.orgId),
-          tap(resp => {
-            if (resp.type === 'Success') {
-              let output: ToBackendGetProjectsListOutput = resp.output;
-
-              this.projectsList = output.projectsList;
-            }
-          })
-        );
-    }
+  readonly projectsResponse$: Observable<
+    ApiResponseForRoute<'api/ToBackendGetProjectsList'>
+  > = this.navQuery.select().pipe(
+    map(nav => nav.orgId),
+    distinctUntilChanged(),
+    switchMap(orgId =>
+      isUndefined(orgId)
+        ? of(undefined)
+        : this.apiService
+            .req({
+              route: 'api/ToBackendGetProjectsList',
+              payload: { orgId: orgId }
+            })
+            .pipe(startWith(undefined))
+    )
   );
 
   pathProjectSettings = PATH_PROJECT_SETTINGS;

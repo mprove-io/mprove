@@ -1,15 +1,18 @@
 @let isSideMenu = isSideMenu$ | async;
-@let canManageBranches =
-  isEditor === true &&
-  (!repo.repoId ||
-    (repo.conflicts.length === 0 && repo.repoStatus !== repoStatusNeedCommit));
+@let showBranchActions =
+  isEditor === true && (!repo?.repoId || repo.conflicts.length === 0);
+@let isCommitRequired =
+  !!repo?.repoId &&
+  (repo.repoStatus === repoStatusNeedCommit || repo.changesToCommit.length > 0);
 
 <m-form-picker
   #branchSelect
   data-cy="branchSelect"
   class="rail-picker-select rail-labeled-select rail-branch-select select-none text-base"
   (open)="openBranchSelect()"
+  (focusout)="closePendingBranchSelect()"
   [loading]="branchesListLoading"
+  [waitForLoad]="true"
   [showLoadingIndicator]="false"
   [items]="branchesList"
   [clearable]="false"
@@ -53,7 +56,7 @@
     ></ng-container>
   </ng-template>
 
-  @if (canManageBranches) {
+  @if (showBranchActions) {
     <ng-template #pickerOptionActions let-item="item">
       <button
         type="button"
@@ -72,22 +75,25 @@
           cdkMenu
           [attr.aria-label]="'Actions for ' + item.extraName"
         >
-          @if (repo.repoId) {
-            @let isSessionBranch =
-              selectedBranchItem.repoType === 'session' ||
-              item.repoType === 'session';
+          @let isSessionBranch = item.repoType === sessionRepoType;
+          @if (repo?.repoId && selectedBranchItem) {
             @let isCurrentBranch = item.extraId === selectedBranchExtraId;
             @let isMergeDisabled =
               isSessionBranch ||
               selectedBranchItem.repoType !== 'dev' ||
-              isCurrentBranch;
+              isCurrentBranch ||
+              isCommitRequired;
             <div
               [tp]="
                 isSessionBranch
-                  ? 'Not available for Session repos'
+                  ? 'Session branches can\'t be merged directly. Commit and push the branch to Production, then merge it from there.'
                   : selectedBranchItem.repoType !== 'dev'
-                    ? 'Switch to a Dev branch to merge'
-                    : 'Cannot merge a branch into itself'
+                    ? item.repoType === productionRepoType
+                      ? 'Production branches can only be merged into Dev branches. Switch to a Dev branch first.'
+                      : 'Dev branches can only be merged into other Dev branches. Switch to a Dev branch first.'
+                    : isCurrentBranch
+                      ? 'Cannot merge a branch into itself'
+                      : 'Commit changes on the current branch before merging'
               "
               [tpIsEnabled]="isMergeDisabled"
               [tpPlacement]="isSideMenu ? 'right' : 'top'"
@@ -107,13 +113,18 @@
             </div>
           }
 
+          @let isCheckedOut =
+            item.repoId === repo?.repoId &&
+            item.branchId === repo?.currentBranchId;
           @let isDeleteDisabled =
-            item.branchId === defaultBranch || item.repoType === 'session';
+            !isSessionBranch &&
+            (item.branchId === defaultBranch ||
+              (isCheckedOut && isCommitRequired));
           <div
             [tp]="
-              item.repoType === 'session'
-                ? 'Not available for Session repos'
-                : 'Cannot delete the default branch'
+              item.branchId === defaultBranch
+                ? 'Cannot delete the default branch'
+                : 'Commit changes before deleting the checked-out branch'
             "
             [tpIsEnabled]="isDeleteDisabled"
             [tpPlacement]="isSideMenu ? 'right' : 'top'"
@@ -128,7 +139,9 @@
               (cdkMenuItemTriggered)="
                 deleteBranch({ branchSelect: branchSelect, branch: item })
               "
-              >Delete Branch</button
+              >{{
+                isSessionBranch ? 'Delete Session' : 'Delete Branch'
+              }}</button
             >
           </div>
         </div>
@@ -144,38 +157,23 @@
 
     <div
       class="rail-picker-note"
-      *ngIf="isEditor === true && !!repo.repoId && repo.conflicts.length > 0"
+      *ngIf="isEditor === true && !!repo?.repoId && repo.conflicts.length > 0"
     >
       Resolve conflicts to be able to switch, merge, delete or create Dev repo
       branches
     </div>
 
-    <div
-      class="rail-picker-note"
-      *ngIf="
-        isEditor === true &&
-        !!repo.repoId &&
-        repo.conflicts.length === 0 &&
-        repo.repoStatus === repoStatusNeedCommit
-      "
-    >
-      Commit changes to be able to switch, merge, delete or create Dev repo
-      branches
-    </div>
-
-    @if (canManageBranches && repo.repoId) {
+    @if (isEditor === true && repo?.repoId && !branchesListLoading) {
       <div
         class="mb-1 mt-1 flex min-h-[var(--popup-list-row-height)] items-center ps-[var(--popup-menu-padding-start)]"
-        tp="Not available for Session repos"
-        [tpPlacement]="isSideMenu ? 'right' : 'top'"
-        [tpAppendTo]="menuTooltip.appendTo"
-        [tpIsEnabled]="selectedBranchItem.repoType === 'session'"
       >
         <button
+          type="button"
           data-cy="branchSelectCreateBranchButton"
-          class="panel-outline-action panel-outline-action-compact disabled:pointer-events-none"
-          (click)="createNewBranch(branchSelect, $event)"
-          [disabled]="selectedBranchItem.repoType === 'session'"
+          class="panel-outline-action panel-outline-action-compact"
+          (click)="
+            createNewBranch({ branchSelect: branchSelect, event: $event })
+          "
           >New Branch</button
         >
       </div>

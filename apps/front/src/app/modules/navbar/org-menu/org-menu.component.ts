@@ -16,13 +16,12 @@ import {
   RESTRICTED_USER_ALIAS
 } from '#common/constants/top';
 import { LOCAL_STORAGE_PROJECT_ID } from '#common/constants/top-front';
-import type { OrgsItem } from '#common/types/backend/parts/orgs-item';
-import type { ToBackendGetOrgsListOutput } from '#common/types/backend/routes/orgs/get-orgs-list/get-orgs-list-output';
 import { NavQuery, NavState } from '#front/app/queries/nav.query';
 import { UiQuery } from '#front/app/queries/ui.query';
 import { UserQuery, UserState } from '#front/app/queries/user.query';
 import { ApiService } from '#front/app/services/api.service';
 import { MyDialogService } from '#front/app/services/my-dialog.service';
+import type { ApiResponseForRoute } from '#front/app/types/api-response-for-route';
 import { railMenuTooltip } from '../rail-menu-tooltip';
 
 @Component({
@@ -40,22 +39,12 @@ export class OrgMenuComponent implements OnInit {
 
   restrictedUserAlias = RESTRICTED_USER_ALIAS;
 
-  orgsList: OrgsItem[] = [];
-
-  readonly loadMenuItems$: Observable<unknown> = this.apiService
-    .req({
-      route: 'api/ToBackendGetOrgsList',
-      payload: {}
-    })
-    .pipe(
-      tap(resp => {
-        if (resp.type === 'Success') {
-          let output: ToBackendGetOrgsListOutput = resp.output;
-
-          this.orgsList = output.orgsList;
-        }
-      })
-    );
+  readonly orgsResponse$: Observable<
+    ApiResponseForRoute<'api/ToBackendGetOrgsList'>
+  > = this.apiService.req({
+    route: 'api/ToBackendGetOrgsList',
+    payload: {}
+  });
 
   pathOrganizationSettings = PATH_ORGANIZATION_SETTINGS;
   pathUsers = PATH_ORG_USERS;

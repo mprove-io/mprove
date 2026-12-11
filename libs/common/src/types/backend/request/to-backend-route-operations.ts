@@ -119,6 +119,7 @@ export const toBackendRouteOperations = {
   'api/ToBackendSaveCreateReport': 'saveCreateReport',
   'api/ToBackendSaveModifyReport': 'saveModifyReport',
   'api/ToBackendCommitRepo': 'commitRepo',
+  'api/ToBackendGetDevRepoStatus': 'getDevRepoStatus',
   'api/ToBackendGetRepo': 'getRepo',
   'api/ToBackendMergeRepo': 'mergeRepo',
   'api/ToBackendPullRepo': 'pullRepo',

@@ -10,7 +10,11 @@ import { take, tap } from 'rxjs/operators';
 import { PROD_REPO_ID } from '#common/constants/top';
 import type { ProjectExplorerSessionLink } from '#common/types/backend/parts/project-explorer-session-link';
 import type { ToBackendDeleteSessionRequest } from '#common/types/backend/routes/sessions/delete-session/delete-session-request';
-import { SessionQuery } from '#front/app/queries/session.query';
+import type { NavState } from '#front/app/queries/nav.query';
+import {
+  SessionQuery,
+  type SessionState
+} from '#front/app/queries/session.query';
 import { SessionsQuery } from '#front/app/queries/sessions.query';
 import { UiQuery } from '#front/app/queries/ui.query';
 import { ApiService } from '#front/app/services/api.service';
@@ -111,18 +115,26 @@ export class DeleteSessionDialogComponent implements OnInit {
             });
           }
 
-          let currentSession = this.sessionQuery.getValue();
-          if (currentSession?.sessionId === sessionId) {
-            if (currentSession.type === 'Explorer') {
-              void this.navigateService.navigateToExplorer({
-                newSession: true
-              });
-            } else {
-              this.navigateService.navigateToBuilder({
-                repoId: PROD_REPO_ID,
-                branchId: this.navigateService.nav.projectDefaultBranch
-              });
-            }
+          let currentSession: SessionState = this.sessionQuery.getValue();
+
+          let nav: NavState = this.navigateService.nav;
+
+          if (
+            currentSession?.sessionId === sessionId &&
+            currentSession.type === 'Explorer'
+          ) {
+            void this.navigateService.navigateToExplorer({
+              newSession: true
+            });
+          } else if (
+            nav?.repoId === sessionId ||
+            (currentSession?.sessionId === sessionId &&
+              nav?.repoId === currentSession.repoId)
+          ) {
+            void this.navigateService.navigateToBuilder({
+              repoId: PROD_REPO_ID,
+              branchId: nav.projectDefaultBranch
+            });
           }
         }),
         take(1),

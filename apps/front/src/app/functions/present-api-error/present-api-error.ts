@@ -83,6 +83,15 @@ export function presentApiError<TResponse extends ToBackendResponse>(item: {
     error.code === 'BACKEND_ERROR_RESPONSE_FROM_DISK' &&
     error.originalError?.code === 'DISK_REPO_IS_NOT_CLEAN_FOR_CHECKOUT_BRANCH'
   ) {
+    if (context.operation === 'deleteBranch') {
+      errorData.message =
+        'Commit changes before deleting the checked-out branch';
+
+      myDialogService.showError({ errorData: errorData, isThrow: false });
+
+      return;
+    }
+
     let currentBranch: string = error.originalError.displayData?.currentBranch;
 
     if (isDefined(currentBranch)) {

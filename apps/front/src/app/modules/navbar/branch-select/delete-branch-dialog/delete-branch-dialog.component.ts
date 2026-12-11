@@ -19,6 +19,7 @@ import {
 } from '#common/constants/top';
 import type { ToBackendDeleteBranchRequest } from '#common/types/backend/routes/branches/delete-branch/delete-branch-request';
 import type { RepoType } from '#common/types/disk/parts/repo/repo-type';
+import { NavQuery, type NavState } from '#front/app/queries/nav.query';
 import { ApiService } from '#front/app/services/api.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
 
@@ -57,6 +58,7 @@ export class DeleteBranchDialogComponent implements OnInit {
   constructor(
     private spinnerService: SpinnerService,
     public ref: DialogRef<DeleteBranchDialogData>,
+    private navQuery: NavQuery,
     private router: Router
   ) {}
 
@@ -88,7 +90,17 @@ export class DeleteBranchDialogComponent implements OnInit {
             return;
           }
 
-          this.router.navigate([
+          let nav: NavState = this.navQuery.getValue();
+
+          if (
+            nav.projectId !== payload.projectId ||
+            nav.repoId !== payload.repoId ||
+            nav.branchId !== payload.branchId
+          ) {
+            return;
+          }
+
+          void this.router.navigate([
             PATH_ORG,
             this.ref.data.orgId,
             PATH_PROJECT,

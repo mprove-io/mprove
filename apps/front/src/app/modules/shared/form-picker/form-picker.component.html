@@ -18,6 +18,7 @@
     [selectedValues]="selectedValues()"
     [selectedLabels]="multiple() ? selectedLabels() : undefined"
     [isDisabled]="isDisabled()"
+    [isOverlayReady]="!waitForLoad() || !loading()"
     [isSearchEnabled]="searchable()"
     [searchFilter]="searchFn() || typeahead() ? filterOption : undefined"
     [showSelectedSummary]="multiple()"

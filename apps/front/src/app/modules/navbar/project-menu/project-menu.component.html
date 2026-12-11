@@ -1,7 +1,6 @@
 @let isSideMenu = isSideMenu$ | async;
 
 <button
-  #menuTrigger="mDeferredMenuTrigger"
   type="button"
   class="rail-popup-trigger rail-context-trigger"
   data-cy="projectSelect"
@@ -9,21 +8,12 @@
     nav?.projectName ? 'Project: ' + nav.projectName : 'Select project'
   "
   [disabled]="!nav?.orgId || needSave"
-  [attr.aria-busy]="menuTrigger.isLoading()"
   [cdkMenuTriggerFor]="projectMenu"
   mPopupDismissal
   [cdkMenuPosition]="popupPositions"
-  [mDeferredMenuTrigger]="loadMenuItems$"
 >
   <span class="rail-picker-heading">
     <span class="rail-label">Project</span>
-    <span class="rail-picker-spinner" aria-hidden="true">
-      @if (menuTrigger.isLoading()) {
-        <span
-          class="size-4 animate-spin rounded-full border-2 border-sky-600/20 border-t-sky-600 motion-reduce:animate-none"
-        ></span>
-      }
-    </span>
   </span>
   <span
     class="rail-context-value truncate capitalize"
@@ -221,28 +211,54 @@
           aria-hidden="true"
         ></m-chevron-right-icon>
         <span>Projects</span>
+        <ng-container *ngTemplateOutlet="projectSpinner"></ng-container>
       </button>
+
+      @let response =
+        (projectListToggle.isExpanded() ? projectsResponse$ : null) | async;
+      <ng-template #projectSpinner>
+        <span class="inline-flex size-4 shrink-0">
+          @if (projectListToggle.isExpanded() && !response) {
+            <span
+              class="size-full animate-spin rounded-full border-2 border-sky-600/20 border-t-sky-600 motion-reduce:animate-none"
+              role="status"
+              aria-label="Loading projects"
+            ></span>
+          }
+        </span>
+      </ng-template>
 
       <div id="navbar-project-list">
         @if (projectListToggle.isExpanded()) {
           <div class="max-h-40 overflow-y-auto">
-            @for (project of projectsList; track project.projectId) {
-              <button
-                type="button"
-                class="rail-item"
-                cdkMenuItem
-                [attr.aria-current]="
-                  project.projectId === nav?.projectId ? 'true' : null
-                "
-                [cdkMenuItemDisabled]="
-                  needSave || project.projectId === nav?.projectId
-                "
-                (cdkMenuItemTriggered)="projectChange({ project: project })"
+            @if (response && response.type === 'Success') {
+              @for (
+                project of response.output.projectsList;
+                track project.projectId
+              ) {
+                <button
+                  type="button"
+                  class="rail-item"
+                  cdkMenuItem
+                  [attr.aria-current]="
+                    project.projectId === nav?.projectId ? 'true' : null
+                  "
+                  [cdkMenuItemDisabled]="
+                    needSave || project.projectId === nav?.projectId
+                  "
+                  (cdkMenuItemTriggered)="projectChange({ project: project })"
+                >
+                  <span
+                    class="truncate capitalize"
+                    [attr.title]="project.name"
+                    >{{ project.name }}</span
+                  >
+                </button>
+              }
+            } @else if (response) {
+              <div class="rail-picker-note" role="status"
+                >Could not load projects.</div
               >
-                <span class="truncate capitalize" [attr.title]="project.name">{{
-                  project.name
-                }}</span>
-              </button>
             }
           </div>
 

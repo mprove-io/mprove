@@ -772,6 +772,15 @@
   }
 }
 
+.searchable-picker-popup
+  .rail-item[aria-current='true']:has(.branch-picker-detail) {
+  font-weight: 700;
+
+  .branch-picker-detail {
+    color: inherit;
+  }
+}
+
 .branch-picker-actions-trigger {
   > m-dots-vertical-icon {
     @apply rounded-m-md grid size-[24px] place-items-center;

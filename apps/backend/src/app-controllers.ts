@@ -126,6 +126,7 @@ import { GetReportsController } from './controllers/reports/get-reports/get-repo
 import { SaveCreateReportController } from './controllers/reports/save-create-report/save-create-report.controller';
 import { SaveModifyReportController } from './controllers/reports/save-modify-report/save-modify-report.controller';
 import { CommitRepoController } from './controllers/repos/commit-repo/commit-repo.controller';
+import { GetDevRepoStatusController } from './controllers/repos/get-dev-repo-status/get-dev-repo-status.controller';
 import { GetRepoController } from './controllers/repos/get-repo/get-repo.controller';
 import { MergeRepoController } from './controllers/repos/merge-repo/merge-repo.controller';
 import { PullRepoController } from './controllers/repos/pull-repo/pull-repo.controller';
@@ -334,6 +335,7 @@ export const appControllers = [
   SeedRecordsController,
 
   CommitRepoController,
+  GetDevRepoStatusController,
   GetRepoController,
   MergeRepoController,
   PullRepoController,

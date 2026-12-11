@@ -12,6 +12,7 @@ export async function deleteBranchFromRepositories(item: {
   repoId: string;
   repoDir: string;
   branch: string;
+  isMissingBranchAllowed: boolean;
   git: SimpleGit;
 }): Result.ResultAsync<void, DiskDeleteBranchFromRepositoriesError> {
   return Result.pipe(
@@ -47,7 +48,7 @@ export async function deleteBranchFromRepositories(item: {
             repoDir: v.repoDir,
             branch: v.branch
           })
-        : v.isRemoteBranchExist === true
+        : v.isRemoteBranchExist === true || v.isMissingBranchAllowed
           ? Result.succeed()
           : Result.fail({ code: 'DISK_BRANCH_IS_NOT_EXIST' })
     )

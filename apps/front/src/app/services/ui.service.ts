@@ -341,17 +341,17 @@ export class UiService {
   }
 
   setProjectExplorerSessionLink(item: {
-    sessionId: string;
+    sessionId?: string;
     repoId: string;
     branchId: string;
     envId: string;
-    tabId: string;
+    tabId?: string;
   }) {
     let { sessionId, repoId, branchId, envId, tabId } = item;
 
     let nav = this.navQuery.getValue();
 
-    if (isUndefined(sessionId) || isUndefined(nav.projectId)) {
+    if (isUndefined(nav.projectId)) {
       return;
     }
 
@@ -394,7 +394,7 @@ export class UiService {
       projectExplorerSessionLinks: newProjectExplorerSessionLinks
     });
 
-    this.setUserUi({
+    void this.setUserUi({
       projectExplorerSessionLinks: newProjectExplorerSessionLinks
     });
   }
