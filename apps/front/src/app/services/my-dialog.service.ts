@@ -1101,7 +1101,7 @@ export class MyDialogService {
     });
   }
 
-  showSample(item: SampleDialogData): void {
+  showSample(item: SampleDialogData): Observable<unknown> {
     let columnsCount = item.columnNames.length;
 
     let minWidth = 500;
@@ -1110,10 +1110,17 @@ export class MyDialogService {
 
     let maxWidth = window.innerWidth * 0.9;
 
-    this.dialogService.open(SampleDialogComponent, {
-      enableClose: false,
-      data: item,
-      width: Math.min(calculatedWidth, maxWidth)
-    });
+    let dialog: DialogRef<SampleDialogData, unknown> = this.dialogService.open(
+      SampleDialogComponent,
+      {
+        enableClose: false,
+        data: item,
+        width: Math.min(calculatedWidth, maxWidth)
+      }
+    );
+
+    let afterClosed$: Observable<unknown> = dialog?.afterClosed$;
+
+    return afterClosed$;
   }
 }

@@ -63,6 +63,7 @@ export class PopupPanelComponent {
   readonly label = input.required<string>();
   readonly content = input.required<TemplateRef<unknown>>();
   readonly preferSide = input(false, { transform: booleanAttribute });
+  readonly modal = input(true, { transform: booleanAttribute });
 
   readonly isOpen = signal(false);
 

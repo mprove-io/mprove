@@ -63,18 +63,15 @@
       Next 100 rows
     </button>
 
-    <div *ngIf="isLoading" class="relative ml-5 flex h-7 w-7 flex-shrink-0">
-      <ngx-spinner
-        [name]="spinnerNameCachedUniqueValuesNext"
-        color="#0084d1"
-        bdColor="#00000000"
-        size="default"
-        type="ball-clip-rotate"
-        [fullScreen]="false"
-        [disableAnimation]="true"
-        [zIndex]="10"
-      >
-      </ngx-spinner>
+    <div
+      *ngIf="isLoading"
+      class="ml-5 flex h-7 w-7 shrink-0 items-center justify-center"
+    >
+      <span
+        class="border-s200 border-t-m600 size-5 animate-spin rounded-full border-2 [animation-duration:750ms] motion-reduce:animate-none"
+        role="status"
+        aria-label="Loading cached values"
+      ></span>
     </div>
   </div>
 

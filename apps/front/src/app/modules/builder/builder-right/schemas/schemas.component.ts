@@ -6,13 +6,22 @@ import {
 import {
   ChangeDetectorRef,
   Component,
+  DestroyRef,
   OnDestroy,
   OnInit,
   ViewChild
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import uFuzzy from '@leeoniya/ufuzzy';
-import { interval, of, type Subscription } from 'rxjs';
-import { exhaustMap, finalize, map, take, tap } from 'rxjs/operators';
+import { EMPTY, interval, type Observable, of, type Subscription } from 'rxjs';
+import {
+  exhaustMap,
+  finalize,
+  map,
+  switchMap,
+  take,
+  tap
+} from 'rxjs/operators';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isDefinedAndNotEmpty } from '#common/functions/is-defined-and-not-empty/is-defined-and-not-empty';
 import { makeCopy } from '#common/functions/make-copy/make-copy';
@@ -70,8 +79,8 @@ type SchemaTreeNode = {
 export class SchemasComponent implements OnInit, OnDestroy {
   schemasLoaded = false;
   isRefreshing = false;
-  spinnerNameSchemasRefresh: string = 'SchemasRefresh';
   sampleSpinnerNodeId: string;
+  isSampleDialogOpen = false;
   sampleRequestId = 0;
   cachedColumnSpinnerNodeIds = new Set<string>();
   cachedColumnsPollingSub: Subscription;
@@ -129,7 +138,8 @@ export class SchemasComponent implements OnInit, OnDestroy {
     private navQuery: NavQuery,
     private apiService: ApiService,
     private myDialogService: MyDialogService,
-    private cd: ChangeDetectorRef
+    private cd: ChangeDetectorRef,
+    private destroyRef: DestroyRef
   ) {}
 
   ngOnInit() {
@@ -187,8 +197,7 @@ export class SchemasComponent implements OnInit, OnDestroy {
           this.isRefreshing = false;
 
           this.cd.detectChanges();
-        }),
-        this.spinnerService.localTrack({ name: this.spinnerNameSchemasRefresh })
+        })
       )
       .subscribe();
   }
@@ -906,9 +915,10 @@ export class SchemasComponent implements OnInit, OnDestroy {
         }
       })
       .pipe(
-        map(resp => {
+        take(1),
+        switchMap(resp => {
           if (currentSampleRequestId !== this.sampleRequestId) {
-            return;
+            return EMPTY;
           }
 
           let dialogData: SampleDialogData = {
@@ -939,17 +949,27 @@ export class SchemasComponent implements OnInit, OnDestroy {
             dialogData.errorMessage = 'Failed to fetch sample data';
           }
 
-          this.myDialogService.showSample(dialogData);
+          let afterClosed$: Observable<unknown> =
+            this.myDialogService.showSample(dialogData);
+
+          this.isSampleDialogOpen = isDefined(afterClosed$);
+          this.cd.detectChanges();
+
+          return afterClosed$ ?? EMPTY;
         }),
+        takeUntilDestroyed(this.destroyRef),
         finalize(() => {
-          if (currentSampleRequestId !== this.sampleRequestId) {
+          if (
+            this.destroyRef.destroyed ||
+            currentSampleRequestId !== this.sampleRequestId
+          ) {
             return;
           }
 
           this.sampleSpinnerNodeId = undefined;
+          this.isSampleDialogOpen = false;
           this.cd.detectChanges();
-        }),
-        take(1)
+        })
       )
       .subscribe();
   }

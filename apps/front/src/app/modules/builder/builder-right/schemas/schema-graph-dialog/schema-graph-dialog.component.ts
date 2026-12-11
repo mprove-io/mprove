@@ -10,14 +10,12 @@ import {
 import { DialogRef } from '@ngneat/dialog';
 import { TippyDirective } from '@ngneat/helipopper';
 import { NgScrollbarModule } from 'ngx-scrollbar';
-import { NgxSpinnerModule } from 'ngx-spinner';
 import { Edge, Node, Vflow, VflowComponent } from 'ngx-vflow';
 import { delay, finalize, take, tap } from 'rxjs/operators';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import type { CombinedSchemaItem } from '#common/types/backend/parts/connection-schemas/combined-schemas/combined-schema-item';
 import type { ToBackendGetConnectionSampleOutput } from '#common/types/backend/routes/connections/get-connection-sample/get-connection-sample-output';
 import { ApiService } from '#front/app/services/api.service';
-import { SpinnerService } from '#front/app/services/spinner.service';
 import { SharedModule } from '../../../../shared/shared.module';
 import {
   buildAllTablesGraph,
@@ -62,8 +60,7 @@ type SchemaGraphTableNode = {
     SharedModule,
     TippyDirective,
     ...Vflow,
-    NgScrollbarModule,
-    NgxSpinnerModule
+    NgScrollbarModule
   ]
 })
 export class SchemaGraphDialogComponent implements OnInit {
@@ -104,15 +101,12 @@ export class SchemaGraphDialogComponent implements OnInit {
   sampleErrorMessage: string;
   sampleIsLoading = false;
 
-  spinnerNameSchemaGraphSample: string = 'SchemaGraphSample';
-
   schemaNodes: SchemaGraphSchemaNode[] = [];
 
   constructor(
     public ref: DialogRef<SchemaGraphDialogData>,
     private apiService: ApiService,
-    private cd: ChangeDetectorRef,
-    private spinnerService: SpinnerService
+    private cd: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -693,9 +687,6 @@ export class SchemaGraphDialogComponent implements OnInit {
           this.sampleIsLoading = false;
 
           this.cd.detectChanges();
-        }),
-        this.spinnerService.localTrack({
-          name: this.spinnerNameSchemaGraphSample
         })
       )
       .subscribe();

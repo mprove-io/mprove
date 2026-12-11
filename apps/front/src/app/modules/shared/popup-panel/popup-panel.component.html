@@ -6,18 +6,19 @@
   [cdkConnectedOverlayPositions]="positions()"
   [cdkConnectedOverlayViewportMargin]="8"
   [cdkConnectedOverlayPush]="true"
-  [cdkConnectedOverlayHasBackdrop]="true"
+  [cdkConnectedOverlayHasBackdrop]="modal()"
   cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
   (backdropClick)="close()"
+  (overlayOutsideClick)="!modal() && close()"
   (detach)="close()"
 >
   <div
     class="rail-popup popup-panel w-max max-w-[calc(100vw-1rem)]"
     role="dialog"
-    aria-modal="true"
+    [attr.aria-modal]="modal() ? 'true' : null"
     [attr.aria-label]="label()"
-    cdkTrapFocus
-    [cdkTrapFocusAutoCapture]="true"
+    [cdkTrapFocus]="modal()"
+    [cdkTrapFocusAutoCapture]="modal()"
   >
     <div tabindex="0" cdkFocusInitial class="focus:outline-none">
       <ng-container *ngTemplateOutlet="content()"></ng-container>

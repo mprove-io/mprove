@@ -8,13 +8,11 @@ import {
 } from '@angular/core';
 import { DialogRef } from '@ngneat/dialog';
 import { NgScrollbarModule } from 'ngx-scrollbar';
-import { NgxSpinnerModule } from 'ngx-spinner';
 import { delay, finalize, take, tap } from 'rxjs/operators';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import type { CachedColumn } from '#common/types/backend/parts/connections/cached-column';
 import type { ToBackendViewCachedColumnOutput } from '#common/types/backend/routes/connections/view-cached-column/view-cached-column-output';
 import { ApiService } from '#front/app/services/api.service';
-import { SpinnerService } from '#front/app/services/spinner.service';
 import { SharedModule } from '../../../../shared/shared.module';
 
 export type ViewCachedUniqueValuesDialogData = {
@@ -37,7 +35,7 @@ export type ViewCachedUniqueValuesDialogData = {
   templateUrl: './view-cached-unique-values-dialog.component.html',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [CommonModule, SharedModule, NgScrollbarModule, NgxSpinnerModule]
+  imports: [CommonModule, SharedModule, NgScrollbarModule]
 })
 export class ViewCachedUniqueValuesDialogComponent implements OnInit {
   @HostListener('window:keyup.esc')
@@ -50,13 +48,10 @@ export class ViewCachedUniqueValuesDialogComponent implements OnInit {
   hasMore = true;
   offset = 100;
 
-  spinnerNameCachedUniqueValuesNext: string = 'CachedUniqueValuesNext';
-
   constructor(
     public ref: DialogRef<ViewCachedUniqueValuesDialogData>,
     private apiService: ApiService,
-    private cd: ChangeDetectorRef,
-    private spinnerService: SpinnerService
+    private cd: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -122,9 +117,6 @@ export class ViewCachedUniqueValuesDialogComponent implements OnInit {
           this.isLoading = false;
 
           this.cd.detectChanges();
-        }),
-        this.spinnerService.localTrack({
-          name: this.spinnerNameCachedUniqueValuesNext
         })
       )
       .subscribe();

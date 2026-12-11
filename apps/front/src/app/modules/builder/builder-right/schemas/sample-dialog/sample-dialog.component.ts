@@ -8,12 +8,10 @@ import {
 } from '@angular/core';
 import { DialogRef } from '@ngneat/dialog';
 import { NgScrollbarModule } from 'ngx-scrollbar';
-import { NgxSpinnerModule } from 'ngx-spinner';
 import { delay, finalize, take, tap } from 'rxjs/operators';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import type { ToBackendGetConnectionSampleOutput } from '#common/types/backend/routes/connections/get-connection-sample/get-connection-sample-output';
 import { ApiService } from '#front/app/services/api.service';
-import { SpinnerService } from '#front/app/services/spinner.service';
 import { SharedModule } from '../../../../shared/shared.module';
 
 export type SampleDialogData = {
@@ -35,7 +33,7 @@ export type SampleDialogData = {
   templateUrl: './sample-dialog.component.html',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [CommonModule, SharedModule, NgScrollbarModule, NgxSpinnerModule]
+  imports: [CommonModule, SharedModule, NgScrollbarModule]
 })
 export class SampleDialogComponent implements OnInit {
   @HostListener('window:keyup.esc')
@@ -48,13 +46,10 @@ export class SampleDialogComponent implements OnInit {
   hasMore = true;
   offset = 100;
 
-  spinnerNameSchemaSampleNext: string = 'SchemaSampleNext';
-
   constructor(
     public ref: DialogRef<SampleDialogData>,
     private apiService: ApiService,
-    private cd: ChangeDetectorRef,
-    private spinnerService: SpinnerService
+    private cd: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -115,9 +110,6 @@ export class SampleDialogComponent implements OnInit {
           this.isLoading = false;
 
           this.cd.detectChanges();
-        }),
-        this.spinnerService.localTrack({
-          name: this.spinnerNameSchemaSampleNext
         })
       )
       .subscribe();

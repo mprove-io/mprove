@@ -1,17 +1,19 @@
 @let rowFileId = highlightedFileId;
 
 <div *ngIf="builderLeft === 'Tree'" class="flex w-full flex-grow">
-  <div class="text-s1 mt-6 flex w-full flex-col text-base">
+  <div class="text-s1 flex w-full flex-col text-base">
     <div class="flex flex-1 flex-col">
-      <div class="mb-6 flex h-11 flex-row items-center justify-between">
-        <div class="flex flex-row items-center">
-          <m-search-icon class="text-s1 ml-6"></m-search-icon>
+      <div
+        class="panel-toolbar-height flex shrink-0 items-center justify-between gap-3 py-5 pl-8 pr-9"
+      >
+        <div class="flex min-w-0 items-center">
+          <m-search-icon class="text-s1 shrink-0"></m-search-icon>
 
           <input
             spellcheck="false"
             autocomplete="off"
             data-cy="dashboardsSearchInput"
-            class="form-input focus:border-m600 border-s400 rounded-m-md ml-3 h-10 w-56 select-none"
+            class="form-input focus:border-m600 border-s400 rounded-m-md ml-3 h-10 w-56 min-w-0 select-none"
             placeholder="Search Files"
             [ngClass]="{
               'bg-p200': !!word
@@ -20,10 +22,9 @@
             (ngModelChange)="searchWordChange()"
           />
 
-          <div class="h-9 w-9">
+          <div class="ml-3 h-9 w-9 flex-shrink-0" *ngIf="!!word">
             <m-delete-icon
-              *ngIf="!!word"
-              class="text-s1 rounded-m-md ml-3 flex h-9 w-9 flex-shrink-0 items-center justify-center focus:outline-none"
+              class="text-s1 rounded-m-md flex h-9 w-9 flex-shrink-0 items-center justify-center focus:outline-none"
               [ngClass]="{
                 'bg-p200 hover:bg-p300 cursor-pointer': !!word
               }"
@@ -58,7 +59,7 @@
             nav?.repoType === 'production' ||
             needSave === true
           "
-          class="mr-9 flex-shrink-0"
+          class="flex-shrink-0"
         >
           <button
             type="button"
@@ -274,30 +275,22 @@
 </div>
 
 <div *ngIf="builderLeft !== 'Tree'" class="flex h-full w-full flex-grow">
-  <div class="text-s1 mt-6 flex w-full flex-col text-base">
+  <div class="text-s1 flex w-full flex-col text-base">
     <div class="flex flex-1 flex-col">
-      <div class="mb-6 ml-6 mr-9 flex h-11 flex-row items-center">
-        <div
-          class="ml-3 flex w-[150px] cursor-pointer flex-row items-center"
+      <div
+        class="panel-toolbar-height flex shrink-0 items-center gap-1 pl-6 pr-6"
+      >
+        <button
+          type="button"
+          class="list-toolbar-action text-s500 aria-pressed:text-m500 cursor-pointer select-none whitespace-nowrap text-lg aria-pressed:font-semibold"
+          [attr.aria-pressed]="builderLeft === 'ChangesToCommit'"
           (click)="subNavToCommitOnClick()"
         >
-          <div
-            class="flex select-none items-center text-lg"
-            [ngClass]="{
-              'text-m500 font-semibold': builderLeft === 'ChangesToCommit',
-              'text-s500': builderLeft !== 'ChangesToCommit'
-            }"
-          >
-            To commit ({{ repo?.changesToCommit?.length }})
-          </div>
-        </div>
+          To commit ({{ repo?.changesToCommit?.length }})
+        </button>
 
         <div
-          class="ml-3 flex w-[135px] flex-row items-center"
-          [ngClass]="{
-            'cursor-pointer': !(repo?.changesToCommit?.length > 0),
-            'cursor-default': repo?.changesToCommit?.length > 0
-          }"
+          class="flex items-center"
           [tp]="templateToPush"
           [tpIsEnabled]="
             needSave === true ||
@@ -305,19 +298,18 @@
             (repo?.changesToPush?.length === 0 &&
               repo.repoStatus === repoStatusNeedPush)
           "
-          (click)="subNavToPushOnClick()"
         >
-          <div
-            class="flex select-none items-center text-lg"
-            [ngClass]="{
-              'text-m500 font-semibold': builderLeft === 'ChangesToPush',
-              'text-s500': builderLeft !== 'ChangesToPush'
-            }"
+          <button
+            type="button"
+            class="list-toolbar-action text-s500 aria-pressed:text-m500 select-none whitespace-nowrap text-lg enabled:cursor-pointer aria-pressed:font-semibold"
+            [attr.aria-pressed]="builderLeft === 'ChangesToPush'"
+            [disabled]="repo?.changesToCommit?.length > 0"
+            (click)="subNavToPushOnClick()"
           >
             To push<ng-container *ngIf="!(repo?.changesToCommit?.length > 0)">
               ({{ repo?.changesToPush?.length }})</ng-container
             >
-          </div>
+          </button>
         </div>
       </div>
 

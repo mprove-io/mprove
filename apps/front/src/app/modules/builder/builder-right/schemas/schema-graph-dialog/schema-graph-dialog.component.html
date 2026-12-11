@@ -388,18 +388,12 @@
           *ngIf="sampleIsLoading"
           class="ml-12 mt-8 flex flex-shrink-0 items-center"
         >
-          <div class="relative flex h-7 w-7 flex-shrink-0">
-            <ngx-spinner
-              [name]="spinnerNameSchemaGraphSample"
-              color="#0084d1"
-              bdColor="#00000000"
-              size="default"
-              type="ball-clip-rotate"
-              [fullScreen]="false"
-              [disableAnimation]="true"
-              [zIndex]="10"
-            >
-            </ngx-spinner>
+          <div class="flex h-7 w-7 shrink-0 items-center justify-center">
+            <span
+              class="border-s200 border-t-m600 size-5 animate-spin rounded-full border-2 [animation-duration:750ms] motion-reduce:animate-none"
+              role="status"
+              aria-label="Loading sample rows"
+            ></span>
           </div>
         </div>
 
@@ -506,7 +500,7 @@
             }"
             (click)="toggleIndexes()"
           >
-            <m-database-zap-icon></m-database-zap-icon>
+            <m-database-icon></m-database-icon>
           </button>
         </div>
       </div>

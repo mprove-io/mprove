@@ -1,5 +1,5 @@
 <div class="relative flex h-full w-full flex-col">
-  <div class="mb-6 mt-6 flex h-11 flex-shrink-0 flex-row items-center">
+  <div class="panel-toolbar-height flex shrink-0 items-center">
     <m-search-icon class="text-s1 ml-8"></m-search-icon>
 
     <input
@@ -33,7 +33,7 @@
     >
       <button
         type="button"
-        class="flex h-9 w-9 cursor-pointer items-center justify-center focus:outline-none"
+        class="hover:bg-m-basic-hover rounded-m-md flex h-9 w-9 cursor-pointer items-center justify-center focus:outline-none"
         [ngClass]="{
           'text-green-600': showQuestionMarks,
           'text-s500': !showQuestionMarks
@@ -48,19 +48,19 @@
 
     <div
       class="ml-3 flex h-9 w-9 flex-shrink-0 items-center justify-center"
-      [tp]="showIndexes ? 'Swos Indexes: ON' : 'Show Indexes: OFF'"
+      [tp]="showIndexes ? 'Show Indexes: ON' : 'Show Indexes: OFF'"
       tpPlacement="top"
     >
       <button
         type="button"
-        class="flex h-7 w-7 cursor-pointer items-center justify-center focus:outline-none"
+        class="hover:bg-m-basic-hover rounded-m-md flex h-9 w-9 cursor-pointer items-center justify-center focus:outline-none"
         [ngClass]="{
           'text-green-600': showIndexes,
           'text-s500': !showIndexes
         }"
         (click)="toggleIndexes()"
       >
-        <m-database-zap-icon></m-database-zap-icon>
+        <m-database-icon></m-database-icon>
       </button>
     </div>
 
@@ -73,19 +73,13 @@
       <m-refresh-icon></m-refresh-icon>
     </button>
 
-    <div class="relative ml-5 flex h-7 w-7 flex-shrink-0">
-      <ngx-spinner
+    <div class="ml-2 flex h-7 w-7 shrink-0 items-center justify-center">
+      <span
         *ngIf="isRefreshing"
-        [name]="spinnerNameSchemasRefresh"
-        color="#0084d1"
-        bdColor="#00000000"
-        size="default"
-        type="ball-clip-rotate"
-        [fullScreen]="false"
-        [disableAnimation]="true"
-        [zIndex]="10"
-      >
-      </ngx-spinner>
+        class="border-s200 border-t-m600 size-5 animate-spin rounded-full border-2 [animation-duration:750ms] motion-reduce:animate-none"
+        role="status"
+        aria-label="Refreshing schemas"
+      ></span>
     </div>
 
     <div class="flex flex-1"></div>
@@ -134,7 +128,7 @@
               class="rounded-m-md group flex h-11 w-full select-none flex-row items-center pr-5"
               [ngClass]="{
                 'cursor-pointer': node.hasChildren,
-                'hover:bg-m-basic-hover': true
+                'hover:bg-m-basic-hover': sampleSpinnerNodeId !== node.data.id
               }"
               [style.padding-left.px]="(node.level - 1) * 12"
               (click)="nodeOnClick({ node: node })"
@@ -254,55 +248,82 @@
               <button
                 *ngIf="node.data.nodeType === 'table'"
                 type="button"
-                tp="Sample"
-                tpPlacement="top"
-                class="text-s500 rounded-m-md ml-2 flex h-8 w-8 flex-shrink-0 items-center justify-center focus:outline-none"
+                aria-label="Sample"
+                class="text-s500 rounded-m-md relative ml-2 flex h-8 min-w-20 flex-shrink-0 items-center justify-center px-3 text-base focus:outline-none"
                 [ngClass]="{
                   'catalog-row-action hover:text-s1':
                     sampleSpinnerNodeId !== node.data.id,
                   'invisible group-hover:visible':
                     sampleSpinnerNodeId !== node.data.id
                 }"
+                [style.visibility]="
+                  isSampleDialogOpen && sampleSpinnerNodeId === node.data.id
+                    ? 'hidden'
+                    : null
+                "
                 (click)="sampleOnClick({ node: node, event: $event })"
               >
-                <div
+                <span
                   *ngIf="sampleSpinnerNodeId === node.data.id"
-                  class="border-s200 border-t-m600 h-6 w-6 flex-shrink-0 animate-spin rounded-full border-2 [animation-duration:750ms]"
+                  class="border-s200 border-t-m600 absolute inset-y-0 right-1.5 my-auto size-5 animate-spin rounded-full border-2 [animation-duration:750ms] motion-reduce:animate-none"
+                  aria-hidden="true"
+                ></span>
+                <span [class.invisible]="sampleSpinnerNodeId === node.data.id"
+                  >sample</span
                 >
-                </div>
-                <m-table-icon
-                  *ngIf="sampleSpinnerNodeId !== node.data.id"
-                ></m-table-icon>
               </button>
 
               <div
                 *ngIf="node.data.nodeType === 'column'"
-                class="ml-2 flex min-w-0 flex-1 items-center truncate text-base"
+                class="ml-2 flex min-w-0 flex-1 items-center overflow-hidden whitespace-nowrap text-base"
               >
                 @if (node.data.references?.length > 0) {
                   <button
                     #referencesTrigger
                     type="button"
-                    class="catalog-row-action text-s1 rounded-m-md mr-2 flex h-8 w-8 flex-shrink-0 items-center justify-center focus:outline-none"
+                    class="hover:bg-m-basic-hover-extra text-s1 rounded-m-md mr-2 flex h-8 w-8 flex-shrink-0 items-center justify-center focus:outline-none"
                     aria-label="Column references"
                     aria-haspopup="dialog"
                     [attr.aria-expanded]="referencesPanel.isOpen()"
                     (click)="$event.stopPropagation(); referencesPanel.toggle()"
                   >
-                    <m-link-icon></m-link-icon>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                      <path
+                        d="M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0"
+                      />
+                      <path d="M15 9h.01" />
+                    </svg>
                   </button>
 
                   <m-popup-panel
                     #referencesPanel
                     [trigger]="referencesTrigger"
+                    [modal]="false"
                     label="Column references"
                     [content]="fkTemplate"
                   ></m-popup-panel>
                 }
 
-                <span class="text-s1 font-semibold">{{
-                  node.data.columnName
-                }}</span>
+                <span
+                  class="text-s1 min-w-0 truncate font-semibold"
+                  tp
+                  tpUseTextContent
+                  tpOnlyTextOverflow
+                  tpClassName="[overflow-wrap:anywhere]"
+                  >{{ node.data.columnName }}</span
+                >
 
                 <ng-template #fkTemplate>
                   <div class="max-w-[800px] break-words">
@@ -343,7 +364,7 @@
                   >not null</span
                 >
 
-                <span class="text-s400 ml-3 uppercase">{{
+                <span class="text-s400 ml-3 shrink-0 uppercase">{{
                   node.data.dataType
                 }}</span>
 
@@ -400,18 +421,11 @@
                 [tp]="templateCachedColumnTooltip"
                 tpPlacement="top"
               >
-                <div
-                  *ngIf="isCachedColumnSpinning({ nodeId: node.data.id })"
-                  class="border-s200 border-t-m600 mr-2 h-5 w-5 flex-shrink-0 animate-spin rounded-full border-2 [animation-duration:750ms]"
-                >
-                </div>
-
                 <button
                   type="button"
-                  class="rounded-m-md flex h-8 w-8 flex-shrink-0 items-center justify-center focus:outline-none"
+                  class="catalog-row-action rounded-m-md flex h-8 w-8 flex-shrink-0 items-center justify-center focus:outline-none"
                   [ngClass]="{
-                    'text-blue-500':
-                      node.data.cachedColumn?.status === 'completed',
+                    'text-m600': node.data.cachedColumn?.status === 'completed',
                     'text-red-600': node.data.cachedColumn?.status === 'error',
                     'text-a500':
                       node.data.cacheUniqueValues === true &&
@@ -423,26 +437,43 @@
                         node.data.cacheUniqueValues === true &&
                         !node.data.cachedColumn
                       ),
-                    'catalog-row-action': !isCachedColumnSpinning({
-                      nodeId: node.data.id
-                    }),
                     'hover:text-s1':
                       node.data.cachedColumn?.status !== 'completed' &&
                       node.data.cachedColumn?.status !== 'error' &&
                       !(
                         node.data.cacheUniqueValues === true &&
                         !node.data.cachedColumn
-                      ) &&
-                      !isCachedColumnSpinning({
-                        nodeId: node.data.id
-                      })
+                      )
                   }"
                   aria-label="Unique values cache options"
                   [cdkMenuTriggerFor]="templateCachedColumnMenu"
                   mPopupDismissal
                   (click)="$event.stopPropagation()"
                 >
-                  <m-database-icon></m-database-icon>
+                  <svg
+                    *ngIf="!isCachedColumnSpinning({ nodeId: node.data.id })"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    fill="currentColor"
+                    fill-rule="evenodd"
+                    viewBox="0 0 256 256"
+                    aria-hidden="true"
+                  >
+                    <path
+                      attr.d="M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17Z{{
+                        node.data.cachedColumn?.status === 'completed'
+                          ? ''
+                          : 'M109.37,214l10.47-52.38a8,8,0,0,0-5-9.06L62,132.71l84.62-90.66L136.16,94.43a8,8,0,0,0,5,9.06l52.8,19.8Z'
+                      }}"
+                    />
+                  </svg>
+
+                  <span
+                    *ngIf="isCachedColumnSpinning({ nodeId: node.data.id })"
+                    class="border-s200 border-t-m600 size-5 shrink-0 animate-spin rounded-full border-2 [animation-duration:750ms] motion-reduce:animate-none"
+                    aria-hidden="true"
+                  ></span>
                 </button>
 
                 <ng-template #templateCachedColumnInfo>
@@ -590,6 +621,10 @@
                   </div>
                 </ng-template>
               </div>
+
+              @if (node.data.nodeType === 'index') {
+                <div class="ml-2 w-8 shrink-0" aria-hidden="true"></div>
+              }
             </div>
           </ng-template>
         </tree-root>
