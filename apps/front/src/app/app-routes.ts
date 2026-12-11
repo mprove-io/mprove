@@ -113,6 +113,7 @@ import { NotFoundComponent } from './modules/special/not-found/not-found.compone
 import { OrgDeletedComponent } from './modules/special/org-deleted/org-deleted.component';
 import { OrgOwnerChangedComponent } from './modules/special/org-owner-changed/org-owner-changed.component';
 import { ProjectDeletedComponent } from './modules/special/project-deleted/project-deleted.component';
+import { ExplorerEntryResolver } from './resolvers/explorer-entry.resolver';
 import { OrgResolver } from './resolvers/org.resolver';
 import { OrgUsersResolver } from './resolvers/org-users.resolver';
 import { OrganizationSettingsResolver } from './resolvers/organization-settings.resolver';
@@ -368,7 +369,8 @@ export const appRoutes: Routes = [
                                   children: [
                                     {
                                       path: '',
-                                      redirectTo: PATH_NEW_SESSION,
+                                      component: NewSessionWrapperComponent,
+                                      resolve: [ExplorerEntryResolver],
                                       pathMatch: 'full' as const
                                     },
                                     {

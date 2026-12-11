@@ -88,7 +88,6 @@ export function checkNavMain(item: {
     }
   } else if (urlParts[11] === PATH_EXPLORER) {
     nextNavAr.push(PATH_EXPLORER);
-    nextNavAr.push(PATH_NEW_SESSION);
   } else {
     nextNavAr.push(PATH_BUILDER);
     if (urlParts[12] === PATH_FILE && isDefined(fileId)) {

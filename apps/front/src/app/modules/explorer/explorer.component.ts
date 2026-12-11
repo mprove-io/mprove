@@ -1,13 +1,20 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { NavigationEnd, Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { combineLatest } from 'rxjs';
 import { filter, map, tap } from 'rxjs/operators';
 import { EXPLORER_PAGE_TITLE } from '#common/constants/page-titles';
-import { PATH_SESSION } from '#common/constants/top';
-import { ExplorerTabsQuery } from '#front/app/queries/explorer-tabs.query';
+import { PARAMETER_SESSION_ID } from '#common/constants/top';
+import type { ProjectExplorerSessionLink } from '#common/types/backend/parts/project-explorer-session-link';
+import {
+  ExplorerTabsQuery,
+  type ExplorerTabsState
+} from '#front/app/queries/explorer-tabs.query';
 import { NavQuery, NavState } from '#front/app/queries/nav.query';
-import { SessionQuery } from '#front/app/queries/session.query';
+import {
+  SessionQuery,
+  type SessionState
+} from '#front/app/queries/session.query';
 import { SessionBundleQuery } from '#front/app/queries/session-bundle.query';
 import { SessionEventsQuery } from '#front/app/queries/session-events.query';
 import { UiQuery } from '#front/app/queries/ui.query';
@@ -37,6 +44,8 @@ export class ExplorerComponent implements OnInit {
   );
 
   isSessionRoute = false;
+
+  private routeSessionId: string;
 
   showContent = true;
 
@@ -89,11 +98,10 @@ export class ExplorerComponent implements OnInit {
 
   routerEvents$ = this.router.events.pipe(
     filter(ev => ev instanceof NavigationEnd),
-    tap((x: any) => {
-      let ar = x.url.split('?')[0].split('/');
-
+    tap(() => {
       let wasSessionRoute = this.isSessionRoute;
-      this.isSessionRoute = ar.includes(PATH_SESSION);
+
+      this.syncSessionRoute();
 
       if (wasSessionRoute && !this.isSessionRoute) {
         this.explorerTabService.stopAllPolling();
@@ -115,6 +123,7 @@ export class ExplorerComponent implements OnInit {
     private title: Title,
     private cd: ChangeDetectorRef,
     private router: Router,
+    private route: ActivatedRoute,
     private navQuery: NavQuery,
     private sessionQuery: SessionQuery,
     private sessionBundleQuery: SessionBundleQuery,
@@ -178,28 +187,56 @@ export class ExplorerComponent implements OnInit {
   ngOnInit() {
     this.title.setTitle(this.pageTitle);
 
-    let ar = this.router.url.split('?')[0].split('/');
-    this.isSessionRoute = ar.includes(PATH_SESSION);
+    this.syncSessionRoute();
 
     this.uiQuery.updatePart({
       showContent: true,
       showSessionInput: true
     });
+  }
 
-    let nav = this.navQuery.getValue();
+  private syncSessionRoute(): void {
+    let sessionId: string =
+      this.route.snapshot.firstChild?.params[PARAMETER_SESSION_ID];
 
-    let pLink = this.uiQuery
+    if (sessionId === this.routeSessionId) {
+      return;
+    }
+
+    this.routeSessionId = sessionId;
+
+    this.isSessionRoute = !!sessionId;
+
+    if (!sessionId) {
+      return;
+    }
+
+    let state: ExplorerTabsState = this.explorerTabsQuery.getValue();
+
+    if (state.sessionId !== sessionId) {
+      return;
+    }
+
+    let nav: NavState = this.navQuery.getValue();
+
+    let link: ProjectExplorerSessionLink = this.uiQuery
       .getValue()
       .projectExplorerSessionLinks?.find(
         link => link.projectId === nav.projectId
       );
 
-    if (
-      pLink?.sessionId === this.sessionQuery.getValue()?.sessionId &&
-      pLink?.tabId
-    ) {
-      this.explorerTabsQuery.setActive({ tabId: pLink.tabId });
+    let isSavedTabOpen = state.tabs.some(tab => tab.id === link?.tabId);
+
+    let tabId: string =
+      link?.sessionId === sessionId && isSavedTabOpen
+        ? link.tabId
+        : state.activeTabId;
+
+    if (tabId !== state.activeTabId) {
+      this.explorerTabsQuery.setActive({ tabId: tabId });
     }
+
+    this.persistCurrentSessionLink({ tabId: tabId });
   }
 
   toggleHistory(item: { trigger: HTMLButtonElement }): void {
@@ -210,21 +247,29 @@ export class ExplorerComponent implements OnInit {
     this.showHistory = !this.showHistory;
   }
 
-  newChat() {
-    this.navigateService.navigateToExplorer();
+  newChat(): void {
+    void this.navigateService.navigateToExplorer({ newSession: true });
   }
 
-  private persistCurrentSessionLink(item: { tabId: string }) {
-    let session = this.sessionQuery.getValue();
+  private persistCurrentSessionLink(item: { tabId: string }): void {
+    let { tabId } = item;
 
-    if (!session?.sessionId) return;
+    let session: SessionState = this.sessionQuery.getValue();
+
+    if (
+      !session?.sessionId ||
+      session.sessionId !== this.routeSessionId ||
+      this.explorerTabsQuery.getValue().sessionId !== session.sessionId
+    ) {
+      return;
+    }
 
     this.uiService.setProjectExplorerSessionLink({
       sessionId: session.sessionId,
       repoId: session.repoId,
       branchId: session.branchId,
       envId: session.envId,
-      tabId: item.tabId
+      tabId: tabId
     });
   }
 }

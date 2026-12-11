@@ -185,8 +185,12 @@ export class NavigateService {
     );
   }
 
-  async navigateToExplorer() {
-    return this.router.navigate([
+  async navigateToExplorer(
+    item: { newSession?: boolean } = {}
+  ): Promise<boolean> {
+    let { newSession } = item;
+
+    let commands: string[] = [
       PATH_ORG,
       this.nav.orgId,
       PATH_PROJECT,
@@ -197,9 +201,16 @@ export class NavigateService {
       this.nav.branchId,
       PATH_ENV,
       this.nav.envId,
-      PATH_EXPLORER,
-      PATH_NEW_SESSION
-    ]);
+      PATH_EXPLORER
+    ];
+
+    if (newSession === true) {
+      commands.push(PATH_NEW_SESSION);
+    }
+
+    let isNavigated: boolean = await this.router.navigate(commands);
+
+    return isNavigated;
   }
 
   async navigateToExplorerSession(item: {

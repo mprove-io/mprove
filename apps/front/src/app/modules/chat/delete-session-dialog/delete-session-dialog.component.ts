@@ -8,7 +8,7 @@ import {
 import { DialogRef } from '@ngneat/dialog';
 import { take, tap } from 'rxjs/operators';
 import { PROD_REPO_ID } from '#common/constants/top';
-
+import type { ProjectExplorerSessionLink } from '#common/types/backend/parts/project-explorer-session-link';
 import type { ToBackendDeleteSessionRequest } from '#common/types/backend/routes/sessions/delete-session/delete-session-request';
 import { SessionQuery } from '#front/app/queries/session.query';
 import { SessionsQuery } from '#front/app/queries/sessions.query';
@@ -79,23 +79,44 @@ export class DeleteSessionDialogComponent implements OnInit {
           let updated = sessions.filter(s => s.sessionId !== sessionId);
           this.sessionsQuery.updatePart({ sessions: updated });
 
-          // Remove from permissionsAutoAcceptSessionIds
-          let sessionIds =
-            this.uiQuery.getValue().permissionsAutoAcceptSessionIds || [];
-          if (sessionIds.includes(sessionId)) {
-            let newSessionIds = sessionIds.filter(id => id !== sessionId);
+          let uiState = this.uiQuery.getValue();
+
+          let sessionIds: string[] =
+            uiState.permissionsAutoAcceptSessionIds ?? [];
+
+          let links: ProjectExplorerSessionLink[] =
+            uiState.projectExplorerSessionLinks ?? [];
+
+          let isAutoAccepted = sessionIds.includes(sessionId);
+
+          let isLinked = links.some(link => link.sessionId === sessionId);
+
+          if (isAutoAccepted || isLinked) {
+            let newSessionIds: string[] = sessionIds.filter(
+              id => id !== sessionId
+            );
+
+            let newLinks: ProjectExplorerSessionLink[] = links.filter(
+              link => link.sessionId !== sessionId
+            );
+
             this.uiQuery.updatePart({
-              permissionsAutoAcceptSessionIds: newSessionIds
+              permissionsAutoAcceptSessionIds: newSessionIds,
+              projectExplorerSessionLinks: newLinks
             });
-            this.uiService.setUserUi({
-              permissionsAutoAcceptSessionIds: newSessionIds
+
+            void this.uiService.setUserUi({
+              permissionsAutoAcceptSessionIds: newSessionIds,
+              projectExplorerSessionLinks: newLinks
             });
           }
 
           let currentSession = this.sessionQuery.getValue();
           if (currentSession?.sessionId === sessionId) {
             if (currentSession.type === 'Explorer') {
-              this.navigateService.navigateToExplorer();
+              void this.navigateService.navigateToExplorer({
+                newSession: true
+              });
             } else {
               this.navigateService.navigateToBuilder({
                 repoId: PROD_REPO_ID,
