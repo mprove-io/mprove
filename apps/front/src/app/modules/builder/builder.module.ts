@@ -16,18 +16,18 @@ import { BuilderLeftComponent } from './builder-left/builder-left.component';
 import { FileOptionsComponent } from './builder-left/file-options/file-options.component';
 import { FilesRightPanelToggleComponent } from './builder-left/files-right-panel-toggle/files-right-panel-toggle.component';
 import { FolderOptionsComponent } from './builder-left/folder-options/folder-options.component';
-import { SessionInfoComponent } from './builder-left/session-info/session-info.component';
 import { BuilderRightComponent } from './builder-right/builder-right.component';
 import { DebugEventsPanelComponent } from './builder-right/debug-events-panel/debug-events-panel.component';
 import { SchemasComponent } from './builder-right/schemas/schemas.component';
 import { SecondFileComponent } from './builder-right/second-file/second-file.component';
-import { SessionsComponent } from './builder-right/sessions/sessions.component';
+import { SessionInfoComponent } from './builder-right/session-info/session-info.component';
 import { BlockmlErrorsComponent } from './builder-right/validation-status/blockml-errors/blockml-errors.component';
 import { RepoConflictsComponent } from './builder-right/validation-status/repo-conflicts/repo-conflicts.component';
 import { ValidationStatusComponent } from './builder-right/validation-status/validation-status.component';
 import { FileEditorComponent } from './file-editor/file-editor.component';
 import { RepoOptionsComponent } from './repo-options/repo-options.component';
 import { SelectFileComponent } from './select-file/select-file.component';
+import { SessionsComponent } from './sessions/sessions.component';
 
 @NgModule({
   declarations: [

@@ -81,83 +81,104 @@
           class="top-nav-overflow"
           cdkScrollable
         >
-          <nav
-            *ngIf="!!nav?.projectId"
-            class="top-nav-pages"
-            aria-label="Pages"
-          >
-            <div
-              *ngIf="explorerEnabled"
-              class="rail-page-section-start"
-              tp="Explorer role required"
-              [tpPlacement]="isSideMenu ? 'right' : 'bottom'"
-              [tpIsEnabled]="member?.isExplorer === false"
-            >
-              <button
-                type="button"
-                class="rail-item"
-                [attr.aria-current]="
-                  selectedPage === pathExplorer ? 'page' : null
-                "
-                (click)="navigateExplorer()"
-                [disabled]="needSave || member?.isExplorer !== true"
-              >
-                <span data-page-label="Explorer">Explorer</span>
-              </button>
-            </div>
-
-            <div
-              tp="Explorer role required"
-              [tpPlacement]="isSideMenu ? 'right' : 'bottom'"
-              [tpIsEnabled]="member?.isExplorer === false"
-            >
-              <button
-                type="button"
-                class="rail-item"
-                [attr.aria-current]="
-                  selectedPage === pathModels ? 'page' : null
-                "
-                (click)="navigateCharts()"
-                [disabled]="needSave || member?.isExplorer !== true"
-              >
-                <span data-page-label="Charts">Charts</span>
-              </button>
-            </div>
-
-            <button
-              type="button"
-              class="rail-item"
-              [attr.aria-current]="selectedPage === pathReports ? 'page' : null"
-              (click)="navigateReports()"
-              [disabled]="needSave"
-            >
-              <span data-page-label="Reports">Reports</span>
-            </button>
-
-            <button
-              type="button"
-              class="rail-item"
-              [attr.aria-current]="
-                selectedPage === pathDashboards ? 'page' : null
-              "
-              (click)="navigateDashboards()"
-              [disabled]="needSave"
-            >
-              <span data-page-label="Dashboards">Dashboards</span>
-            </button>
-
-            @if (isSideMenu) {
-              <ng-container
-                *ngTemplateOutlet="workspaceSelectorGroup"
-              ></ng-container>
-            }
-          </nav>
-
-          @if (!isSideMenu && !isWorkspaceSelectorGroupPinned) {
+          @if (!isWorkspaceSelectorGroupPinned) {
             <ng-container
               *ngTemplateOutlet="workspaceSelectorGroup"
             ></ng-container>
           }
+
+          <div *ngIf="!!nav?.projectId" class="top-nav-page-slot">
+            <nav class="top-nav-pages" aria-label="Pages">
+              <button
+                type="button"
+                class="rail-item rail-builder"
+                [attr.aria-current]="
+                  selectedPage === pathBuilder ? 'page' : null
+                "
+                (click)="navigateBuilder()"
+                [disabled]="needSave"
+              >
+                <span data-page-label="Builder">Builder</span>
+                <m-exclamation-icon
+                  *ngIf="nav.needValidate === true"
+                  class="text-a500 shrink-0 [&>svg]:size-6"
+                  role="img"
+                  aria-label="Validation needed"
+                  tp="Validation needed"
+                  [tpPlacement]="isSideMenu ? 'right' : 'bottom'"
+                ></m-exclamation-icon>
+                <span
+                  *ngIf="
+                    nav.needValidate === false &&
+                    (struct?.errors.length > 0 || repo?.conflicts.length > 0)
+                  "
+                  class="rail-status"
+                  >Issues</span
+                >
+              </button>
+
+              <div
+                *ngIf="explorerEnabled"
+                tp="Explorer role required"
+                [tpPlacement]="isSideMenu ? 'right' : 'bottom'"
+                [tpIsEnabled]="member?.isExplorer === false"
+              >
+                <button
+                  type="button"
+                  class="rail-item"
+                  [attr.aria-current]="
+                    selectedPage === pathExplorer ? 'page' : null
+                  "
+                  (click)="navigateExplorer()"
+                  [disabled]="needSave || member?.isExplorer !== true"
+                >
+                  <span data-page-label="Explorer">Explorer</span>
+                </button>
+              </div>
+
+              <div
+                tp="Explorer role required"
+                [tpPlacement]="isSideMenu ? 'right' : 'bottom'"
+                [tpIsEnabled]="member?.isExplorer === false"
+              >
+                <button
+                  type="button"
+                  class="rail-item"
+                  [attr.aria-current]="
+                    selectedPage === pathModels ? 'page' : null
+                  "
+                  (click)="navigateCharts()"
+                  [disabled]="needSave || member?.isExplorer !== true"
+                >
+                  <span data-page-label="Charts">Charts</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                class="rail-item"
+                [attr.aria-current]="
+                  selectedPage === pathReports ? 'page' : null
+                "
+                (click)="navigateReports()"
+                [disabled]="needSave"
+              >
+                <span data-page-label="Reports">Reports</span>
+              </button>
+
+              <button
+                type="button"
+                class="rail-item"
+                [attr.aria-current]="
+                  selectedPage === pathDashboards ? 'page' : null
+                "
+                (click)="navigateDashboards()"
+                [disabled]="needSave"
+              >
+                <span data-page-label="Dashboards">Dashboards</span>
+              </button>
+            </nav>
+          </div>
 
           <div
             id="mprove-navigation-selectors"
@@ -209,31 +230,6 @@
     <section class="rail-branch-slot" aria-label="Branch">
       <m-branch-select class="rail-picker"></m-branch-select>
     </section>
-    <button
-      type="button"
-      class="rail-item rail-builder"
-      [attr.aria-current]="selectedPage === pathBuilder ? 'page' : null"
-      (click)="navigateBuilder()"
-      [disabled]="needSave"
-    >
-      <span data-page-label="Builder">Builder</span>
-      <m-exclamation-icon
-        *ngIf="nav.needValidate === true"
-        class="text-a500 shrink-0 [&>svg]:size-6"
-        role="img"
-        aria-label="Validation needed"
-        tp="Validation needed"
-        [tpPlacement]="isSideMenu ? 'right' : 'bottom'"
-      ></m-exclamation-icon>
-      <span
-        *ngIf="
-          nav.needValidate === false &&
-          (struct?.errors.length > 0 || repo?.conflicts.length > 0)
-        "
-        class="rail-status"
-        >Issues</span
-      >
-    </button>
   </div>
 </ng-template>
 

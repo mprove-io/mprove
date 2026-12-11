@@ -385,8 +385,6 @@ export class NavbarComponent implements OnInit {
 
     let pages: HTMLElement = navHeader.querySelector('.top-nav-pages');
 
-    let builder: HTMLElement = navHeader.querySelector('.rail-builder');
-
     // Read the uncollapsed widths even when some controls are in the menu.
     navHeader.classList.add('top-nav-measuring');
 
@@ -424,11 +422,9 @@ export class NavbarComponent implements OnInit {
         style.getPropertyValue('--top-nav-row-height')
       );
 
-      let minWorkspaceSelectorGroupWidth: number =
-        parseFloat(
-          style.getPropertyValue('--top-nav-workspace-selectors-min-width')
-        ) +
-        (isDefined(builder) ? builder.getBoundingClientRect().width + gap : 0);
+      let minWorkspaceSelectorGroupWidth: number = parseFloat(
+        style.getPropertyValue('--top-nav-workspace-selectors-min-width')
+      );
 
       if (mainWidth + selectorsWidth <= availableWidth) {
         stage = 'none';
@@ -500,10 +496,7 @@ export class NavbarComponent implements OnInit {
 
     void this.navigateService.navigateToBuilder({
       left: 'Tree',
-      right:
-        this.nav.repoType === 'session'
-          ? ('Sessions' satisfies BuilderRight)
-          : ('Validation' satisfies BuilderRight)
+      right: 'Validation' satisfies BuilderRight
     });
   }
 

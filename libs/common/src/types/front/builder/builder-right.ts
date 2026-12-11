@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { assertTypesEqual } from '#common/functions/assert-types-equal/assert-types-equal';
 
 export const builderRightValues = [
-  'Sessions',
+  'Info',
   'Schema',
   'Validation',
   'File'

@@ -4,8 +4,7 @@ import { assertTypesEqual } from '#common/functions/assert-types-equal/assert-ty
 export const builderLeftValues = [
   'Tree',
   'ChangesToCommit',
-  'ChangesToPush',
-  'Info'
+  'ChangesToPush'
 ] as const;
 
 export type BuilderLeft = (typeof builderLeftValues)[number];

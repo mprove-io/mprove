@@ -8,9 +8,10 @@ import {
 import { Observable, of } from 'rxjs';
 import { map, take, tap } from 'rxjs/operators';
 import { PARAMETER_FILE_ID } from '#common/constants/top';
-import { isDefined } from '#common/functions/is-defined/is-defined';
-import type { BuilderLeft } from '#common/types/front/builder/builder-left';
-import type { BuilderRight } from '#common/types/front/builder/builder-right';
+import {
+  type BuilderLeft,
+  builderLeftValues
+} from '#common/types/front/builder/builder-left';
 import { getFileIds } from '#front/app/functions/get-file-ids';
 import { RepoQuery } from '#front/app/queries/repo.query';
 import { UiQuery } from '#front/app/queries/ui.query';
@@ -59,15 +60,11 @@ export class FileResolver implements Resolve<Observable<boolean>> {
       userId: userId
     });
 
-    let left: BuilderLeft = route.queryParams?.left;
-    let right: BuilderRight = route.queryParams?.right;
+    let left: BuilderLeft =
+      builderLeftValues.find(value => value === route.queryParams?.left) ??
+      'Tree';
 
-    if (isDefined(left)) {
-      this.uiQuery.updatePart({ builderLeft: left });
-    }
-    if (isDefined(right)) {
-      this.uiQuery.updatePart({ builderRight: right });
-    }
+    this.uiQuery.updatePart({ builderLeft: left });
 
     let parametersFileId: string = route.params[PARAMETER_FILE_ID];
 
@@ -76,7 +73,7 @@ export class FileResolver implements Resolve<Observable<boolean>> {
 
     if (fileIds.indexOf(parametersFileId) < 0) {
       this.navigateService.navigateToBuilder({
-        left: left || 'Tree'
+        left: left
       });
       return of(false);
     }

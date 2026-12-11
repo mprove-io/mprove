@@ -39,7 +39,7 @@ type HistorySessionGroup = {
   standalone: false,
   selector: 'm-explorer-history',
   templateUrl: './explorer-history.component.html',
-  styleUrl: './explorer-history.component.scss'
+  styleUrl: '../../shared/session-history-popup.scss'
 })
 export class ExplorerHistoryComponent implements OnInit {
   @Output() close = new EventEmitter<void>();

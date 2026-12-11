@@ -1,13 +1,32 @@
-<div class="relative flex h-full w-full flex-col">
-  <div class="mb-6 mt-6 flex h-11 flex-shrink-0 flex-row items-center">
-    <button
+<div
+  class="session-history-backdrop fixed inset-0 z-40 bg-black/[0.32]"
+  (click)="dismissBackdrop({ event: $event })"
+></div>
+
+<div
+  class="session-history-panel bg-m0 fixed inset-y-0 right-0 z-50 flex w-[calc(26.5%)] min-w-[min(100vw,25rem)] flex-col shadow-xl"
+  role="dialog"
+  aria-labelledby="builder-sessions-title"
+>
+  <div
+    class="mb-6 mt-6 flex h-11 flex-shrink-0 flex-row items-center pl-7 pr-4"
+  >
+    <div
+      id="builder-sessions-title"
+      class="text-s1 select-none text-2xl font-semibold"
+    >
+      Builder Sessions
+    </div>
+
+    <!-- <button
       tp="Refresh sessions"
       type="button"
-      class="hover:bg-m-basic-hover rounded-m-md ml-10 flex h-9 w-9 flex-shrink-0 items-center justify-center focus:outline-none"
+      aria-label="Refresh sessions"
+      class="hover:bg-m-basic-hover rounded-m-md ml-3 flex h-9 w-9 flex-shrink-0 items-center justify-center focus:outline-none"
       (click)="loadSessions()"
     >
       <m-refresh-icon></m-refresh-icon>
-    </button>
+    </button> -->
 
     <div class="relative ml-5 flex h-7 w-7 flex-shrink-0">
       <ngx-spinner
@@ -25,11 +44,6 @@
     </div>
 
     <div class="flex flex-1"></div>
-  </div>
-
-  <div class="divide-s300 ml-6 mr-6 flex flex-col divide-y">
-    <div class="flex flex-row"></div>
-    <div class="flex flex-row"></div>
   </div>
 
   <div
@@ -69,7 +83,7 @@
         <div
           *ngFor="let session of sessions; trackBy: trackBySessionId"
           class="hover:bg-m-basic-hover rounded-m-md group ml-6 mr-6 flex h-11 cursor-pointer select-none flex-row items-center pl-5 pr-2"
-          (click)="openSession(session)"
+          (click)="openSession({ session: session })"
         >
           <div
             class="mr-4 flex w-6 flex-shrink-0 items-center justify-center"

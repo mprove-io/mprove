@@ -426,15 +426,9 @@ export class BranchSelectComponent {
         uiState.builderLeft === 'ChangesToCommit' ||
         uiState.builderLeft === 'ChangesToPush';
 
-      let left = uiState.builderLeft;
-      if (newSelectedBranchItem.repoType !== 'session' && left === 'Info') {
-        left = 'Tree';
-        this.uiQuery.updatePart({ builderLeft: left });
-      }
-
       let navArray = [...baseNavArray, PATH_BUILDER];
       let queryParams: Record<string, any> = {
-        left: left,
+        left: uiState.builderLeft,
         right: uiState.builderRight
       };
 

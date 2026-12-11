@@ -86,7 +86,8 @@
   }
 
   .top-nav-overflow,
-  .top-nav-branch-overflow {
+  .top-nav-branch-overflow,
+  .top-nav-page-slot {
     display: contents;
   }
 
@@ -101,11 +102,9 @@
   }
 
   .rail-workspace-selectors {
-    --rail-workspace-selector-gap: 8px;
-
     display: flex;
     align-items: center;
-    gap: var(--rail-workspace-selector-gap);
+    gap: 8px;
   }
 
   .rail-env-slot {
@@ -162,19 +161,14 @@
       margin-block-start: auto;
     }
 
-    .top-nav-pages > :is(.rail-page-section-start, .rail-workspace-selectors) {
-      margin-block-start: var(--side-nav-page-section-gap);
+    .top-nav-page-slot + .top-nav-selectors {
+      margin-block-start: 0;
     }
 
     .rail-workspace-selectors {
       flex-direction: column;
       align-items: stretch;
-    }
-
-    .rail-builder {
-      margin-block-start: calc(
-        var(--side-nav-page-section-gap) - var(--rail-workspace-selector-gap)
-      );
+      margin-block-start: var(--side-nav-page-section-gap);
     }
 
     .rail-picker-select,
@@ -197,9 +191,17 @@
       padding-inline: var(--rail-item-padding-inline);
     }
 
+    .top-nav-page-slot {
+      display: grid;
+      flex: 1 0 auto;
+      grid-template-rows: 1fr auto 3fr;
+      // Include the fixed gap in the 3:1 ratio.
+      padding-block-end: calc(2 * var(--side-nav-section-gap));
+    }
+
     .top-nav-pages {
       display: block;
-      flex: none;
+      grid-row: 2;
     }
 
     .rail-branch-slot,
@@ -339,8 +341,8 @@
     @apply ps-6;
     background: var(--rail-background);
 
-    // Let History's viewport-wide backdrop and panel stack above navigation.
-    &:has(> m-explorer > m-explorer-history) {
+    // Let session popups and their backdrops stack above navigation.
+    &:has(> m-builder > m-sessions, > m-explorer > m-explorer-history) {
       isolation: auto;
     }
   }
@@ -477,8 +479,8 @@
     }
 
     .top-nav:not(.top-nav-pages-collapsed, .top-nav-branch-collapsed)
-      .rail-workspace-selectors {
-      margin-inline-end: auto;
+      .top-nav-pages {
+      margin-inline: auto;
     }
 
     .top-nav:not(:has(.top-nav-pages)) .top-nav-logo {
@@ -506,7 +508,7 @@
       );
     }
 
-    :is(.top-nav-pages .rail-item, .rail-builder) {
+    .top-nav-pages .rail-item {
       margin-bottom: 0;
       line-height: 18px;
     }
@@ -520,20 +522,9 @@
         .top-nav-measuring,
         :not(.top-nav-pages-collapsed, .top-nav-branch-collapsed)
       )
-      .top-nav-pages {
-      // Balance the space reserved for the spinner after the branch name.
-      padding-inline-end: var(--rail-picker-spinner-size);
-
-      > .rail-page-section-start {
-        margin-inline-start: 20px;
-      }
-    }
-
-    .top-nav:is(.top-nav-measuring, :not(.top-nav-branch-collapsed))
       .rail-builder {
       flex: none;
       width: auto;
-      margin-inline-start: var(--top-nav-item-gap);
 
       &:has(.rail-status) {
         flex-direction: row;

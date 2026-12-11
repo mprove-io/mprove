@@ -114,21 +114,6 @@
         </div>
 
         <div
-          *ngIf="nav?.repoType === 'session'"
-          class="ml-8 flex shrink-0 cursor-pointer select-none flex-row items-center"
-          (click)="setBuilderLeft('Info')"
-        >
-          <button
-            class="flex w-[80px] items-center justify-center text-lg focus:outline-none"
-            [ngClass]="{
-              'text-m500 font-semibold': builderLeft === 'Info',
-              'text-s500': builderLeft !== 'Info'
-            }"
-            >Session</button
-          >
-        </div>
-
-        <div
           class="flex min-w-0 flex-1 flex-row items-center overflow-hidden"
           *ngIf="!!repo"
         >
@@ -328,7 +313,7 @@
         </div>
 
         <div
-          class="flex flex-row items-center justify-end"
+          class="flex min-w-max flex-row items-center justify-end"
           [ngClass]="{
             'w-1/4': !secondFileNodeId,
             'flex-1': !!secondFileNodeId
@@ -352,48 +337,31 @@
             @let isRightPanelVisible =
               !secondFileNodeId &&
               (builderLeft === 'Tree' ||
-                builderLeft === 'Info' ||
+                isSessionRoute ||
                 lastUrl === pathNewSession ||
                 lastUrl === pathSelectFile ||
                 !file?.fileId);
 
             <button
+              *ngIf="isSessionRoute || nav?.repoType === 'session'"
               type="button"
               class="list-toolbar-action text-s500 aria-pressed:text-m500 cursor-pointer select-none whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] aria-pressed:font-semibold"
-              data-label="Sessions"
+              data-label="Session"
               [attr.aria-pressed]="
-                isRightPanelVisible && builderRight === 'Sessions'
+                isRightPanelVisible && !showEvents && builderRight === 'Info'
               "
-              (click)="setBuilderRight('Sessions')"
-              >Sessions</button
+              (click)="openSessionInfo()"
+              >Session</button
             >
-
-            <div
-              class="ml-2 flex items-center"
-              tp="FileEditor role is required"
-              [tpIsEnabled]="isEditor === false && isAdmin === false"
-            >
-              <button
-                type="button"
-                class="list-toolbar-action text-s500 aria-pressed:text-m500 select-none whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] enabled:cursor-pointer disabled:cursor-default disabled:opacity-60 aria-pressed:font-semibold"
-                data-label="DWH Schema"
-                [attr.aria-pressed]="
-                  isRightPanelVisible && builderRight === 'Schema'
-                "
-                [disabled]="isEditor === false && isAdmin === false"
-                (click)="setBuilderRight('Schema')"
-                >DWH Schema</button
-              >
-            </div>
 
             @let isValidationActive =
               isRightPanelVisible && builderRight === 'Validation';
 
             <button
               type="button"
-              class="list-toolbar-action text-s500 aria-pressed:text-m500 ml-2 mr-5 flex cursor-pointer select-none items-center gap-2 whitespace-nowrap text-lg aria-pressed:font-semibold"
+              class="list-toolbar-action text-s500 aria-pressed:text-m500 ml-2 flex cursor-pointer select-none items-center gap-2 whitespace-nowrap text-lg aria-pressed:font-semibold"
               [attr.aria-pressed]="isValidationActive"
-              (click)="setBuilderRight('Validation')"
+              (click)="setBuilderRight({ tab: 'Validation' })"
               ><span
                 class="after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)]"
                 data-label="Validation"
@@ -415,6 +383,35 @@
                 }"
                 >{{ struct?.errors?.length }}</div
               ></button
+            >
+
+            <div
+              class="ml-2 flex items-center"
+              tp="FileEditor role is required"
+              [tpIsEnabled]="isEditor === false && isAdmin === false"
+            >
+              <button
+                type="button"
+                class="list-toolbar-action text-s500 aria-pressed:text-m500 select-none whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] enabled:cursor-pointer disabled:cursor-default disabled:opacity-60 aria-pressed:font-semibold"
+                data-label="DWH Schema"
+                [attr.aria-pressed]="
+                  isRightPanelVisible && builderRight === 'Schema'
+                "
+                [disabled]="isEditor === false && isAdmin === false"
+                (click)="setBuilderRight({ tab: 'Schema' })"
+                >DWH Schema</button
+              >
+            </div>
+
+            <button
+              #sessionsButton
+              data-cy="builderSessionsButton"
+              type="button"
+              class="list-toolbar-action text-s500 aria-expanded:text-m500 ml-2 mr-5 cursor-pointer select-none whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] aria-expanded:font-semibold"
+              data-label="Sessions"
+              [attr.aria-expanded]="showSessions"
+              (click)="toggleSessions({ trigger: sessionsButton })"
+              >Sessions</button
             >
           </div>
         </div>
@@ -452,7 +449,7 @@
             }"
             *ngIf="
               builderLeft === 'Tree' ||
-              builderLeft === 'Info' ||
+              isSessionRoute ||
               lastUrl === pathNewSession ||
               lastUrl === pathSelectFile ||
               !file?.fileId
@@ -465,6 +462,8 @@
     </div>
   </div>
 </div>
+
+<m-sessions *ngIf="showSessions" (close)="showSessions = false"></m-sessions>
 
 <div *ngIf="routerEvents$ | async"></div>
 <div *ngIf="nav$ | async"></div>

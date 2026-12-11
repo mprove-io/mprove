@@ -1,4 +1,12 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  EventEmitter,
+  OnInit,
+  Output
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, map, take, tap } from 'rxjs/operators';
 import { PROVIDER_NAME_BY_ID } from '#common/constants/providers';
 import type { SessionApi } from '#common/types/backend/parts/session/session-api';
@@ -20,14 +28,18 @@ import { UiQuery } from '#front/app/queries/ui.query';
 import { ApiService } from '#front/app/services/api.service';
 import { MyDialogService } from '#front/app/services/my-dialog.service';
 import { NavigateService } from '#front/app/services/navigate.service';
+import { PopupDismissalService } from '#front/app/services/popup-dismissal.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
 
 @Component({
   standalone: false,
   selector: 'm-sessions',
-  templateUrl: './sessions.component.html'
+  templateUrl: './sessions.component.html',
+  styleUrl: '../../shared/session-history-popup.scss'
 })
 export class SessionsComponent implements OnInit {
+  @Output() close = new EventEmitter<void>();
+
   sessions: SessionApiX[] = [];
   sessionsLoaded = false;
   hasMoreArchived = false;
@@ -90,11 +102,26 @@ export class SessionsComponent implements OnInit {
     private cd: ChangeDetectorRef,
     private myDialogService: MyDialogService,
     private sessionBundleQuery: SessionBundleQuery,
-    private repoQuery: RepoQuery
-  ) {}
+    private repoQuery: RepoQuery,
+    private dismissal: PopupDismissalService,
+    private destroyRef: DestroyRef
+  ) {
+    this.destroyRef.onDestroy(() => this.dismissal.closed({ popup: this }));
+  }
 
   ngOnInit() {
+    this.dismissal.opened({
+      popup: this,
+      close: () => this.close.emit()
+    });
+
     this.loadSessions();
+  }
+
+  dismissBackdrop(item: { event: MouseEvent }): void {
+    let { event } = item;
+
+    this.dismissal.dismiss({ popup: this, backdropEvent: event });
   }
 
   loadSessions() {
@@ -128,7 +155,10 @@ export class SessionsComponent implements OnInit {
 
             let sessions = output.sessions;
 
-            if (currentSessionId) {
+            if (
+              currentSessionId &&
+              currentSessionId === this.sessionQuery.getValue()?.sessionId
+            ) {
               let freshCurrentSession = sessions.find(
                 s => s.sessionId === currentSessionId
               );
@@ -150,10 +180,13 @@ export class SessionsComponent implements OnInit {
           this.archivedLastCreatedTs = undefined;
         }),
         take(1),
+        takeUntilDestroyed(this.destroyRef),
         finalize(() => {
           this.isRefreshing = false;
 
-          this.cd.detectChanges();
+          if (!this.destroyRef.destroyed) {
+            this.cd.detectChanges();
+          }
         }),
         this.spinnerService.localTrack({
           name: this.spinnerNameSessionsRefresh
@@ -305,8 +338,6 @@ export class SessionsComponent implements OnInit {
       });
     }
 
-    this.cd.detectChanges();
-
     let currentSession = this.sessionQuery.getValue();
     if (currentSession?.sessionId === sessionId) {
       this.navigateService.navigateToBuilder();
@@ -376,10 +407,13 @@ export class SessionsComponent implements OnInit {
           }
         }),
         take(1),
+        takeUntilDestroyed(this.destroyRef),
         finalize(() => {
           this.isLoadingArchived = false;
 
-          this.cd.detectChanges();
+          if (!this.destroyRef.destroyed) {
+            this.cd.detectChanges();
+          }
         })
       )
       .subscribe();
@@ -407,28 +441,30 @@ export class SessionsComponent implements OnInit {
     return session.sessionId;
   }
 
-  openSession(session: SessionApi) {
+  openSession(item: { session: SessionApi }): void {
+    let { session } = item;
+
     if (session.sessionId === this.currentSession?.sessionId) {
       return;
     }
 
-    this.uiQuery.updatePart({ showContent: false });
-    this.sessionBundleQuery.reset();
-    this.sessionEventsQuery.reset();
-    this.sessionQuery.update({ ...session, firstMessage: undefined });
+    if (this.currentSession?.sessionId) {
+      this.uiQuery.updatePart({ showContent: false });
+      this.sessionBundleQuery.reset();
+      this.sessionEventsQuery.reset();
+      this.sessionQuery.update({ ...session, firstMessage: undefined });
 
-    let currentRepoId = this.navQuery.getValue().repoId;
-
-    if (session.repoId !== currentRepoId) {
-      this.repoQuery.updatePart({
-        repoStatus: 'Ok',
-        repoError: undefined,
-        changesToCommit: [],
-        changesToPush: []
-      });
+      if (session.repoId !== this.navQuery.getValue().repoId) {
+        this.repoQuery.updatePart({
+          repoStatus: 'Ok',
+          repoError: undefined,
+          changesToCommit: [],
+          changesToPush: []
+        });
+      }
     }
 
-    this.navigateService.navigateToSession({
+    void this.navigateService.navigateToSession({
       sessionId: session.sessionId,
       repoId: session.repoId,
       branchId: session.branchId,

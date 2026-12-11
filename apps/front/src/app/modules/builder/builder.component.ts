@@ -1,7 +1,7 @@
 import { Location } from '@angular/common';
-import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { NavigationEnd, Router } from '@angular/router';
+import { NavigationEnd, Router, type UrlTree } from '@angular/router';
 import { of } from 'rxjs';
 import { filter, map, switchMap, take, tap } from 'rxjs/operators';
 import { BUILDER_PAGE_TITLE } from '#common/constants/page-titles';
@@ -17,8 +17,14 @@ import type { ToBackendPullRepoOutput } from '#common/types/backend/routes/repos
 import type { ToBackendPullRepoRequest } from '#common/types/backend/routes/repos/pull-repo/pull-repo-request';
 import type { ToBackendPushRepoOutput } from '#common/types/backend/routes/repos/push-repo/push-repo-output';
 import type { ToBackendPushRepoRequest } from '#common/types/backend/routes/repos/push-repo/push-repo-request';
-import type { BuilderLeft } from '#common/types/front/builder/builder-left';
-import type { BuilderRight } from '#common/types/front/builder/builder-right';
+import {
+  type BuilderLeft,
+  builderLeftValues
+} from '#common/types/front/builder/builder-left';
+import {
+  type BuilderRight,
+  builderRightValues
+} from '#common/types/front/builder/builder-right';
 import { FileQuery, FileState } from '#front/app/queries/file.query';
 import { MemberQuery } from '#front/app/queries/member.query';
 import { NavQuery, NavState } from '#front/app/queries/nav.query';
@@ -26,9 +32,8 @@ import { RepoQuery, RepoState } from '#front/app/queries/repo.query';
 import { SessionQuery, SessionState } from '#front/app/queries/session.query';
 import { SessionBundleQuery } from '#front/app/queries/session-bundle.query';
 import { SessionEventsQuery } from '#front/app/queries/session-events.query';
-import { SessionsQuery } from '#front/app/queries/sessions.query';
 import { StructQuery, StructState } from '#front/app/queries/struct.query';
-import { UiQuery } from '#front/app/queries/ui.query';
+import { UiQuery, type UiState } from '#front/app/queries/ui.query';
 import { UserQuery, UserState } from '#front/app/queries/user.query';
 import { ApiService } from '#front/app/services/api.service';
 import { FileService } from '#front/app/services/file.service';
@@ -43,7 +48,7 @@ import { CHAT_SCOPE } from '../chat/chat-scope.token';
   templateUrl: './builder.component.html',
   providers: [{ provide: CHAT_SCOPE, useValue: 'builder' }]
 })
-export class BuilderComponent implements OnInit, OnDestroy {
+export class BuilderComponent implements OnInit {
   pageTitle = BUILDER_PAGE_TITLE;
 
   nav: NavState;
@@ -83,16 +88,14 @@ export class BuilderComponent implements OnInit, OnDestroy {
 
   lastUrl: string;
   isSessionRoute = false;
+  showSessions = false;
 
   routerEvents$ = this.router.events.pipe(
     filter(ev => ev instanceof NavigationEnd),
-    tap((x: any) => {
-      let ar = x.url.split('?')[0].split('/');
-      this.lastUrl = ar[ar.length - 1];
-
+    tap((event: NavigationEnd) => {
       let wasSessionRoute = this.isSessionRoute;
 
-      this.isSessionRoute = ar.includes(PATH_SESSION);
+      this.syncRoute({ url: event.urlAfterRedirects });
 
       if (wasSessionRoute && !this.isSessionRoute) {
         this.resetSession();
@@ -189,35 +192,46 @@ export class BuilderComponent implements OnInit, OnDestroy {
     private userQuery: UserQuery,
     private sessionQuery: SessionQuery,
     private sessionBundleQuery: SessionBundleQuery,
-    private sessionEventsQuery: SessionEventsQuery,
-    private sessionsQuery: SessionsQuery
+    private sessionEventsQuery: SessionEventsQuery
   ) {}
-
-  ngOnDestroy() {
-    // this.sessionsQuery.reset();
-  }
 
   ngOnInit() {
     this.title.setTitle(this.pageTitle);
 
-    let ar = this.router.url.split('?')[0].split('/');
-    this.lastUrl = ar[ar.length - 1];
-    this.isSessionRoute = ar.includes(PATH_SESSION);
+    this.syncRoute({ url: this.router.url });
 
     if (!this.isSessionRoute) {
       this.resetSession();
     }
+  }
 
-    let urlTree = this.router.parseUrl(this.router.url);
-    let left: BuilderLeft = urlTree.queryParams['left'];
-    let right: BuilderRight = urlTree.queryParams['right'];
+  private syncRoute(item: { url: string }): void {
+    let { url } = item;
 
-    if (isDefined(left)) {
-      this.uiQuery.updatePart({ builderLeft: left });
-    }
-    if (isDefined(right)) {
-      this.uiQuery.updatePart({ builderRight: right });
-    }
+    let segments: string[] = url.split('?')[0].split('/');
+
+    this.lastUrl = segments[segments.length - 1];
+    this.isSessionRoute = segments.at(-2) === PATH_SESSION;
+
+    let urlTree: UrlTree = this.router.parseUrl(url);
+
+    let { queryParams } = urlTree;
+
+    let uiState: UiState = this.uiQuery.getValue();
+
+    let left: BuilderLeft =
+      builderLeftValues.find(value => value === queryParams['left']) ??
+      (isDefined(queryParams['left']) ? 'Tree' : uiState.builderLeft);
+
+    let right: BuilderRight =
+      builderRightValues.find(value => value === queryParams['right']) ??
+      (isDefined(queryParams['right']) ? 'Validation' : uiState.builderRight);
+
+    this.uiQuery.updatePart({
+      builderLeft: left,
+      builderRight:
+        !this.isSessionRoute && right === 'Info' ? 'Validation' : right
+    });
   }
 
   private resetSession(): void {
@@ -247,7 +261,45 @@ export class BuilderComponent implements OnInit, OnDestroy {
     void this.navigateService.navigateToBuilder({ newSession: true });
   }
 
-  setBuilderRight(tab: BuilderRight) {
+  toggleSessions(item: { trigger: HTMLButtonElement }): void {
+    let { trigger } = item;
+
+    trigger.blur();
+
+    this.showSessions = !this.showSessions;
+  }
+
+  openSessionInfo(): void {
+    if (this.isSessionRoute) {
+      this.uiQuery.updatePart({ sessionShowEvents: false });
+      this.setBuilderRight({ tab: 'Info' });
+
+      return;
+    }
+
+    let { repoId, branchId, envId } = this.nav;
+
+    void this.navigateService
+      .navigateToSession({
+        sessionId: repoId,
+        repoId: repoId,
+        branchId: branchId,
+        envId: envId,
+        right: 'Info' satisfies BuilderRight
+      })
+      .then(isNavigated => {
+        if (isNavigated) {
+          this.uiQuery.updatePart({
+            secondFileNodeId: undefined,
+            sessionShowEvents: false
+          });
+        }
+      });
+  }
+
+  setBuilderRight(item: { tab: BuilderRight }): void {
+    let { tab } = item;
+
     if (this.secondFileNodeId) {
       this.uiQuery.updatePart({ secondFileNodeId: undefined });
     }
@@ -311,7 +363,7 @@ export class BuilderComponent implements OnInit, OnDestroy {
       let urlTree = this.router.parseUrl(this.router.url);
       urlTree.queryParams['left'] = x;
       this.location.replaceState(this.router.serializeUrl(urlTree));
-    } else if (x === 'Tree' || x === 'Info') {
+    } else if (x === 'Tree') {
       if (
         this.nav.repoType === 'session' &&
         isDefined(this.session?.sessionId)

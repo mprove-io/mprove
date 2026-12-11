@@ -273,10 +273,7 @@
   </div>
 </div>
 
-<div
-  *ngIf="builderLeft !== 'Tree' && builderLeft !== 'Info'"
-  class="flex h-full w-full flex-grow"
->
+<div *ngIf="builderLeft !== 'Tree'" class="flex h-full w-full flex-grow">
   <div class="text-s1 mt-6 flex w-full flex-col text-base">
     <div class="flex flex-1 flex-col">
       <div class="mb-6 ml-6 mr-9 flex h-11 flex-row items-center">
@@ -462,11 +459,6 @@
     </div>
   </div>
 </div>
-
-<m-session-info
-  *ngIf="builderLeft === 'Info'"
-  class="flex h-full w-full flex-grow"
-></m-session-info>
 
 <div *ngIf="struct$ | async"></div>
 <div *ngIf="repo$ | async"></div>

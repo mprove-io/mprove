@@ -3,10 +3,10 @@
   class="flex w-full"
 ></m-debug-events-panel>
 
-<m-sessions
-  *ngIf="builderRight === 'Sessions' && !secondFileNodeId && !showEvents"
-  class="flex w-full"
-></m-sessions>
+<m-session-info
+  *ngIf="builderRight === 'Info' && !secondFileNodeId && !showEvents"
+  class="flex h-full w-full"
+></m-session-info>
 
 <m-schemas
   *ngIf="builderRight === 'Schema' && !secondFileNodeId && !showEvents"

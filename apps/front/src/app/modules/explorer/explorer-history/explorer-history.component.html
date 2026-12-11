@@ -1,16 +1,18 @@
 <div
-  class="explorer-history-backdrop fixed inset-0 z-40 bg-black/[0.32]"
+  class="session-history-backdrop fixed inset-0 z-40 bg-black/[0.32]"
   (click)="closeOverlay()"
 ></div>
 
 <div
-  class="explorer-history-panel bg-m0 fixed inset-y-0 right-0 z-50 flex w-[calc(26.5%)] flex-col shadow-xl"
+  class="session-history-panel bg-m0 fixed inset-y-0 right-0 z-50 flex w-[calc(26.5%)] flex-col shadow-xl"
 >
   <div
     class="explorer-history-header flex flex-shrink-0 items-center justify-between pl-7 pr-4"
   >
     <div class="flex flex-row items-center">
-      <div class="text-s1 select-none text-2xl font-semibold">Chat History</div>
+      <div class="text-s1 select-none text-2xl font-semibold">
+        Explorer Sessions
+      </div>
 
       <div class="relative ml-7 flex h-7 w-7 flex-shrink-0">
         <ngx-spinner
