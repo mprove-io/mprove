@@ -115,7 +115,9 @@ import { FolderOpenIconComponent } from './icons/folder-open-icon/folder-open-ic
 import { FolderTreeIconComponent } from './icons/folder-tree-icon/folder-tree-icon.component';
 import { FormulaIconComponent } from './icons/formula-icon/formula-icon.component';
 import { FullScreenIconComponent } from './icons/full-screen-icon/full-screen-icon.component';
+import { KeyIconComponent } from './icons/key-icon/key-icon.component';
 import { LeftPanelIconComponent } from './icons/left-panel-icon/left-panel-icon.component';
+import { LightningIconComponent } from './icons/lightning-icon/lightning-icon.component';
 import { LinkIconComponent } from './icons/link-icon/link-icon.component';
 import { LinkOffIconComponent } from './icons/link-off-icon/link-off-icon.component';
 import { ListIconComponent } from './icons/list-icon/list-icon.component';
@@ -313,6 +315,8 @@ let sharedComponents = [
   UnfoldMoreIconComponent,
   UnfoldLessIconComponent,
   BottomPanelIconComponent,
+  KeyIconComponent,
+  LightningIconComponent,
   LinkIconComponent,
   LinkOffIconComponent,
   FormulaIconComponent,
