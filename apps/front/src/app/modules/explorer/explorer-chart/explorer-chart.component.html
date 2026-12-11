@@ -182,16 +182,26 @@
             >Model:</div
           >
 
-          <div class="ml-2 flex flex-row items-center">
-            <div class="select-none text-base">
+          <div
+            class="ml-2 flex flex-row items-center"
+            [tp]="'No access to model'"
+            [tpIsEnabled]="!tile?.hasAccessToModel"
+          >
+            <button
+              type="button"
+              class="enabled:hover:text-m500 enabled:focus-visible:text-m500 select-none text-base enabled:cursor-pointer disabled:cursor-default"
+              [disabled]="!tile?.hasAccessToModel || !mconfig?.modelId"
+              (click)="goToModel({ modelId: mconfig.modelId })"
+            >
               <span class="ml-[5px] font-semibold">{{
                 mconfig?.modelLabel | capitalize
               }}</span>
+            </button>
 
-              <span class="text-s400 ml-[5px]"
-                >- {{ query?.connectionType }}</span
-              >
-            </div>
+            <m-lock-closed-icon
+              class="text-s400 mb-1 ml-2"
+              *ngIf="!tile?.hasAccessToModel"
+            ></m-lock-closed-icon>
           </div>
         </div>
 

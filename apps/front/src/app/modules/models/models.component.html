@@ -1159,6 +1159,15 @@
                     <span>File</span>
                   </button>
 
+                  <span
+                    *ngIf="
+                      rightIsShow &&
+                      (queryPart === 'SqlMalloy' || queryPart === 'SqlMain')
+                    "
+                    class="text-s400 shrink-0 select-none whitespace-nowrap text-lg"
+                    >{{ query?.connectionType }}</span
+                  >
+
                   <button
                     type="button"
                     class="hover:bg-m-basic-hover rounded-m-md flex h-10 shrink-0 cursor-pointer select-none items-center gap-2 whitespace-nowrap pl-1.5 pr-2.5 text-xl font-semibold"

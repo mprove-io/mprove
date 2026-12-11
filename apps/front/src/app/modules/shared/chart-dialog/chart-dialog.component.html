@@ -341,7 +341,7 @@
       >
         <div
           (click)="goToModel(mconfig.modelId, canAccessModel)"
-          class="group select-none text-base focus:outline-none"
+          class="select-none text-base focus:outline-none"
           [ngClass]="{
             'hover:text-m500 cursor-pointer': canAccessModel === true,
             'cursor-default': canAccessModel === false
@@ -350,15 +350,6 @@
           <span class="ml-[5px] font-semibold">{{
             mconfig?.modelLabel | capitalize
           }}</span>
-
-          <span
-            class="text-s400 ml-[5px]"
-            [ngClass]="{
-              'group-hover:text-m500 cursor-pointer': canAccessModel === true,
-              'cursor-default': canAccessModel === false
-            }"
-            >- {{ query?.connectionType }}</span
-          >
         </div>
 
         <m-lock-closed-icon

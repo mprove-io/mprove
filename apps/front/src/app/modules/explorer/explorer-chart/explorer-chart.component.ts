@@ -12,6 +12,7 @@ import {
 import { EMPTY, interval, type Subscription } from 'rxjs';
 import { exhaustMap, tap } from 'rxjs/operators';
 
+import { EMPTY_CHART_ID } from '#common/constants/top';
 import { makeCopy } from '#common/functions/make-copy/make-copy';
 import { makeId } from '#common/functions/make-id/make-id';
 import type { MconfigX } from '#common/types/backend/parts/mconfig/mconfig-x';
@@ -27,6 +28,7 @@ import { ApiService } from '#front/app/services/api.service';
 import { ChartService } from '#front/app/services/chart.service';
 import { DataService, type QDataRow } from '#front/app/services/data.service';
 import { MyDialogService } from '#front/app/services/my-dialog.service';
+import { NavigateService } from '#front/app/services/navigate.service';
 import type { ChartViewComponent } from '../../shared/chart-view/chart-view.component';
 
 @Component({
@@ -77,7 +79,8 @@ export class ExplorerChartComponent implements OnInit, OnChanges, OnDestroy {
     private chartService: ChartService,
     private dataService: DataService,
     private cd: ChangeDetectorRef,
-    private myDialogService: MyDialogService
+    private myDialogService: MyDialogService,
+    private navigateService: NavigateService
   ) {}
 
   ngOnInit() {
@@ -119,6 +122,15 @@ export class ExplorerChartComponent implements OnInit, OnChanges, OnDestroy {
       isSelectValid: this.isSelectValid,
       listen: this.tile.listen,
       isToDuplicateQuery: true
+    });
+  }
+
+  async goToModel(item: { modelId: string }): Promise<void> {
+    let { modelId } = item;
+
+    await this.navigateService.navigateToChart({
+      modelId: modelId,
+      chartId: EMPTY_CHART_ID
     });
   }
 

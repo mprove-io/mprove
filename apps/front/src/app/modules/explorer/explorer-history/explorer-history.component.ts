@@ -15,9 +15,7 @@ import {
 import type { SessionApi } from '#common/types/backend/parts/session/session-api';
 import type { ToBackendGetSessionsListOutput } from '#common/types/backend/routes/sessions/get-sessions-list/get-sessions-list-output';
 import type { ToBackendGetSessionsListRequest } from '#common/types/backend/routes/sessions/get-sessions-list/get-sessions-list-request';
-import type { RepoType } from '#common/types/disk/parts/repo/repo-type';
 import type { SessionApiX } from '#common/types/front/session/session-api-x';
-import { makeBranchExtraName } from '#front/app/functions/make-branch-extra-name';
 import { makeTitle } from '#front/app/functions/make-title';
 import { NavQuery } from '#front/app/queries/nav.query';
 import { SessionQuery } from '#front/app/queries/session.query';
@@ -45,6 +43,8 @@ type HistorySessionGroup = {
 })
 export class ExplorerHistoryComponent implements OnInit {
   @Output() close = new EventEmitter<void>();
+
+  readonly projectEnvProd = PROJECT_ENV_PROD;
 
   sessions: SessionApiX[] = [];
   sessionGroups: HistorySessionGroup[] = [];
@@ -99,28 +99,26 @@ export class ExplorerHistoryComponent implements OnInit {
     this.loadSessions();
   }
 
-  showSessionEnvRepoBranch(item: { session: SessionApiX }) {
-    return (
-      item.session.envId !== PROJECT_ENV_PROD ||
-      item.session.repoId !== PROD_REPO_ID ||
-      item.session.branchId !== BRANCH_MAIN
-    );
+  showSessionBranch(item: { session: SessionApiX }): boolean {
+    let { session } = item;
+
+    let isBranchVisible: boolean =
+      session.branchId !== BRANCH_MAIN || session.repoId !== PROD_REPO_ID;
+
+    return isBranchVisible;
   }
 
-  makeSessionRepoBranchName(item: { session: SessionApiX }) {
-    let user = this.userQuery.getValue();
-    let repoType: RepoType =
-      item.session.repoId === PROD_REPO_ID
+  getSessionRepoLabel(item: { session: SessionApiX }): string {
+    let { session } = item;
+
+    let label: string =
+      session.repoId === PROD_REPO_ID
         ? 'production'
-        : item.session.repoId === user.userId
-          ? 'dev'
+        : session.repoId === this.userQuery.getValue().userId
+          ? 'user'
           : 'session';
 
-    return makeBranchExtraName({
-      repoType: repoType,
-      branchId: item.session.branchId,
-      alias: user.alias
-    });
+    return label;
   }
 
   groupSessions(item: { sessions: SessionApiX[] }) {
