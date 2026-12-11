@@ -1,5 +1,3 @@
-@let rowModelId = pendingModelId;
-
 <div class="flex h-full flex-col">
   <m-standard-table
     class="catalog-table"
@@ -21,9 +19,7 @@
       <tbody>
         <tr
           *ngFor="let item of filteredModels; trackBy: trackByFn"
-          class="group hover:cursor-pointer"
-          [class.bg-selected-row]="item.modelId === rowModelId"
-          [class.hover:bg-m-basic-hover]="item.modelId !== rowModelId"
+          class="hover:bg-m-basic-hover group hover:cursor-pointer"
           (click)="navigateToModel(item)"
         >
           <td class="standard-table-action">
@@ -67,7 +63,7 @@
               class="block max-w-full select-none truncate text-left"
               [tp]="templateModelsModel"
               [tpIsEnabled]="item.hasAccess === false"
-              [class.font-semibold]="item.modelId === (rowModelId ?? modelId)"
+              [class.font-semibold]="item.modelId === modelId"
             >
               {{ item.label || item.modelId | capitalize }}
             </button>

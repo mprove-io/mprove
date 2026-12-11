@@ -132,58 +132,58 @@
         </div>
       </div>
 
-      <div class="mt-7 flex cursor-default flex-row items-center justify-end">
-        <div class="flex flex-row items-center justify-end">
-          <div
-            *ngIf="mconfig?.fields?.length > 0 && isData"
-            class="flex h-11 cursor-pointer flex-row items-center"
-            (click)="toggleFormat()"
-          >
-            <div class="text-s1 flex h-11 select-none items-center text-base"
-              >Format
-            </div>
+      <div
+        class="mt-7 flex w-full cursor-default flex-row items-center justify-end"
+      >
+        <label
+          *ngIf="isData === true && mconfig?.fields?.length > 0"
+          class="chart-setting-switch w-auto"
+        >
+          <span class="chart-setting-label">Format</span>
 
-            <ui-switch
-              class="mb-1 ml-5 flex flex-row items-center"
-              [checked]="isFormat"
-              color="#64BD63"
-            ></ui-switch>
-          </div>
+          <ui-switch
+            class="flex items-center"
+            ariaLabel="Format"
+            [checked]="isFormat"
+            color="#64BD63"
+            (change)="toggleFormat()"
+          ></ui-switch>
+        </label>
 
-          <div
-            class="ml-10 cursor-pointer select-none text-lg focus:outline-none"
-            (click)="toggleGivens()"
-            [ngClass]="{
-              'text-s400': isGivens === false,
-              'text-green-600': isGivens === true
-            }"
-            >GIVENS</div
-          >
+        <button
+          type="button"
+          class="chart-setting-disclosure ml-10 w-auto text-lg"
+          [attr.aria-expanded]="isGivens"
+          (click)="toggleGivens()"
+          [ngClass]="{
+            'text-s400': isGivens === false,
+            'text-green-600': isGivens === true
+          }"
+          >GIVENS</button
+        >
 
-          <div
-            *ngIf="
-              mconfig?.fields?.length > 0 && mconfig?.chart.type === 'table'
-            "
-            class="ml-10 flex h-11 cursor-pointer flex-row items-center"
-            (click)="toggleData()"
-          >
-            <div class="text-s1 flex h-11 select-none items-center text-base"
-              >Data
-            </div>
+        <label
+          *ngIf="mconfig?.fields?.length > 0 && mconfig?.chart.type === 'table'"
+          class="chart-setting-switch ml-10 w-auto"
+        >
+          <span class="chart-setting-label">Data</span>
 
-            <ui-switch
-              class="mb-1 ml-5 flex flex-row items-center"
-              [checked]="isData"
-              color="#64BD63"
-            ></ui-switch>
-          </div>
+          <ui-switch
+            class="flex items-center"
+            ariaLabel="Data"
+            [checked]="isData"
+            color="#64BD63"
+            (change)="toggleData()"
+          ></ui-switch>
+        </label>
 
-          <div class="text-s400 ml-10 select-none text-base font-semibold"
+        <div class="ml-10 flex flex-row items-center">
+          <div class="text-s400 select-none text-base font-semibold"
             >Model:</div
           >
 
           <div class="ml-2 flex flex-row items-center">
-            <div class="group select-none text-base focus:outline-none">
+            <div class="select-none text-base">
               <span class="ml-[5px] font-semibold">{{
                 mconfig?.modelLabel | capitalize
               }}</span>
@@ -193,14 +193,16 @@
               >
             </div>
           </div>
+        </div>
 
-          <div class="text-s400 ml-10 select-none text-base font-semibold"
+        <div class="ml-10 flex flex-row items-center">
+          <div class="text-s400 select-none text-base font-semibold"
             >Timezone:</div
           >
 
-          <div class="text-s400 ml-2 select-none text-base focus:outline-none">
-            {{ mconfig?.timezone | capitalize }}
-          </div>
+          <div class="text-s400 ml-2 select-none text-base">{{
+            mconfig?.timezone | capitalize
+          }}</div>
         </div>
       </div>
     </div>

@@ -1,6 +1,5 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { tap } from 'rxjs/operators';
-import { PATH_REPORT } from '#common/constants/top';
 import type { ReportUnit } from '#common/types/backend/parts/report/report-unit';
 import { FilteredReportsQuery } from '#front/app/queries/filtered-reports.query';
 import { NavQuery, NavState } from '#front/app/queries/nav.query';
@@ -36,14 +35,6 @@ export class ReportsListComponent {
     private filteredReportsQuery: FilteredReportsQuery,
     private navigateService: NavigateService
   ) {}
-
-  get pendingReportId(): string {
-    let reportId: string = this.navigateService.getPendingItemId({
-      route: PATH_REPORT
-    });
-
-    return reportId;
-  }
 
   navigateToReport(reportId: string) {
     this.navigateService.navigateToReport({

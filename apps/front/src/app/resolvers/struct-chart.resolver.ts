@@ -63,6 +63,13 @@ export class StructChartResolver implements Resolve<Observable<boolean>> {
       this.uiService.setUserUi({ timezone: timezone });
     }
 
+    if (
+      route.params[PARAMETER_CHART_ID] === EMPTY_CHART_ID &&
+      uiState.showSchema === false
+    ) {
+      this.uiQuery.updatePart({ showSchema: true });
+    }
+
     return this.resolveRoute({
       route: route,
       timezone: timezone

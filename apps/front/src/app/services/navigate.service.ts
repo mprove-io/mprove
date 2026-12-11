@@ -8,6 +8,7 @@ import {
 } from '@angular/router';
 import { tap } from 'rxjs/operators';
 import {
+  EMPTY_CHART_ID,
   PATH_BRANCH,
   PATH_BUILDER,
   PATH_CHART,
@@ -364,6 +365,10 @@ export class NavigateService {
     let { modelId, chartId } = item;
 
     let uiState = this.uiQuery.getValue();
+
+    if (chartId === EMPTY_CHART_ID && uiState.showSchema === false) {
+      this.uiQuery.updatePart({ showSchema: true });
+    }
 
     return this.router.navigate(
       [

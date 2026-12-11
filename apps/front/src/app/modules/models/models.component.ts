@@ -1614,10 +1614,6 @@ export class ModelsComponent implements OnInit, OnDestroy {
       modelId: id,
       chartId: EMPTY_CHART_ID
     });
-
-    if (this.showSchema === false) {
-      this.uiQuery.updatePart({ showSchema: true });
-    }
   }
 
   updateModelSelectItems(): void {
@@ -1950,11 +1946,6 @@ export class ModelsComponent implements OnInit, OnDestroy {
 
   newChart(): void {
     if (isDefined(this.model?.modelId)) {
-      if (this.showSchema === false) {
-        this.showSchema = true;
-        this.isInitialScrollCompleted = false;
-      }
-
       this.uiService.setProjectChartLink({ chartId: EMPTY_CHART_ID });
 
       void this.navigateService.navigateToChart({

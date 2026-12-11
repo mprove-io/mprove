@@ -1,5 +1,3 @@
-@let rowChartId = pendingChartId;
-
 <div class="flex h-full flex-col">
   <m-standard-table
     class="catalog-table"
@@ -22,9 +20,7 @@
       <tbody>
         <tr
           *ngFor="let item of filteredCharts; trackBy: trackByFn"
-          class="group hover:cursor-pointer"
-          [class.bg-selected-row]="item.chartId === rowChartId"
-          [class.hover:bg-m-basic-hover]="item.chartId !== rowChartId"
+          class="hover:bg-m-basic-hover group hover:cursor-pointer"
           (click)="navigateToChart(item)"
         >
           <td class="standard-table-action">
