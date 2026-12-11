@@ -382,11 +382,9 @@ export class BranchSelectComponent {
 
     this.myDialogService.showDeleteBranch({
       apiService: this.apiService,
-      orgId: this.selectedOrgId,
       projectId: this.selectedProjectId,
       defaultBranch: this.defaultBranch,
       branchId: branch.branchId,
-      envId: this.nav.envId,
       repoId: branch.repoId,
       repoType: branch.repoType,
       alias: alias

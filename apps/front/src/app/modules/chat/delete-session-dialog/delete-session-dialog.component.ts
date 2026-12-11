@@ -80,9 +80,6 @@ export class DeleteSessionDialogComponent implements OnInit {
           }
 
           let sessions = this.sessionsQuery.getValue().sessions;
-          let updated = sessions.filter(s => s.sessionId !== sessionId);
-          this.sessionsQuery.updatePart({ sessions: updated });
-
           let uiState = this.uiQuery.getValue();
 
           let sessionIds: string[] =
@@ -91,19 +88,32 @@ export class DeleteSessionDialogComponent implements OnInit {
           let links: ProjectExplorerSessionLink[] =
             uiState.projectExplorerSessionLinks ?? [];
 
-          let isAutoAccepted = sessionIds.includes(sessionId);
+          let removedSessionIds: Set<string> = new Set([
+            sessionId,
+            ...sessions
+              .filter(s => s.repoId === sessionId)
+              .map(s => s.sessionId),
+            ...links
+              .filter(link => link.repoId === sessionId)
+              .map(link => link.sessionId)
+          ]);
 
-          let isLinked = links.some(link => link.sessionId === sessionId);
+          this.sessionsQuery.updatePart({
+            sessions: sessions.filter(s => !removedSessionIds.has(s.sessionId))
+          });
 
-          if (isAutoAccepted || isLinked) {
-            let newSessionIds: string[] = sessionIds.filter(
-              id => id !== sessionId
-            );
+          let newLinks: ProjectExplorerSessionLink[] = links.filter(
+            link => !removedSessionIds.has(link.sessionId)
+          );
 
-            let newLinks: ProjectExplorerSessionLink[] = links.filter(
-              link => link.sessionId !== sessionId
-            );
+          let newSessionIds: string[] = sessionIds.filter(
+            id => !removedSessionIds.has(id)
+          );
 
+          if (
+            newSessionIds.length !== sessionIds.length ||
+            newLinks.length !== links.length
+          ) {
             this.uiQuery.updatePart({
               permissionsAutoAcceptSessionIds: newSessionIds,
               projectExplorerSessionLinks: newLinks
@@ -119,21 +129,17 @@ export class DeleteSessionDialogComponent implements OnInit {
 
           let nav: NavState = this.navigateService.nav;
 
-          if (
+          if (nav?.repoId === sessionId) {
+            void this.navigateService.navigateAfterBranchDeletion({
+              repoId: PROD_REPO_ID,
+              branchId: nav.projectDefaultBranch
+            });
+          } else if (
             currentSession?.sessionId === sessionId &&
             currentSession.type === 'Explorer'
           ) {
             void this.navigateService.navigateToExplorer({
               newSession: true
-            });
-          } else if (
-            nav?.repoId === sessionId ||
-            (currentSession?.sessionId === sessionId &&
-              nav?.repoId === currentSession.repoId)
-          ) {
-            void this.navigateService.navigateToBuilder({
-              repoId: PROD_REPO_ID,
-              branchId: nav.projectDefaultBranch
             });
           }
         }),

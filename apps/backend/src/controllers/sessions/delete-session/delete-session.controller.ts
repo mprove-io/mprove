@@ -4,7 +4,7 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Result } from '@praha/byethrow';
 import retry from 'async-retry';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import type { BackendConfig } from '#backend/config/backend-config';
 import {
   ToBackendDeleteSessionRequestDto,
@@ -29,6 +29,7 @@ import { projectTabToBaseProject } from '#backend/functions/db/projects/project-
 import { dbErrorToResult } from '#backend/functions/db-error-to-result/db-error-to-result';
 import { getRetryOption } from '#backend/functions/top/get-retry-option/get-retry-option';
 import { logToConsoleBackend } from '#backend/functions/top/log-to-console-backend/log-to-console-backend';
+import { makeTsNumber } from '#backend/functions/ts/make-ts-number/make-ts-number';
 import { ThrottlerUserIdGuard } from '#backend/guards/throttler-user-id/throttler-user-id.guard';
 import { DbService } from '#backend/services/db/db.service';
 import { EditorSandboxService } from '#backend/services/editor/editor-sandbox/editor-sandbox.service';
@@ -176,75 +177,124 @@ export class DeleteSessionController {
 
           return Result.succeed(updatedSession);
         }),
-        Result.andThrough(v =>
+        Result.bind('explorerSessionIds', v =>
           dbErrorToResult({
-            action: async () => {
-              await this.db.writeUnwrap({
-                insertOrUpdate: {
-                  sessions: [v.updatedSession]
-                }
-              });
-            }
+            action: () =>
+              retry(
+                () =>
+                  this.db.drizzle.transaction(async (tx): Promise<string[]> => {
+                    await this.db.txWriteUnwrap({
+                      tx: tx,
+                      insertOrUpdate: { sessions: [v.updatedSession] }
+                    });
+
+                    let explorerSessionIds: string[] =
+                      v.freshSession.type === 'Explorer' ? [v.sessionId] : [];
+
+                    if (v.freshSession.type === 'Editor') {
+                      let explorerSessionEnts: { sessionId: string }[] =
+                        await tx
+                          .update(sessionsTable)
+                          .set({ status: 'Deleted', serverTs: makeTsNumber() })
+                          .where(
+                            and(
+                              eq(sessionsTable.type, 'Explorer'),
+                              eq(sessionsTable.repoId, v.sessionId),
+                              eq(
+                                sessionsTable.projectId,
+                                v.freshSession.projectId
+                              ),
+                              eq(sessionsTable.userId, v.freshSession.userId)
+                            )
+                          )
+                          .returning({ sessionId: sessionsTable.sessionId });
+
+                      explorerSessionIds = explorerSessionEnts.map(
+                        explorerSessionEnt => explorerSessionEnt.sessionId
+                      );
+                    }
+
+                    let deletedSessionIds: string[] =
+                      v.freshSession.type === 'Explorer'
+                        ? explorerSessionIds
+                        : [v.sessionId, ...explorerSessionIds];
+
+                    await tx
+                      .delete(ocMessagesTable)
+                      .where(
+                        inArray(ocMessagesTable.sessionId, deletedSessionIds)
+                      );
+
+                    await tx
+                      .delete(ocPartsTable)
+                      .where(
+                        inArray(ocPartsTable.sessionId, deletedSessionIds)
+                      );
+
+                    await tx
+                      .delete(ocEventsTable)
+                      .where(
+                        inArray(ocEventsTable.sessionId, deletedSessionIds)
+                      );
+
+                    await tx
+                      .delete(ocSessionsTable)
+                      .where(
+                        inArray(ocSessionsTable.sessionId, deletedSessionIds)
+                      );
+
+                    if (explorerSessionIds.length > 0) {
+                      await tx
+                        .delete(chartsTable)
+                        .where(
+                          inArray(chartsTable.sessionId, explorerSessionIds)
+                        );
+
+                      await tx
+                        .delete(mconfigsTable)
+                        .where(
+                          inArray(mconfigsTable.sessionId, explorerSessionIds)
+                        );
+
+                      await tx
+                        .delete(queriesTable)
+                        .where(
+                          inArray(queriesTable.sessionId, explorerSessionIds)
+                        );
+                    }
+
+                    if (v.freshSession.type === 'Editor') {
+                      await tx
+                        .delete(branchesTable)
+                        .where(
+                          and(
+                            eq(
+                              branchesTable.projectId,
+                              v.freshSession.projectId
+                            ),
+                            eq(branchesTable.repoId, v.sessionId)
+                          )
+                        );
+
+                      await tx
+                        .delete(bridgesTable)
+                        .where(
+                          and(
+                            eq(
+                              bridgesTable.projectId,
+                              v.freshSession.projectId
+                            ),
+                            eq(bridgesTable.repoId, v.sessionId)
+                          )
+                        );
+                    }
+
+                    return explorerSessionIds;
+                  }),
+                getRetryOption(this.cs, this.logger)
+              )
           })
         ),
-        Result.andThrough(async v => {
-          await retry(
-            async () =>
-              await this.db.drizzle.transaction(async tx => {
-                await tx
-                  .delete(ocMessagesTable)
-                  .where(and(eq(ocMessagesTable.sessionId, v.sessionId)));
-
-                await tx
-                  .delete(ocPartsTable)
-                  .where(and(eq(ocPartsTable.sessionId, v.sessionId)));
-
-                await tx
-                  .delete(ocEventsTable)
-                  .where(and(eq(ocEventsTable.sessionId, v.sessionId)));
-
-                await tx
-                  .delete(ocSessionsTable)
-                  .where(and(eq(ocSessionsTable.sessionId, v.sessionId)));
-
-                if (v.freshSession.type === 'Explorer') {
-                  await tx
-                    .delete(chartsTable)
-                    .where(eq(chartsTable.sessionId, v.sessionId));
-
-                  await tx
-                    .delete(mconfigsTable)
-                    .where(eq(mconfigsTable.sessionId, v.sessionId));
-
-                  await tx
-                    .delete(queriesTable)
-                    .where(eq(queriesTable.sessionId, v.sessionId));
-                }
-
-                if (v.freshSession.type === 'Editor') {
-                  await tx
-                    .delete(branchesTable)
-                    .where(
-                      and(
-                        eq(branchesTable.projectId, v.freshSession.projectId),
-                        eq(branchesTable.repoId, v.sessionId)
-                      )
-                    );
-
-                  await tx
-                    .delete(bridgesTable)
-                    .where(
-                      and(
-                        eq(bridgesTable.projectId, v.freshSession.projectId),
-                        eq(bridgesTable.repoId, v.sessionId)
-                      )
-                    );
-                }
-              }),
-            getRetryOption(this.cs, this.logger)
-          );
-          return Result.succeed();
-        }),
         Result.andThrough(v => {
           let backendEnv: BackendConfig['backendEnv'] =
             this.cs.get<BackendConfig['backendEnv']>('backendEnv');
@@ -252,10 +302,10 @@ export class DeleteSessionController {
           let stopDelay = backendEnv === 'TEST' ? 0 : 10_000;
 
           setTimeout(() => {
-            if (v.freshSession.type === 'Explorer') {
+            v.explorerSessionIds.forEach(sessionId => {
               void this.explorerStreamService
                 .publishStopSessionStream({
-                  sessionId: v.sessionId
+                  sessionId: sessionId
                 })
                 .catch(e => {
                   logToConsoleBackend({
@@ -265,7 +315,9 @@ export class DeleteSessionController {
                     cs: this.cs
                   });
                 });
-            } else if (v.freshSession.type === 'Editor') {
+            });
+
+            if (v.freshSession.type === 'Editor') {
               void this.editorStreamService
                 .publishStopSessionStream({
                   sessionId: v.sessionId

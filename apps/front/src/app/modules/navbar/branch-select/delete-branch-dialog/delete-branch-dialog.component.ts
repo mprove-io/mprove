@@ -5,30 +5,20 @@ import {
   HostListener,
   OnInit
 } from '@angular/core';
-import { Router } from '@angular/router';
 import { DialogRef } from '@ngneat/dialog';
 import { take, tap } from 'rxjs/operators';
-import {
-  PATH_BRANCH,
-  PATH_BUILDER,
-  PATH_ENV,
-  PATH_ORG,
-  PATH_PROJECT,
-  PATH_REPO,
-  PROD_REPO_ID
-} from '#common/constants/top';
+import { PROD_REPO_ID } from '#common/constants/top';
 import type { ToBackendDeleteBranchRequest } from '#common/types/backend/routes/branches/delete-branch/delete-branch-request';
 import type { RepoType } from '#common/types/disk/parts/repo/repo-type';
 import { NavQuery, type NavState } from '#front/app/queries/nav.query';
 import { ApiService } from '#front/app/services/api.service';
+import { NavigateService } from '#front/app/services/navigate.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
 
 export type DeleteBranchDialogData = {
   apiService: ApiService;
-  orgId: string;
   projectId: string;
   branchId: string;
-  envId: string;
   defaultBranch: string;
   repoId: string;
   repoType: RepoType;
@@ -59,7 +49,7 @@ export class DeleteBranchDialogComponent implements OnInit {
     private spinnerService: SpinnerService,
     public ref: DialogRef<DeleteBranchDialogData>,
     private navQuery: NavQuery,
-    private router: Router
+    private navigateService: NavigateService
   ) {}
 
   ngOnInit(): void {
@@ -100,19 +90,10 @@ export class DeleteBranchDialogComponent implements OnInit {
             return;
           }
 
-          void this.router.navigate([
-            PATH_ORG,
-            this.ref.data.orgId,
-            PATH_PROJECT,
-            this.ref.data.projectId,
-            PATH_REPO,
-            PROD_REPO_ID,
-            PATH_BRANCH,
-            this.ref.data.defaultBranch,
-            PATH_ENV,
-            this.ref.data.envId,
-            PATH_BUILDER
-          ]);
+          void this.navigateService.navigateAfterBranchDeletion({
+            repoId: payload.repoId,
+            branchId: this.ref.data.defaultBranch
+          });
         }),
         take(1),
         this.spinnerService.appTrack()

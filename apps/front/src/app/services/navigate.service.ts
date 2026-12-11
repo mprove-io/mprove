@@ -35,6 +35,7 @@ import {
 } from '#common/constants/top';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import type { BuilderLeft } from '#common/types/front/builder/builder-left';
+import { checkNavMain } from '../functions/check-nav-main';
 import { makeQueryParams } from '../functions/make-query-params';
 import { ModelQuery, ModelState } from '../queries/model.query';
 import { NavQuery, NavState } from '../queries/nav.query';
@@ -186,9 +187,9 @@ export class NavigateService {
   }
 
   async navigateToExplorer(
-    item: { newSession?: boolean } = {}
+    item: { repoId?: string; branchId?: string; newSession?: boolean } = {}
   ): Promise<boolean> {
-    let { newSession } = item;
+    let { repoId, branchId, newSession } = item;
 
     let commands: string[] = [
       PATH_ORG,
@@ -196,9 +197,9 @@ export class NavigateService {
       PATH_PROJECT,
       this.nav.projectId,
       PATH_REPO,
-      this.nav.repoId,
+      repoId ?? this.nav.repoId,
       PATH_BRANCH,
-      this.nav.branchId,
+      branchId ?? this.nav.branchId,
       PATH_ENV,
       this.nav.envId,
       PATH_EXPLORER
@@ -211,6 +212,45 @@ export class NavigateService {
     let isNavigated: boolean = await this.router.navigate(commands);
 
     return isNavigated;
+  }
+
+  async navigateAfterBranchDeletion(item: {
+    repoId: string;
+    branchId: string;
+  }): Promise<boolean> {
+    let { repoId, branchId } = item;
+
+    let urlParts: string[] = this.router.url.split('?')[0].split('/');
+
+    if (urlParts[11] === PATH_EXPLORER) {
+      return this.navigateToExplorer({
+        repoId: repoId,
+        branchId: branchId,
+        newSession: true
+      });
+    }
+
+    if (urlParts[11] === PATH_BUILDER) {
+      return this.navigateToBuilder({ repoId: repoId, branchId: branchId });
+    }
+
+    let navArray: string[] = checkNavMain({
+      navArray: [
+        PATH_ORG,
+        this.nav.orgId,
+        PATH_PROJECT,
+        this.nav.projectId,
+        PATH_REPO,
+        repoId,
+        PATH_BRANCH,
+        branchId,
+        PATH_ENV,
+        this.nav.envId
+      ],
+      urlParts: urlParts
+    });
+
+    return this.router.navigate(navArray);
   }
 
   async navigateToExplorerSession(item: {
