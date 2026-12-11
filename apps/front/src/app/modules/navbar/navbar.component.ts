@@ -32,7 +32,7 @@ import type { BuilderRight } from '#common/types/front/builder/builder-right';
 import { MemberQuery } from '#front/app/queries/member.query';
 import { NavQuery, NavState } from '#front/app/queries/nav.query';
 import { RepoQuery, RepoState } from '#front/app/queries/repo.query';
-import { SessionQuery, SessionState } from '#front/app/queries/session.query';
+import { SessionQuery } from '#front/app/queries/session.query';
 import { SessionBundleQuery } from '#front/app/queries/session-bundle.query';
 import { SessionEventsQuery } from '#front/app/queries/session-events.query';
 import { StructQuery, StructState } from '#front/app/queries/struct.query';
@@ -200,14 +200,6 @@ export class NavbarComponent implements OnInit {
   struct$ = this.structQuery.select().pipe(
     tap(x => {
       this.struct = x;
-      this.cd.detectChanges();
-    })
-  );
-
-  session: SessionState;
-  session$ = this.sessionQuery.select().pipe(
-    tap(x => {
-      this.session = x;
       this.cd.detectChanges();
     })
   );
@@ -506,12 +498,7 @@ export class NavbarComponent implements OnInit {
       return;
     }
 
-    this.uiQuery.updatePart({ showSessionInput: false });
-    this.sessionQuery.reset();
-    this.sessionBundleQuery.reset();
-    this.sessionEventsQuery.reset();
-
-    this.navigateService.navigateToBuilder({
+    void this.navigateService.navigateToBuilder({
       left: 'Tree',
       right:
         this.nav.repoType === 'session'

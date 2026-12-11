@@ -95,9 +95,7 @@ export class BuilderComponent implements OnInit, OnDestroy {
       this.isSessionRoute = ar.includes(PATH_SESSION);
 
       if (wasSessionRoute && !this.isSessionRoute) {
-        this.sessionQuery.reset();
-        this.sessionBundleQuery.reset();
-        this.sessionEventsQuery.reset();
+        this.resetSession();
       }
 
       this.uiQuery.updatePart({
@@ -206,6 +204,10 @@ export class BuilderComponent implements OnInit, OnDestroy {
     this.lastUrl = ar[ar.length - 1];
     this.isSessionRoute = ar.includes(PATH_SESSION);
 
+    if (!this.isSessionRoute) {
+      this.resetSession();
+    }
+
     let urlTree = this.router.parseUrl(this.router.url);
     let left: BuilderLeft = urlTree.queryParams['left'];
     let right: BuilderRight = urlTree.queryParams['right'];
@@ -216,6 +218,12 @@ export class BuilderComponent implements OnInit, OnDestroy {
     if (isDefined(right)) {
       this.uiQuery.updatePart({ builderRight: right });
     }
+  }
+
+  private resetSession(): void {
+    this.sessionQuery.reset();
+    this.sessionBundleQuery.reset();
+    this.sessionEventsQuery.reset();
   }
 
   setBuilderRight(tab: BuilderRight) {
