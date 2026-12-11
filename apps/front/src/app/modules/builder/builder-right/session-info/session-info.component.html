@@ -1,11 +1,11 @@
 <div
-  *ngIf="!sessionId"
+  *ngIf="!session?.sessionId"
   class="flex h-full w-full flex-col items-center justify-center"
 >
   <div class="text-xl">Select Session</div>
 </div>
 
-<div *ngIf="!!sessionId" class="flex h-full w-full flex-col">
+<div *ngIf="!!session?.sessionId" class="flex h-full w-full flex-col">
   <div class="flex h-2 w-full flex-grow flex-col overflow-y-auto">
     <ng-scrollbar
       [orientation]="'vertical'"
@@ -185,6 +185,4 @@
   </div>
 </div>
 
-<div *ngIf="session$ | async"></div>
-<div *ngIf="todos$ | async"></div>
 <div *ngIf="interval$ | async"></div>

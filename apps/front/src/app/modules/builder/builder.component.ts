@@ -6,6 +6,7 @@ import { of } from 'rxjs';
 import { filter, map, switchMap, take, tap } from 'rxjs/operators';
 import { BUILDER_PAGE_TITLE } from '#common/constants/page-titles';
 import {
+  PATH_FILE,
   PATH_NEW_SESSION,
   PATH_SELECT_FILE,
   PATH_SESSION
@@ -41,6 +42,7 @@ import { MyDialogService } from '#front/app/services/my-dialog.service';
 import { NavigateService } from '#front/app/services/navigate.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
 import { CHAT_SCOPE } from '../chat/chat-scope.token';
+import type { SessionInfoSnapshot } from './builder-right/session-info/session-info.component';
 
 @Component({
   standalone: false,
@@ -89,6 +91,9 @@ export class BuilderComponent implements OnInit {
   lastUrl: string;
   isSessionRoute = false;
   showSessions = false;
+  fileSessionInfo: SessionInfoSnapshot;
+
+  private sessionWorkspacePath: string;
 
   routerEvents$ = this.router.events.pipe(
     filter(ev => ev instanceof NavigationEnd),
@@ -210,8 +215,34 @@ export class BuilderComponent implements OnInit {
 
     let segments: string[] = url.split('?')[0].split('/');
 
+    let childPath: string = segments.at(-2);
+
+    let workspacePath: string = segments.slice(0, -2).join('/');
+
+    let wasSessionRoute = this.isSessionRoute;
+
     this.lastUrl = segments[segments.length - 1];
-    this.isSessionRoute = segments.at(-2) === PATH_SESSION;
+    this.isSessionRoute = childPath === PATH_SESSION;
+
+    if (this.isSessionRoute) {
+      this.sessionWorkspacePath = workspacePath;
+      this.fileSessionInfo = undefined;
+    } else if (
+      childPath !== PATH_FILE ||
+      workspacePath !== this.sessionWorkspacePath
+    ) {
+      this.sessionWorkspacePath = undefined;
+      this.fileSessionInfo = undefined;
+    } else if (wasSessionRoute) {
+      let session: SessionState = this.sessionQuery.getValue();
+
+      if (isDefined(session.sessionId)) {
+        this.fileSessionInfo = {
+          session: session,
+          todos: this.sessionBundleQuery.getValue().todos
+        };
+      }
+    }
 
     let urlTree: UrlTree = this.router.parseUrl(url);
 
@@ -230,7 +261,9 @@ export class BuilderComponent implements OnInit {
     this.uiQuery.updatePart({
       builderLeft: left,
       builderRight:
-        !this.isSessionRoute && right === 'Info' ? 'Validation' : right
+        !this.isSessionRoute && !this.fileSessionInfo && right === 'Info'
+          ? 'Validation'
+          : right
     });
   }
 

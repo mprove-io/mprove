@@ -1,15 +1,17 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import type { Todo } from '@opencode-ai/sdk/v2';
-import { interval } from 'rxjs';
-import { startWith, tap } from 'rxjs/operators';
+import { interval, type Observable } from 'rxjs';
 import {
   CODEX_PROVIDER_ID,
   PROVIDER_NAME_BY_ID
 } from '#common/constants/providers';
 import type { SessionApi } from '#common/types/backend/parts/session/session-api';
-import { SessionQuery } from '#front/app/queries/session.query';
-import { SessionBundleQuery } from '#front/app/queries/session-bundle.query';
 import { TimeService } from '#front/app/services/time.service';
+
+export type SessionInfoSnapshot = {
+  session: SessionApi;
+  todos: Todo[];
+};
 
 @Component({
   standalone: false,
@@ -19,53 +21,39 @@ import { TimeService } from '#front/app/services/time.service';
 export class SessionInfoComponent {
   codexProviderId = CODEX_PROVIDER_ID;
 
-  sessionId: string;
-  session: SessionApi;
-  todos: Todo[] = [];
+  @Input() session: SessionApi;
 
-  completedCount = 0;
-  totalCount = 0;
-  lastActivityAgo = '';
+  @Input() todos: Todo[] = [];
 
   usageDisplay = '-';
-  providerDisplay = '-';
-  modelDisplay = '-';
 
-  session$ = this.sessionQuery.select().pipe(
-    tap(x => {
-      this.session = x;
-      this.sessionId = x?.sessionId;
-      this.lastActivityAgo = x?.lastActivityTs
-        ? this.timeService.timeAgoFromNow(x.lastActivityTs)
-        : '';
+  interval$: Observable<number> = interval(1000);
 
-      this.providerDisplay = x?.providerId
-        ? PROVIDER_NAME_BY_ID[x.providerId] || x.providerId
-        : '-';
+  constructor(private timeService: TimeService) {}
 
-      this.modelDisplay = x?.modelId || '-';
+  get lastActivityAgo(): string {
+    let display: string = this.session?.lastActivityTs
+      ? this.timeService.timeAgoFromNow(this.session.lastActivityTs)
+      : '-';
 
-      this.cd.detectChanges();
-    })
-  );
+    return display;
+  }
 
-  todos$ = this.sessionBundleQuery.todos$.pipe(
-    tap(x => {
-      this.todos = x ?? [];
-      this.completedCount = this.todos.filter(
-        t => t.status === 'completed'
-      ).length;
-      this.totalCount = this.todos.length;
-      this.cd.detectChanges();
-    })
-  );
+  get providerDisplay(): string {
+    let providerId = this.session?.providerId;
 
-  constructor(
-    private sessionQuery: SessionQuery,
-    private sessionBundleQuery: SessionBundleQuery,
-    private timeService: TimeService,
-    private cd: ChangeDetectorRef
-  ) {}
+    let display = providerId
+      ? PROVIDER_NAME_BY_ID[providerId] || providerId
+      : '-';
+
+    return display;
+  }
+
+  get modelDisplay(): string {
+    let display = this.session?.modelId || '-';
+
+    return display;
+  }
 
   formatTimestamp(ts: number): string {
     if (!ts) return '-';
@@ -78,14 +66,4 @@ export class SessionInfoComponent {
     let seconds = String(d.getSeconds()).padStart(2, '0');
     return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
   }
-
-  interval$ = interval(1000).pipe(
-    startWith(0),
-    tap(() => {
-      this.lastActivityAgo = this.session?.lastActivityTs
-        ? this.timeService.timeAgoFromNow(this.session.lastActivityTs)
-        : '-';
-      this.cd.detectChanges();
-    })
-  );
 }

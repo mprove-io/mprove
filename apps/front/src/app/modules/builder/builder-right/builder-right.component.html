@@ -6,6 +6,8 @@
 <m-session-info
   *ngIf="builderRight === 'Info' && !secondFileNodeId && !showEvents"
   class="flex h-full w-full"
+  [session]="fileSessionInfo?.session ?? (session$ | async)"
+  [todos]="fileSessionInfo?.todos ?? (todos$ | async) ?? []"
 ></m-session-info>
 
 <m-schemas
