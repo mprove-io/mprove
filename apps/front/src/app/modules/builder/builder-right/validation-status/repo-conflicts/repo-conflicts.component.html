@@ -31,18 +31,20 @@
     <div *ngIf="repo?.conflicts" class="h-2">
       <div
         *ngFor="let conflict of repo.conflicts"
-        class="hover:bg-m-basic-hover rounded-m-md px-6 py-2 text-base hover:cursor-pointer"
+        class="hover:bg-m-basic-hover rounded-m-md flex h-11 items-center px-6 text-base hover:cursor-pointer"
         (click)="goToFileLine(conflict)"
       >
-        <div *ngIf="conflict.lineNumber !== 0" class="flex w-full flex-row">
-          <div class="max-w-[80%] truncate">{{ conflict.fileName }}</div>
+        <div *ngIf="conflict.lineNumber !== 0" class="flex min-w-0 flex-row">
+          <div class="truncate">{{ conflict.fileName }}</div>
 
-          <div class="ml-5 flex font-semibold"
+          <div class="text-s1 ml-5 flex shrink-0 font-medium"
             >line: {{ conflict.lineNumber }}</div
           >
         </div>
 
-        <div class="font-semibold" *ngIf="conflict.lineNumber === 0"
+        <div
+          class="text-s400 truncate font-medium"
+          *ngIf="conflict.lineNumber === 0"
           >line: {{ conflict.fileName }}</div
         >
 

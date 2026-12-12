@@ -42,29 +42,31 @@
         (updateData)="treeOnUpdateData()"
       >
         <ng-template #treeNodeTemplate let-node="node">
-          <div class="flex w-full flex-row pr-5">
+          <div class="text-s1 flex w-full flex-row pr-5">
             <div
               data-cy="blockmlErrorsTreeItem"
-              class="rounded-m-md flex min-h-[44px] w-full select-none flex-row pl-5"
+              class="rounded-m-md flex w-full select-none flex-row"
               [ngClass]="{
-                'cursor-pointer': node.data.isError === false,
-                'text-m600 font-semibold':
-                  node.data.isError === false &&
+                'h-11 px-5': node.data.isError === false,
+                'hover:bg-m-basic-hover cursor-pointer': node.hasChildren,
+                'font-semibold':
+                  !node.data.isHeader &&
+                  node.hasChildren &&
                   !!fileNodeId &&
                   node.data.id === fileNodeId,
-                'hover:bg-m-basic-hover': node.data.isError === false
+                uppercase: node.data.isHeader
               }"
-              (click)="nodeOnClick(node)"
+              (click)="node.hasChildren && nodeOnClick(node)"
             >
               <div
-                class="flex w-full flex-1 flex-row items-center"
-                [ngClass]="{
-                  'ml-2': node.data.isError
-                }"
+                class="flex min-w-0 flex-1 items-center"
+                [style.padding-left.px]="node.data.isHeader ? 0 : 12"
               >
                 <div class="flex min-w-[2px] flex-1 items-center">
-                  <div class="flex flex-shrink-0 flex-row space-x-1">
-                    <div class="h-6 w-6" *ngIf="!node.hasChildren"></div>
+                  <div
+                    class="text-s500 flex w-6 flex-shrink-0 flex-row space-x-1"
+                    *ngIf="!node.data.isError"
+                  >
                     <m-chevron-right-icon
                       *ngIf="!node.isExpanded && node.hasChildren"
                     ></m-chevron-right-icon>
@@ -74,7 +76,7 @@
                   </div>
 
                   <div
-                    class="ml-2 flex min-h-[44px] min-w-[2px] items-center truncate text-base"
+                    class="ml-2 min-w-0 truncate text-base"
                     *ngIf="node.data.isError === false"
                   >
                     {{ node?.data.name }}
@@ -82,49 +84,108 @@
 
                   <div
                     *ngIf="node.data.isError === true"
-                    class="mb-3 mt-3 flex min-w-[2px] flex-1 flex-col"
+                    class="mb-3 flex min-w-[2px] flex-1 flex-col"
                   >
-                    <div class="text-r1 flex w-full select-text text-base">{{
-                      node.data.title
-                    }}</div>
-
-                    <div
-                      class="text-s500 mb-1 mt-2 select-text break-words text-base"
-                      >{{ node.data.message | capitalize }}</div
-                    >
-
-                    <div
-                      *ngFor="let line of node.data.lines"
-                      class="hover:bg-m-basic-hover rounded-m-md flex pl-5 text-base hover:cursor-pointer"
-                      [ngClass]="{
-                        'py-2': line.fileId !== ''
-                      }"
-                      (click)="goToFileLine(line)"
-                    >
+                    <div class="flex items-center pr-4">
                       <div
-                        class="flex w-full flex-row"
-                        *ngIf="line.fileId !== ''"
+                        class="text-r1 min-w-0 select-text truncate py-2 pl-8 pr-4 text-base"
+                        >{{ node.data.title }}</div
                       >
-                        <div
-                          class="flex font-semibold"
-                          *ngIf="line.fileId === node.parent?.data.id"
-                          >line:
-                          {{
-                            line.lineNumber === 0 ? '-' : line.lineNumber
-                          }}</div
+                      @if (node.data.reporters?.length) {
+                        <button
+                          type="button"
+                          class="hover:bg-m-basic-hover rounded-m-md flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center"
+                          aria-label="Referenced by"
+                          tp="Referenced by"
+                          [cdkMenuTriggerFor]="reporterMenu"
+                          mPopupDismissal
+                          (click)="$event.stopPropagation()"
                         >
-                        <div
-                          class="flex font-semibold"
-                          *ngIf="line.fileId !== node.parent?.data.id"
-                          >line:
-                          {{ line.lineNumber === 0 ? '-' : line.lineNumber }}
-
-                          <span class="ml-5">
-                            {{ line.fileName }}
-                          </span>
-                        </div>
-                      </div>
+                          <m-link-icon
+                            class="[&_svg]:h-6 [&_svg]:w-6"
+                          ></m-link-icon>
+                        </button>
+                        <ng-template #reporterMenu>
+                          <div
+                            class="rail-popup popup-menu-surface max-h-[60vh] max-w-[90vw] overflow-y-auto"
+                            cdkMenu
+                            aria-label="Referenced by"
+                          >
+                            <div
+                              class="text-s500 px-4 py-2 text-base font-semibold"
+                              >Referenced by</div
+                            >
+                            @for (model of node.data.reporters; track model) {
+                              <div
+                                class="rail-item !gap-0 !p-0 !transition-none"
+                              >
+                                <button
+                                  type="button"
+                                  class="flex min-w-0 flex-1 cursor-pointer items-center self-stretch px-4 text-left"
+                                  cdkMenuItem
+                                  (click)="openReporter({ name: model.name })"
+                                  ><span class="truncate">{{
+                                    model.name
+                                  }}</span></button
+                                >
+                                <button
+                                  type="button"
+                                  class="catalog-row-action rounded-m-md mr-2 flex h-8 shrink-0 cursor-pointer items-center justify-center px-2 text-base font-semibold"
+                                  cdkMenuItem
+                                  aria-haspopup="dialog"
+                                  [attr.aria-label]="
+                                    'View log for ' + model.name
+                                  "
+                                  [title]="'View log for ' + model.name"
+                                  (click)="showLog({ message: model.message })"
+                                  >Log</button
+                                >
+                              </div>
+                            }
+                          </div>
+                        </ng-template>
+                      }
                     </div>
+
+                    @for (
+                      description of node.data.descriptions;
+                      track description
+                    ) {
+                      @if (!description.lines[0]?.fileId) {
+                        <div
+                          class="text-s500 select-text break-words py-2 pl-8 pr-5 text-base"
+                        >
+                          {{ description.message | capitalize }}
+                        </div>
+                      }
+                      @for (
+                        line of description.lines;
+                        track line;
+                        let first = $first
+                      ) {
+                        @if (line.fileId) {
+                          <button
+                            type="button"
+                            class="hover:bg-m-basic-hover rounded-m-md flex w-full cursor-pointer items-baseline whitespace-normal break-words py-2 pl-8 pr-5 text-left text-base"
+                            (click)="goToFileLine(line)"
+                          >
+                            <span
+                              class="text-s1 mr-4 shrink-0 whitespace-nowrap font-medium"
+                            >
+                              line:
+                              {{
+                                line.lineNumber === 0 ? '-' : line.lineNumber
+                              }}
+                            </span>
+                            @if (first) {
+                              <span class="text-s500 min-w-0">{{
+                                description.message | capitalize
+                              }}</span>
+                            }
+                          </button>
+                        }
+                      }
+                    }
                   </div>
                 </div>
               </div>

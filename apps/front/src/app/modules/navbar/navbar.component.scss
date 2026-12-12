@@ -95,6 +95,15 @@
     width: auto;
   }
 
+  // Reserve the active label's width even when the page is inactive.
+  .top-nav [data-page-label]::after {
+    display: block;
+    height: 0;
+    visibility: hidden;
+    font-weight: 600;
+    content: attr(data-page-label);
+  }
+
   .rail-branch-slot {
     flex-shrink: 0;
     width: 9rem;
@@ -513,11 +522,6 @@
       line-height: 18px;
     }
 
-    .rail-builder .rail-status {
-      font-weight: 400;
-      line-height: 14px;
-    }
-
     .top-nav:is(
         .top-nav-measuring,
         :not(.top-nav-pages-collapsed, .top-nav-branch-collapsed)
@@ -525,21 +529,6 @@
       .rail-builder {
       flex: none;
       width: auto;
-
-      &:has(.rail-status) {
-        flex-direction: row;
-        align-items: center;
-        gap: 6px;
-      }
-    }
-
-    // Reserve the active label's width even when the page is inactive.
-    .top-nav [data-page-label]::after {
-      display: block;
-      height: 0;
-      visibility: hidden;
-      font-weight: 600;
-      content: attr(data-page-label);
     }
 
     .rail-label {
@@ -582,11 +571,6 @@
       line-height: 18px;
     }
   }
-
-  .rail-status {
-    color: var(--rail-muted);
-    font-size: 0.6875rem;
-  }
 }
 
 :is(
@@ -615,12 +599,6 @@
     .searchable-picker-inline,
     .catalog-search-dialog
   ) {
-  .rail-item:has(.rail-status) {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0;
-  }
-
   .rail-item,
   .rail-popup-trigger {
     cursor: pointer;

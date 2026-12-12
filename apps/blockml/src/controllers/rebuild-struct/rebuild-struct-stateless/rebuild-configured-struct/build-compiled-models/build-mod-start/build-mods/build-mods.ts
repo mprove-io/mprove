@@ -1,5 +1,6 @@
 import path from 'node:path';
 import {
+  type MalloyError,
   type Model as MalloyModel,
   type ModelDef as MalloyModelDef,
   Runtime as MalloyRuntime,
@@ -147,46 +148,49 @@ export async function buildMods(item: {
     let wrapResult = wrapResults[index];
 
     if (isDefined(wrapResult.error)) {
+      let problems: MalloyError['problems'] = wrapResult.error.problems ?? [];
+
+      let locatedProblems: MalloyError['problems'] = problems.filter(
+        y => isDefined(y.at?.url) && isDefined(y.at?.range?.start?.line)
+      );
+
       item.errors.push(
         new BmError({
           title: 'FAILED_TO_COMPILE_MALLOY',
           message: wrapResult.errorStr,
-          lines: isDefined(wrapResult.error.problems)
-            ? wrapResult.error.problems
-                .filter(
-                  (y: any) =>
-                    isDefined(y.at?.url) && isDefined(y.at?.range?.start?.line)
-                )
-                .map((y: any) => {
-                  let blockmlDataPath =
-                    cs.get<BlockmlConfig['blockmlData']>('blockmlData');
+          lines: locatedProblems.map(y => {
+            let blockmlDataPath =
+              cs.get<BlockmlConfig['blockmlData']>('blockmlData');
 
-                  blockmlDataPath = blockmlDataPath.endsWith('/')
-                    ? blockmlDataPath.slice(0, -1)
-                    : blockmlDataPath;
+            blockmlDataPath = blockmlDataPath.endsWith('/')
+              ? blockmlDataPath.slice(0, -1)
+              : blockmlDataPath;
 
-                  let part = y.at.url.split(blockmlDataPath)[1];
+            let part = y.at.url.split(blockmlDataPath)[1];
 
-                  let partArray = part.split('/');
+            let partArray = part.split('/');
 
-                  partArray.shift();
-                  partArray.shift();
+            partArray.shift();
+            partArray.shift();
 
-                  let filPath = partArray.join('/');
-                  let fileName =
-                    partArray[partArray.length - 1] === x.fileName
-                      ? x.fileName
-                      : `${partArray[partArray.length - 1]} <-- ${x.fileName}`;
+            let filPath = partArray.join('/');
+            let fileName =
+              partArray[partArray.length - 1] === x.fileName
+                ? x.fileName
+                : `${partArray[partArray.length - 1]} <-- ${x.fileName}`;
 
-                  let line = {
-                    line: (y.at.range.start.line as number) + 1,
-                    name: fileName,
-                    path: filPath
-                  };
+            let line = {
+              line: y.at.range.start.line + 1,
+              message:
+                locatedProblems.length === problems.length
+                  ? y.message
+                  : undefined,
+              name: fileName,
+              path: filPath
+            };
 
-                  return line;
-                })
-            : []
+            return line;
+          })
         })
       );
       return;

@@ -107,14 +107,17 @@
                   tp="Validation needed"
                   [tpPlacement]="isSideMenu ? 'right' : 'bottom'"
                 ></m-exclamation-icon>
-                <span
+                <m-exclamation-icon
                   *ngIf="
                     nav.needValidate === false &&
                     (struct?.errors.length > 0 || repo?.conflicts.length > 0)
                   "
-                  class="rail-status"
-                  >Issues</span
-                >
+                  class="text-r1 shrink-0 [&>svg]:size-6"
+                  role="img"
+                  aria-label="Issues"
+                  tp="Issues"
+                  [tpPlacement]="isSideMenu ? 'right' : 'bottom'"
+                ></m-exclamation-icon>
               </button>
 
               <div

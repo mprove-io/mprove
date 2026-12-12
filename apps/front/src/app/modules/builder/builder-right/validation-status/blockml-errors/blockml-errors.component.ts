@@ -22,20 +22,40 @@ import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import { makeId } from '#common/functions/make-id/make-id';
 import type { FileExtension } from '#common/types/blockml/parts/file/file-extension';
 import type { DiskFileLine } from '#common/types/disk/parts/file/disk-file-line';
-import type { BmlErrorExtra } from '#common/types/front/diagnostics/bml-error-extra';
-import { getFileExtension } from '#front/app/functions/get-file-extension';
+import type { FileItem } from '#common/types/front/builder/file-item';
+import { getFileItems } from '#front/app/functions/get-file-items';
 import { FileQuery } from '#front/app/queries/file.query';
 import { NavQuery } from '#front/app/queries/nav.query';
+import { RepoQuery } from '#front/app/queries/repo.query';
 import { StructQuery, StructState } from '#front/app/queries/struct.query';
+import { MyDialogService } from '#front/app/services/my-dialog.service';
 import { NavigateService } from '#front/app/services/navigate.service';
+import { getValidationLines } from './get-validation-lines';
+import { groupMalloyErrors } from './group-malloy-errors';
+
+export type ErrorDescription = {
+  message: string;
+  lines: DiskFileLine[];
+};
+
+export type ErrorReporter = { name: string; message: string };
+
+type ErrorFileGroup = {
+  label: string;
+  extension?: FileExtension;
+  files: BmlErrorsNode[];
+};
 
 export class BmlErrorsNode {
   title: string;
-  message: string;
-  lines: DiskFileLine[];
+  message?: string;
+  reporters?: ErrorReporter[];
+  descriptions: ErrorDescription[];
   id: string;
   name: string;
   isError: boolean;
+  isHeader?: boolean;
+  isExpanded?: boolean;
   children: BmlErrorsNode[];
 }
 
@@ -52,8 +72,6 @@ export class BlockmlErrorsComponent implements OnDestroy {
 
   @Output() validateClick = new EventEmitter<void>();
 
-  errors: BmlErrorExtra[];
-
   nodes: BmlErrorsNode[];
 
   struct: StructState;
@@ -61,43 +79,22 @@ export class BlockmlErrorsComponent implements OnDestroy {
     tap(x => {
       this.struct = x;
 
-      this.errors = x.errors
-        .map(error => {
-          let errorExt =
-            error.lines.length > 0
-              ? getFileExtension(error.lines[0].fileId)
-              : undefined;
-
-          return Object.assign({}, error, <BmlErrorExtra>{
-            errorExt: errorExt,
-            sortOrder: isDefined(errorExt) ? this.errorSortOrder(errorExt) : 1,
-            title: error.title
-          });
-        })
-        .sort((a, b) => {
-          if (a.sortOrder < b.sortOrder) {
-            return -1;
-          } else if (a.sortOrder > b.sortOrder) {
-            return 1;
-          } else {
-            return 0;
-          }
-        });
-
       let nodes: BmlErrorsNode[] = [];
 
-      this.errors.forEach(error => {
-        let errorId = makeId();
+      x.errors.forEach(error => {
+        let errorId: string = makeId();
 
         if (error.lines.length > 0) {
-          error.lines.forEach(line => {
+          getValidationLines({ error: error }).forEach(line => {
+            let message: string = line.message ?? error.message;
+
             let newErrorNode: BmlErrorsNode = {
               title: error.title,
               message: error.message,
+              descriptions: [{ message: message, lines: [line] }],
               id: errorId,
               name: null,
               isError: true,
-              lines: [line],
               children: []
             };
 
@@ -108,8 +105,7 @@ export class BlockmlErrorsComponent implements OnDestroy {
                 id: line.fileId,
                 name: line.fileName,
                 title: undefined,
-                message: undefined,
-                lines: undefined,
+                descriptions: [],
                 children: [newErrorNode],
                 isError: false
               };
@@ -119,7 +115,19 @@ export class BlockmlErrorsComponent implements OnDestroy {
               let eNode = node.children.find(k => k.id === errorId);
 
               if (isDefined(eNode)) {
-                eNode.lines.push(line);
+                let description: ErrorDescription = eNode.descriptions.find(
+                  entry => entry.message === message
+                );
+
+                if (isUndefined(description)) {
+                  eNode.descriptions.push({ message: message, lines: [line] });
+                } else if (
+                  description.lines.findIndex(
+                    entry => entry.lineNumber === line.lineNumber
+                  ) < 0
+                ) {
+                  description.lines.push(line);
+                }
               } else {
                 node.children.push(newErrorNode);
               }
@@ -129,10 +137,10 @@ export class BlockmlErrorsComponent implements OnDestroy {
           let newErrorNode: BmlErrorsNode = {
             title: error.title,
             message: error.message,
+            descriptions: [{ message: error.message, lines: [] }],
             id: errorId,
             name: null,
             isError: true,
-            lines: [],
             children: []
           };
 
@@ -140,8 +148,7 @@ export class BlockmlErrorsComponent implements OnDestroy {
             id: undefined,
             name: 'No file',
             title: undefined,
-            message: undefined,
-            lines: undefined,
+            descriptions: [],
             children: [newErrorNode],
             isError: false
           };
@@ -150,7 +157,9 @@ export class BlockmlErrorsComponent implements OnDestroy {
         }
       });
 
-      this.nodes = nodes;
+      nodes.forEach(file => groupMalloyErrors({ file: file }));
+
+      this.nodes = this.groupErrorFiles({ files: nodes });
 
       this.cd.detectChanges();
     })
@@ -202,7 +211,9 @@ export class BlockmlErrorsComponent implements OnDestroy {
 
   constructor(
     private fileQuery: FileQuery,
+    private repoQuery: RepoQuery,
     private structQuery: StructQuery,
+    private myDialogService: MyDialogService,
     private navigateService: NavigateService,
     private navQuery: NavQuery,
     private cd: ChangeDetectorRef
@@ -237,7 +248,7 @@ export class BlockmlErrorsComponent implements OnDestroy {
             let node = this.itemsTree.treeModel.getNodeById(fileId);
 
             if (isDefined(node)) {
-              node.expand();
+              node.parent.expand();
             }
           }
 
@@ -253,29 +264,70 @@ export class BlockmlErrorsComponent implements OnDestroy {
     node.toggleExpanded();
   }
 
-  errorSortOrder(errorExt: string): number {
-    let ext = `.${errorExt}`;
+  openReporter(item: { name: string }): void {
+    let { name } = item;
 
-    switch (ext) {
-      case 'other':
-        return 1;
-      case '.yml' satisfies FileExtension:
-        return 2;
-      case '.md' satisfies FileExtension:
-        return 3;
-      case '.space' satisfies FileExtension:
-        return 4;
-      case '.store' satisfies FileExtension:
-        return 5;
-      case '.report' satisfies FileExtension:
-        return 6;
-      case '.dashboard' satisfies FileExtension:
-        return 7;
-      case '.chart' satisfies FileExtension:
-        return 8;
-      default:
-        return 0;
+    let files: FileItem[] = getFileItems({
+      nodes: this.repoQuery.getValue().nodes
+    });
+
+    let file: FileItem = files.find(entry => entry.fileName === name);
+
+    if (isDefined(file)) {
+      void this.navigateService.navigateToFileLine({
+        builderLeft: 'Tree',
+        encodedFileId: file.fileId
+      });
     }
+  }
+
+  showLog(item: { message: string }): void {
+    let { message } = item;
+
+    this.myDialogService.showMalloyCompilationLog({ message: message });
+  }
+
+  groupErrorFiles(item: { files: BmlErrorsNode[] }): BmlErrorsNode[] {
+    let { files } = item;
+
+    let groups: ErrorFileGroup[] = [
+      { label: 'Spaces', extension: '.space', files: [] },
+      { label: 'Schemas', extension: '.schema', files: [] },
+      { label: 'Malloy', extension: '.malloy', files: [] },
+      { label: 'Stores', extension: '.store', files: [] },
+      { label: 'Reports', extension: '.report', files: [] },
+      { label: 'Dashboards', extension: '.dashboard', files: [] },
+      { label: 'Charts', extension: '.chart', files: [] },
+      { label: 'Other', files: [] }
+    ];
+
+    files.forEach(file => {
+      let group: ErrorFileGroup = groups.find(
+        entry =>
+          isUndefined(entry.extension) || file.id?.endsWith(entry.extension)
+      );
+
+      group.files.push(file);
+    });
+
+    let nodes: BmlErrorsNode[] = [];
+
+    groups.forEach(group => {
+      if (group.files.length > 0) {
+        nodes.push({
+          id: `header:${group.label}`,
+          name: group.label,
+          title: undefined,
+          isHeader: true,
+          isExpanded: nodes.length === 0,
+          isError: false,
+          descriptions: [],
+          children: group.files
+        });
+      }
+    });
+
+    return nodes;
   }
 
   goToFileLine(line: DiskFileLine) {

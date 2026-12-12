@@ -836,6 +836,15 @@ m-validation:not(.ng-submitted *, .validation-attempted *) {
   @apply text-base;
 }
 
+m-file-editor .cm-tooltip-hover:has(.cm-tooltip-lint) {
+  max-width: min(560px, 90vw);
+  max-height: min(320px, 40dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 ng-scrollbar {
   --scrollbar-thumb-color: rgb(0 0 0 / 15%);
   --scrollbar-thumb-hover-color: rgb(0 0 0 / 25%);

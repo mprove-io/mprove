@@ -53,6 +53,10 @@ import {
   CommitDialogDialogData
 } from '../modules/builder/commit-dialog/commit-dialog.component';
 import {
+  MalloyCompilationLogDialogComponent,
+  type MalloyCompilationLogDialogData
+} from '../modules/builder/malloy-compilation-log-dialog/malloy-compilation-log-dialog.component';
+import {
   MalloyModelsDialogComponent,
   MalloyModelsDialogData
 } from '../modules/builder/malloy-models-dialog/malloy-models-dialog.component';
@@ -371,6 +375,18 @@ export class MyDialogService {
     if (isThrow === true) {
       throw new Error(SPECIAL_ERROR);
     }
+  }
+
+  showMalloyCompilationLog(item: MalloyCompilationLogDialogData): void {
+    let { message } = item;
+
+    this.dialogService.open(MalloyCompilationLogDialogComponent, {
+      enableClose: { escape: true, backdrop: false },
+      closeButton: false,
+      data: { message: message },
+      width: 'fit-content',
+      maxWidth: '90vw'
+    });
   }
 
   showEmailConfirmed(): void {
