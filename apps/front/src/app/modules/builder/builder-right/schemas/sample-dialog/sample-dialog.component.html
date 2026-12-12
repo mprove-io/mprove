@@ -39,56 +39,9 @@
     <span class="text-base text-red-600">{{ dataItem.errorMessage }}</span>
   </div>
 
-  <ng-scrollbar
+  <m-sample-table
     *ngIf="!dataItem.errorMessage"
-    [orientation]="'vertical'"
-    [visibility]="'hover'"
-    [appearance]="'compact'"
-    class="flex-1"
-  >
-    <div class="px-8 py-5">
-      <div class="overflow-x-auto">
-        <table *ngIf="dataItem.columnNames?.length > 0">
-          <thead>
-            <tr>
-              <th
-                *ngFor="let col of dataItem.columnNames"
-                class="border-m0 bg-m150 min-w-[200px] max-w-[350px] border-4 p-0 align-top"
-              >
-                <div
-                  class="flex flex-col items-start justify-center overflow-hidden text-clip px-5 py-2"
-                >
-                  <div
-                    class="flex select-none flex-col items-start justify-center"
-                  >
-                    <div class="flex flex-row text-left font-semibold">
-                      {{ col }}
-                    </div>
-                  </div>
-                </div>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let row of dataItem.rows; let i = index">
-              <td
-                *ngFor="let cell of row"
-                class="min-w-[200px] max-w-[350px] truncate px-5"
-                [ngClass]="{ 'bg-s100': (i + 1) % 2 === 0 }"
-              >
-                {{ cell }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div
-          *ngIf="dataItem.columnNames?.length === 0"
-          class="text-s500 py-4 text-center text-base"
-        >
-          No data
-        </div>
-      </div>
-    </div>
-  </ng-scrollbar>
+    [columnNames]="dataItem.columnNames"
+    [rows]="dataItem.rows"
+  ></m-sample-table>
 </div>

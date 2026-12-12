@@ -404,65 +404,18 @@
           <span class="text-base text-red-600">{{ sampleErrorMessage }}</span>
         </div>
 
-        <ng-scrollbar
-          *ngIf="!sampleErrorMessage"
-          [orientation]="'vertical'"
-          [visibility]="'hover'"
-          [appearance]="'compact'"
-          class="flex-1"
-        >
-          <div class="px-8 py-5">
-            <div class="overflow-x-auto">
-              <table *ngIf="sampleColumnNames?.length > 0">
-                <thead>
-                  <tr>
-                    <th
-                      *ngFor="let col of sampleColumnNames"
-                      class="border-m0 bg-m150 min-w-[200px] max-w-[350px] border-4 p-0 align-top"
-                    >
-                      <div
-                        class="flex flex-col items-start justify-center overflow-hidden text-clip px-5 py-2"
-                      >
-                        <div
-                          class="flex select-none flex-col items-start justify-center"
-                        >
-                          <div class="flex flex-row text-left font-semibold">
-                            {{ col }}
-                          </div>
-                        </div>
-                      </div>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr *ngFor="let row of sampleRows; let i = index">
-                    <td
-                      *ngFor="let cell of row"
-                      class="min-w-[200px] max-w-[350px] truncate px-5"
-                      [ngClass]="{ 'bg-s100': (i + 1) % 2 === 0 }"
-                    >
-                      {{ cell }}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-
-              <div
-                *ngIf="sampleColumnNames?.length === 0 && !sampleIsLoading"
-                class="text-s500 py-4 text-center text-base"
-              >
-                No data
-              </div>
-            </div>
-          </div>
-        </ng-scrollbar>
+        <m-sample-table
+          *ngIf="!sampleErrorMessage && !sampleIsLoading"
+          [columnNames]="sampleColumnNames"
+          [rows]="sampleRows"
+        ></m-sample-table>
       </div>
     </div>
 
     <!-- Right side: tree panel -->
     <div class="border-s200 flex w-[420px] flex-shrink-0 flex-col border-l">
       <div class="dialog-header flex flex-shrink-0 items-center gap-3">
-        <span class="dialog-heading">Relationships Graph</span>
+        <span class="text-s1 text-2xl font-semibold">Schema Graph</span>
         <div
           class="flex h-9 w-9 flex-shrink-0 items-center justify-center"
           [tp]="
@@ -589,11 +542,12 @@
                 <div
                   class="rounded-m-md group flex h-11 cursor-pointer select-none flex-row items-center pr-5"
                   [ngClass]="{
-                    'bg-green-100': selectedTableKey === tableNode.tableFullId,
+                    'bg-selected-row':
+                      selectedTableKey === tableNode.tableFullId,
                     'hover:bg-m-basic-hover':
                       selectedTableKey !== tableNode.tableFullId
                   }"
-                  [style.padding-left.px]="36"
+                  [style.padding-left.px]="20"
                   (click)="
                     centerOnTable({
                       tableFullId: tableNode.tableFullId,

@@ -17,6 +17,7 @@ import type { CombinedSchemaItem } from '#common/types/backend/parts/connection-
 import type { ToBackendGetConnectionSampleOutput } from '#common/types/backend/routes/connections/get-connection-sample/get-connection-sample-output';
 import { ApiService } from '#front/app/services/api.service';
 import { SharedModule } from '../../../../shared/shared.module';
+import { SampleTableComponent } from '../sample-table/sample-table.component';
 import {
   buildAllTablesGraph,
   GraphTable,
@@ -58,6 +59,7 @@ type SchemaGraphTableNode = {
   imports: [
     CommonModule,
     SharedModule,
+    SampleTableComponent,
     TippyDirective,
     ...Vflow,
     NgScrollbarModule

@@ -415,6 +415,24 @@ dialog.error-dialog-layer {
     }
   }
 
+  m-sample-table .standard-table {
+    > thead > tr > th {
+      @apply py-2;
+    }
+
+    > tbody {
+      @apply text-sm leading-5;
+
+      > tr > td {
+        @apply py-1;
+      }
+    }
+
+    > :is(thead, tbody) > tr > :is(th, td) + :is(th, td) {
+      border-inline-start: 1px solid var(--ui-line-color);
+    }
+  }
+
   m-standard-table.selected-givens-table {
     @apply rounded-m-md;
 

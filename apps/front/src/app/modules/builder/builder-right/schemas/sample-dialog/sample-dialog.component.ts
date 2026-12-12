@@ -7,12 +7,11 @@ import {
   OnInit
 } from '@angular/core';
 import { DialogRef } from '@ngneat/dialog';
-import { NgScrollbarModule } from 'ngx-scrollbar';
 import { delay, finalize, take, tap } from 'rxjs/operators';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import type { ToBackendGetConnectionSampleOutput } from '#common/types/backend/routes/connections/get-connection-sample/get-connection-sample-output';
 import { ApiService } from '#front/app/services/api.service';
-import { SharedModule } from '../../../../shared/shared.module';
+import { SampleTableComponent } from '../sample-table/sample-table.component';
 
 export type SampleDialogData = {
   title: string;
@@ -33,7 +32,7 @@ export type SampleDialogData = {
   templateUrl: './sample-dialog.component.html',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [CommonModule, SharedModule, NgScrollbarModule]
+  imports: [CommonModule, SampleTableComponent]
 })
 export class SampleDialogComponent implements OnInit {
   @HostListener('window:keyup.esc')
