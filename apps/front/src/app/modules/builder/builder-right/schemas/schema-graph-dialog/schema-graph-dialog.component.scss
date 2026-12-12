@@ -56,11 +56,12 @@
   }
 }
 
-::ng-deep .node-columns {
+::ng-deep .node-columns:last-child > .node-column:last-child {
+  @apply rounded-b-m-md;
 }
 
 ::ng-deep .node-column {
-  @apply rounded-m-md flex;
+  @apply flex;
   align-items: center;
   padding: 3px 10px;
   border-bottom: 1px solid var(--ui-line-color);

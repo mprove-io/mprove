@@ -130,7 +130,9 @@
                 'cursor-pointer': node.hasChildren,
                 'hover:bg-m-basic-hover': sampleSpinnerNodeId !== node.data.id
               }"
-              [style.padding-left.px]="(node.level - 1) * 12"
+              [style.padding-left.px]="
+                (node.level - (node.data.nodeType === 'column' ? 2 : 1)) * 12
+              "
               (click)="nodeOnClick({ node: node })"
             >
               <div class="flex flex-row items-center pl-4">
@@ -146,10 +148,7 @@
                   ></m-chevron-down-icon>
                 </div>
 
-                <div
-                  *ngIf="!node.hasChildren"
-                  [style.width.px]="node.data.nodeType === 'column' ? 12 : 24"
-                ></div>
+                <div *ngIf="!node.hasChildren" class="w-6"></div>
               </div>
 
               <div
@@ -280,28 +279,6 @@
                 *ngIf="node.data.nodeType === 'column'"
                 class="ml-2 flex min-w-0 flex-1 items-center overflow-hidden whitespace-nowrap text-base"
               >
-                @if (node.data.references?.length > 0) {
-                  <button
-                    #referencesTrigger
-                    type="button"
-                    class="hover:bg-m-basic-hover-extra text-s1 rounded-m-md mr-2 flex h-8 w-8 flex-shrink-0 items-center justify-center focus:outline-none"
-                    aria-label="Column references"
-                    aria-haspopup="dialog"
-                    [attr.aria-expanded]="referencesPanel.isOpen()"
-                    (click)="$event.stopPropagation(); referencesPanel.toggle()"
-                  >
-                    <m-key-icon></m-key-icon>
-                  </button>
-
-                  <m-popup-panel
-                    #referencesPanel
-                    [trigger]="referencesTrigger"
-                    [modal]="false"
-                    label="Column references"
-                    [content]="fkTemplate"
-                  ></m-popup-panel>
-                }
-
                 <span
                   class="text-s1 min-w-0 truncate font-semibold"
                   tp
@@ -334,12 +311,13 @@
                         class="ml-3"
                       >
                       </span
-                      ><span *ngIf="ref.referencedSchemaName"
-                        >{{ ref.referencedSchemaName }}.</span
-                      >{{ ref.referencedTableName }}.<span
-                        class="font-semibold"
-                        >{{ ref.referencedColumnName }}</span
-                      >
+                      ><span *ngIf="ref.referencedSchemaName" class="mr-3">{{
+                        ref.referencedSchemaName
+                      }}</span
+                      >{{ ref.referencedTableName
+                      }}<span class="ml-3 font-semibold">{{
+                        ref.referencedColumnName
+                      }}</span>
                     </div>
                   </div>
                 </ng-template>
@@ -383,6 +361,28 @@
                 >
                   <m-question-mark-circle-icon></m-question-mark-circle-icon>
                 </button>
+
+                @if (node.data.references?.length > 0) {
+                  <button
+                    #referencesTrigger
+                    type="button"
+                    class="hover:bg-m-basic-hover-extra text-s1 rounded-m-md ml-auto flex h-8 w-8 flex-shrink-0 items-center justify-center focus:outline-none"
+                    aria-label="Column references"
+                    aria-haspopup="dialog"
+                    [attr.aria-expanded]="referencesPanel.isOpen()"
+                    (click)="$event.stopPropagation(); referencesPanel.toggle()"
+                  >
+                    <m-key-icon class="scale-[0.8]"></m-key-icon>
+                  </button>
+
+                  <m-popup-panel
+                    #referencesPanel
+                    [trigger]="referencesTrigger"
+                    [modal]="false"
+                    label="Column references"
+                    [content]="fkTemplate"
+                  ></m-popup-panel>
+                }
               </div>
 
               <!-- <button
