@@ -347,20 +347,19 @@
                     (node.data.description || node.data.example)
                   "
                   type="button"
-                  [tp]="
-                    node.data.description && node.data.example
-                      ? node.data.description +
-                        ' | Example: ' +
-                        node.data.example
-                      : node.data.example
-                        ? 'Example: ' + node.data.example
-                        : node.data.description
-                  "
+                  [tp]="fieldDescription"
                   class="text-s500 rounded-m-md ml-2 flex h-8 w-8 flex-shrink-0 items-center justify-center focus:outline-none"
                   (click)="$event.stopPropagation()"
                 >
                   <m-question-mark-circle-icon></m-question-mark-circle-icon>
                 </button>
+
+                <ng-template #fieldDescription>
+                  {{ node.data.description }}
+                  @if (node.data.example) {
+                    <div>Example: {{ node.data.example }}</div>
+                  }
+                </ng-template>
 
                 @if (node.data.references?.length > 0) {
                   <button

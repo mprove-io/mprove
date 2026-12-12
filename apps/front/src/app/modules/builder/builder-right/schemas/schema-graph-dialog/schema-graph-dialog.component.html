@@ -275,13 +275,7 @@
                     ) {
                       <button
                         type="button"
-                        [tp]="
-                          col.description && col.example
-                            ? col.description + ' | Example: ' + col.example
-                            : col.example
-                              ? 'Example: ' + col.example
-                              : col.description
-                        "
+                        [tp]="fieldDescription"
                         class="text-s500 absolute right-[10px] flex h-4 w-4 flex-shrink-0 items-center justify-center"
                         (click)="$event.stopPropagation()"
                       >
@@ -289,6 +283,12 @@
                           class="scale-75"
                         ></m-question-mark-circle-icon>
                       </button>
+                      <ng-template #fieldDescription>
+                        {{ col.description }}
+                        @if (col.example) {
+                          <div>Example: {{ col.example }}</div>
+                        }
+                      </ng-template>
                     }
                     <handle
                       position="left"

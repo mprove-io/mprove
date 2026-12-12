@@ -158,8 +158,8 @@
 }
 
 ::ng-deep .node-indexes {
+  @apply bg-m-basic-hover-extra;
   border-top: 1px solid var(--ui-line-color);
-  background-color: #fafafa;
 }
 
 ::ng-deep .node-index {
