@@ -51,7 +51,7 @@
           <img class="size-6 shrink-0" [src]="iconPath" alt="" />
         }
 
-        <span class="truncate">{{
+        <span mOverflowTooltip class="truncate">{{
           selectedOption()?.name ?? selectedOption()?.label ?? placeholder()
         }}</span>
       }
@@ -134,7 +134,7 @@
         [attr.aria-current]="selected || multipleSelection ? 'true' : null"
       >
         @if (multipleSelection) {
-          <span class="truncate">{{ multipleSelection }}</span>
+          <span mOverflowTooltip class="truncate">{{ multipleSelection }}</span>
         } @else if (selected) {
           @if (optionTemplate(); as template) {
             <ng-container
@@ -148,12 +148,14 @@
               <img class="size-5 shrink-0" [src]="selected.iconPath" alt="" />
             }
 
-            <span class="truncate">{{ selected.label }}</span>
+            <span mOverflowTooltip class="truncate">{{ selected.label }}</span>
           }
         } @else {
-          <span class="searchable-picker-placeholder truncate text-gray-500">{{
-            placeholder()
-          }}</span>
+          <span
+            mOverflowTooltip
+            class="searchable-picker-placeholder truncate text-gray-500"
+            >{{ placeholder() }}</span
+          >
         }
       </div>
     }
@@ -329,7 +331,7 @@
               <img class="size-5 shrink-0" [src]="option.iconPath" alt="" />
             }
 
-            <span class="truncate">{{ option.label }}</span>
+            <span mOverflowTooltip class="truncate">{{ option.label }}</span>
           }
         </button>
       </ng-template>

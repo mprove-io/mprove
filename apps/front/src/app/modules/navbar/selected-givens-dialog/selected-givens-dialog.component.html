@@ -26,9 +26,7 @@
       <tbody *ngFor="let given of memberGivens">
         <tr *ngIf="given.memberGivenValues.length === 0" class="align-top">
           <td class="font-medium">
-            <div class="line-clamp-1" [title]="given.givenId">{{
-              given.givenId
-            }}</div>
+            <div mOverflowTooltip class="line-clamp-1">{{ given.givenId }}</div>
           </td>
           <td> {{ given.type }}{{ given.isMultiple ? ' [ ]' : '' }} </td>
           <td class="text-s400">No values</td>
@@ -42,7 +40,7 @@
           class="align-top"
         >
           <td class="font-medium">
-            <div *ngIf="isFirst" class="line-clamp-1" [title]="given.givenId">
+            <div mOverflowTooltip *ngIf="isFirst" class="line-clamp-1">
               {{ given.givenId }}
             </div>
           </td>
@@ -99,7 +97,9 @@
                 ></m-check-icon>
               </div>
 
-              <div class="min-w-0 whitespace-normal">{{ value }}</div>
+              <div mOverflowTooltip class="min-w-0 whitespace-normal">{{
+                value
+              }}</div>
             </button>
           </td>
         </tr>

@@ -60,7 +60,9 @@
           <m-check-icon *ngIf="targetRepoType === 'dev'"></m-check-icon>
         </span>
 
-        <span class="ml-5 select-none text-base">Dev-{{ user?.alias }}</span>
+        <span mOverflowTooltip class="ml-5 select-none text-base"
+          >Dev-{{ user?.alias }}</span
+        >
       </button>
     </div>
 
@@ -117,11 +119,11 @@
       bindValue="extraId"
     >
       <ng-template #pickerLabel let-item="item">
-        <div class="ml-1 truncate">{{ item.extraName }}</div>
+        <div mOverflowTooltip class="ml-1 truncate">{{ item.extraName }}</div>
       </ng-template>
 
       <ng-template #pickerOption let-item="item">
-        <div class="ml-1 truncate">{{ item.extraName }}</div>
+        <div mOverflowTooltip class="ml-1 truncate">{{ item.extraName }}</div>
       </ng-template>
     </m-form-picker>
 

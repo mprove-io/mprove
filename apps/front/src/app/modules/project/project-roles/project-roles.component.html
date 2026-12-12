@@ -9,6 +9,7 @@
 
       <div tp="Admin role required" [tpIsEnabled]="isAdmin === false">
         <button
+          mOverflowTooltip
           data-cy="projectRolesAddRoleButton"
           class="bg-m600 text-m0 disabled:bg-s400 rounded-m-md h-11 w-full select-none truncate px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
           type="button"
@@ -51,9 +52,7 @@
             </td>
 
             <td>
-              <div class="line-clamp-1" [title]="role.roleId">{{
-                role.roleId
-              }}</div>
+              <div mOverflowTooltip class="line-clamp-1">{{ role.roleId }}</div>
             </td>
 
             <td>

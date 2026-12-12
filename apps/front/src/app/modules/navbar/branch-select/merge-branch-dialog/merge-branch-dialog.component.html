@@ -25,11 +25,13 @@
           bindValue="extraId"
         >
           <ng-template #pickerLabel let-item="item">
-            <div class="truncate">{{ item.extraName }}</div>
+            <div mOverflowTooltip class="truncate">{{ item.extraName }}</div>
           </ng-template>
 
           <ng-template #pickerOption let-item="item">
-            <div class="ml-1 truncate">{{ item.extraName }}</div>
+            <div mOverflowTooltip class="ml-1 truncate">{{
+              item.extraName
+            }}</div>
           </ng-template>
         </m-form-picker>
       </div>

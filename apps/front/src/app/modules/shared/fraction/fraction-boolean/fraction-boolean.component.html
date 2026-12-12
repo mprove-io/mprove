@@ -18,6 +18,7 @@
     >
       <ng-template #pickerLabel let-item="item">
         <div
+          mOverflowTooltip
           class="truncate"
           [ngClass]="{
             'text-yellow-700': item.operator === fractionOperatorAnd
@@ -34,7 +35,7 @@
           }"
         >
           <div>{{ item.operator | uppercase }} -</div>
-          <div class="truncate">{{ item.label }}</div>
+          <div mOverflowTooltip class="truncate">{{ item.label }}</div>
         </div>
       </ng-template>
     </m-form-picker>

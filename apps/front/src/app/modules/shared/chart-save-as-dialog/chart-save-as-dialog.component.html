@@ -96,7 +96,7 @@
             tp="Dashboard can be modified by author and project members with ProjectAdmin or FilesEditor role. Try to save dashboard as new to become an author."
           >
             <div class="flex truncate">
-              <div class="truncate">
+              <div mOverflowTooltip class="truncate">
                 {{ item.title || item.dashboardId }}
               </div>
             </div>
@@ -146,13 +146,15 @@
             bindValue="space"
           >
             <ng-template #pickerLabel let-item="item">
-              <div class="ml-1 truncate text-base">{{
+              <div mOverflowTooltip class="ml-1 truncate text-base">{{
                 item.space === emptySpaceName ? '' : item.label
               }}</div>
             </ng-template>
 
             <ng-template #pickerOption let-item="item">
-              <div class="ml-1 truncate text-base">{{ item.label }}</div>
+              <div mOverflowTooltip class="ml-1 truncate text-base">{{
+                item.label
+              }}</div>
             </ng-template>
           </m-form-picker>
         </div>
@@ -187,18 +189,22 @@
             >
               <ng-template #pickerLabel let-item="item">
                 <div
+                  mOverflowTooltip
                   class="rounded-m-md truncate bg-green-200 px-2 text-base text-green-700"
                   >{{ item.roleId }}</div
                 >
               </ng-template>
 
               <ng-template #pickerOption let-item="item">
-                <div class="ml-1 truncate text-base">{{ item.roleId }}</div>
+                <div mOverflowTooltip class="ml-1 truncate text-base">{{
+                  item.roleId
+                }}</div>
               </ng-template>
             </m-form-picker>
 
             <div class="ml-[14px] mt-2 flex w-96 flex-wrap gap-2 text-base">
               <span
+                mOverflowTooltip
                 *ngFor="let accessRole of combinedAccessRoles"
                 class="rounded-m-md truncate px-2"
                 [ngClass]="{
@@ -299,11 +305,15 @@
               bindValue="title"
             >
               <ng-template #pickerLabel let-item="item">
-                <div class="ml-1 truncate">{{ item.title }}</div>
+                <div mOverflowTooltip class="ml-1 truncate">{{
+                  item.title
+                }}</div>
               </ng-template>
 
               <ng-template #pickerOption let-item="item">
-                <div class="ml-1 truncate">{{ item.title }}</div>
+                <div mOverflowTooltip class="ml-1 truncate">{{
+                  item.title
+                }}</div>
               </ng-template>
             </m-form-picker>
           </div>

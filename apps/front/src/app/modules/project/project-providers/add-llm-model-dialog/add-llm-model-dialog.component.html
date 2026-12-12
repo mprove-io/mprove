@@ -141,7 +141,7 @@
       >
         <ng-template #pickerLabel let-item="item">
           <div class="flex w-full items-center gap-3">
-            <span class="min-w-0 flex-1 truncate"
+            <span mOverflowTooltip class="min-w-0 flex-1 truncate"
               >{{ item.catalogName }}
               <span class="text-s400">{{ item.modelId }}</span></span
             >
@@ -163,6 +163,7 @@
             [tpIsEnabled]="item.isAlreadySelected"
           >
             <span
+              mOverflowTooltip
               class="min-w-0 flex-1 truncate"
               [class.text-s400]="item.isAlreadySelected"
               >{{ item.catalogName }}

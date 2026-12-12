@@ -29,11 +29,11 @@
         formControlName="envUserId"
       >
         <ng-template #pickerLabel let-item="item">
-          <div class="ml-1 truncate">{{ item.alias }}</div>
+          <div mOverflowTooltip class="ml-1 truncate">{{ item.alias }}</div>
         </ng-template>
 
         <ng-template #pickerOption let-item="item">
-          <div class="ml-1 truncate">{{ item.alias }}</div>
+          <div mOverflowTooltip class="ml-1 truncate">{{ item.alias }}</div>
         </ng-template>
       </m-form-picker>
     </div>

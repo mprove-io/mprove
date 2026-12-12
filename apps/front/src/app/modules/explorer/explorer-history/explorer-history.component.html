@@ -67,6 +67,7 @@
             >
               <div class="flex min-w-0 flex-1 flex-col">
                 <span
+                  mOverflowTooltip
                   class="text-ui-17 min-w-0 truncate"
                   [ngClass]="{
                     'text-m600 font-semibold':
@@ -77,14 +78,15 @@
                 >
 
                 <span
+                  mOverflowTooltip
                   *ngIf="showSessionBranch({ session: session })"
                   class="text-s400 text-ui-15 min-w-0 truncate"
-                  [title]="session.branchId"
                   >Branch: {{ session.branchId }} -
                   {{ getSessionRepoLabel({ session: session }) }}</span
                 >
 
                 <span
+                  mOverflowTooltip
                   *ngIf="session.envId !== projectEnvProd"
                   class="text-s400 text-ui-15 min-w-0 truncate"
                   >Env: {{ session.envId }}</span

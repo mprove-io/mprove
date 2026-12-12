@@ -1,8 +1,8 @@
 <div class="flex h-full w-full flex-col">
   @if (showMeasureListHeader && measureListHeader) {
     <div
+      mOverflowTooltip
       class="shrink-0 truncate px-3 pt-2 font-['Montserrat'] text-base"
-      [title]="measureListHeader"
     >
       @for (headerItem of measureHeaderItems; track headerItem.text) {
         @for (part of headerItem.parts; track part.label) {
@@ -24,10 +24,9 @@
   @if (dimensionListHeader) {
     <div
       class="shrink-0 space-y-1 px-3 pb-2 pt-1 font-['Montserrat'] text-base"
-      [title]="dimensionListHeader"
     >
       @for (headerItem of dimensionHeaderItems; track headerItem.text) {
-        <div class="truncate">
+        <div mOverflowTooltip class="truncate">
           @for (part of headerItem.parts; track part.label) {
             <span
               [class.text-sm]="!part.isName"

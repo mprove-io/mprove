@@ -67,15 +67,11 @@
             </td>
 
             <td data-cy="orgUsersUserEmailData">
-              <div class="line-clamp-1" [title]="user.email">{{
-                user.email
-              }}</div>
+              <div mOverflowTooltip class="line-clamp-1">{{ user.email }}</div>
             </td>
 
             <td>
-              <div class="line-clamp-1" [title]="user.alias">{{
-                user.alias
-              }}</div>
+              <div mOverflowTooltip class="line-clamp-1">{{ user.alias }}</div>
             </td>
 
             <td>{{ user.fullName }}</td>

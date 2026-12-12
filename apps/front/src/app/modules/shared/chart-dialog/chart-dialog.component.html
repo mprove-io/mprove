@@ -6,6 +6,7 @@
   }"
 >
   <div
+    mOverflowTooltip
     class="dialog-heading line-clamp-3 shrink-0 select-none whitespace-normal break-words"
   >
     {{ title }}
@@ -98,7 +99,7 @@
               [class.translate-y-px]="isTrigger"
             ></m-field-label>
           } @else {
-            <span class="truncate">{{ option.label }}</span>
+            <span mOverflowTooltip class="truncate">{{ option.label }}</span>
           }
         </ng-template>
       </div>

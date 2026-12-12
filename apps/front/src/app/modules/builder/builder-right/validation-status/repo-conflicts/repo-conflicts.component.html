@@ -35,7 +35,7 @@
         (click)="goToFileLine(conflict)"
       >
         <div *ngIf="conflict.lineNumber !== 0" class="flex min-w-0 flex-row">
-          <div class="truncate">{{ conflict.fileName }}</div>
+          <div mOverflowTooltip class="truncate">{{ conflict.fileName }}</div>
 
           <div class="text-s1 ml-5 flex shrink-0 font-medium"
             >line: {{ conflict.lineNumber }}</div
@@ -43,6 +43,7 @@
         </div>
 
         <div
+          mOverflowTooltip
           class="text-s400 truncate font-medium"
           *ngIf="conflict.lineNumber === 0"
           >line: {{ conflict.fileName }}</div

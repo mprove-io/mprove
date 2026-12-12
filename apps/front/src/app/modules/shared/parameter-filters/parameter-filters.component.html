@@ -55,7 +55,9 @@
                   <m-link-off-icon aria-hidden="true"></m-link-off-icon>
                 }
               } @else {
-                <span class="truncate">{{ option.label }}</span>
+                <span mOverflowTooltip class="truncate">{{
+                  option.label
+                }}</span>
               }
             </ng-template>
           } @else if (

@@ -40,7 +40,7 @@
         *ngFor="let reportField of report.fields"
       >
         <div class="flex truncate font-semibold">
-          <div class="truncate"> {{ reportField.label }}</div>
+          <div mOverflowTooltip class="truncate"> {{ reportField.label }}</div>
         </div>
 
         <div class="ml-3 flex flex-shrink-0">
@@ -80,6 +80,7 @@
               <div class="ml-2">-</div>
 
               <div
+                mOverflowTooltip
                 *ngIf="row.rowType === 'metric'"
                 class="font-ms ml-2 truncate"
               >

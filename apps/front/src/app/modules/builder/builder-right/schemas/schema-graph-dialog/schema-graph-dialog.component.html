@@ -216,7 +216,7 @@
                 "
                 (click)="ctx.data().onSelect(); $event.stopPropagation()"
               >
-                <span class="node-header-title">{{
+                <span mOverflowTooltip class="node-header-title">{{
                   ctx.data().tableName
                 }}</span>
                 @if (showQuestionMarks && ctx.data().tableDescription) {
@@ -251,21 +251,31 @@
                       $event.stopPropagation()
                     "
                   >
-                    <span class="node-col-name">{{ col.columnName }}</span>
+                    <span mOverflowTooltip class="node-col-name">{{
+                      col.columnName
+                    }}</span>
                     <span class="node-col-meta">
-                      <span class="node-col-type">{{ col.dataType }}</span>
+                      <span mOverflowTooltip class="node-col-type">{{
+                        col.dataType
+                      }}</span>
                       @if (col.isPrimaryKey) {
-                        <span class="node-col-badge-text text-s400 text-[10px]"
+                        <span
+                          mOverflowTooltip
+                          class="node-col-badge-text text-s400 text-[10px]"
                           >[PRIMARY]</span
                         >
                       }
                       @if (col.isUnique && !col.isPrimaryKey) {
-                        <span class="node-col-badge-text text-s400 text-[10px]"
+                        <span
+                          mOverflowTooltip
+                          class="node-col-badge-text text-s400 text-[10px]"
                           >[UNIQUE]</span
                         >
                       }
                       @if (col.foreignKeys?.length > 0) {
-                        <span class="node-col-badge-text text-s400 text-[10px]"
+                        <span
+                          mOverflowTooltip
+                          class="node-col-badge-text text-s400 text-[10px]"
                           >[FK]</span
                         >
                       }
@@ -319,19 +329,25 @@
                 <div class="node-indexes">
                   @for (idx of ctx.data().indexes; track idx.indexName) {
                     <div class="node-index">
-                      <span class="node-idx-name">{{ idx.indexName }}</span>
+                      <span mOverflowTooltip class="node-idx-name">{{
+                        idx.indexName
+                      }}</span>
                       <span class="node-idx-meta">
                         @if (idx.isPrimaryKey) {
-                          <span class="node-idx-badge text-s400 text-[10px]"
+                          <span
+                            mOverflowTooltip
+                            class="node-idx-badge text-s400 text-[10px]"
                             >[PRIMARY]</span
                           >
                         }
                         @if (idx.isUnique && !idx.isPrimaryKey) {
-                          <span class="node-idx-badge text-s400 text-[10px]"
+                          <span
+                            mOverflowTooltip
+                            class="node-idx-badge text-s400 text-[10px]"
                             >[UNIQUE]</span
                           >
                         }
-                        <span class="node-idx-columns">{{
+                        <span mOverflowTooltip class="node-idx-columns">{{
                           idx.indexColumns.join(', ')
                         }}</span>
                       </span>
@@ -340,7 +356,10 @@
                 </div>
               }
 
-              <div *ngIf="showNodeSubtitle" class="node-header-subtitle"
+              <div
+                mOverflowTooltip
+                *ngIf="showNodeSubtitle"
+                class="node-header-subtitle"
                 >{{ ctx.data().connectionId }} -
                 {{ ctx.data().schemaName }}</div
               >
@@ -516,7 +535,7 @@
                   ></m-check-icon>
                 </span>
               </button>
-              <span class="text-s1 text-ui-17 truncate"
+              <span mOverflowTooltip class="text-s1 text-ui-17 truncate"
                 >{{ schemaNode.connectionId }} -
                 {{ schemaNode.schemaName }}</span
               >
@@ -579,7 +598,7 @@
                       <m-check-icon *ngIf="tableNode.checked"></m-check-icon>
                     </span>
                   </button>
-                  <span class="text-s1 truncate text-base">{{
+                  <span mOverflowTooltip class="text-s1 truncate text-base">{{
                     tableNode.tableName
                   }}</span>
                   <!-- <button

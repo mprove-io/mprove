@@ -38,7 +38,9 @@
         *ngFor="let dashboardField of dashboard.fields"
       >
         <div class="flex truncate font-semibold">
-          <div class="truncate"> {{ dashboardField.label }}</div>
+          <div mOverflowTooltip class="truncate">
+            {{ dashboardField.label }}</div
+          >
         </div>
 
         <div class="ml-2 flex flex-shrink-0">
@@ -67,7 +69,7 @@
           class="flex w-[500px] flex-shrink-0 flex-row items-start justify-start"
         >
           <div class="items-start truncate">
-            <div class="mt-2 cursor-default truncate">
+            <div mOverflowTooltip class="mt-2 cursor-default truncate">
               {{ tile.title }}
             </div>
           </div>

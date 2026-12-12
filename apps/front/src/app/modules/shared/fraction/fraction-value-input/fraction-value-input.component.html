@@ -1,5 +1,6 @@
 @if (isDialogEnabled) {
   <button
+    mOverflowTooltip
     cdkOverlayOrigin
     #origin="cdkOverlayOrigin"
     type="button"
@@ -78,6 +79,7 @@
                   [tpIsEnabled]="!!suggestion.errorMessage"
                 >
                   <button
+                    mOverflowTooltip
                     type="button"
                     class="popup-list-row text-s500 enabled:hover:bg-m-basic-hover aria-pressed:text-m600 rounded-m-md block w-full truncate text-start enabled:cursor-pointer disabled:opacity-50"
                     [disabled]="suggestion.disabled === true"

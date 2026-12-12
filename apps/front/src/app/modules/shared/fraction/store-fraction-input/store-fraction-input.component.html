@@ -43,6 +43,7 @@
           >
             <ng-template #pickerOption let-item="item">
               <div
+                mOverflowTooltip
                 class="truncate"
                 [tp]="item.errorMessage"
                 [tpIsEnabled]="!!item.errorMessage"

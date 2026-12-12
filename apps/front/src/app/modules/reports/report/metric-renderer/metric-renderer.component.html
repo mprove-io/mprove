@@ -11,6 +11,7 @@
   (click)="!isMetricNameOnlyClickable && showDialog($event)"
 >
   <div
+    mOverflowTooltip
     class="font-ms truncate pe-8"
     *ngIf="params.data.rowType !== 'metric'"
     [ngClass]="{
@@ -30,7 +31,10 @@
 
   <div *ngIf="params.data.rowType === 'metric'" class="font-ms">
     <div class="flex flex-col">
-      <div class="flex min-h-[26px] items-center truncate pe-8">
+      <div
+        mOverflowTooltip
+        class="flex min-h-[26px] items-center truncate pe-8"
+      >
         <m-row-metric-label
           [name]="params.value"
           [isMetric]="true"

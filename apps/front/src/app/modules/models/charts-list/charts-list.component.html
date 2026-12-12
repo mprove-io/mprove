@@ -8,12 +8,12 @@
       <thead>
         <tr>
           <th class="standard-table-action"></th>
-          <th class="select-none text-left">Chart</th>
-          <th class="select-none text-left">Chart Id</th>
-          <th class="select-none text-left">Model</th>
-          <th class="select-none text-left">Space</th>
-          <th class="select-none text-left">Access Roles</th>
-          <th class="select-none text-left">Author</th>
+          <th mOverflowTooltip class="select-none text-left">Chart</th>
+          <th mOverflowTooltip class="select-none text-left">Chart Id</th>
+          <th mOverflowTooltip class="select-none text-left">Model</th>
+          <th mOverflowTooltip class="select-none text-left">Space</th>
+          <th mOverflowTooltip class="select-none text-left">Access Roles</th>
+          <th mOverflowTooltip class="select-none text-left">Author</th>
         </tr>
       </thead>
 
@@ -40,15 +40,15 @@
               class="flex max-w-full select-none items-center gap-2 text-left"
             >
               <img class="h-6 w-6 shrink-0" [src]="item.iconPath" alt="" />
-              <span class="min-w-0 truncate">{{
+              <span mOverflowTooltip class="min-w-0 truncate">{{
                 !!item.title ? (item.title | capitalize) : item.chartId
               }}</span>
             </button>
           </td>
 
-          <td>{{ item.chartId }}</td>
-          <td>{{ item.modelLabel }}</td>
-          <td>{{ item.spaceFullTitle }}</td>
+          <td mOverflowTooltip>{{ item.chartId }}</td>
+          <td mOverflowTooltip>{{ item.modelLabel }}</td>
+          <td mOverflowTooltip>{{ item.spaceFullTitle }}</td>
 
           <td class="catalog-table-roles">
             <div class="flex flex-wrap gap-2">
@@ -65,7 +65,7 @@
             </div>
           </td>
 
-          <td>{{ item.author }}</td>
+          <td mOverflowTooltip>{{ item.author }}</td>
         </tr>
       </tbody>
     </ng-template>

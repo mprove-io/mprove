@@ -62,13 +62,18 @@
   >
     @if (multiple()) {
       @for (option of selected(); track option.modelValue) {
-        <span class="bg-s100 rounded-m-md max-w-full shrink-0 truncate px-1.5">
+        <span
+          mOverflowTooltip
+          class="bg-s100 rounded-m-md max-w-full shrink-0 truncate px-1.5"
+        >
           {{ option.label }}
         </span>
       } @empty {
-        <span class="form-picker-placeholder text-s400 truncate">{{
-          emptySelectionLabel
-        }}</span>
+        <span
+          mOverflowTooltip
+          class="form-picker-placeholder text-s400 truncate"
+          >{{ emptySelectionLabel }}</span
+        >
       }
     } @else if (selected()[0]; as option) {
       @if (labelTemplate() && option.value !== '') {
@@ -76,14 +81,18 @@
           *ngTemplateOutlet="labelTemplate(); context: { item: option.item }"
         ></ng-container>
       } @else {
-        <span class="truncate">{{ option.label || emptySelectionLabel }}</span>
+        <span mOverflowTooltip class="truncate">{{
+          option.label || emptySelectionLabel
+        }}</span>
       }
     } @else if (placeholderTemplate(); as template) {
       <ng-container *ngTemplateOutlet="template"></ng-container>
     } @else {
-      <span class="form-picker-placeholder text-s400 truncate">{{
-        emptySelectionLabel
-      }}</span>
+      <span
+        mOverflowTooltip
+        class="form-picker-placeholder text-s400 truncate"
+        >{{ emptySelectionLabel }}</span
+      >
     }
   </span>
   @if (showLoadingIndicator() && (loading() || reserveLoadingSpace())) {

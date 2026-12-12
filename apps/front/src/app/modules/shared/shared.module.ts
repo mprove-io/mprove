@@ -153,6 +153,7 @@ import { WrenchIconComponent } from './icons/wrench-icon/wrench-icon.component';
 import { LogoComponent } from './logo/logo.component';
 import { MainTableComponent } from './main-table/main-table.component';
 import { MetricFieldLabelComponent } from './metric-field-label/metric-field-label.component';
+import { OverflowTooltipDirective } from './overflow-tooltip.directive';
 import { ParameterChipComponent } from './parameter-chip/parameter-chip.component';
 import { ParameterFiltersComponent } from './parameter-filters/parameter-filters.component';
 import { CapitalizePipe } from './pipes/capitalize.pipe';
@@ -364,6 +365,7 @@ let sharedComponents = [
     UiSwitchModule,
     NgScrollbarModule,
     DataTableHeaderDirective,
+    OverflowTooltipDirective,
     AutoRunPickerComponent,
     FormPickerComponent,
     CalendarSelectorComponent,
@@ -376,6 +378,7 @@ let sharedComponents = [
     })
   ],
   exports: [
+    OverflowTooltipDirective,
     ...sharedComponents,
     ...pipesArray,
     CdkMenuModule,

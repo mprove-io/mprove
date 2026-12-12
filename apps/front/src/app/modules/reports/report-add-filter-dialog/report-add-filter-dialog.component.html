@@ -60,11 +60,11 @@
           formControlName="modelType"
         >
           <ng-template #pickerLabel let-item="item">
-            <div class="ml-1 truncate">{{ item.label }}</div>
+            <div mOverflowTooltip class="ml-1 truncate">{{ item.label }}</div>
           </ng-template>
 
           <ng-template #pickerOption let-item="item">
-            <div class="ml-1 truncate">{{ item.label }}</div>
+            <div mOverflowTooltip class="ml-1 truncate">{{ item.label }}</div>
           </ng-template>
         </m-form-picker>
       </form>
@@ -112,11 +112,11 @@
           formControlName="storeModel"
         >
           <ng-template #pickerLabel let-item="item">
-            <div class="ml-1 truncate">{{ item.label }}</div>
+            <div mOverflowTooltip class="ml-1 truncate">{{ item.label }}</div>
           </ng-template>
 
           <ng-template #pickerOption let-item="item">
-            <div class="ml-1 truncate">{{ item.label }}</div>
+            <div mOverflowTooltip class="ml-1 truncate">{{ item.label }}</div>
           </ng-template>
         </m-form-picker>
       </form>
@@ -150,11 +150,11 @@
           formControlName="storeFilterFor"
         >
           <ng-template #pickerLabel let-item="item">
-            <div class="ml-1 truncate">{{ item.label }}</div>
+            <div mOverflowTooltip class="ml-1 truncate">{{ item.label }}</div>
           </ng-template>
 
           <ng-template #pickerOption let-item="item">
-            <div class="ml-1 truncate">{{ item.label }}</div>
+            <div mOverflowTooltip class="ml-1 truncate">{{ item.label }}</div>
           </ng-template>
         </m-form-picker>
       </form>
@@ -206,11 +206,11 @@
           formControlName="storeFilter"
         >
           <ng-template #pickerLabel let-item="item">
-            <div class="ml-1 truncate">{{ item.label }}</div>
+            <div mOverflowTooltip class="ml-1 truncate">{{ item.label }}</div>
           </ng-template>
 
           <ng-template #pickerOption let-item="item">
-            <div class="ml-1 truncate">{{ item.label }}</div>
+            <div mOverflowTooltip class="ml-1 truncate">{{ item.label }}</div>
           </ng-template>
         </m-form-picker>
       </form>
@@ -278,7 +278,7 @@
                   [result]="item"
                 ></m-field-result>
 
-                <div class="ml-3 truncate">{{ item }}</div>
+                <div mOverflowTooltip class="ml-3 truncate">{{ item }}</div>
               </div>
             </ng-template>
 
@@ -291,7 +291,7 @@
                   [result]="item"
                 ></m-field-result>
 
-                <div class="ml-3 truncate">{{ item }}</div>
+                <div mOverflowTooltip class="ml-3 truncate">{{ item }}</div>
               </div>
             </ng-template>
           </m-form-picker>

@@ -1,4 +1,5 @@
 <div
+  [mOverflowTooltip]="isWrap === false"
   *ngIf="isMetric === false"
   class="select-none"
   [ngClass]="{
@@ -16,6 +17,7 @@
 </div>
 
 <div
+  [mOverflowTooltip]="isWrap === false"
   *ngIf="
     isMetric === true &&
     showMetricsModelName === false &&
@@ -37,6 +39,7 @@
 </div>
 
 <div
+  [mOverflowTooltip]="isWrap === false"
   class="select-none"
   [ngClass]="{
     'flex-wrap': isWrap === true,
@@ -64,6 +67,7 @@
 </div>
 
 <div
+  [mOverflowTooltip]="isWrap === false"
   class="select-none"
   [ngClass]="{
     'flex-wrap': isWrap === true,
@@ -83,6 +87,7 @@
 </div>
 
 <div
+  [mOverflowTooltip]="isWrap === false"
   class="select-none"
   [ngClass]="{
     'flex-wrap': isWrap === true,

@@ -9,6 +9,7 @@
 
       <div tp="Admin role required" [tpIsEnabled]="isAdmin === false">
         <button
+          mOverflowTooltip
           data-cy="projectUsersInviteMemberButton"
           class="bg-m600 text-m0 disabled:bg-s400 rounded-m-md h-11 w-full select-none truncate px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
           type="button"
@@ -116,7 +117,7 @@
             </td>
 
             <td data-cy="projectUsersMemberEmailData">
-              <div class="line-clamp-1" [title]="member.email">{{
+              <div mOverflowTooltip class="line-clamp-1">{{
                 member.email
               }}</div>
             </td>
@@ -278,8 +279,8 @@
                   <div *ngFor="let role of member.roles; let n = index">
                     <div class="flex items-center">
                       <div
+                        mOverflowTooltip
                         class="rounded-m-md line-clamp-1 bg-blue-100 px-2 text-blue-800"
-                        [title]="role"
                         >{{ role }}</div
                       >
                       <div

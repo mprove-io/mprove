@@ -26,7 +26,7 @@
             }"
           >
             <div class="flex select-none flex-col items-start justify-center">
-              <div class="truncate text-base font-normal">{{
+              <div mOverflowTooltip class="truncate text-base font-normal">{{
                 column.topLabel | capitalize
               }}</div>
 
@@ -50,6 +50,7 @@
       <ng-container *ngFor="let row of qData; let i = index">
         <tr data-cy="chartTableRow">
           <td
+            mOverflowTooltip
             data-cy="chartTableCell"
             *ngFor="let column of mconfigFields"
             class="font-ms text-s2 max-w-[350px] truncate px-5 text-base"

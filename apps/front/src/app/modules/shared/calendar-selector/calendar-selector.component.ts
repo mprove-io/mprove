@@ -11,12 +11,14 @@ import {
 import type { FractionTsMixUnit } from '#common/types/blockml/parts/fraction/fraction-ts-mix-unit';
 import { StructQuery } from '#front/app/queries/struct.query';
 import { TimeService } from '#front/app/services/time.service';
+import { OverflowTooltipDirective } from '../overflow-tooltip.directive';
 import { PopupDismissalDirective } from '../popup-dismissal.directive';
 import { CalendarPopupComponent } from './calendar-popup/calendar-popup.component';
 
 @Component({
   selector: 'm-calendar-selector',
   imports: [
+    OverflowTooltipDirective,
     A11yModule,
     OverlayModule,
     CalendarPopupComponent,

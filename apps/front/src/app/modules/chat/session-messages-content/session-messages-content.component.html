@@ -140,7 +140,11 @@
                         />
                       </span>
 
-                      <span class="block truncate" [remarkNode]="node"></span>
+                      <span
+                        [mOverflowTooltip]="!node.title"
+                        class="block truncate"
+                        [remarkNode]="node"
+                      ></span>
                       <span
                         *ngIf="tabId === activeTabId"
                         class="bg-m600 pointer-events-none absolute inset-x-0 -bottom-2 h-[2px]"
@@ -262,6 +266,7 @@
                 >{{ getToolTitle(msg.toolPart.tool) }}</span
               >
               <span
+                mOverflowTooltip
                 *ngIf="getToolSubtitle(msg.toolPart)"
                 class="text-s500 min-w-0 flex-1 truncate text-lg"
                 >{{ getToolSubtitle(msg.toolPart) }}</span
@@ -366,7 +371,7 @@
           class="border-s300 hover:bg-m-basic-hover rounded-m-md flex cursor-pointer items-center justify-between border-t px-3 py-2"
           (click)="openFileDiff(diff)"
         >
-          <span class="text-s500 min-w-0 truncate text-lg">{{
+          <span mOverflowTooltip class="text-s500 min-w-0 truncate text-lg">{{
             diff.file
           }}</span>
           <span class="ml-3 flex flex-shrink-0 items-center gap-2 text-sm">
@@ -435,9 +440,11 @@
         >
           <div class="flex items-center gap-2 px-3 py-2">
             <span class="text-s1 text-lg font-medium">Error</span>
-            <span class="text-s500 min-w-0 flex-1 truncate text-lg">{{
-              getSessionErrorName()
-            }}</span>
+            <span
+              mOverflowTooltip
+              class="text-s500 min-w-0 flex-1 truncate text-lg"
+              >{{ getSessionErrorName() }}</span
+            >
           </div>
         </button>
       </div>

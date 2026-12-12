@@ -106,11 +106,11 @@
                 (click)="fileItemOnClick(fileItem.fileId)"
               >
                 <div class="flex flex-col">
-                  <div class="text-s1 truncate text-base">
+                  <div mOverflowTooltip class="text-s1 truncate text-base">
                     {{ fileItem.fileName }}
                   </div>
 
-                  <div class="text-s400 truncate text-base">
+                  <div mOverflowTooltip class="text-s400 truncate text-base">
                     {{ fileItem.parentPath }}
                   </div>
                 </div>
@@ -211,7 +211,10 @@
                           <m-document-icon></m-document-icon>
                         </div>
 
-                        <div class="ml-2 min-w-[2px] truncate text-base">
+                        <div
+                          mOverflowTooltip
+                          class="ml-2 min-w-[2px] truncate text-base"
+                        >
                           {{
                             node.parent === null || node.parent.data.virtual
                               ? (projectName$ | async | capitalize)
@@ -281,6 +284,7 @@
         class="panel-toolbar-height flex shrink-0 items-center gap-1 pl-6 pr-6"
       >
         <button
+          mOverflowTooltip
           type="button"
           class="list-toolbar-action text-s500 aria-pressed:text-m500 cursor-pointer select-none whitespace-nowrap text-lg aria-pressed:font-semibold"
           [attr.aria-pressed]="builderLeft === 'ChangesToCommit'"
@@ -341,11 +345,11 @@
               (click)="changeToCommitOnClick(change.fileId)"
             >
               <div class="flex flex-col">
-                <div class="text-s1 truncate text-base">
+                <div mOverflowTooltip class="text-s1 truncate text-base">
                   {{ change.fileName }}
                 </div>
 
-                <div class="text-s400 truncate text-base">
+                <div mOverflowTooltip class="text-s400 truncate text-base">
                   {{ change.parentPath }}
                 </div>
               </div>
@@ -380,11 +384,11 @@
               (click)="changeToPushOnClick(change.fileId)"
             >
               <div class="flex w-full flex-col">
-                <div class="text-s1 truncate text-base">
+                <div mOverflowTooltip class="text-s1 truncate text-base">
                   {{ change.fileName }}
                 </div>
 
-                <div class="text-s400 truncate text-base">
+                <div mOverflowTooltip class="text-s400 truncate text-base">
                   {{ change.parentPath }}
                 </div>
               </div>

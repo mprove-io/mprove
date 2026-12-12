@@ -49,6 +49,7 @@
             <div class="ml-6 flex flex-col text-[0.75rem]/[1.0625rem]">
               <div class="flex flex-row">
                 <div
+                  mOverflowTooltip
                   data-cy="projectInfoName"
                   class="flex h-16 max-w-xl items-center truncate pl-3"
                   >{{ project?.name | capitalize }}</div
@@ -75,6 +76,7 @@
                 >{{ project?.remoteType | capitalize }}</div
               > -->
               <div
+                mOverflowTooltip
                 data-cy="projectInfoRemoteType"
                 class="flex h-16 max-w-xl items-center truncate pl-3"
                 >{{ project?.defaultBranch }}</div

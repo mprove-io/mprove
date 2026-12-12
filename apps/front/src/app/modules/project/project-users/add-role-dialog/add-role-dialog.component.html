@@ -18,11 +18,11 @@
       formControlName="role"
     >
       <ng-template #pickerLabel let-item="item">
-        <div class="ml-1 truncate">{{ item.roleId }}</div>
+        <div mOverflowTooltip class="ml-1 truncate">{{ item.roleId }}</div>
       </ng-template>
 
       <ng-template #pickerOption let-item="item">
-        <div class="ml-1 truncate">{{ item.roleId }}</div>
+        <div mOverflowTooltip class="ml-1 truncate">{{ item.roleId }}</div>
       </ng-template>
     </m-form-picker>
     <m-validation [control]="addRoleForm.controls['role']"></m-validation>

@@ -13,6 +13,7 @@ import { ImageCropperComponent } from 'ngx-image-cropper';
 import { take, tap } from 'rxjs/operators';
 import type { ToBackendSetAvatarOutput } from '#common/types/backend/routes/avatars/set-avatar/set-avatar-output';
 import type { ToBackendSetAvatarRequest } from '#common/types/backend/routes/avatars/set-avatar/set-avatar-request';
+import { OverflowTooltipDirective } from '#front/app/modules/shared/overflow-tooltip.directive';
 import { NavQuery } from '#front/app/queries/nav.query';
 import { ApiService } from '#front/app/services/api.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
@@ -26,7 +27,7 @@ export type EditPhotoDialogData = {
   templateUrl: './edit-photo-dialog.component.html',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [CommonModule, ImageCropperComponent]
+  imports: [CommonModule, ImageCropperComponent, OverflowTooltipDirective]
 })
 export class EditPhotoDialogComponent implements OnInit {
   @HostListener('window:keyup.esc')

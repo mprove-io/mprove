@@ -17,6 +17,7 @@ import {
 import { filter, take } from 'rxjs';
 import type { FractionTsMixUnit } from '#common/types/blockml/parts/fraction/fraction-ts-mix-unit';
 import { TimeService } from '#front/app/services/time.service';
+import { OverflowTooltipDirective } from '../../overflow-tooltip.directive';
 
 const monthNames: string[] = [
   'January',
@@ -55,7 +56,7 @@ type CalendarWeek = {
 
 @Component({
   selector: 'm-calendar-popup',
-  imports: [ScrollingModule],
+  imports: [ScrollingModule, OverflowTooltipDirective],
   templateUrl: './calendar-popup.component.html',
   styleUrl: './calendar-popup.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

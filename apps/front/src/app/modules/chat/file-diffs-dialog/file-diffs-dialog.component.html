@@ -2,9 +2,11 @@
   <div
     class="border-s200 flex flex-shrink-0 items-center gap-3 border-b px-8 py-5"
   >
-    <span class="text-s1 min-w-0 truncate text-lg font-medium">{{
-      dataItem.diff.file
-    }}</span>
+    <span
+      mOverflowTooltip
+      class="text-s1 min-w-0 truncate text-lg font-medium"
+      >{{ dataItem.diff.file }}</span
+    >
     <span class="flex flex-shrink-0 items-center gap-2 text-sm">
       <span *ngIf="dataItem.diff.additions > 0" class="text-green-600"
         >+{{ dataItem.diff.additions }}</span

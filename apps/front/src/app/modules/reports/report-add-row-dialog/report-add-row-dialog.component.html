@@ -90,7 +90,9 @@
               class="text-s1 min-w-0 text-base/5"
             ></m-metric-field-label>
           } @else {
-            <span class="text-s1 truncate text-base/5">{{ option.label }}</span>
+            <span mOverflowTooltip class="text-s1 truncate text-base/5">{{
+              option.label
+            }}</span>
           }
         </ng-template>
       }

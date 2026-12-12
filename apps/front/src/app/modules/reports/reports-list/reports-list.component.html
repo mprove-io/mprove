@@ -8,11 +8,11 @@
       <thead>
         <tr>
           <th class="standard-table-action"></th>
-          <th class="select-none text-left">Report</th>
-          <th class="select-none text-left">Report Id</th>
-          <th class="select-none text-left">Space</th>
-          <th class="select-none text-left">Access Roles</th>
-          <th class="select-none text-left">Author</th>
+          <th mOverflowTooltip class="select-none text-left">Report</th>
+          <th mOverflowTooltip class="select-none text-left">Report Id</th>
+          <th mOverflowTooltip class="select-none text-left">Space</th>
+          <th mOverflowTooltip class="select-none text-left">Access Roles</th>
+          <th mOverflowTooltip class="select-none text-left">Author</th>
         </tr>
       </thead>
 
@@ -35,6 +35,7 @@
 
           <td>
             <button
+              mOverflowTooltip
               type="button"
               class="block max-w-full select-none truncate text-left"
             >
@@ -42,8 +43,8 @@
             </button>
           </td>
 
-          <td>{{ item.reportId }}</td>
-          <td>{{ item.spaceFullTitle }}</td>
+          <td mOverflowTooltip>{{ item.reportId }}</td>
+          <td mOverflowTooltip>{{ item.spaceFullTitle }}</td>
 
           <td class="catalog-table-roles">
             <div class="flex flex-wrap gap-2">
@@ -60,7 +61,7 @@
             </div>
           </td>
 
-          <td>{{ item.author }}</td>
+          <td mOverflowTooltip>{{ item.author }}</td>
         </tr>
       </tbody>
     </ng-template>

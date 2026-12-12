@@ -34,12 +34,14 @@
 
   <div class="mt-8 flex flex-row">
     <button
+      mOverflowTooltip
       class="bg-m600 text-m0 rounded-m-md flex px-5 py-3 text-base font-medium focus:outline-none"
       (click)="leftButtonClick()"
       >{{ leftButtonText || 'Ok' }}</button
     >
 
     <button
+      mOverflowTooltip
       *ngIf="!!rightButtonText"
       class="bg-m600 text-m0 rounded-m-md ml-5 flex px-5 py-3 text-base font-medium focus:outline-none"
       (click)="rightButtonClick()"

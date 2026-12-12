@@ -46,6 +46,7 @@
     [tpIsEnabled]="isDisabled === true"
   >
     <button
+      mOverflowTooltip
       #valueTrigger
       type="button"
       class="fraction-value-trigger list-toolbar-action text-s500 max-w-full truncate px-1.5 text-lg enabled:cursor-pointer disabled:cursor-default"
@@ -113,6 +114,7 @@
 
 <ng-template #timeOptionLabel let-option let-isTrigger="isTrigger">
   <span
+    mOverflowTooltip
     class="truncate"
     [class.text-yellow-700]="option.operator === fractionOperatorAnd"
     [class.text-s400]="

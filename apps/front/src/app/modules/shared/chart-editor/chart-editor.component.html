@@ -364,7 +364,7 @@
 
         <m-field-label [column]="field" class="min-w-0"></m-field-label>
       } @else {
-        <span class="truncate">{{ option.label }}</span>
+        <span mOverflowTooltip class="truncate">{{ option.label }}</span>
       }
     </ng-template>
 
@@ -613,7 +613,7 @@
         (click)="editPivotWidth({ field: 'firstColumnWidth' })"
       >
         <span class="chart-setting-label w-44">First column width</span>
-        <span>{{
+        <span mOverflowTooltip>{{
           chart.firstColumnWidth || defaultPivotFirstColumnWidth
         }}</span>
       </button>
@@ -626,7 +626,9 @@
         (click)="editPivotWidth({ field: 'valueColumnsWidth' })"
       >
         <span class="chart-setting-label w-44">Value columns width</span>
-        <span>{{ chart.valueColumnsWidth || defaultPivotColumnsWidth }}</span>
+        <span mOverflowTooltip>{{
+          chart.valueColumnsWidth || defaultPivotColumnsWidth
+        }}</span>
       </button>
     </div>
 

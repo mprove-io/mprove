@@ -15,11 +15,9 @@
   <span class="rail-picker-heading">
     <span class="rail-label">Project</span>
   </span>
-  <span
-    class="rail-context-value truncate capitalize"
-    [attr.title]="nav?.projectName"
-    >{{ nav?.projectName || 'Select' }}</span
-  >
+  <span mOverflowTooltip class="rail-context-value truncate capitalize">{{
+    nav?.projectName || 'Select'
+  }}</span>
 </button>
 
 <ng-template #projectMenu>
@@ -248,11 +246,9 @@
                   "
                   (cdkMenuItemTriggered)="projectChange({ project: project })"
                 >
-                  <span
-                    class="truncate capitalize"
-                    [attr.title]="project.name"
-                    >{{ project.name }}</span
-                  >
+                  <span mOverflowTooltip class="truncate capitalize">{{
+                    project.name
+                  }}</span>
                 </button>
               }
             } @else if (response) {

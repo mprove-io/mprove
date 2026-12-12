@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import type { Subject } from 'rxjs';
+import { OverflowTooltipDirective } from '../overflow-tooltip.directive';
 import {
   SearchablePickerComponent,
   type SearchablePickerOption
@@ -29,7 +30,11 @@ type FormPickerItemTemplate = TemplateRef<{ item: unknown }>;
 
 @Component({
   selector: 'm-form-picker',
-  imports: [NgTemplateOutlet, SearchablePickerComponent],
+  imports: [
+    NgTemplateOutlet,
+    SearchablePickerComponent,
+    OverflowTooltipDirective
+  ],
   templateUrl: './form-picker.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [

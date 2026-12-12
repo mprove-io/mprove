@@ -124,7 +124,7 @@
             [providerId]="item.providerId"
             class="text-s500 mr-2 flex-shrink-0"
           ></m-provider-icon>
-          <span class="truncate">{{ item.modelName }}</span>
+          <span mOverflowTooltip class="truncate">{{ item.modelName }}</span>
         </div>
       </ng-template>
 
@@ -141,7 +141,7 @@
       <ng-template #pickerOption let-item="item">
         <div class="flex items-center gap-2 truncate ps-10">
           <div class="flex min-w-0 items-center truncate">
-            <span class="truncate">{{ item.modelName }}</span>
+            <span mOverflowTooltip class="truncate">{{ item.modelName }}</span>
           </div>
           <span
             *ngIf="item.contextLimitFormatted"

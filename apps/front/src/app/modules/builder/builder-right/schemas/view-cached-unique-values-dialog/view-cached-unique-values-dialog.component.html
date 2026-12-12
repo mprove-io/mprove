@@ -115,6 +115,7 @@
           <tbody>
             <tr *ngFor="let row of dataItem.rows; let i = index">
               <td
+                mOverflowTooltip
                 *ngFor="let cell of row"
                 class="min-w-[200px] max-w-[350px] truncate px-5"
                 [ngClass]="{ 'bg-s100': (i + 1) % 2 === 0 }"

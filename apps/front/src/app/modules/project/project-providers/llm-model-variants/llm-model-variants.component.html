@@ -35,10 +35,7 @@
           "
         />
       } @else {
-        <div
-          class="min-w-0 truncate text-sm"
-          [attr.title]="displayName({ variant: row })"
-        >
+        <div mOverflowTooltip class="min-w-0 truncate text-sm">
           {{ displayName({ variant: row }) }}
         </div>
       }

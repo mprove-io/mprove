@@ -15,11 +15,9 @@
   <span class="rail-picker-heading">
     <span class="rail-label">Organization</span>
   </span>
-  <span
-    class="rail-context-value truncate capitalize"
-    [attr.title]="nav?.orgName"
-    >{{ nav?.orgName || 'Select' }}</span
-  >
+  <span mOverflowTooltip class="rail-context-value truncate capitalize">{{
+    nav?.orgName || 'Select'
+  }}</span>
 </button>
 
 <ng-template #orgMenu>
@@ -122,7 +120,7 @@
                   [cdkMenuItemDisabled]="needSave || org.orgId === nav?.orgId"
                   (cdkMenuItemTriggered)="orgChange({ orgId: org.orgId })"
                 >
-                  <span class="truncate capitalize" [attr.title]="org.name">{{
+                  <span mOverflowTooltip class="truncate capitalize">{{
                     org.name
                   }}</span>
                 </button>

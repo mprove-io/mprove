@@ -25,6 +25,7 @@ import uFuzzy from '@leeoniya/ufuzzy';
 import { TippyDirective } from '@ngneat/helipopper';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import { PopupDismissalService } from '#front/app/services/popup-dismissal.service';
+import { OverflowTooltipDirective } from '../overflow-tooltip.directive';
 import { PopupDismissalDirective } from '../popup-dismissal.directive';
 
 export type SearchablePickerOption = {
@@ -51,6 +52,7 @@ type SearchablePickerFilter = (
 @Component({
   selector: 'm-searchable-picker',
   imports: [
+    OverflowTooltipDirective,
     A11yModule,
     NgTemplateOutlet,
     OverlayModule,

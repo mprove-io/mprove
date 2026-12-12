@@ -79,13 +79,13 @@
         }
 
         <span class="min-w-0">
-          <span class="block truncate">
+          <span mOverflowTooltip class="block truncate">
             @for (part of row.labelParts; track $index) {
               <span [class.font-semibold]="part.isMatch">{{ part.text }}</span>
             }
           </span>
           @for (parts of row.fieldLabelParts; track $index) {
-            <span class="block truncate pl-4">
+            <span mOverflowTooltip class="block truncate pl-4">
               <span class="text-s500 mr-2" aria-hidden="true">›</span>
               @for (part of parts; track $index) {
                 <span [class.font-semibold]="part.isMatch">{{

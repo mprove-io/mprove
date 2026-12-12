@@ -32,7 +32,7 @@
   </ng-template>
 
   <ng-template #pickerOption let-item="item">
-    <div class="truncate capitalize">{{ item.envId }}</div>
+    <div mOverflowTooltip class="truncate capitalize">{{ item.envId }}</div>
   </ng-template>
 </m-form-picker>
 
@@ -50,7 +50,9 @@
         }
       </span>
     </span>
-    <div class="rail-picker-value truncate capitalize">{{ name }}</div>
+    <div mOverflowTooltip class="rail-picker-value truncate capitalize">{{
+      name
+    }}</div>
   </div>
 </ng-template>
 

@@ -20,6 +20,7 @@
               aria-label="Sidebar view"
             >
               <button
+                mOverflowTooltip
                 type="button"
                 data-cy="metricsTitle"
                 class="list-toolbar-action text-s500 aria-pressed:text-m500 cursor-pointer select-none whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] aria-pressed:font-semibold"
@@ -52,10 +53,10 @@
               [tpIsEnabled]="isExplorer === false"
             >
               <button
+                mOverflowTooltip
                 type="button"
                 data-cy="metricsNewReportButton"
                 class="text-m0 rounded-m-md h-11 w-full select-none truncate px-5 py-2 text-base font-medium focus:outline-none"
-                title="New Report"
                 [ngClass]="{
                   'bg-m600': isExplorer === true,
                   'bg-s400 cursor-default': isExplorer === false
@@ -372,7 +373,10 @@
                             aria-hidden="true"
                           ></m-document-icon>
 
-                          <div class="text-s1 ml-3 select-none truncate">
+                          <div
+                            mOverflowTooltip
+                            class="text-s1 ml-3 select-none truncate"
+                          >
                             {{ r.title | capitalize }}
                           </div>
 
@@ -393,7 +397,7 @@
                       </div>
 
                       <div class="catalog-section-heading text-s500 mb-2">
-                        <span class="min-w-0 truncate" title="Saved Reports"
+                        <span mOverflowTooltip class="min-w-0 truncate"
                           >Saved Reports</span
                         >
 
@@ -466,11 +470,15 @@
                                 <div
                                   class="ml-3 flex min-w-[2px] flex-1 truncate"
                                 >
-                                  <span class="text-s1 truncate text-base">{{
-                                    node.data.isSynthetic === true
-                                      ? node.data.title
-                                      : (node.data.title | capitalize)
-                                  }}</span>
+                                  <span
+                                    mOverflowTooltip
+                                    class="text-s1 truncate text-base"
+                                    >{{
+                                      node.data.isSynthetic === true
+                                        ? node.data.title
+                                        : (node.data.title | capitalize)
+                                    }}</span
+                                  >
                                 </div>
 
                                 <div
@@ -502,7 +510,10 @@
                                 aria-hidden="true"
                               ></m-document-icon>
 
-                              <div class="text-s1 ml-3 select-none truncate">
+                              <div
+                                mOverflowTooltip
+                                class="text-s1 ml-3 select-none truncate"
+                              >
                                 {{ node.data.title | capitalize }}
                               </div>
 
@@ -673,9 +684,9 @@
                     class="light-toolbar-hover flex min-w-0 items-center gap-4"
                   >
                     <button
+                      mOverflowTooltip
                       type="button"
                       class="list-toolbar-action text-s500 min-w-0 truncate text-lg enabled:cursor-pointer disabled:cursor-default"
-                      [title]="reportTitle"
                       [disabled]="
                         activeReportUnit.canEditOrDeleteReport === false
                       "
@@ -695,8 +706,8 @@
                   </div>
                 } @else {
                   <span
+                    mOverflowTooltip
                     class="text-s500 min-w-0 truncate ps-2.5 text-lg"
-                    [title]="displayedReportTitle"
                     >{{ displayedReportTitle }}</span
                   >
 

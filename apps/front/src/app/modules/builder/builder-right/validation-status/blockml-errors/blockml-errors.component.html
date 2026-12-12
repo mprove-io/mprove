@@ -76,6 +76,7 @@
                   </div>
 
                   <div
+                    mOverflowTooltip
                     class="ml-2 min-w-0 truncate text-base"
                     *ngIf="node.data.isError === false"
                   >
@@ -88,6 +89,7 @@
                   >
                     <div class="flex items-center pr-4">
                       <div
+                        mOverflowTooltip
                         class="text-r1 min-w-0 select-text truncate py-2 pl-8 pr-4 text-base"
                         >{{ node.data.title }}</div
                       >
@@ -124,7 +126,7 @@
                                   class="flex min-w-0 flex-1 cursor-pointer items-center self-stretch px-4 text-left"
                                   cdkMenuItem
                                   (click)="openReporter({ name: model.name })"
-                                  ><span class="truncate">{{
+                                  ><span mOverflowTooltip class="truncate">{{
                                     model.name
                                   }}</span></button
                                 >
@@ -170,6 +172,7 @@
                             (click)="goToFileLine(line)"
                           >
                             <span
+                              mOverflowTooltip
                               class="text-s1 mr-4 shrink-0 whitespace-nowrap font-medium"
                             >
                               line:
@@ -178,9 +181,11 @@
                               }}
                             </span>
                             @if (first) {
-                              <span class="text-s500 min-w-0">{{
-                                description.message | capitalize
-                              }}</span>
+                              <span
+                                mOverflowTooltip
+                                class="text-s500 min-w-0"
+                                >{{ description.message | capitalize }}</span
+                              >
                             }
                           </button>
                         }

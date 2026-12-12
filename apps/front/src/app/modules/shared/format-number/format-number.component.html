@@ -1,5 +1,9 @@
 <div class="select-none truncate" *ngIf="isOption === false">
-  <div *ngIf="!!inputItem.id && !!inputItem.output" class="truncate">
+  <div
+    mOverflowTooltip
+    *ngIf="!!inputItem.id && !!inputItem.output"
+    class="truncate"
+  >
     <span class="text-s400 font-semibold">
       {{ inputItem.output }}
     </span>
@@ -9,10 +13,12 @@
     </span>
   </div>
 
-  <div *ngIf="!inputItem.output" class="truncate">{{ inputItem.id }}</div>
+  <div mOverflowTooltip *ngIf="!inputItem.output" class="truncate">{{
+    inputItem.id
+  }}</div>
 </div>
 
-<div class="select-none truncate" *ngIf="isOption === true">
+<div mOverflowTooltip class="select-none truncate" *ngIf="isOption === true">
   <span class="text-s400 font-semibold">
     {{ inputItem.output }}
   </span>

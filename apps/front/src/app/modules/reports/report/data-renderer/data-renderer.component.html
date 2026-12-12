@@ -6,5 +6,5 @@
   [attr.aria-label]="params.colDef.headerName + ': ' + (formattedValue ?? '')"
   (click)="clickCellData($event)"
 >
-  <span class="truncate">{{ formattedValue }}</span>
+  <span mOverflowTooltip class="truncate">{{ formattedValue }}</span>
 </button>

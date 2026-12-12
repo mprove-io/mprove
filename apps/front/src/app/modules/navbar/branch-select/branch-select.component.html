@@ -230,7 +230,7 @@
   let-detail="detail"
 >
   <div class="flex min-w-0 items-center gap-2">
-    <span class="truncate" [attr.title]="name">{{ name }}</span>
+    <span mOverflowTooltip class="truncate">{{ name }}</span>
     @let branchTypeClass = branchTypeClassMap.get(branch.repoType);
     @if (
       branchTypeClass && (detail || branch.repoType !== productionRepoType)
@@ -245,8 +245,8 @@
     }
     @if (detail) {
       <span
+        mOverflowTooltip
         class="branch-picker-detail truncate text-[color:var(--rail-muted)]"
-        [attr.title]="detail"
         >{{ detail }}</span
       >
     }

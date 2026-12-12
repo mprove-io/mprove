@@ -20,7 +20,7 @@
       bindValue="value"
     >
       <ng-template #pickerLabel let-item="item">
-        <div class="truncate">{{
+        <div mOverflowTooltip class="truncate">{{
           item.logicGroup === fractionLogicOr
             ? item.label || item.typeValue
             : 'NOT ' + (item.label || item.typeValue)
@@ -29,7 +29,7 @@
 
       <ng-template #pickerOption let-item="item">
         <div class="flex flex-row">
-          <div class="truncate">{{
+          <div mOverflowTooltip class="truncate">{{
             item.logicGroup === fractionLogicOr
               ? 'OR - ' + (item.label || item.typeValue)
               : 'AND - NOT ' + (item.label || item.typeValue)

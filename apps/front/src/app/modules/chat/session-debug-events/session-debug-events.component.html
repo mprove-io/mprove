@@ -15,22 +15,27 @@
         event.eventIndex
       }}</span>
 
-      <span class="text-s1 ml-5 min-w-0 truncate font-mono text-base">{{
-        event.eventType
-      }}</span>
+      <span
+        mOverflowTooltip
+        class="text-s1 ml-5 min-w-0 truncate font-mono text-base"
+        >{{ event.eventType }}</span
+      >
 
       <span
+        mOverflowTooltip
         class="text-s1 ml-[100px] min-w-0 truncate font-mono text-base font-semibold"
         >{{ getEventRole(event) }}</span
       >
 
       <span
+        mOverflowTooltip
         *ngIf="getPartType(event)"
         class="text-s500 ml-4 min-w-0 truncate font-mono text-base"
         >{{ getPartType(event) }}</span
       >
 
       <span
+        mOverflowTooltip
         *ngIf="getPartTool(event)"
         class="ml-2 min-w-0 truncate font-mono text-base text-amber-600"
         >{{ getPartTool(event) }}</span

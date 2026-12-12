@@ -17,7 +17,7 @@
       bindValue="value"
     >
       <ng-template #pickerLabel let-item="item">
-        <div class="truncate">{{ item.label }}</div>
+        <div mOverflowTooltip class="truncate">{{ item.label }}</div>
       </ng-template>
 
       <ng-template #pickerOption let-item="item">
@@ -28,7 +28,7 @@
           }"
         >
           <div>{{ item.operator | uppercase }} -</div>
-          <div class="truncate">{{ item.label }}</div>
+          <div mOverflowTooltip class="truncate">{{ item.label }}</div>
         </div>
       </ng-template>
     </m-form-picker>
@@ -58,11 +58,11 @@
       bindValue="value"
     >
       <ng-template #pickerLabel let-item="item">
-        <div class="truncate">{{ item.label }}</div>
+        <div mOverflowTooltip class="truncate">{{ item.label }}</div>
       </ng-template>
 
       <ng-template #pickerOption let-item="item">
-        <div class="truncate">{{ item.label }}</div>
+        <div mOverflowTooltip class="truncate">{{ item.label }}</div>
       </ng-template>
     </m-form-picker>
   </div>

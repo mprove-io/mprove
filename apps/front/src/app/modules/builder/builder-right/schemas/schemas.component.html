@@ -167,7 +167,9 @@
                 [tp]="node.data.errorMessage"
                 tpPlacement="top"
               >
-                <span class="truncate">{{ node.data.name }}</span>
+                <span mOverflowTooltip class="truncate">{{
+                  node.data.name
+                }}</span>
                 <span
                   *ngIf="
                     node.data.tableType &&

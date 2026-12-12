@@ -11,6 +11,7 @@ import { isDefined } from '#common/functions/is-defined/is-defined';
 import type { ErrorData } from '#common/types/front/ui/error-data';
 import type { Er } from '#common/types/shared/errors/er';
 import { UiService } from '#front/app/services/ui.service';
+import { OverflowTooltipDirective } from '../../shared/overflow-tooltip.directive';
 
 export const errorDialogWidth = 'min(100%, 560px)';
 
@@ -19,7 +20,7 @@ export const errorDialogWidth = 'min(100%, 560px)';
   templateUrl: './error-dialog.component.html',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [CommonModule, NgxSpinnerModule]
+  imports: [CommonModule, NgxSpinnerModule, OverflowTooltipDirective]
 })
 export class ErrorDialogComponent implements OnInit {
   @HostListener('window:keyup.esc')

@@ -11,7 +11,7 @@
   (click)="open({ trigger: trigger })"
   (keydown.arrowdown)="$event.preventDefault(); open({ trigger: trigger })"
 >
-  <span class="truncate">{{ displayValue() }}</span>
+  <span mOverflowTooltip class="truncate">{{ displayValue() }}</span>
 </button>
 
 <ng-template
