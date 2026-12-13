@@ -18,7 +18,6 @@
 
 <ng-template #timeInputHeader>
   <form
-    #timeForm="ngForm"
     class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 border-b border-[var(--ui-line-color)]"
     (ngSubmit)="
       timeField.valid && selectTime({ value: timeInput.value, picker: picker })
@@ -27,6 +26,9 @@
     <input
       #timeInput
       #timeField="ngModel"
+      mSubmittedField
+      #validation="mSubmittedField"
+      [control]="timeField.control"
       cdkFocusInitial
       name="time"
       type="text"
@@ -36,8 +38,7 @@
       pattern="(?:[01]?[0-9]|2[0-3]):[0-5][0-9]"
       class="search-popup-input form-input min-w-0 tabular-nums"
       placeholder="HH:mm"
-      [attr.aria-invalid]="timeForm.submitted && timeField.invalid"
-      [class.border-r600]="timeForm.submitted && timeField.invalid"
+      [attr.aria-invalid]="validation.isErrorShown()"
       [ngModel]="displayValue() ?? ''"
       (focus)="timeInput.select()"
     />
@@ -48,7 +49,7 @@
     >
     <div
       class="validation-message text-r600 col-start-1 pl-3 font-medium leading-5"
-      [class.invisible]="!timeForm.submitted || timeField.valid"
+      [class.invisible]="!validation.isErrorShown()"
       role="alert"
     >
       Time from 00:00 to 23:59

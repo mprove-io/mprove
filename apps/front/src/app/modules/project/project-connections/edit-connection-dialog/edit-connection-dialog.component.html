@@ -350,6 +350,7 @@
               data-cy="editConnectionDialogPostgresInternalHostInput"
               class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
               formControlName="internalHost"
+              (input)="isInternalPairErrorShown = false"
               placeholder="Optional"
             />
           </div>
@@ -387,6 +388,7 @@
               data-cy="editConnectionDialogPostgresInternalPortInput"
               class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
               formControlName="internalPort"
+              (input)="isInternalPairErrorShown = false"
               placeholder="Optional"
             />
             <m-validation
@@ -502,6 +504,7 @@
               data-cy="editConnectionDialogMysqlInternalHostInput"
               class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
               formControlName="internalHost"
+              (input)="isInternalPairErrorShown = false"
               placeholder="Optional"
             />
           </div>
@@ -539,6 +542,7 @@
               data-cy="editConnectionDialogMysqlInternalPortInput"
               class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
               formControlName="internalPort"
+              (input)="isInternalPairErrorShown = false"
               placeholder="Optional"
             />
             <m-validation
@@ -827,6 +831,7 @@
               data-cy="editConnectionDialogPrestoInternalPortInput"
               class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
               formControlName="internalPort"
+              (input)="isInternalPairErrorShown = false"
               placeholder="Optional"
             />
             <m-validation
@@ -1081,6 +1086,7 @@
             data-cy="editConnectionDialogDatabricksInternalHostInput"
             class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             formControlName="internalHost"
+            (input)="isInternalPairErrorShown = false"
             placeholder="Optional"
           />
         </div>
@@ -1561,7 +1567,7 @@
             data-cy="editConnectionDialogTestConnectionButton"
             class="bg-m600 text-m0 rounded-m-md w-60 py-3 text-base font-medium focus:outline-none"
             type="button"
-            (click)="validation.show(); testConnection()"
+            (click)="testConnection()"
             >Test Connection</button
           >
         </div>
@@ -1598,7 +1604,7 @@
             "
             type="button"
             [disabled]="!isInternalFieldsComplete()"
-            (click)="validation.show(); testInternalHost()"
+            (click)="testInternalHost()"
             >Test Internal Connection</button
           >
         </div>
@@ -1606,7 +1612,7 @@
     </div>
 
     <div
-      *ngIf="validation.isValidationAttempted && isCurrentInternalPairInvalid()"
+      *ngIf="isInternalPairErrorShown"
       class="mt-2 text-right text-sm font-semibold text-red-500"
     >
       {{ getInternalPairErrorMessage() }}

@@ -1,6 +1,7 @@
 <m-auth-card [title]="pageTitle" entry="login" [isBusy]="isBusy()">
-  <form #form="ngForm" [formGroup]="loginForm" (ngSubmit)="login()">
+  <form [formGroup]="loginForm" (ngSubmit)="login()">
     <m-auth-field
+      #email
       fieldId="loginEmailInput"
       label="Email"
       autocomplete="email"
@@ -8,6 +9,7 @@
       [isEntry]="true"
     />
     <m-auth-field
+      #password
       fieldId="loginPasswordInput"
       label="Password"
       autocomplete="current-password"
@@ -25,14 +27,14 @@
     </button>
   </form>
   <div class="auth-entry-feedback">
-    @if (form.submitted && loginForm.controls.email.invalid) {
+    @if (email.isErrorShown()) {
       <m-auth-validation
         [control]="loginForm.controls.email"
         messageId="loginEmailInput-error"
         label="Email"
       />
     }
-    @if (form.submitted && loginForm.controls.password.invalid) {
+    @if (password.isErrorShown()) {
       <m-auth-validation
         [control]="loginForm.controls.password"
         messageId="loginPasswordInput-error"

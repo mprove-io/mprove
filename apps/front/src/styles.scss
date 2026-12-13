@@ -660,11 +660,6 @@ m-validation:not(.absolute) {
   font-size: 11px;
 }
 
-// Most forms use Angular's submitted state; multi-form dialogs opt in as a unit.
-m-validation:not(.ng-submitted *, .validation-attempted *) {
-  visibility: hidden;
-}
-
 :where(
     button,
     a.bg-m600,

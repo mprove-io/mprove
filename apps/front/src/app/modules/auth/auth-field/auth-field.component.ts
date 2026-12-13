@@ -1,9 +1,6 @@
-import { Component, Input, inject } from '@angular/core';
-import {
-  type FormControl,
-  FormGroupDirective,
-  ReactiveFormsModule
-} from '@angular/forms';
+import { Component, Input } from '@angular/core';
+import { type FormControl, ReactiveFormsModule } from '@angular/forms';
+import { SubmittedFieldDirective } from '../../shared/validation/submitted-field.directive';
 import { AuthValidationComponent } from '../auth-validation/auth-validation.component';
 
 @Component({
@@ -11,9 +8,9 @@ import { AuthValidationComponent } from '../auth-validation/auth-validation.comp
   imports: [ReactiveFormsModule, AuthValidationComponent],
   templateUrl: './auth-field.component.html'
 })
-export class AuthFieldComponent {
-  @Input({ required: true }) control: FormControl<string>;
-
+export class AuthFieldComponent extends SubmittedFieldDirective<
+  FormControl<string>
+> {
   @Input({ required: true }) fieldId: string;
 
   @Input({ required: true }) label: string;
@@ -24,6 +21,4 @@ export class AuthFieldComponent {
     | 'new-password';
 
   @Input() isEntry = false;
-
-  protected readonly form = inject(FormGroupDirective);
 }

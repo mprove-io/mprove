@@ -160,6 +160,8 @@ export class EditConnectionDialogComponent implements OnInit {
     'PersonalAccessToken'
   ];
 
+  isInternalPairErrorShown = false;
+
   testConnectionResult: TestConnectionResult;
   testInternalHostResult: TestConnectionResult;
 
@@ -971,6 +973,8 @@ export class EditConnectionDialogComponent implements OnInit {
   }
 
   save() {
+    this.isInternalPairErrorShown = this.isCurrentInternalPairInvalid();
+
     let options = this.prepareOptions();
 
     if (isUndefined(options)) {

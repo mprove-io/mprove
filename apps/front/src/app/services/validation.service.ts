@@ -25,6 +25,7 @@ export class ValidationService {
         `Value must be less than or equal to context window (${validatorValue.contextLimit})`
       ],
       ['email', 'Invalid email address'],
+      ['isCurrentOrgOwner', 'This user is already the owner'],
       ['pattern', 'Invalid pattern'],
       ['apiUrlInvalid', 'Enter a valid URL'],
       ['apiUrlProtocolMustBeHttpsOrHttp', 'URL must use HTTPS or HTTP'],

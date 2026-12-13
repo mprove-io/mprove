@@ -6,6 +6,7 @@ import {
   OnInit
 } from '@angular/core';
 import {
+  type AbstractControl,
   FormBuilder,
   type FormControl,
   type FormGroup,
@@ -64,10 +65,15 @@ export class EditOrgOwnerDialogComponent implements OnInit {
 
   ngOnInit() {
     this.editOrgOwnerForm = this.fb.group({
-      ownerEmail: this.fb.control<string>(this.ref.data.ownerEmail, [
+      ownerEmail: this.fb.control<string>('', [
         Validators.required,
         Validators.email,
-        Validators.maxLength(255)
+        Validators.maxLength(255),
+        (control: AbstractControl<string>) =>
+          control.value?.toLowerCase() ===
+          this.ref.data.ownerEmail.toLowerCase()
+            ? { isCurrentOrgOwner: true }
+            : null
       ])
     });
 

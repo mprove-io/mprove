@@ -5,7 +5,7 @@
     >Add Connection</div
   >
 
-  <div class="aligned-fields" [class.validation-attempted]="isValidationShown">
+  <div mValidationScope #validation="mValidationScope" class="aligned-fields">
     <form class="aligned-field-group" [formGroup]="addForm">
       <div class="aligned-field-row items-center">
         <div class="mb-6">Name</div>
@@ -68,7 +68,7 @@
             [items]="connectionTypes"
             [clearable]="false"
             [searchable]="false"
-            (change)="changeType($event)"
+            (change)="validation.reset(); changeType($event)"
             formControlName="type"
           >
             <ng-template #pickerLabel let-item="item">
@@ -401,6 +401,7 @@
               data-cy="addConnectionDialogPostgresInternalHostInput"
               class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
               formControlName="internalHost"
+              (input)="isInternalPairErrorShown = false"
               placeholder="Optional"
             />
           </div>
@@ -438,6 +439,7 @@
               data-cy="addConnectionDialogPostgresInternalPortInput"
               class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
               formControlName="internalPort"
+              (input)="isInternalPairErrorShown = false"
               placeholder="Optional"
             />
             <m-validation
@@ -553,6 +555,7 @@
               data-cy="addConnectionDialogMysqlInternalHostInput"
               class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
               formControlName="internalHost"
+              (input)="isInternalPairErrorShown = false"
               placeholder="Optional"
             />
           </div>
@@ -590,6 +593,7 @@
               data-cy="addConnectionDialogMysqlInternalPortInput"
               class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
               formControlName="internalPort"
+              (input)="isInternalPairErrorShown = false"
               placeholder="Optional"
             />
             <m-validation
@@ -878,6 +882,7 @@
               data-cy="addConnectionDialogPrestoInternalPortInput"
               class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
               formControlName="internalPort"
+              (input)="isInternalPairErrorShown = false"
               placeholder="Optional"
             />
             <m-validation
@@ -1132,6 +1137,7 @@
             data-cy="addConnectionDialogDatabricksInternalHostInput"
             class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
             formControlName="internalHost"
+            (input)="isInternalPairErrorShown = false"
             placeholder="Optional"
           />
         </div>
@@ -1566,7 +1572,7 @@
         data-cy="addConnectionDialogAddButton"
         class="bg-m600 text-m0 rounded-m-md w-28 py-3 text-base font-medium focus:outline-none"
         type="button"
-        (click)="add()"
+        (click)="validation.show(); add()"
         >Add</button
       >
 
@@ -1658,7 +1664,7 @@
     </div>
 
     <div
-      *ngIf="isValidationShown && isCurrentInternalPairInvalid()"
+      *ngIf="isInternalPairErrorShown"
       class="mt-2 text-right text-sm font-semibold text-red-500"
     >
       {{ getInternalPairErrorMessage() }}

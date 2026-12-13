@@ -4,10 +4,11 @@ import {
   SearchablePickerComponent,
   type SearchablePickerOption
 } from '../../searchable-picker/searchable-picker.component';
+import { SubmittedFieldDirective } from '../../validation/submitted-field.directive';
 
 @Component({
   selector: 'm-fraction-time-picker',
-  imports: [FormsModule, SearchablePickerComponent],
+  imports: [FormsModule, SearchablePickerComponent, SubmittedFieldDirective],
   templateUrl: './fraction-time-picker.component.html'
 })
 export class FractionTimePickerComponent {

@@ -204,7 +204,7 @@ export class AddConnectionDialogComponent implements OnInit {
     'PersonalAccessToken'
   ];
 
-  isValidationShown = false;
+  isInternalPairErrorShown = false;
 
   testConnectionResult: TestConnectionResult;
   testInternalHostResult: TestConnectionResult;
@@ -577,7 +577,7 @@ export class AddConnectionDialogComponent implements OnInit {
   }
 
   changeType(type: ConnectionType) {
-    this.isValidationShown = false;
+    this.isInternalPairErrorShown = false;
     this.testConnectionResult = undefined;
     this.testInternalHostResult = undefined;
 
@@ -773,8 +773,6 @@ export class AddConnectionDialogComponent implements OnInit {
   }
 
   prepareOptions() {
-    this.isValidationShown = true;
-
     this.addForm.markAllAsTouched();
 
     this.addBigqueryForm.markAllAsTouched();
@@ -1118,6 +1116,8 @@ export class AddConnectionDialogComponent implements OnInit {
   }
 
   add() {
+    this.isInternalPairErrorShown = this.isCurrentInternalPairInvalid();
+
     let options = this.prepareOptions();
 
     if (isUndefined(options)) {

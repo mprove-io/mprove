@@ -1,16 +1,18 @@
 import { Directive } from '@angular/core';
+import { Subject } from 'rxjs';
 
 @Directive({
   selector: '[mValidationScope]',
-  exportAs: 'mValidationScope',
-  host: {
-    '[class.validation-attempted]': 'isValidationAttempted'
-  }
+  exportAs: 'mValidationScope'
 })
 export class ValidationScopeDirective {
-  isValidationAttempted = false;
+  readonly attempts = new Subject<boolean>();
 
   show(): void {
-    this.isValidationAttempted = true;
+    this.attempts.next(true);
+  }
+
+  reset(): void {
+    this.attempts.next(false);
   }
 }

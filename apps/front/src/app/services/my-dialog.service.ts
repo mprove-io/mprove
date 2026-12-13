@@ -717,7 +717,8 @@ export class MyDialogService {
     this.dialogService.open(EditOrgNameDialogComponent, {
       enableClose: false,
       closeButton: false,
-      data: item
+      data: item,
+      width: 'min(100%, 440px)'
     });
   }
 
@@ -726,7 +727,7 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: 800
+      width: 'min(100%, 600px)'
     });
   }
 

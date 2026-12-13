@@ -8,14 +8,14 @@
   [placeholder]="label"
   spellcheck="false"
   [attr.aria-describedby]="
-    !isEntry || (form.submitted && control.invalid) ? fieldId + '-error' : null
+    !isEntry || isErrorShown() ? fieldId + '-error' : null
   "
-  [attr.aria-invalid]="form.submitted && control.invalid"
+  [attr.aria-invalid]="isErrorShown()"
 />
 @if (!isEntry) {
   <m-auth-validation
     [control]="control"
     [messageId]="fieldId + '-error'"
-    [isShown]="form.submitted"
+    [isShown]="isErrorShown()"
   />
 }
