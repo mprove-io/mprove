@@ -6,7 +6,6 @@
     }"
     [disabled]="needSave === true"
     data-cy="folderOptionsMenuButton"
-    aria-label="Folder options"
     [cdkMenuTriggerFor]="templateFolderOptions"
     mPopupDismissal
     (click)="clickMenu($event)"
@@ -16,11 +15,7 @@
 </div>
 
 <ng-template #templateFolderOptions>
-  <div
-    class="rail-popup popup-menu-surface w-48"
-    cdkMenu
-    aria-label="Folder options"
-  >
+  <div class="rail-popup popup-menu-surface w-48" cdkMenu>
     <button
       data-cy="folderOptionsNewFolderButton"
       class="rail-item"

@@ -1,7 +1,6 @@
 <button
   data-cy="spaceOptionsMenuButton"
   class="catalog-row-action rounded-m-md flex h-9 w-9 items-center justify-center focus:outline-none"
-  aria-label="Space options"
   [cdkMenuTriggerFor]="templateSpaceOptions"
   mPopupDismissal
   (click)="clickMenu($event)"
@@ -10,11 +9,7 @@
 </button>
 
 <ng-template #templateSpaceOptions>
-  <div
-    class="rail-popup popup-menu-surface w-64"
-    cdkMenu
-    aria-label="Space options"
-  >
+  <div class="rail-popup popup-menu-surface w-64" cdkMenu>
     <button
       data-cy="spaceOptionsGoToFileButton"
       class="rail-item"

@@ -3,7 +3,7 @@
 <div class="flex h-full cursor-default flex-col bg-[var(--rail-background)]">
   <div class="-ms-2 flex h-2 flex-1 flex-row overflow-y-hidden ps-2">
     <div
-      class="mb-6 mr-6 mt-6 flex min-w-[2px] flex-grow flex-col [--left-panel-width:max(21%,16.5rem)]"
+      class="mb-6 mr-6 mt-6 flex min-w-[2px] flex-grow flex-col [--left-panel-width:16.5rem]"
     >
       <div class="flex h-11 flex-row items-center justify-between">
         <div class="flex w-full flex-row items-center">
@@ -57,7 +57,6 @@
           <button
             type="button"
             class="text-s500 hover:bg-s200 hover:text-s1 focus-visible:bg-s200 focus-visible:text-s1 rounded-m-md ml-12 flex size-10 shrink-0 items-center justify-center"
-            aria-label="Toggle dashboards sidebar"
             [attr.aria-expanded]="showDashboardsLeftPanel"
             (click)="toggleShowLeft()"
           >
@@ -319,7 +318,6 @@
             type="button"
             data-cy="dashboardEditListenButton"
             class="list-toolbar-action text-s500 disabled:text-s300 flex w-10 items-center justify-center enabled:cursor-pointer"
-            aria-label="Listeners"
             (click)="editListeners()"
             [disabled]="
               dashboard.tiles.length === 0 || dashboard.fields.length === 0
@@ -377,7 +375,6 @@
                             *ngIf="alias !== restrictedUserAlias"
                             type="button"
                             class="hover:bg-m-basic-hover text-s500 rounded-m-md ml-auto flex h-9 flex-shrink-0 items-center justify-center px-2"
-                            aria-label="Delete drafts"
                             tp="Delete drafts"
                             (click)="deleteDrafts()"
                           >
@@ -454,7 +451,6 @@
                         <button
                           class="hover:bg-m-basic-hover text-s500 rounded-m-md ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center focus:outline-none"
                           type="button"
-                          aria-label="Collapse folders"
                           tp="Fold"
                           (click)="collapseDashboardsTree()"
                         >

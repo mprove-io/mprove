@@ -4,9 +4,6 @@
   type="button"
   class="rail-popup-trigger rail-context-trigger"
   data-cy="orgSelect"
-  [attr.aria-label]="
-    nav?.orgName ? 'Organization: ' + nav.orgName : 'Select organization'
-  "
   [disabled]="needSave"
   [cdkMenuTriggerFor]="orgMenu"
   mPopupDismissal
@@ -21,21 +18,9 @@
 </button>
 
 <ng-template #orgMenu>
-  <div
-    class="rail-popup rail-context-popup"
-    cdkMenu
-    aria-label="Organization menu"
-  >
+  <div class="rail-popup rail-context-popup" cdkMenu>
     @let isOrgSelected = !!nav?.orgId;
-    <div
-      class="rail-context-section"
-      role="group"
-      [attr.aria-label]="
-        isOrgSelected && nav?.orgName
-          ? nav.orgName + ' Organization'
-          : 'Organization actions'
-      "
-    >
+    <div class="rail-context-section" role="group">
       <button
         type="button"
         class="rail-item"
@@ -75,7 +60,7 @@
       </div>
     </div>
 
-    <div class="rail-context-section" role="group" aria-label="Organizations">
+    <div class="rail-context-section" role="group">
       <button
         #orgListToggle="mExpandableMenuItem"
         type="button"
@@ -101,7 +86,6 @@
             <span
               class="loading-spinner size-full border-2"
               role="status"
-              aria-label="Loading organizations"
             ></span>
           }
         </span>

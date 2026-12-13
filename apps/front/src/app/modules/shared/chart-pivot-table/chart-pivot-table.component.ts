@@ -318,12 +318,11 @@ class PivotAlwaysExpandedPlugin extends BaseGridPlugin<{ enabled: boolean }> {
       return;
     }
 
-    let gridElement = this.grid as unknown as HTMLElement;
-    let collapsedToggle = gridElement.querySelector(
-      '.pivot-group-row .pivot-toggle[aria-label="Expand group"]'
-    );
-
-    if (!collapsedToggle) {
+    if (
+      this.rows.findIndex(
+        row => row.__pivotHasChildren && row.__pivotExpanded === false
+      ) < 0
+    ) {
       return;
     }
 

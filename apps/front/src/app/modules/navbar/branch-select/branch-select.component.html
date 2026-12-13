@@ -62,7 +62,6 @@
         type="button"
         class="branch-picker-actions-trigger text-s500 rounded-m-md flex size-[var(--popup-list-row-height)] shrink-0 cursor-pointer items-center justify-center"
         data-cy="branchSelectOptionsMenuButton"
-        [attr.aria-label]="'Actions for ' + item.extraName"
         [cdkMenuTriggerFor]="branchActionsMenu"
         mPopupDismissal
       >
@@ -70,11 +69,7 @@
       </button>
 
       <ng-template #branchActionsMenu>
-        <div
-          class="rail-popup"
-          cdkMenu
-          [attr.aria-label]="'Actions for ' + item.extraName"
-        >
+        <div class="rail-popup" cdkMenu>
           @let isSessionBranch = item.repoType === sessionRepoType;
           @if (repo?.repoId && selectedBranchItem) {
             @let isCurrentBranch = item.extraId === selectedBranchExtraId;
@@ -200,11 +195,7 @@
       <span class="rail-label">Branch</span>
       <span class="rail-picker-spinner">
         @if (branchesListLoading) {
-          <span
-            class="loading-spinner size-4 border-2"
-            role="status"
-            aria-label="Loading branches"
-          ></span>
+          <span class="loading-spinner size-4 border-2" role="status"></span>
         }
       </span>
     </span>
@@ -239,7 +230,6 @@
         class="size-2 shrink-0 rounded-full"
         [ngClass]="branchTypeClass"
         role="img"
-        [attr.aria-label]="branch.repoType"
         [attr.title]="branch.repoType"
       ></span>
     }

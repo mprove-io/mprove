@@ -1,6 +1,5 @@
 <button
   type="button"
-  aria-label="Dashboard options"
   data-cy="dashboardOptionsMenuButton"
   class="text-s500 rounded-m-md flex h-9 w-9 cursor-pointer items-center justify-center focus:outline-none"
   [ngClass]="{
@@ -17,11 +16,7 @@
 
 <ng-template #templateDashboardOptions>
   @let isEditDisabled = currentDashboardUnit.canEditOrDeleteDashboard === false;
-  <div
-    class="rail-popup popup-menu-surface w-64"
-    cdkMenu
-    aria-label="Dashboard options"
-  >
+  <div class="rail-popup popup-menu-surface w-64" cdkMenu>
     <button
       data-cy="dashboardOptionsGoToFile"
       class="rail-item"

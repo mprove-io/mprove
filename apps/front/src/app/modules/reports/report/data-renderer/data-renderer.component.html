@@ -3,7 +3,6 @@
   class="absolute inset-0 flex justify-end truncate px-2.5 text-end enabled:cursor-pointer"
   [class.text-r1]="isError === true"
   [disabled]="params.data.rowType !== 'metric'"
-  [attr.aria-label]="params.colDef.headerName + ': ' + (formattedValue ?? '')"
   (click)="clickCellData($event)"
 >
   <span mOverflowTooltip class="truncate">{{ formattedValue }}</span>

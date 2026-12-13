@@ -97,7 +97,6 @@
                         <button
                           type="button"
                           class="hover:bg-m-basic-hover rounded-m-md flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center"
-                          aria-label="Referenced by"
                           tp="Referenced by"
                           [cdkMenuTriggerFor]="reporterMenu"
                           mPopupDismissal
@@ -111,7 +110,6 @@
                           <div
                             class="rail-popup popup-menu-surface max-h-[60vh] max-w-[90vw] overflow-y-auto"
                             cdkMenu
-                            aria-label="Referenced by"
                           >
                             <div
                               class="text-s500 px-4 py-2 text-base font-semibold"
@@ -135,9 +133,6 @@
                                   class="catalog-row-action rounded-m-md mr-2 flex h-8 shrink-0 cursor-pointer items-center justify-center px-2 text-base font-semibold"
                                   cdkMenuItem
                                   aria-haspopup="dialog"
-                                  [attr.aria-label]="
-                                    'View log for ' + model.name
-                                  "
                                   [title]="'View log for ' + model.name"
                                   (click)="showLog({ message: model.message })"
                                   >Log</button

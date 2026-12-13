@@ -40,9 +40,18 @@
           [isSearchEnabled]="false"
           (valueChange)="selectPageSize({ value: $event })"
         ></m-searchable-picker>
+
+        <span class="size-5 shrink-0">
+          @if (isLoading()) {
+            <span
+              class="loading-spinner block size-full border-2"
+              role="status"
+            ></span>
+          }
+        </span>
       </div>
 
-      <nav class="pagination-pages" aria-label="Pagination">
+      <nav class="pagination-pages">
         <button
           type="button"
           class="panel-outline-action panel-outline-action-compact me-4"
@@ -58,7 +67,6 @@
             <button
               type="button"
               class="pagination-page"
-              [attr.aria-label]="'Page ' + entry"
               [attr.aria-current]="currentPage() === entry ? 'page' : null"
               [attr.aria-disabled]="isLoading() || null"
               (click)="selectPage({ page: entry })"

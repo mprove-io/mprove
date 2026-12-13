@@ -1,7 +1,6 @@
 <button
   data-cy="fieldOptionsMenuButton"
   class="catalog-row-action rounded-m-md flex h-8 w-8 flex-shrink-0 items-center justify-center focus:outline-none"
-  aria-label="Field options"
   [cdkMenuTriggerFor]="templateFieldOptions"
   mPopupDismissal
   (click)="clickMenu($event)"
@@ -10,11 +9,7 @@
 </button>
 
 <ng-template #templateFieldOptions>
-  <div
-    class="rail-popup popup-menu-surface flex w-48 flex-col"
-    cdkMenu
-    aria-label="Field options"
-  >
+  <div class="rail-popup popup-menu-surface flex w-48 flex-col" cdkMenu>
     <button
       data-cy="fieldOptionsGoToFileLineButton"
       class="rail-item"

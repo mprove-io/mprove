@@ -1,7 +1,6 @@
 <button
   data-cy="queryOptionsMenuButton"
   class="hover:bg-m200 rounded-m-md flex h-9 w-9 items-center justify-center focus:outline-none"
-  aria-label="Query options"
   [cdkMenuTriggerFor]="templateQueryOptions"
   mPopupDismissal
 >
@@ -9,11 +8,7 @@
 </button>
 
 <ng-template #templateQueryOptions>
-  <div
-    class="rail-popup popup-menu-surface w-64 select-none"
-    cdkMenu
-    aria-label="Query options"
-  >
+  <div class="rail-popup popup-menu-surface w-64 select-none" cdkMenu>
     <button
       *ngIf="showRunDryButton === true"
       data-cy="queryOptionsRunDry"

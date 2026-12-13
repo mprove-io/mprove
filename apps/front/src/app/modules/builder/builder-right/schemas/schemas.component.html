@@ -78,7 +78,6 @@
         *ngIf="isRefreshing"
         class="loading-spinner size-5 border-2"
         role="status"
-        aria-label="Refreshing schemas"
       ></span>
     </div>
 
@@ -252,7 +251,6 @@
               <button
                 *ngIf="node.data.nodeType === 'table'"
                 type="button"
-                aria-label="Sample"
                 class="text-s500 rounded-m-md relative ml-2 flex h-8 min-w-20 flex-shrink-0 items-center justify-center px-3 text-base focus:outline-none"
                 [ngClass]="{
                   'catalog-row-action hover:text-s1':
@@ -368,7 +366,6 @@
                     #referencesTrigger
                     type="button"
                     class="hover:bg-m-basic-hover-extra text-s1 rounded-m-md ml-auto flex h-8 w-8 flex-shrink-0 items-center justify-center focus:outline-none"
-                    aria-label="Column references"
                     aria-haspopup="dialog"
                     [attr.aria-expanded]="referencesPanel.isOpen()"
                     (click)="$event.stopPropagation(); referencesPanel.toggle()"
@@ -432,7 +429,6 @@
                         !node.data.cachedColumn
                       )
                   }"
-                  aria-label="Unique values cache options"
                   [cdkMenuTriggerFor]="templateCachedColumnMenu"
                   mPopupDismissal
                   (click)="$event.stopPropagation()"
@@ -528,11 +524,7 @@
                 <ng-template #templateCachedColumnMenu>
                   @let isCacheRefreshRunning =
                     isCachedColumnSpinning({ nodeId: node.data.id });
-                  <div
-                    class="rail-popup popup-menu-surface w-72"
-                    cdkMenu
-                    aria-label="Unique values cache options"
-                  >
+                  <div class="rail-popup popup-menu-surface w-72" cdkMenu>
                     <button
                       class="rail-item"
                       cdkMenuItem

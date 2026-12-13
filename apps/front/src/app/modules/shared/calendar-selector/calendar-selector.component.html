@@ -4,7 +4,6 @@
   #origin="cdkOverlayOrigin"
   #trigger
   class="list-toolbar-action calendar-trigger"
-  [attr.aria-label]="label() + ': ' + displayValue()"
   aria-haspopup="dialog"
   [attr.aria-expanded]="isOpen() && !isDisabled()"
   [disabled]="isDisabled()"
@@ -29,7 +28,6 @@
   <div
     role="dialog"
     aria-modal="true"
-    [attr.aria-label]="'Choose ' + label().toLowerCase()"
     cdkTrapFocus
     [cdkTrapFocusAutoCapture]="true"
   >

@@ -408,11 +408,7 @@
           class="ml-12 mt-8 flex flex-shrink-0 items-center"
         >
           <div class="flex h-7 w-7 shrink-0 items-center justify-center">
-            <span
-              class="loading-spinner size-5 border-2"
-              role="status"
-              aria-label="Loading sample rows"
-            ></span>
+            <span class="loading-spinner size-5 border-2" role="status"></span>
           </div>
         </div>
 
@@ -515,7 +511,6 @@
                 type="button"
                 role="checkbox"
                 class="standard-checkbox-button ml-2 mr-3 cursor-pointer"
-                [attr.aria-label]="schemaNode.schemaName"
                 [attr.aria-checked]="
                   isAllChecked ? true : isSomeChecked ? 'mixed' : false
                 "
@@ -583,7 +578,6 @@
                     type="button"
                     role="checkbox"
                     class="standard-checkbox-button mr-3 cursor-pointer"
-                    [attr.aria-label]="tableNode.tableName"
                     [attr.aria-checked]="tableNode.checked"
                     (click)="
                       toggleTable({ tableNode: tableNode });

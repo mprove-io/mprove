@@ -49,7 +49,6 @@
                 <button
                   data-cy="projectProvidersDeleteButton"
                   type="button"
-                  aria-label="Delete provider"
                   class="standard-table-icon-action text-s500 disabled:text-s400 disabled:cursor-default"
                   [disabled]="isAdmin === false"
                   (click)="deleteProvider({ provider: provider })"
@@ -91,7 +90,6 @@
                     type="button"
                     class="standard-checkbox-button disabled:cursor-default"
                     role="checkbox"
-                    [attr.aria-label]="'Enable ' + provider.name"
                     [attr.aria-checked]="provider.isEnabled"
                     [disabled]="isAdmin === false"
                     (click)="toggleProvider({ provider: provider })"
@@ -135,7 +133,6 @@
                     }"
                     [disabled]="isAdmin === false"
                     (click)="addLlmModel({ provider: provider })"
-                    aria-label="Add model"
                   >
                     <m-add-icon></m-add-icon>
                   </button>
@@ -228,7 +225,6 @@
                             model: model
                           })
                         "
-                        aria-label="Edit model"
                       >
                         <m-edit-icon></m-edit-icon>
                       </button>
@@ -253,7 +249,6 @@
                             model: model
                           })
                         "
-                        aria-label="Delete model"
                       >
                         <m-delete-icon></m-delete-icon>
                       </button>

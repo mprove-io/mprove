@@ -13,7 +13,7 @@
     [attr.aria-busy]="isBusy()"
   >
     @if (entry) {
-      <nav class="auth-tabs" aria-label="Authentication">
+      <nav class="auth-tabs">
         <a
           [routerLink]="loginLink"
           [attr.aria-current]="entry === 'login' ? 'page' : null"
@@ -39,13 +39,12 @@
         </svg>
       </div>
     }
-    <h1 [class.sr-only]="entry" [attr.data-cy]="titleTestId">{{ title }}</h1>
+    <h1 [hidden]="!!entry" [attr.data-cy]="titleTestId">{{ title }}</h1>
     <ng-content />
   </section>
 </div>
 <dialog
   #busyOverlay
   class="fixed inset-0 m-0 h-full max-h-none w-full max-w-none border-0 bg-transparent p-0 outline-none backdrop:bg-transparent"
-  aria-label="Authentication in progress"
   (cancel)="$event.preventDefault()"
 ></dialog>

@@ -3,7 +3,6 @@
   role="checkbox"
   class="absolute inset-0 grid cursor-pointer auto-rows-[var(--ag-row-height)] place-items-center"
   *ngIf="params.data.rowType !== 'empty' && params.data.rowType !== 'header'"
-  aria-label="Show row on chart"
   [attr.aria-checked]="params.data.showChart === true"
   (click)="toggleShowChart({ event: $event })"
 >

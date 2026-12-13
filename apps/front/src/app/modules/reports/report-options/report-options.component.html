@@ -1,6 +1,5 @@
 <button
   type="button"
-  aria-label="Report options"
   data-cy="reportOptionsMenuButton"
   class="text-s500 rounded-m-md flex h-9 w-9 cursor-pointer items-center justify-center focus:outline-none"
   [ngClass]="{
@@ -17,11 +16,7 @@
 
 <ng-template #templateReportOptions>
   @let isEditDisabled = currentReportUnit.canEditOrDeleteReport === false;
-  <div
-    class="rail-popup popup-menu-surface w-64"
-    cdkMenu
-    aria-label="Report options"
-  >
+  <div class="rail-popup popup-menu-surface w-64" cdkMenu>
     <button
       data-cy="reportOptionsGoToFileButton"
       class="rail-item"

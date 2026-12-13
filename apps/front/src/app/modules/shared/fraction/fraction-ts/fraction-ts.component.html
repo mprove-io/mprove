@@ -50,7 +50,6 @@
       #valueTrigger
       type="button"
       class="fraction-value-trigger list-toolbar-action text-s500 max-w-full truncate px-1.5 text-lg enabled:cursor-pointer disabled:cursor-default"
-      [attr.aria-label]="label + ': ' + (control.value ?? '')"
       [disabled]="isDisabled === true"
       (click)="
         editTimeValue({
@@ -84,7 +83,6 @@
         autocomplete="off"
         spellcheck="false"
         [attr.data-cy]="dialog.data.testId"
-        [attr.aria-label]="dialog.data.label"
         [attr.inputmode]="dialog.data.isNumeric ? 'numeric' : null"
         class="form-input border-s3 focus:border-m600 rounded-m-md mt-9"
         [class.border-r600]="

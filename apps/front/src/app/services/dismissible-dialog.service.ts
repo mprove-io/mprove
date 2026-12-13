@@ -36,7 +36,6 @@ export class DismissibleDialogService extends DialogService {
 
       if (typeof errorLayer.showModal === 'function') {
         errorLayer.className = 'error-dialog-layer';
-        errorLayer.setAttribute('aria-label', 'Error');
         errorLayer.addEventListener('cancel', event => event.preventDefault());
         options.container = errorLayer;
       } else {

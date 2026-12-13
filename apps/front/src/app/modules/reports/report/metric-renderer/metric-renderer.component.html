@@ -92,7 +92,6 @@
       'hover:bg-m-basic-hover': params.data.showMetricsParameters === true,
       'hover:bg-m-basic-hover-extra': params.data.showMetricsParameters !== true
     }"
-    [attr.aria-label]="'Row ' + params.data.rowId + ' options'"
     aria-haspopup="dialog"
     (click)="openRowDetails({ event: $event })"
   >

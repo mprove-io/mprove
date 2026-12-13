@@ -6,7 +6,6 @@
     type="button"
     class="fraction-value-trigger list-toolbar-action text-s500 max-w-[min(24rem,55vw)] truncate px-1.5 text-base enabled:cursor-pointer disabled:cursor-default"
     [attr.data-cy]="testId() + 'Trigger'"
-    [attr.aria-label]="label() + ': ' + (control().value ?? '')"
     [disabled]="control().disabled"
     aria-haspopup="dialog"
     [attr.aria-expanded]="!!edit()"
@@ -36,7 +35,6 @@
         class="bg-m0 border-s200 rounded-m-lg flex w-96 max-w-[calc(100vw-1rem)] flex-col border p-4 shadow-lg"
         role="dialog"
         aria-modal="true"
-        [attr.aria-label]="'Edit ' + label()"
         cdkTrapFocus
         [cdkTrapFocusAutoCapture]="true"
         (ngSubmit)="save()"
@@ -49,7 +47,6 @@
           autocomplete="off"
           spellcheck="false"
           [attr.data-cy]="testId()"
-          [attr.aria-label]="label()"
           [attr.inputmode]="inputMode()"
           class="form-input border-s3 focus:border-m600 rounded-m-md"
           [class.border-r600]="
@@ -68,11 +65,7 @@
               >Loading suggestions…</div
             >
           } @else if (suggestions().length > 0) {
-            <div
-              class="mt-2 max-h-48 overflow-auto"
-              role="group"
-              aria-label="Suggested values"
-            >
+            <div class="mt-2 max-h-48 overflow-auto" role="group">
               @for (suggestion of suggestions(); track suggestion.id) {
                 <div
                   [tp]="suggestion.errorMessage"
@@ -119,7 +112,6 @@
     [class]="inputClass()"
     [class.border-r600]="control().invalid && control().touched"
     [attr.data-cy]="testId()"
-    [attr.aria-label]="label()"
     [formControl]="control()"
     (blur)="valueCommit.emit()"
   />

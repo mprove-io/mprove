@@ -1,6 +1,5 @@
 <button
   type="button"
-  aria-label="Chart options"
   data-cy="chartOptionsMenuButton"
   class="text-s500 rounded-m-md flex h-9 w-9 cursor-pointer items-center justify-center focus:outline-none"
   [ngClass]="{
@@ -17,11 +16,7 @@
 
 <ng-template #templateChartOptions>
   @let isEditDisabled = currentChartUnit.canEditOrDeleteChart === false;
-  <div
-    class="rail-popup popup-menu-surface w-64"
-    cdkMenu
-    aria-label="Chart options"
-  >
+  <div class="rail-popup popup-menu-surface w-64" cdkMenu>
     <button
       data-cy="chartOptionsGoToFile"
       class="rail-item"

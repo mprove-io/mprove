@@ -10,11 +10,7 @@
     >
       Today
     </button>
-    <output
-      mOverflowTooltip
-      class="calendar-selection"
-      aria-label="Selected date"
-    >
+    <output mOverflowTooltip class="calendar-selection">
       {{ displayValue() }}
     </output>
     <button
@@ -34,15 +30,10 @@
     @if (unit() !== 'year') {
       <div class="calendar-period-column">
         @if (unit() === 'quarter') {
-          <div
-            class="calendar-periods calendar-quarters"
-            role="group"
-            aria-label="Quarters"
-          >
+          <div class="calendar-periods calendar-quarters" role="group">
             @for (entry of quarters; track entry) {
               <button
                 type="button"
-                [attr.aria-label]="'Quarter ' + entry"
                 [attr.aria-pressed]="quarter() === entry"
                 (click)="selectMonth({ month: (entry - 1) * 3 + 1 })"
               >
@@ -51,15 +42,10 @@
             }
           </div>
         } @else {
-          <div
-            class="calendar-periods calendar-months"
-            role="group"
-            aria-label="Months"
-          >
+          <div class="calendar-periods calendar-months" role="group">
             @for (name of monthNames; track name; let index = $index) {
               <button
                 type="button"
-                [attr.aria-label]="name"
                 [attr.aria-pressed]="month() === index + 1"
                 (click)="selectMonth({ month: index + 1 })"
               >
@@ -71,11 +57,7 @@
 
         @if (isDayGridVisible()) {
           <div class="calendar-title" aria-live="polite">{{ title() }}</div>
-          <div
-            class="calendar-days"
-            role="group"
-            [attr.aria-label]="unit() === 'week' ? 'Weeks' : 'Days'"
-          >
+          <div class="calendar-days" role="group">
             @for (weekday of weekdays(); track weekday) {
               <span class="calendar-weekday" aria-hidden="true">{{
                 weekday
@@ -86,7 +68,6 @@
                 <button
                   type="button"
                   class="calendar-week"
-                  [attr.aria-label]="'Week of ' + week.startDate"
                   [attr.aria-pressed]="selectedWeekStart() === week.startDate"
                   (click)="
                     selectDate({
@@ -106,7 +87,6 @@
                 @if (day > 0) {
                   <button
                     type="button"
-                    [attr.aria-label]="title() + ', day ' + day"
                     [attr.aria-pressed]="
                       selectedParts()?.year === year() &&
                       selectedParts()?.month === month() &&
@@ -131,7 +111,6 @@
     <div class="calendar-years">
       <cdk-virtual-scroll-viewport
         role="group"
-        aria-label="Years"
         tabindex="0"
         cdkFocusInitial
         [itemSize]="yearHeight"

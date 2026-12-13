@@ -17,7 +17,6 @@
               <button
                 type="button"
                 class="parameter-chip-action list-toolbar-action text-s500 disabled:text-s400 flex w-9 shrink-0 items-center justify-center px-0 enabled:cursor-pointer disabled:pointer-events-none"
-                aria-label="Remove parameter"
                 [disabled]="filter.required === true"
                 (click)="deleteFilter({ field: filter, panel: panel })"
               >
@@ -138,7 +137,6 @@
                 <button
                   type="button"
                   class="parameter-chip-action list-toolbar-action text-s500 disabled:text-s400 ml-1 flex items-center justify-center enabled:cursor-pointer disabled:pointer-events-none"
-                  aria-label="Add filter condition"
                   [disabled]="isAtFractionLimit"
                   (click)="addFraction({ field: filter })"
                 >
@@ -153,7 +151,6 @@
                 <button
                   type="button"
                   class="parameter-chip-action list-toolbar-action text-s500 disabled:text-s400 ml-1 flex items-center justify-center enabled:cursor-pointer disabled:pointer-events-none"
-                  aria-label="Remove filter condition"
                   [disabled]="isLastRequiredFraction"
                   (click)="
                     deleteFraction({

@@ -47,7 +47,6 @@
     <button
       type="button"
       class="list-toolbar-action text-s500 flex w-10 shrink-0 items-center justify-center px-0 text-lg disabled:opacity-50"
-      aria-label="Clear selection"
       [disabled]="isDisabled()"
       (click)="clear()"
       >×</button
@@ -100,7 +99,6 @@
       class="form-picker-loading shrink-0"
       [class.invisible]="!loading()"
       role="status"
-      aria-label="Loading"
     >
       <span
         class="block size-4 border-2"

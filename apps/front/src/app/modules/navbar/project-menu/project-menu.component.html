@@ -4,9 +4,6 @@
   type="button"
   class="rail-popup-trigger rail-context-trigger"
   data-cy="projectSelect"
-  [attr.aria-label]="
-    nav?.projectName ? 'Project: ' + nav.projectName : 'Select project'
-  "
   [disabled]="!nav?.orgId || needSave"
   [cdkMenuTriggerFor]="projectMenu"
   mPopupDismissal
@@ -21,18 +18,10 @@
 </button>
 
 <ng-template #projectMenu>
-  <div class="rail-popup rail-context-popup" cdkMenu aria-label="Project menu">
+  <div class="rail-popup rail-context-popup" cdkMenu>
     @let isProjectSelected = !!nav?.projectId;
     @let isProjectRoleRestricted = isAdmin === false && isEditor === false;
-    <div
-      class="rail-context-section"
-      role="group"
-      [attr.aria-label]="
-        isProjectSelected && nav?.projectName
-          ? nav.projectName + ' Project'
-          : 'Project actions'
-      "
-    >
+    <div class="rail-context-section" role="group">
       <button
         type="button"
         class="rail-item"
@@ -194,7 +183,7 @@
       </div>
     </div>
 
-    <div class="rail-context-section" role="group" aria-label="Projects">
+    <div class="rail-context-section" role="group">
       <button
         #projectListToggle="mExpandableMenuItem"
         type="button"
@@ -220,7 +209,6 @@
             <span
               class="loading-spinner size-full border-2"
               role="status"
-              aria-label="Loading projects"
             ></span>
           }
         </span>

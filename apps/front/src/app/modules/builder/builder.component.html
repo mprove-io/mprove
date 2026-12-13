@@ -1,7 +1,7 @@
 <div class="flex h-full cursor-default flex-col bg-[var(--rail-background)]">
   <div class="-ms-2 flex h-2 flex-1 flex-row overflow-y-hidden ps-2">
     <div
-      class="mb-6 mr-6 mt-6 flex min-w-[2px] flex-grow flex-col [--left-panel-width:max(25%,25rem)]"
+      class="mb-6 mr-6 mt-6 flex min-w-[2px] flex-grow flex-col [--left-panel-width:25rem]"
     >
       <div class="flex h-11 flex-row items-center justify-between">
         <div
@@ -292,7 +292,6 @@
               type="button"
               data-cy="filesRefreshButton"
               class="text-s500 enabled:hover:bg-s200 enabled:hover:text-s1 focus-visible:bg-s200 focus-visible:text-s1 rounded-m-md ml-4 flex size-10 flex-shrink-0 items-center justify-center disabled:cursor-default"
-              aria-label="Refresh repo status"
               [disabled]="needSave === true"
               (click)="refresh()"
             >

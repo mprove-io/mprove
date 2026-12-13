@@ -26,7 +26,6 @@
       [ngClass]="{
         invisible: tab.id !== activeTabId
       }"
-      [attr.aria-label]="'Close ' + tab.label"
       (click)="onClose($event, tab)"
       [disabled]="tab.id !== activeTabId"
     >

@@ -57,7 +57,6 @@
           class="rounded-m-md flex h-7 w-7 items-center justify-center focus:outline-none"
           [class.text-m600]="row.isBuilderRecommended"
           [class.text-s300]="row.isBuilderRecommended === false"
-          [attr.aria-label]="'Recommend ' + row.variant + ' for Builder'"
           tp="Recommend variant"
           (click)="selectRecommended({ row: row, destination: 'Builder' })"
         >
@@ -82,7 +81,6 @@
           class="rounded-m-md flex h-7 w-7 items-center justify-center focus:outline-none"
           [class.text-m600]="row.isExplorerRecommended"
           [class.text-s300]="row.isExplorerRecommended === false"
-          [attr.aria-label]="'Recommend ' + row.variant + ' for Explorer'"
           tp="Recommend variant"
           (click)="selectRecommended({ row: row, destination: 'Explorer' })"
         >
@@ -94,7 +92,6 @@
         *ngIf="allowManualVariants && row.variant !== 'default'"
         type="button"
         class="text-s500 rounded-m-md flex h-10 w-10 flex-shrink-0 items-center justify-center focus:outline-none"
-        [attr.aria-label]="'Remove ' + row.variant"
         (click)="removeVariant({ row: row, index: $index })"
       >
         <m-trash-icon></m-trash-icon>

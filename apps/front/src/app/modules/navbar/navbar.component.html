@@ -23,7 +23,6 @@
     <button
       type="button"
       class="top-nav-logo rounded-m-md flex flex-none cursor-pointer items-center"
-      [attr.aria-label]="isSideMenu ? 'Show top navigation' : 'Show left menu'"
       aria-controls="mprove-navigation"
       [disabled]="isNavigationLayoutSaving()"
       (click)="toggleNavigationLayout()"
@@ -39,7 +38,6 @@
       #overflowButton
       type="button"
       class="rail-item top-nav-overflow-button"
-      aria-label="More navigation"
       [attr.aria-controls]="
         topNavOverflowStage === 'selectors'
           ? 'mprove-navigation-selectors'
@@ -88,7 +86,7 @@
           }
 
           <div *ngIf="!!nav?.projectId" class="top-nav-page-slot">
-            <nav class="top-nav-pages" aria-label="Pages">
+            <nav class="top-nav-pages">
               <button
                 type="button"
                 class="rail-item rail-builder"
@@ -103,7 +101,6 @@
                   *ngIf="nav.needValidate === true"
                   class="text-a500 shrink-0 [&>svg]:size-6"
                   role="img"
-                  aria-label="Validation needed"
                   tp="Validation needed"
                   [tpPlacement]="isSideMenu ? 'right' : 'bottom'"
                 ></m-exclamation-icon>
@@ -114,7 +111,6 @@
                   "
                   class="text-r1 shrink-0 [&>svg]:size-6"
                   role="img"
-                  aria-label="Issues"
                   tp="Issues"
                   [tpPlacement]="isSideMenu ? 'right' : 'bottom'"
                 ></m-exclamation-icon>
@@ -227,10 +223,10 @@
 
 <ng-template #workspaceSelectorGroup>
   <div *ngIf="!!nav?.projectId" class="rail-workspace-selectors">
-    <section class="rail-picker rail-env-slot" aria-label="Environment">
+    <section class="rail-picker rail-env-slot">
       <m-env-select></m-env-select>
     </section>
-    <section class="rail-branch-slot" aria-label="Branch">
+    <section class="rail-branch-slot">
       <m-branch-select class="rail-picker"></m-branch-select>
     </section>
   </div>

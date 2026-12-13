@@ -9,7 +9,6 @@
         <button
           type="button"
           data-cy="deleteRowButton"
-          aria-label="Delete row"
           class="hover:bg-m-basic-hover text-s500 rounded-m-md flex h-9 w-9 flex-shrink-0 items-center justify-center focus:outline-none"
           (click)="deleteRow()"
         >
@@ -36,7 +35,6 @@
         <ui-switch
           data-cy="rowFormatButton"
           class="flex items-center"
-          ariaLabel="Format number"
           color="#64BD63"
           [checked]="isShowFormatOptions"
           (change)="toggleShowFormatOptions()"

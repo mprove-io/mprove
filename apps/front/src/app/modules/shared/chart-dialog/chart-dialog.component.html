@@ -20,11 +20,7 @@
       *ngIf="!!ref.data.metricId"
       class="flex min-w-0 flex-1 flex-wrap items-center gap-x-5 gap-y-2"
     >
-      <div
-        class="flex flex-wrap items-center gap-2"
-        role="group"
-        aria-label="Chart type"
-      >
+      <div class="flex flex-wrap items-center gap-2" role="group">
         <button
           type="button"
           class="text-s500 hover:bg-m-basic-hover hover:text-m600 aria-pressed:text-m600 rounded-m-md flex h-10 items-center gap-2 px-2.5 text-lg/5"
@@ -128,7 +124,6 @@
 
       <button
         data-cy="chartDialogRunButton"
-        aria-label="Run"
         class="text-m0 rounded-m-md ml-5 flex h-12 w-24 flex-shrink-0 select-none items-center justify-center text-base font-medium focus:outline-none"
         [ngClass]="{
           'bg-s400 cursor-default':
@@ -144,7 +139,6 @@
           *ngIf="isRunButtonPressed"
           class="loading-spinner size-5 border-2"
           role="status"
-          aria-label="Starting query"
         ></span>
       </button>
 
@@ -299,7 +293,6 @@
 
       <ui-switch
         class="flex items-center"
-        ariaLabel="Format"
         [checked]="isFormat"
         color="#64BD63"
         (change)="toggleFormat()"

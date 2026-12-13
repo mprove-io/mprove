@@ -27,7 +27,6 @@
               type="button"
               data-cy="modelOptionsMenuButton"
               class="catalog-row-action rounded-m-md flex h-9 w-9 items-center justify-center opacity-0 focus:outline-none focus-visible:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100"
-              aria-label="Model options"
               [cdkMenuTriggerFor]="templateModelOptions"
               mPopupDismissal
               (click)="rowMenuOnClick($event)"
@@ -36,11 +35,7 @@
             </button>
 
             <ng-template #templateModelOptions>
-              <div
-                class="rail-popup popup-menu-surface w-64"
-                cdkMenu
-                aria-label="Model options"
-              >
+              <div class="rail-popup popup-menu-surface w-64" cdkMenu>
                 <button
                   data-cy="modelOptionsGoToFile"
                   class="rail-item"

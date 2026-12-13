@@ -5,7 +5,6 @@
     'hover:bg-m0': isHoverM === true,
     'catalog-row-action': isHoverM === false
   }"
-  aria-label="Model options"
   [cdkMenuTriggerFor]="templateModelOptions"
   mPopupDismissal
   (click)="clickMenu($event)"
@@ -14,11 +13,7 @@
 </button>
 
 <ng-template #templateModelOptions>
-  <div
-    class="rail-popup popup-menu-surface w-64"
-    cdkMenu
-    aria-label="Model options"
-  >
+  <div class="rail-popup popup-menu-surface w-64" cdkMenu>
     <button
       data-cy="modelOptionsGoToFile"
       class="rail-item"

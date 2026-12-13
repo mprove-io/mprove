@@ -6,7 +6,6 @@
       'cursor-default': needSave === true
     }"
     [disabled]="needSave === true"
-    aria-label="File options"
     [cdkMenuTriggerFor]="templateFileOptions"
     mPopupDismissal
     (click)="clickMenu($event)"
@@ -16,11 +15,7 @@
 </div>
 
 <ng-template #templateFileOptions>
-  <div
-    class="rail-popup popup-menu-surface w-48"
-    cdkMenu
-    aria-label="File options"
-  >
+  <div class="rail-popup popup-menu-surface w-48" cdkMenu>
     <button
       data-cy="fileOptionsDeleteFileButton"
       class="rail-item"

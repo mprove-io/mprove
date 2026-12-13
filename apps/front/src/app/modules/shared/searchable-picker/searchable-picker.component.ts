@@ -315,7 +315,6 @@ export class SearchablePickerComponent {
     if (this.isCentered() && !this.isInline()) {
       let dialog: DialogRef = this.dialog.open(this.centeredContent(), {
         viewContainerRef: this.viewContainerRef,
-        ariaLabel: this.label(),
         ariaModal: true,
         autoFocus: this.isSearchEnabled()
           ? 'input[type="search"]'

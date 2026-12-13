@@ -22,13 +22,6 @@
       "
       [class.searchable-picker-compact]="compact()"
       [attr.data-cy]="testId()"
-      [attr.aria-label]="
-        label() +
-        ': ' +
-        (isMultiple() && selectedValues().length > 0
-          ? selectedValues().length + ' selected'
-          : selectedOption()?.label || placeholder())
-      "
       aria-haspopup="dialog"
       [attr.aria-expanded]="
         isOpen && !isDisabled() && (isCentered() || isOverlayReady())
@@ -79,7 +72,6 @@
       [class.searchable-picker-compact]="compact()"
       [style.--searchable-picker-width]="popupWidth()"
       role="dialog"
-      [attr.aria-label]="label()"
       [attr.aria-modal]="isTriggerToggleEnabled() ? null : 'true'"
       cdkTrapFocus
       [cdkTrapFocusAutoCapture]="!!headerTemplate()"
@@ -166,7 +158,6 @@
           #searchInput
           type="search"
           [attr.data-cy]="isInline() ? testId() : null"
-          [attr.aria-label]="isCentered() ? 'Search' : 'Search ' + label()"
           placeholder="Search"
           [disabled]="isDisabled()"
           autocomplete="off"
@@ -231,7 +222,6 @@
                 : ''
           "
           [attr.role]="group.label ? 'group' : null"
-          [attr.aria-label]="group.label"
         >
           @if (groupIndex > 0 && !isCentered()) {
             <div

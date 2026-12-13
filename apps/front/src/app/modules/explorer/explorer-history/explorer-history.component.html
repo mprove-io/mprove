@@ -98,7 +98,6 @@
               >
                 <button
                   class="catalog-row-action rounded-m-md flex h-8 w-8 items-center justify-center opacity-0 focus-visible:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100"
-                  aria-label="Session options"
                   [cdkMenuTriggerFor]="templateSessionMenu"
                   mPopupDismissal
                   (click)="$event.stopPropagation()"
@@ -107,11 +106,7 @@
                 </button>
 
                 <ng-template #templateSessionMenu>
-                  <div
-                    class="rail-popup popup-menu-surface w-48"
-                    cdkMenu
-                    aria-label="Session options"
-                  >
+                  <div class="rail-popup popup-menu-surface w-48" cdkMenu>
                     <button
                       class="rail-item"
                       cdkMenuItem

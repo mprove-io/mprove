@@ -1,8 +1,7 @@
-<nav aria-label="Account">
+<nav>
   <button
     type="button"
     class="rail-account-trigger group ms-2 flex size-10 cursor-pointer rounded-full focus-visible:outline-none"
-    aria-label="Account menu"
     [cdkMenuTriggerFor]="accountMenu"
     mPopupDismissal
     [cdkMenuPosition]="popupPositions"
@@ -16,7 +15,7 @@
   </button>
 
   <ng-template #accountMenu>
-    <div class="rail-popup" cdkMenu aria-label="Account actions">
+    <div class="rail-popup" cdkMenu>
       <button
         type="button"
         class="rail-item"

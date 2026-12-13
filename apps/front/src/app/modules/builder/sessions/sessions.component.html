@@ -21,7 +21,6 @@
     <!-- <button
       tp="Refresh sessions"
       type="button"
-      aria-label="Refresh sessions"
       class="hover:bg-m-basic-hover rounded-m-md ml-3 flex h-9 w-9 flex-shrink-0 items-center justify-center focus:outline-none"
       (click)="loadSessions()"
     >
@@ -153,7 +152,6 @@
           >
             <button
               class="catalog-row-action rounded-m-md flex h-8 w-8 items-center justify-center opacity-0 focus-visible:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100"
-              aria-label="Session options"
               [cdkMenuTriggerFor]="templateSessionMenu"
               mPopupDismissal
               (click)="$event.stopPropagation()"
@@ -164,11 +162,7 @@
             <ng-template #templateSessionMenu>
               @let isExplorerSession = session.type === 'Explorer';
               @let isNewSession = session.status === 'New';
-              <div
-                class="rail-popup popup-menu-surface w-48"
-                cdkMenu
-                aria-label="Session options"
-              >
+              <div class="rail-popup popup-menu-surface w-48" cdkMenu>
                 <button
                   *ngIf="session.status === 'Active'"
                   class="rail-item"

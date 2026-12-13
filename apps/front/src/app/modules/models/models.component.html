@@ -3,18 +3,14 @@
 <div class="flex h-full cursor-default flex-col bg-[var(--rail-background)]">
   <div class="-ms-2 flex h-2 flex-1 flex-row overflow-y-hidden ps-2">
     <div
-      class="mb-6 mr-6 mt-6 flex min-w-[2px] flex-grow flex-col [--charts-sidebar-width:max(25%,25rem)]"
+      class="mb-6 mr-6 mt-6 flex min-w-[2px] flex-grow flex-col [--charts-sidebar-width:25rem]"
     >
       <div class="flex h-11 flex-row items-center justify-between">
         <div class="flex w-full flex-row items-center">
           <div
             class="flex w-[var(--charts-sidebar-width)] shrink-0 items-center gap-2 pl-6"
           >
-            <div
-              class="flex shrink-0 items-center gap-1"
-              role="group"
-              aria-label="Sidebar view"
-            >
+            <div class="flex shrink-0 items-center gap-1" role="group">
               <button
                 mOverflowTooltip
                 type="button"
@@ -337,7 +333,6 @@
               <button
                 type="button"
                 class="text-s1 hover:bg-m-basic-hover rounded-m-md ml-3 flex h-9 w-9 flex-shrink-0 cursor-pointer select-none flex-row items-center justify-center"
-                aria-label="Flatten time fields"
                 [attr.aria-pressed]="modelTreeLevels === 'FlatTime'"
                 (click)="toggleModelTreeLevels()"
               >
@@ -397,7 +392,6 @@
                       <button
                         type="button"
                         class="hover:bg-m-basic-hover text-s500 rounded-m-md ml-auto flex h-9 flex-shrink-0 items-center justify-center px-2"
-                        aria-label="Delete drafts"
                         tp="Delete drafts"
                         (click)="deleteDrafts()"
                       >
@@ -470,7 +464,6 @@
                   <button
                     class="hover:bg-m-basic-hover text-s500 rounded-m-md ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center focus:outline-none"
                     type="button"
-                    aria-label="Collapse folders"
                     tp="Fold"
                     (click)="collapseChartsTree()"
                   >
@@ -763,11 +756,7 @@
           <div
             class="bg-m0 rounded-m-lg flex min-w-0 shrink-0 flex-col px-3 shadow"
           >
-            <div
-              class="panel-toolbar-nav gap-x-4 gap-y-2"
-              role="group"
-              aria-label="Chart controls"
-            >
+            <div class="panel-toolbar-nav gap-x-4 gap-y-2" role="group">
               <m-panel-title class="shrink-0" title="CHART"></m-panel-title>
 
               @let chartTitle = mconfig?.chart?.title;
@@ -1039,7 +1028,6 @@
                     type="button"
                     data-cy="modelShowChartButton"
                     class="hover:bg-m-basic-hover-extra focus-visible:bg-m-basic-hover-extra rounded-m-md relative z-10 flex size-9 shrink-0 cursor-pointer items-center justify-center"
-                    aria-label="Maximize chart"
                     (click)="showChart($event)"
                   >
                     <m-chart-zoom-icon aria-hidden="true"></m-chart-zoom-icon>
