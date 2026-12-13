@@ -765,7 +765,8 @@ export class MyDialogService {
     this.dialogService.open(InviteMemberDialogComponent, {
       enableClose: false,
       closeButton: false,
-      data: item
+      data: item,
+      width: 'min(100%, 440px)'
     });
   }
 
@@ -962,7 +963,8 @@ export class MyDialogService {
     this.dialogService.open(AddProjectRoleDialogComponent, {
       enableClose: false,
       closeButton: false,
-      data: item
+      data: item,
+      width: 'min(100%, 440px)'
     });
   }
 
