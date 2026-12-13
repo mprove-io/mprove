@@ -212,7 +212,6 @@ let sharedComponents = [
   SettingsIconComponent,
   StopIconComponent,
   ArchiveIconComponent,
-  DeleteIconComponent,
   DeleteBigIconComponent,
   EditIconComponent,
   TrashIconComponent,
@@ -369,6 +368,7 @@ let sharedComponents = [
     UiSwitchModule,
     NgScrollbarModule,
     DataTableHeaderDirective,
+    DeleteIconComponent,
     OverflowTooltipDirective,
     AutoRunPickerComponent,
     FormPickerComponent,
@@ -382,6 +382,7 @@ let sharedComponents = [
     })
   ],
   exports: [
+    DeleteIconComponent,
     OverflowTooltipDirective,
     ...sharedComponents,
     ...pipesArray,

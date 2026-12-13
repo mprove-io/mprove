@@ -20,6 +20,7 @@ import type { ToBackendGetMembersOutput } from '#common/types/backend/routes/mem
 import type { ToBackendGetMembersRequest } from '#common/types/backend/routes/members/get-members/get-members-request';
 import type { MemberExtended } from '#common/types/front/member/member-extended';
 import { makeInitials } from '#front/app/functions/make-initials';
+import type { SearchablePickerOption } from '#front/app/modules/shared/searchable-picker/searchable-picker.component';
 import { MemberQuery } from '#front/app/queries/member.query';
 import { NavQuery } from '#front/app/queries/nav.query';
 import { ProjectUsersQuery } from '#front/app/queries/project-users.query';
@@ -92,6 +93,8 @@ export class ProjectUsersComponent implements OnInit {
       this.cd.detectChanges();
     })
   );
+
+  availableRoles: SearchablePickerOption[] = [];
 
   roles: Role[] = [];
   roles$ = this.rolesQuery.roles$.pipe(
@@ -262,12 +265,20 @@ export class ProjectUsersComponent implements OnInit {
       .subscribe();
   }
 
-  addRole(member: Member, i: number) {
-    this.myDialogService.showAddRole({
-      apiService: this.apiService,
-      member: member,
-      i: i
-    });
+  prepareRoleOptions(item: { member: Member }): void {
+    let { member } = item;
+
+    this.availableRoles = this.roles
+      .filter(role => member.roles.indexOf(role.roleId) < 0)
+      .map(role => ({ label: role.roleId, value: role.roleId }));
+  }
+
+  addRole(item: { index: number; roleId: string }): void {
+    let { index, roleId } = item;
+
+    let member: Member = this.members[index];
+
+    this.apiEditMember({ ...member, roles: [...member.roles, roleId] }, index);
   }
 
   getMemberGivens(member: Member) {

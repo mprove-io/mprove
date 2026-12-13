@@ -721,6 +721,16 @@
     padding-block-start: 4px;
     padding-inline: var(--popup-menu-padding-start);
   }
+
+  .searchable-picker-results {
+    // Match the search field's 1px border and 10px text inset.
+    --picker-search-inset: 11px;
+  }
+
+  .rail-item,
+  .searchable-picker-action-row {
+    border-radius: 0;
+  }
 }
 
 .rail-popup:is(.searchable-picker-popup, [role='menu']):not(
@@ -730,7 +740,9 @@
   .rail-picker-note,
   .searchable-picker-empty,
   .searchable-picker-group-label {
-    padding-inline-start: var(--popup-menu-padding-start);
+    padding-inline-start: calc(
+      var(--popup-menu-padding-start) + var(--picker-search-inset, 0px)
+    );
   }
 }
 

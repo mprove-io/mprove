@@ -85,7 +85,11 @@ hr.border-s300,
 .rail-popup:is(.searchable-picker-popup, [role='menu']):not(
     .rail-context-popup
   ) {
-  padding: 0 0 4px;
+  padding: 0;
+
+  &[role='menu'] {
+    padding-bottom: 4px;
+  }
 }
 
 :where(

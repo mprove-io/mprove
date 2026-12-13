@@ -5,6 +5,7 @@ import { RouterModule } from '@angular/router';
 import { TippyDirective } from '@ngneat/helipopper';
 import { NgScrollbarModule } from 'ngx-scrollbar';
 import { PaginationComponent } from '../shared/pagination/pagination.component';
+import { SearchablePickerComponent } from '../shared/searchable-picker/searchable-picker.component';
 import { SharedModule } from '../shared/shared.module';
 import { ProjectConnectionsComponent } from './project-connections/project-connections.component';
 import { ProjectEnvironmentsComponent } from './project-environments/project-environments.component';
@@ -30,6 +31,7 @@ import { ProjectUsersComponent } from './project-users/project-users.component';
     SharedModule,
     RouterModule,
     PaginationComponent,
+    SearchablePickerComponent,
     TippyDirective,
     NgScrollbarModule
   ]

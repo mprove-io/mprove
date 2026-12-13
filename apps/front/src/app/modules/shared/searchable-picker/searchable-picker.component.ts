@@ -25,6 +25,7 @@ import uFuzzy from '@leeoniya/ufuzzy';
 import { TippyDirective } from '@ngneat/helipopper';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import { PopupDismissalService } from '#front/app/services/popup-dismissal.service';
+import { DeleteIconComponent } from '../icons/delete-icon/delete-icon.component';
 import { OverflowTooltipDirective } from '../overflow-tooltip.directive';
 import { PopupDismissalDirective } from '../popup-dismissal.directive';
 
@@ -52,6 +53,7 @@ type SearchablePickerFilter = (
 @Component({
   selector: 'm-searchable-picker',
   imports: [
+    DeleteIconComponent,
     OverflowTooltipDirective,
     A11yModule,
     NgTemplateOutlet,
@@ -87,6 +89,7 @@ export class SearchablePickerComponent {
   readonly label = input.required<string>();
   readonly showPopupTitle = input(false);
   readonly placeholder = input('Select');
+  readonly searchPlaceholder = input('Search');
   readonly popupWidth = input<string>();
   readonly compact = input(false, { transform: booleanAttribute });
   readonly resultListHeight = input<string>();

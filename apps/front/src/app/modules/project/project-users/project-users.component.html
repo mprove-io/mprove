@@ -229,25 +229,28 @@
                     }
                   </ng-template>
 
-                  <button
-                    data-cy="projectUsersAddRoleButton"
-                    class="rounded-m-md flex h-8 w-8 items-center justify-center focus:outline-none"
-                    [ngClass]="{
-                      'text-s400 cursor-default':
-                        isAdmin === false ||
-                        member.roles.length >= roles.length,
-                      'text-m600 hover:bg-m-basic-hover':
-                        isAdmin === true && member.roles.length < roles.length
-                    }"
-                    (click)="addRole(member, i)"
-                    [disabled]="
+                  <ng-template #addRoleTrigger>
+                    <m-add-icon></m-add-icon>
+                    <span class="sr-only">Add role for {{ member.email }}</span>
+                  </ng-template>
+
+                  <m-searchable-picker
+                    class="light-toolbar-hover flex"
+                    testId="projectUsersAddRoleButton"
+                    label="Add Role"
+                    searchPlaceholder="Search Project Access Roles"
+                    emptyMessage="No roles found"
+                    popupWidth="16rem"
+                    align="start"
+                    triggerClass="!h-8 w-8 justify-center !px-0 !text-m600 disabled:!text-s400 disabled:!opacity-100"
+                    [triggerTemplate]="addRoleTrigger"
+                    [options]="availableRoles"
+                    [isDisabled]="
                       isAdmin === false || member.roles.length >= roles.length
                     "
-                  >
-                    <div>
-                      <m-add-icon></m-add-icon>
-                    </div>
-                  </button>
+                    (opened)="prepareRoleOptions({ member: member })"
+                    (valueChange)="addRole({ index: i, roleId: $event })"
+                  ></m-searchable-picker>
                 </div>
 
                 <div class="my-3 ml-5 flex flex-col">

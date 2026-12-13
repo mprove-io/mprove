@@ -261,10 +261,6 @@ import {
   type EditSandboxProviderDialogData
 } from '../modules/project/project-sandbox-provider/edit-sandbox-provider-dialog/edit-sandbox-provider-dialog.component';
 import {
-  AddRoleDialogComponent,
-  AddRoleDialogData
-} from '../modules/project/project-users/add-role-dialog/add-role-dialog.component';
-import {
   GetMemberGivensDialogComponent,
   type GetMemberGivensDialogData
 } from '../modules/project/project-users/get-member-givens-dialog/get-member-givens-dialog.component';
@@ -775,14 +771,6 @@ export class MyDialogService {
 
   showRemoveMember(item: RemoveMemberDialogData): void {
     this.dialogService.open(RemoveMemberDialogComponent, {
-      enableClose: false,
-      closeButton: false,
-      data: item
-    });
-  }
-
-  showAddRole(item: AddRoleDialogData): void {
-    this.dialogService.open(AddRoleDialogComponent, {
       enableClose: false,
       closeButton: false,
       data: item

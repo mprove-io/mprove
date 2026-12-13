@@ -93,6 +93,7 @@
 <ng-template #pickerContent>
   @let isDialogSized = isInline() || isCentered() || useDialogSizing();
   <div
+    [class.pt-3]="isSearchEnabled() && !isInline() && !isCentered()"
     [class]="
       isCentered()
         ? 'flex min-h-0 flex-auto flex-col pt-2'
@@ -154,22 +155,39 @@
 
     @if (isSearchEnabled()) {
       <div class="searchable-picker-header shrink-0">
-        <input
-          #searchInput
-          type="search"
-          [attr.data-cy]="isInline() ? testId() : null"
-          placeholder="Search"
-          [disabled]="isDisabled()"
-          autocomplete="off"
-          class="search-popup-input form-input mb-2 block"
-          (input)="search({ term: searchInput.value })"
-        />
+        <div class="relative mb-2">
+          <input
+            #searchInput
+            type="search"
+            [attr.data-cy]="isInline() ? testId() : null"
+            [placeholder]="searchPlaceholder()"
+            [disabled]="isDisabled()"
+            autocomplete="off"
+            class="search-popup-input form-input block min-h-11 !pe-12 [&::-webkit-search-cancel-button]:hidden"
+            (input)="search({ term: searchInput.value })"
+          />
+          @if (searchInput.value && !isDisabled()) {
+            <button
+              type="button"
+              aria-label="Clear search"
+              class="standard-table-icon-action text-s1 absolute end-1 top-1/2 -translate-y-1/2"
+              (click)="
+                searchInput.value = '';
+                search({ term: '' });
+                searchInput.focus()
+              "
+            >
+              <m-delete-icon></m-delete-icon>
+            </button>
+          }
+        </div>
       </div>
     }
 
     @let isTwoColumnLayout = !!rightColumnGroup() && visibleGroups().length > 1;
     <div
       #searchResults
+      [class.searchable-picker-results]="isSearchEnabled()"
       class="relative min-h-0 gap-y-[var(--picker-group-gap)]"
       style="
         --picker-option-row-height: calc(var(--rail-item-min-height) + 2px);
