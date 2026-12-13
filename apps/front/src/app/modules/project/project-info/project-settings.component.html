@@ -15,8 +15,10 @@
           [visibility]="'hover'"
           [appearance]="'compact'"
         >
-          <div class="ml-32 mt-16 flex flex-row">
-            <div class="text-s1 flex flex-col text-[11px]/7">
+          <div
+            class="ml-32 mt-16 grid grid-flow-row-dense grid-cols-[max-content_1fr] gap-x-6"
+          >
+            <div class="text-s1 contents text-[11px]/7 [&>div]:col-start-1">
               <div
                 class="flex h-16 select-none items-center justify-end font-semibold"
                 >Project Name</div
@@ -43,10 +45,11 @@
                 class="flex h-16 select-none items-center justify-end font-semibold"
                 >Sandbox Provider (E2B)</div
               >
-              <div class="flex items-center justify-end font-semibold"></div>
             </div>
 
-            <div class="ml-6 flex flex-col text-[0.75rem]/[1.0625rem]">
+            <div
+              class="contents text-[0.75rem]/[1.0625rem] [&>div]:col-start-2"
+            >
               <div class="flex flex-row">
                 <div
                   mOverflowTooltip
@@ -131,7 +134,7 @@
                 <div
                   *ngIf="isPublicKeyVisible === true"
                   data-cy="projectInfoPublicKey"
-                  class="ml-5 flex max-w-xl items-center"
+                  class="ml-5 flex max-w-xl items-center pb-6"
                   style="word-break: break-all"
                 >
                   {{ project?.publicKey }}
