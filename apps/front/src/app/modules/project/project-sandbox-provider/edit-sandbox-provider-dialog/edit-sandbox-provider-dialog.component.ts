@@ -55,22 +55,29 @@ export class EditSandboxProviderDialogComponent implements OnInit {
 
   ngOnInit() {
     this.editSandboxProviderForm = this.fb.group({
-      apiKey: this.fb.control<string>('', [Validators.maxLength(1000)])
+      apiKey: this.fb.control<string>('', [
+        Validators.required,
+        Validators.maxLength(1000)
+      ])
     });
     setTimeout(() => this.apiKeyInputElement.nativeElement.focus(), 0);
   }
 
   save() {
-    this.editSandboxProviderForm.markAllAsTouched();
-    let value = this.editSandboxProviderForm.value.apiKey?.trim();
-    if (!this.editSandboxProviderForm.valid || !value) {
+    let apiKey: FormControl<string> =
+      this.editSandboxProviderForm.controls.apiKey;
+
+    apiKey.setValue(apiKey.value?.trim());
+    apiKey.markAsTouched();
+
+    if (this.editSandboxProviderForm.invalid) {
       return;
     }
 
     this.ref.close();
     let payload: ToBackendSetProjectSandboxProviderRequest['input'] = {
       projectId: this.ref.data.projectId,
-      e2bApiKey: value
+      e2bApiKey: apiKey.value
     };
     this.ref.data.apiService
       .req({

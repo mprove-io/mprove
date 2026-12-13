@@ -114,9 +114,12 @@
                   : 'No API key'
               }}</div>
 
-              <div class="flex h-16 items-center">{{
-                isCodexAuthSet ? 'Auth Set' : 'Auth Not Set'
-              }}</div>
+              <div
+                class="flex h-16 items-center"
+                [class.text-g700]="isCodexAuthSet"
+              >
+                {{ isCodexAuthSet ? 'Auth Set' : 'Auth Not Set' }}
+              </div>
 
               <div data-cy="profileEmail" class="flex h-16 items-center">{{
                 user?.email

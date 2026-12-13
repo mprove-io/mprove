@@ -743,7 +743,8 @@ export class MyDialogService {
     this.dialogService.open(EditProjectNameDialogComponent, {
       enableClose: false,
       closeButton: false,
-      data: item
+      data: item,
+      width: 'min(100%, 440px)'
     });
   }
 
@@ -751,7 +752,8 @@ export class MyDialogService {
     this.dialogService.open(EditSandboxProviderDialogComponent, {
       enableClose: false,
       closeButton: false,
-      data: item
+      data: item,
+      width: 'min(100%, 640px)'
     });
   }
 

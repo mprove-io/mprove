@@ -1,36 +1,47 @@
-<div class="bg-m0 flex select-none flex-col p-9">
+<div class="bg-m0 select-none p-[clamp(16px,3vw,24px)]">
   <div
     data-cy="editSandboxProviderDialogTitle"
-    class="text-s2 mt-5 flex-grow text-left text-2xl font-semibold"
+    class="text-s2 mb-9 text-left text-2xl font-semibold"
     >Edit E2B API Key</div
   >
+
   <form
-    class="flex w-[30rem] flex-col"
+    class="aligned-fields text-base"
     [formGroup]="editSandboxProviderForm"
     (ngSubmit)="save()"
   >
-    <input
-      #apiKeyInput
-      autocomplete="off"
-      spellcheck="false"
-      data-cy="editSandboxProviderDialogInput"
-      class="form-input border-s3 focus:border-m600 rounded-m-md mt-9"
-      formControlName="apiKey"
-      placeholder="Enter new key value"
-    />
-    <m-validation
-      [control]="editSandboxProviderForm.controls['apiKey']"
-    ></m-validation>
-    <div class="mt-6 flex items-center">
+    <div class="aligned-field-row items-center">
+      <label class="mb-6 font-semibold" for="editE2bApiKey">E2B API Key</label>
+
+      <div class="relative flex flex-col">
+        <input
+          id="editE2bApiKey"
+          #apiKeyInput
+          autocomplete="off"
+          spellcheck="false"
+          data-cy="editSandboxProviderDialogInput"
+          class="form-input border-s3 focus:border-m600 rounded-m-md w-full"
+          formControlName="apiKey"
+          placeholder="Enter new key value"
+        />
+        <m-validation
+          class="absolute top-full w-full"
+          [control]="editSandboxProviderForm.controls['apiKey']"
+        ></m-validation>
+      </div>
+    </div>
+
+    <div class="mt-6 flex flex-wrap items-start gap-3">
       <button
         data-cy="editSandboxProviderDialogSaveButton"
         class="bg-m600 text-m0 rounded-m-md w-28 py-3 text-base font-medium focus:outline-none"
         type="submit"
         >Save</button
       >
+
       <button
         data-cy="editSandboxProviderDialogCancelButton"
-        class="border-m600 text-m600 rounded-m-md ml-3 w-28 border py-3 text-base font-medium focus:outline-none"
+        class="border-m600 text-m600 rounded-m-md w-28 border py-3 text-base font-medium focus:outline-none"
         type="button"
         (click)="cancel()"
         >Cancel</button

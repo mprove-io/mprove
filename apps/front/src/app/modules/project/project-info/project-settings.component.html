@@ -144,7 +144,9 @@
               <div class="flex h-16 items-center">
                 <div
                   data-cy="projectSandboxProviderE2bApiKeyStatus"
-                  class="text-s500 pl-3"
+                  class="pl-3"
+                  [class.text-g700]="project?.isE2bApiKeySet"
+                  [class.text-s500]="!project?.isE2bApiKeySet"
                 >
                   {{
                     project?.isE2bApiKeySet
