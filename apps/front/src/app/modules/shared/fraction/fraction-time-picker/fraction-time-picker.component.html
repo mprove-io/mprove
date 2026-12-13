@@ -19,7 +19,7 @@
 <ng-template #timeInputHeader>
   <form
     #timeForm="ngForm"
-    class="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1"
+    class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 border-b border-[var(--ui-line-color)]"
     (ngSubmit)="
       timeField.valid && selectTime({ value: timeInput.value, picker: picker })
     "
@@ -43,13 +43,15 @@
     />
     <button
       type="submit"
-      class="bg-m600 text-m0 rounded-m-md h-10 cursor-pointer px-4 text-sm"
+      class="bg-m600 text-m0 rounded-m-md h-10 cursor-pointer px-4 text-base"
       >Set</button
     >
-    @if (timeForm.submitted && timeField.invalid) {
-      <div class="text-r600 col-start-1 pl-3 text-sm font-medium" role="alert">
-        Time from 00:00 to 23:59
-      </div>
-    }
+    <div
+      class="validation-message text-r600 col-start-1 pl-3 font-medium leading-5"
+      [class.invisible]="!timeForm.submitted || timeField.valid"
+      role="alert"
+    >
+      Time from 00:00 to 23:59
+    </div>
   </form>
 </ng-template>

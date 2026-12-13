@@ -1,8 +1,4 @@
-<m-auth-card
-  class="auth-highlight-invalid-inputs"
-  [title]="pageTitle"
-  [isBusy]="isBusy()"
->
+<m-auth-card [title]="pageTitle" [isBusy]="isBusy()">
   @if (email) {
     <p>{{ email }}</p>
   }

@@ -1,7 +1,8 @@
 <div class="h-6 w-full">
   <div
     *ngIf="control.invalid && control.touched && errorMessage !== null"
-    class="validation-message text-r600 pl-3 text-sm font-medium"
+    mOverflowTooltip
+    class="validation-message text-r600 overflow-x-auto whitespace-nowrap pl-3 font-medium leading-5 [scrollbar-width:none]"
     >{{ errorMessage }}</div
   >
 </div>

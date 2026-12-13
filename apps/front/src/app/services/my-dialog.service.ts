@@ -452,7 +452,8 @@ export class MyDialogService {
     this.dialogService.open(CreateOrgDialogComponent, {
       enableClose: false,
       closeButton: false,
-      data: item
+      data: item,
+      width: 'min(100%, 440px)'
     });
   }
 

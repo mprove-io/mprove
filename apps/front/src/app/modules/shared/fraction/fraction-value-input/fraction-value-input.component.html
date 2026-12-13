@@ -31,7 +31,6 @@
   >
     @if (edit(); as currentEdit) {
       <form
-        #validationForm="ngForm"
         class="bg-m0 border-s200 rounded-m-lg flex w-96 max-w-[calc(100vw-1rem)] flex-col border p-4 shadow-lg"
         role="dialog"
         aria-modal="true"
@@ -55,9 +54,7 @@
           [formControl]="currentEdit.control"
           (input)="searchSuggestions({ term: draftInput.value })"
         />
-        @if (validationForm.submitted && currentEdit.control.invalid) {
-          <m-validation [control]="currentEdit.control"></m-validation>
-        }
+        <m-validation [control]="currentEdit.control"></m-validation>
 
         @if (currentEdit.isSuggestionsEnabled) {
           @if (isSuggestionsLoading()) {
