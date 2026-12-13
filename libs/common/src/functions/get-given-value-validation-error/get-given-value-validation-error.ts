@@ -8,7 +8,7 @@ export function getGivenValueValidationError(item: {
   let { type, isMultiple, values } = item;
 
   if (!isMultiple && values.length === 0) {
-    return 'Non-empty value required for single-value given types';
+    return 'Non-empty value required for single-value';
   }
 
   if (!isMultiple && values.length > 1) {

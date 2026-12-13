@@ -6,18 +6,18 @@
   >
 
   <form
-    class="aligned-fields text-base"
+    class="aligned-fields dialog-field-spacing text-base"
     [formGroup]="editGivenForm"
     (ngSubmit)="edit()"
   >
-    <div class="aligned-field-row mb-6 min-h-[30px] items-center">
+    <div class="aligned-field-row compact-gap min-h-[30px] items-center">
       <div>Name</div>
       <div class="break-words px-[10px] text-lg">{{
         dataItem.given.givenId
       }}</div>
     </div>
 
-    <div class="aligned-field-row mb-6 min-h-[30px] items-center">
+    <div class="aligned-field-row compact-gap min-h-[30px] items-center">
       <div>Type</div>
       <div class="px-[10px] text-lg"
         >{{ dataItem.given.type
@@ -52,7 +52,7 @@
           spellcheck="false"
           data-cy="editGivenDialogValuesInput"
           rows="7"
-          class="form-textarea border-s3 focus:border-m600 rounded-m-md resize-none"
+          class="form-input given-values-input border-s3 focus:border-m600 rounded-m-md"
           [ngClass]="{
             'border-r600':
               editGivenForm.controls['values'].invalid &&

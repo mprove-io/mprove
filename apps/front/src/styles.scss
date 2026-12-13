@@ -242,6 +242,14 @@ dialog.error-dialog-layer {
     @apply px-3 py-1.5 text-base;
   }
 
+  .given-values-input {
+    @apply font-ms resize-none pb-1.5 pt-[5px] text-[0.75rem] leading-[18px] transition-colors focus:ring-0;
+
+    @media (pointer: coarse) {
+      font-size: 1rem;
+    }
+  }
+
   .form-select {
     @apply pr-9;
   }
@@ -1290,7 +1298,7 @@ ngneat-dialog .aligned-fields {
     margin-block-end: 0;
   }
 
-  :is(input, textarea)::placeholder {
+  :is(input, textarea):not(.given-values-input)::placeholder {
     color: #767676;
   }
 
