@@ -31,13 +31,9 @@
         </thead>
 
         <tbody>
-          <tr *ngFor="let role of roles" class="align-top">
+          <tr *ngFor="let role of roles">
             <td class="standard-table-action">
-              <div
-                class="w-fit"
-                tp="Admin role required"
-                [tpIsEnabled]="isAdmin === false"
-              >
+              <div tp="Admin role required" [tpIsEnabled]="isAdmin === false">
                 <button
                   data-cy="projectRolesDeleteButton"
                   type="button"
@@ -55,24 +51,22 @@
             </td>
 
             <td>
-              <div class="flex flex-row items-start">
+              <div class="flex flex-row items-center gap-2">
                 <div
-                  class="mt-1"
                   [tp]="templateAddRoleGiven"
                   [tpIsEnabled]="
                     isAdmin === false || role.gvs.length >= givens.length
                   "
                 >
                   <ng-template #templateAddRoleGiven>
-                    <div *ngIf="isAdmin === false">Admin role required</div>
-
-                    <div
-                      *ngIf="
-                        isAdmin === true && role.gvs.length >= givens.length
-                      "
-                      >All project Givens are already selected for the current
-                      Role (or the Project has no Givens)</div
-                    >
+                    @if (isAdmin === false) {
+                      Admin role required
+                    } @else if (givens.length === 0) {
+                      Project has no givens to select from
+                    } @else if (role.gvs.length >= givens.length) {
+                      All project givens are already selected for the current
+                      role
+                    }
                   </ng-template>
 
                   <button
@@ -95,17 +89,10 @@
                   </button>
                 </div>
 
-                <div class="ml-3 flex flex-col gap-2">
-                  <!-- <div
-                    *ngIf="role.gvs.length === 0"
-                    class="text-s400 mt-1 py-1"
-                  >
-                    No givens
-                  </div> -->
-
+                <div class="flex flex-col gap-2">
                   <div
                     *ngFor="let gv of role.gvs"
-                    class="hover:bg-m-basic-hover rounded-m-md group -mx-2 flex flex-row items-start px-2 py-2"
+                    class="bg-m-basic-hover hover:bg-m-basic-hover-extra rounded-m-md group -mr-2 flex flex-row items-center py-2 pl-5 pr-2"
                   >
                     <div class="min-w-16 flex-auto pr-3 font-medium">
                       {{ gv.givenId }}
@@ -126,7 +113,7 @@
                     >
                       <button
                         data-cy="projectRolesEditGivenButton"
-                        class="panel-outline-action catalog-row-action invisible group-hover:visible"
+                        class="catalog-row-action text-s1 disabled:text-s400 rounded-m-md invisible h-[24px] select-none px-[8px] text-[11px] disabled:cursor-default group-hover:visible"
                         (click)="editRoleGiven(role, gv)"
                         [disabled]="isAdmin === false"
                         >Edit</button

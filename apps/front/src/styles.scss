@@ -1265,6 +1265,17 @@ ngneat-dialog {
 ngneat-dialog .aligned-fields {
   column-gap: 20px;
 
+  // The preceding row owns the gap. Reserve room for validation by default.
+  &.dialog-field-spacing > .aligned-field-row {
+    & + .aligned-field-row {
+      @apply mt-6 max-sm:mt-12;
+    }
+
+    &.compact-gap + .aligned-field-row {
+      @apply mt-3;
+    }
+  }
+
   .aligned-field-row > :first-child {
     @apply text-s1 text-[11px]/7;
     justify-self: start;

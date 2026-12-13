@@ -979,7 +979,7 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: compactFormDialogWidth
+      width: 'min(100%, 440px)'
     });
   }
 

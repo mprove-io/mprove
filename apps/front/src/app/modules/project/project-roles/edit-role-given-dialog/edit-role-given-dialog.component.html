@@ -6,23 +6,23 @@
   >
 
   <form
-    class="aligned-fields text-base"
+    class="aligned-fields dialog-field-spacing text-base"
     [formGroup]="editRoleGivenForm"
     (ngSubmit)="edit()"
   >
-    <div class="aligned-field-row mb-6 min-h-[30px] items-center">
+    <div class="aligned-field-row compact-gap min-h-[30px] items-center">
       <div>Role</div>
       <div class="break-words px-[10px] text-lg">{{
         dataItem.role.roleId
       }}</div>
     </div>
 
-    <div class="aligned-field-row mb-6 min-h-[30px] items-center">
+    <div class="aligned-field-row compact-gap min-h-[30px] items-center">
       <div>Given</div>
       <div class="break-words px-[10px] text-lg">{{ dataItem.gv.givenId }}</div>
     </div>
 
-    <div class="aligned-field-row mb-6 min-h-[30px] items-center">
+    <div class="aligned-field-row compact-gap min-h-[30px] items-center">
       <div>Type</div>
       <div class="px-[10px] text-lg"
         >{{ givenType }}{{ givenIsMultiple ? ' [ ]' : '' }}</div

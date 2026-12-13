@@ -1,30 +1,28 @@
-<div class="bg-m0 flex-grow select-none flex-col overflow-y-auto p-9">
+<div class="bg-m0 select-none p-[clamp(16px,3vw,24px)]">
   <div
     data-cy="addRoleGivenDialogTitle"
-    class="text-s2 mt-5 flex-grow text-left text-2xl font-semibold"
+    class="text-s2 mb-9 text-left text-2xl font-semibold"
     >Add Role Given</div
   >
 
   <form
-    class="aligned-fields text-base"
+    class="aligned-fields dialog-field-spacing text-base"
     [formGroup]="addRoleGivenForm"
     (ngSubmit)="add()"
   >
-    <div class="aligned-field-row mb-6 min-h-[30px] items-center">
-      <div>Role</div>
-      <div class="break-words px-[10px] text-lg">{{
-        dataItem.role.roleId
-      }}</div>
+    <div class="aligned-field-row compact-gap min-h-[30px] items-center">
+      <div class="font-semibold">Role</div>
+      <div class="break-words">{{ dataItem.role.roleId }}</div>
     </div>
 
-    <div class="aligned-field-row mb-6 items-center">
-      <div class="mb-6">Given</div>
+    <div class="aligned-field-row compact-gap items-center">
+      <div class="mb-6 font-semibold">Given</div>
 
-      <div class="flex w-[300px] max-w-full flex-col">
+      <div class="relative flex flex-col">
         <m-form-picker
           #addRoleGivenDialogGivenSelect
           data-cy="addRoleGivenDialogGivenSelect"
-          class="text-base"
+          class="-ml-[var(--popup-list-padding-inline)] w-[200px] text-base"
           [items]="availableGivens"
           bindLabel="givenId"
           bindValue="givenId"
@@ -33,7 +31,7 @@
           formControlName="givenId"
         >
           <ng-template #pickerLabel let-item="item">
-            <div class="ml-1 flex min-w-0 flex-row items-center gap-3">
+            <div class="flex min-w-0 flex-row items-center gap-3">
               <div mOverflowTooltip class="truncate">{{ item.givenId }}</div>
               <div class="text-s400 flex-shrink-0"
                 >{{ item.type }}{{ item.isMultiple ? ' [ ]' : '' }}</div
@@ -51,23 +49,28 @@
           </ng-template>
         </m-form-picker>
         <m-validation
+          class="absolute top-full w-full"
           [control]="addRoleGivenForm.controls['givenId']"
         ></m-validation>
       </div>
     </div>
 
-    <div *ngIf="selectedGivenType" class="aligned-field-row items-center">
-      <div class="mb-6">
+    <div
+      *ngIf="selectedGivenType"
+      class="aligned-field-row items-center max-sm:pb-3"
+    >
+      <label class="mb-6 font-semibold" for="addRoleGivenValues">
         {{ selectedGivenIsMultiple ? 'Values' : 'Value' }}
-      </div>
+      </label>
 
-      <div class="flex w-[300px] max-w-full flex-col">
+      <div class="relative flex flex-col">
         <input
           *ngIf="!selectedGivenIsMultiple"
+          id="addRoleGivenValues"
           autocomplete="off"
           spellcheck="false"
           data-cy="addRoleGivenDialogValuesInput"
-          class="form-input border-s3 focus:border-m600 rounded-m-md"
+          class="form-input border-s3 focus:border-m600 rounded-m-md w-[200px]"
           [ngClass]="{
             'border-r600':
               addRoleGivenForm.controls['values'].invalid &&
@@ -79,11 +82,12 @@
 
         <textarea
           *ngIf="selectedGivenIsMultiple"
+          id="addRoleGivenValues"
           autocomplete="off"
           spellcheck="false"
           data-cy="addRoleGivenDialogValuesInput"
           rows="7"
-          class="form-textarea border-s3 focus:border-m600 rounded-m-md resize-none"
+          class="form-input border-s3 focus:border-m600 rounded-m-md font-ms w-[200px] resize-none pb-1.5 pt-[5px] text-[0.75rem] leading-[18px] transition-colors placeholder:!text-gray-500 focus:ring-0 [@media(pointer:coarse)]:text-[1rem]"
           [ngClass]="{
             'border-r600':
               addRoleGivenForm.controls['values'].invalid &&
@@ -93,12 +97,13 @@
           placeholder="Values, one per line"
         ></textarea>
         <m-validation
+          class="absolute top-full w-full"
           [control]="addRoleGivenForm.controls['values']"
         ></m-validation>
       </div>
     </div>
 
-    <div class="mt-6">
+    <div class="mt-6 flex flex-wrap items-start gap-3">
       <button
         data-cy="addRoleGivenDialogAddButton"
         class="bg-m600 text-m0 rounded-m-md w-28 py-3 text-base font-medium focus:outline-none"
@@ -112,7 +117,7 @@
 
       <button
         data-cy="addRoleGivenDialogCancelButton"
-        class="border-m600 text-m600 rounded-m-md ml-3 w-28 border py-3 text-base font-medium focus:outline-none"
+        class="border-m600 text-m600 rounded-m-md w-28 border py-3 text-base font-medium focus:outline-none"
         type="button"
         (click)="cancel()"
         >Cancel</button
