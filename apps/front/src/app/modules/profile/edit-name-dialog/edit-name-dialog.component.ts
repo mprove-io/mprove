@@ -68,13 +68,9 @@ export class EditNameDialogComponent implements OnInit {
 
     this.editNameForm = this.fb.group({
       firstName: this.fb.control<string>(firstName, [
-        Validators.maxLength(255),
-        Validators.required
+        Validators.maxLength(255)
       ]),
-      lastName: this.fb.control<string>(lastName, [
-        Validators.maxLength(255),
-        Validators.required
-      ])
+      lastName: this.fb.control<string>(lastName, [Validators.maxLength(255)])
     });
 
     setTimeout(() => {
@@ -92,8 +88,8 @@ export class EditNameDialogComponent implements OnInit {
     this.ref.close();
 
     let payload: ToBackendSetUserNameRequest['input'] = {
-      firstName: this.editNameForm.value.firstName,
-      lastName: this.editNameForm.value.lastName
+      firstName: this.editNameForm.value.firstName?.trim() ?? '',
+      lastName: this.editNameForm.value.lastName?.trim() ?? ''
     };
 
     let apiService: ApiService = this.ref.data.apiService;

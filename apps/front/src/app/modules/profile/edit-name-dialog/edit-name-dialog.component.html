@@ -1,46 +1,58 @@
-<div class="bg-m0 flex select-none flex-col p-9">
+<div class="bg-m0 select-none p-[clamp(16px,3vw,24px)]">
   <div
     data-cy="editNameDialogTitle"
-    class="text-s2 mt-5 flex-grow text-left text-2xl font-semibold"
+    class="text-s2 mb-9 text-left text-2xl font-semibold"
     >Edit Name</div
   >
 
   <form
-    class="flex w-80 flex-col"
+    class="aligned-fields text-base"
     [formGroup]="editNameForm"
     (ngSubmit)="save()"
   >
-    <input
-      autocomplete="off"
-      spellcheck="false"
-      data-cy="editNameDialogFirstNameInput"
-      class="form-input border-s3 focus:border-m600 rounded-m-md mt-9"
-      [ngClass]="{
-        'border-r600':
-          editNameForm.controls['firstName'].invalid &&
-          editNameForm.controls['firstName'].touched
-      }"
-      formControlName="firstName"
-      placeholder="First Name"
-    />
-    <m-validation [control]="editNameForm.controls['firstName']"></m-validation>
+    <div class="aligned-field-row items-center">
+      <label class="mb-6 font-semibold" for="editNameFirstName"
+        >First Name</label
+      >
 
-    <input
-      autocomplete="off"
-      spellcheck="false"
-      data-cy="editNameDialogLastNameInput"
-      class="form-input border-s3 focus:border-m600 rounded-m-md mt-1"
-      [ngClass]="{
-        'border-r600':
-          editNameForm.controls['lastName'].invalid &&
-          editNameForm.controls['lastName'].touched
-      }"
-      formControlName="lastName"
-      placeholder="Last Name"
-    />
-    <m-validation [control]="editNameForm.controls['lastName']"></m-validation>
+      <div class="relative flex flex-col">
+        <input
+          id="editNameFirstName"
+          autocomplete="off"
+          spellcheck="false"
+          data-cy="editNameDialogFirstNameInput"
+          class="form-input border-s3 focus:border-m600 rounded-m-md w-[200px]"
+          formControlName="firstName"
+          placeholder="First Name"
+        />
+        <m-validation
+          class="absolute top-full w-full"
+          [control]="editNameForm.controls['firstName']"
+        ></m-validation>
+      </div>
+    </div>
 
-    <div class="mt-6">
+    <div class="aligned-field-row mt-6 items-center max-sm:mt-12 max-sm:pb-3">
+      <label class="mb-6 font-semibold" for="editNameLastName">Last Name</label>
+
+      <div class="relative flex flex-col">
+        <input
+          id="editNameLastName"
+          autocomplete="off"
+          spellcheck="false"
+          data-cy="editNameDialogLastNameInput"
+          class="form-input border-s3 focus:border-m600 rounded-m-md w-[200px]"
+          formControlName="lastName"
+          placeholder="Last Name"
+        />
+        <m-validation
+          class="absolute top-full w-full"
+          [control]="editNameForm.controls['lastName']"
+        ></m-validation>
+      </div>
+    </div>
+
+    <div class="mt-6 flex flex-wrap items-start gap-3">
       <button
         data-cy="editNameDialogSaveButton"
         class="bg-m600 text-m0 rounded-m-md w-28 py-3 text-base font-medium focus:outline-none"
@@ -50,7 +62,7 @@
 
       <button
         data-cy="editNameDialogCancelButton"
-        class="border-m600 text-m600 rounded-m-md ml-3 w-28 border py-3 text-base font-medium focus:outline-none"
+        class="border-m600 text-m600 rounded-m-md w-28 border py-3 text-base font-medium focus:outline-none"
         type="button"
         (click)="cancel()"
         >Cancel</button
