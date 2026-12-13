@@ -1,11 +1,11 @@
 <div class="bg-m0 flex max-h-[77vh] select-none flex-col p-9">
   <div
     data-cy="selectedGivensDialogTitle"
-    class="text-s2 mt-5 flex-grow text-left text-2xl font-semibold"
+    class="dialog-heading [--dialog-section-gap:0.5rem]"
     >Selected Givens</div
   >
 
-  <div class="text-s400 mt-3 text-base">
+  <div class="text-s1 mt-0 text-lg">
     Givens available for selection based on your access roles for current
     project
   </div>
@@ -51,7 +51,7 @@
           </td>
           <td>
             <button
-              class="hover:bg-m-basic-hover rounded-m-md grid w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-3 px-2 py-1.5 text-left focus:outline-none"
+              class="hover:bg-m-basic-hover rounded-m-md -my-1.5 grid w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-start gap-3 px-2 py-1.5 text-left focus:outline-none"
               type="button"
               (click)="
                 !given.isMultiple
@@ -69,7 +69,7 @@
                 class="text-m0 flex flex-shrink-0 items-center justify-center border-2"
                 [ngClass]="{
                   'h-6 w-6': !given.isMultiple,
-                  'standard-checkbox-box': given.isMultiple,
+                  'standard-checkbox-box mt-0.5': given.isMultiple,
                   'rounded-full': !given.isMultiple,
                   'border-green-600': !given.isMultiple,
                   'border-m600': given.isMultiple,
