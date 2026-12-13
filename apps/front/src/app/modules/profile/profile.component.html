@@ -76,7 +76,9 @@
               <div class="flex items-center"></div>
             </div>
 
-            <div class="ml-6 flex flex-col text-[0.75rem]/[1.0625rem]">
+            <div
+              class="ml-6 flex min-w-[208px] flex-col text-[0.75rem]/[1.0625rem]"
+            >
               <div class="flex h-24 items-center">
                 <div class="flex flex-row">
                   <button
@@ -106,7 +108,7 @@
                 >{{ userFullName }}</div
               >
 
-              <div class="flex h-16 items-center">{{
+              <div class="flex h-16 items-center [contain:inline-size]">{{
                 apiKeyPrefix
                   ? apiKeyTypePK + '-' + apiKeyPrefix + '-..........'
                   : 'No API key'

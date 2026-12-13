@@ -1062,7 +1062,7 @@ cdk-virtual-scroll-viewport {
 ngneat-dialog {
   $heading: "[class~='text-s2'][class~='text-2xl'][class~='font-semibold']";
   $preview-header: ".ngneat-dialog-content > * > [class~='flex-col'] > [class~='border-b']:first-child";
-  $surface: ".ngneat-dialog-content > * > :is([class~='bg-m0'], .dialog-surface)";
+  $surface: ":is(.ngneat-dialog-content, .ngneat-dialog-content > *) > :is([class~='bg-m0'], .dialog-surface)";
   $primary-action: "button:is([class~='bg-m600'], [class~='panel-outline-action'])";
   $secondary-action: "button[class~='border-m600'][class~='text-m600']";
 
@@ -1099,6 +1099,17 @@ ngneat-dialog {
   div:has(> label + div > m-validation:last-child):not([class*='mb-'])
     + div:has(> label + div, > div > label + div):not([class*='mt-']) {
     margin-block-start: theme('spacing.6');
+  }
+
+  // Schema Graph keeps its edge-to-edge canvas and separate sidebar header.
+  .ngneat-dialog-content
+    > :not(.bg-m0, .dialog-surface, m-schema-graph-dialog)
+    > .flex-col {
+    padding-block: var(--dialog-inset);
+  }
+
+  m-photo-dialog > .flex-col {
+    padding-inline: var(--dialog-inset);
   }
 
   #{$surface} {
@@ -1155,13 +1166,18 @@ ngneat-dialog {
     }
   }
 
-  // Preview dialogs keep their edge-to-edge content and divided header rows.
-  #{$preview-header},
+  #{$preview-header} {
+    padding-block: 0 var(--dialog-section-gap);
+    padding-inline: var(--dialog-inset);
+  }
+
   .dialog-header {
     padding-block: var(--dialog-inset) var(--dialog-section-gap);
     padding-inline: var(--dialog-inset);
   }
 
+  #{$surface} > #{$heading},
+  #{$surface} > :first-child > #{$heading}:first-child,
   .dialog-heading,
   #{$preview-header}
     > :is(span:first-child, [class~='flex-col']:first-child > span:first-child),

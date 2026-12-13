@@ -427,7 +427,7 @@ export class MyDialogService {
     this.dialogService.open(ShowKeyDialogComponent, {
       enableClose: false,
       data: item,
-      width: 1064
+      width: 'min(100%, 640px)'
     });
   }
 

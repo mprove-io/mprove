@@ -1,19 +1,15 @@
-<div class="bg-m0 flex select-none flex-col p-9">
-  <div class="text-s2 mt-5 flex-grow text-left text-2xl font-semibold"
-    >Your API Key</div
-  >
+<div class="bg-m0 flex select-none flex-col">
+  <div class="dialog-heading">Your API Key</div>
 
-  <div class="text-s1 mt-3 text-lg"
+  <div class="text-s1 text-lg"
     >Copy this key now. You will not be able to see it again.</div
   >
 
-  <div
-    class="text-s1 mt-5 min-h-[5.5rem] p-4 text-lg"
-    style="word-break: break-all"
-    >{{ showValue ? apiKey : maskedApiKey }}</div
-  >
+  <div class="text-s1 mt-6 break-all text-base">{{
+    showValue ? apiKey : maskedApiKey
+  }}</div>
 
-  <div class="mt-9 flex flex-row items-center gap-4">
+  <div class="mt-4 flex flex-wrap items-center gap-3">
     <button class="panel-outline-action w-[140px]" (click)="toggleShowValue()">
       {{ showValue ? 'Hide Value' : 'Show Value' }}
     </button>
