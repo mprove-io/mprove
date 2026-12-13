@@ -1,123 +1,77 @@
-<div class="bg-m0 flex flex-col p-9">
-  <div
-    data-cy="createProjectDialogTitle"
-    class="text-s2 mt-5 select-none text-left text-2xl font-semibold"
+<div class="bg-m0 select-none">
+  <div data-cy="createProjectDialogTitle" class="dialog-heading"
     >Create Project</div
   >
 
-  <div class="text-s2 mt-9 select-none text-left text-base font-semibold"
-    >Project Name</div
-  >
-
   <form
-    class="flex flex-col"
+    class="aligned-fields text-base"
     [formGroup]="createProjectForm"
     (ngSubmit)="create()"
   >
-    <input
-      autocomplete="off"
-      spellcheck="false"
-      data-cy="createProjectDialogProjectNameInput"
-      class="form-input border-s3 focus:border-m600 rounded-m-md mt-2 select-none"
-      [ngClass]="{
-        'border-r600':
-          createProjectForm.controls['projectName'].invalid &&
-          createProjectForm.controls['projectName'].touched
-      }"
-      formControlName="projectName"
-      placeholder=""
-    />
-    <m-validation
-      [control]="createProjectForm.controls['projectName']"
-    ></m-validation>
-
-    <div class="text-s2 mt-5 select-none text-left text-base font-semibold"
-      >Git URL of Remote Repository (GitHub, GitLab, BitBucket, etc)</div
-    >
-
-    <!-- <div
-      data-cy="createProjectDialogManagedCheckbox"
-      class="mt-5 flex h-9 cursor-pointer flex-row items-center"
-      (click)="managedOnClick()"
-    >
-      <div
-        class="border-m600 text-m0 flex h-6 w-6 items-center justify-center rounded-full border-2 focus:outline-none"
-        [ngClass]="{
-          'bg-m600': projectRemoteRepoType === 'Managed'
-        }"
-      >
-        <m-check-icon
-          *ngIf="projectRemoteRepoType === 'Managed'"
-        ></m-check-icon>
-      </div>
-
-      <div class="ml-5 select-none text-base">Managed (server directory)</div>
-    </div> -->
-
-    <!-- <div
-      data-cy="createProjectDialogGitCloneCheckbox"
-      class="mt-5 flex h-9 cursor-pointer flex-row items-center"
-      (click)="gitCloneOnClick()"
-    >
-      <div
-        class="border-m600 text-m0 flex h-6 w-6 items-center justify-center rounded-full border-2 focus:outline-none"
-        [ngClass]="{
-          'bg-m600':
-            projectRemoteRepoType === 'GitClone'
-        }"
-      >
-        <m-check-icon
-          *ngIf="projectRemoteRepoType === 'GitClone'"
-        ></m-check-icon>
-      </div>
-
-      <div class="ml-5 select-none text-base"
-        >git Clone (GitHub, GitLab, BitBucket, etc) - recommended</div
-      >
-    </div> -->
-
-    <div
-      *ngIf="projectRemoteRepoType === 'GitClone'"
-      class="flex w-full flex-col"
-    >
-      <input
-        autocomplete="off"
-        spellcheck="false"
-        data-cy="createProjectDialogGitUrlInput"
-        class="form-input border-s3 focus:border-m600 rounded-m-md mt-3 w-full select-none"
-        [ngClass]="{
-          'border-r600':
-            createProjectForm.controls['projectGitUrl'].invalid &&
-            createProjectForm.controls['projectGitUrl'].touched
-        }"
-        formControlName="projectGitUrl"
-        placeholder="SSH git URL (git@github.com:ACCOUNT/REPOSITORY.git)"
-      />
-      <m-validation
-        [control]="createProjectForm.controls['projectGitUrl']"
-      ></m-validation>
-
-      <div class="text mt-5 select-none text-left"
-        >Add this <span class="text-s2 font-semibold">Deploy Key</span> to your
-        git provider and enable
-        <span class="text-s2 font-semibold">Write Access</span>
-      </div>
-      <div class="text select-none text-left"
-        >(for github.com use Github Repository Settings Page)</div
+    <div class="aligned-field-row items-center">
+      <label class="mb-6 font-semibold" for="createProjectName"
+        >Project Name</label
       >
 
-      <div class="relative mt-5 h-[300px] w-full">
-        <div
-          *ngIf="publicKey"
-          class="text-g700 text-base"
-          style="word-break: break-all"
-          >{{ showPublicKey ? publicKey : maskedPublicKey }}</div
-        >
-        <ngx-spinner
+      <div class="relative flex flex-col">
+        <input
+          id="createProjectName"
+          autocomplete="off"
+          spellcheck="false"
+          data-cy="createProjectDialogProjectNameInput"
+          class="form-input border-s3 focus:border-m600 rounded-m-md w-full"
           [ngClass]="{
-            invisible: !!publicKey
+            'border-r600':
+              createProjectForm.controls['projectName'].invalid &&
+              createProjectForm.controls['projectName'].touched
           }"
-          class="invisible"
+          formControlName="projectName"
+        />
+        <m-validation
+          class="absolute top-full w-full"
+          [control]="createProjectForm.controls['projectName']"
+        ></m-validation>
+      </div>
+    </div>
+
+    <ng-container *ngIf="projectRemoteRepoType === 'GitClone'">
+      <div class="aligned-field-row mt-6 items-center max-sm:mt-12">
+        <label class="mb-6 font-semibold" for="createProjectGitUrl"
+          >Git URL (SSH)</label
+        >
+
+        <div class="flex flex-col">
+          <input
+            id="createProjectGitUrl"
+            autocomplete="off"
+            spellcheck="false"
+            data-cy="createProjectDialogGitUrlInput"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-full"
+            [ngClass]="{
+              'border-r600':
+                createProjectForm.controls['projectGitUrl'].invalid &&
+                createProjectForm.controls['projectGitUrl'].touched
+            }"
+            formControlName="projectGitUrl"
+            placeholder="git@github.com:account/repository.git"
+          />
+          <m-validation
+            [control]="createProjectForm.controls['projectGitUrl']"
+          ></m-validation>
+        </div>
+      </div>
+
+      <div class="text-s1 mt-9 text-lg">
+        Add this <span class="font-semibold">deploy key</span> to your remote
+        repository and enable <span class="font-semibold">write access</span>.
+        <div>On GitHub, go to Settings - Deploy keys.</div>
+      </div>
+
+      <div class="relative mt-6 h-[min(12lh,30dvh)] text-base">
+        <div *ngIf="publicKey" class="text-s1 h-full overflow-y-auto break-all">
+          {{ showPublicKey ? publicKey : maskedPublicKey }}
+        </div>
+        <ngx-spinner
           [name]="spinnerNameProjectCreate"
           bdColor="#00000000"
           size="default"
@@ -129,17 +83,40 @@
         </ngx-spinner>
       </div>
 
+      <div
+        class="mt-4 flex flex-wrap items-center gap-3"
+        [class.invisible]="!publicKey"
+      >
+        <button
+          class="panel-outline-action w-[140px]"
+          type="button"
+          (click)="togglePublicKey()"
+        >
+          {{ showPublicKey ? 'Hide Value' : 'Show Value' }}
+        </button>
+
+        <button
+          class="panel-outline-action"
+          type="button"
+          (click)="copyToClipboard()"
+        >
+          Copy to Clipboard
+        </button>
+
+        <div *ngIf="copied" class="text-s1 text-lg" role="status">Copied!</div>
+      </div>
+
       <button
         type="button"
         role="checkbox"
         [attr.aria-checked]="isDeployKeyAdded === true"
         data-cy="createProjectDialogGitCloneCheckbox"
-        class="hover:bg-m-basic-hover rounded-m-md mt-5 flex h-9 cursor-pointer flex-row items-center"
+        class="hover:bg-m-basic-hover rounded-m-md mt-6 flex min-h-9 cursor-pointer items-center gap-3 text-left"
         (click)="isDeployKeyAddedOnClick($event)"
       >
         <span
           data-cy="createProjectDialogDeployKeyAddedCheckbox"
-          class="standard-checkbox-box border-m600 text-m0"
+          class="standard-checkbox-box border-m600 text-m0 shrink-0"
           aria-hidden="true"
           [ngClass]="{
             'bg-m600': isDeployKeyAdded === true
@@ -148,16 +125,14 @@
           <m-check-icon *ngIf="isDeployKeyAdded === true"></m-check-icon>
         </span>
 
-        <span class="ml-5 select-none text-base">
-          Remote Repository has at least 1 commit
-        </span>
+        <span>The remote repository has at least one commit</span>
       </button>
-    </div>
+    </ng-container>
 
-    <div class="mt-8 flex flex-row items-center">
+    <div class="dialog-actions">
       <button
         data-cy="createProjectDialogCreateButton"
-        class="bg-m600 text-m0 rounded-m-md w-28 select-none py-3 font-medium focus:outline-none"
+        class="text-m0 rounded-m-md w-28 py-3 text-base font-medium focus:outline-none"
         type="submit"
         [ngClass]="{
           'bg-m600':
@@ -173,32 +148,11 @@
 
       <button
         data-cy="createProjectDialogCancelButton"
-        class="border-m600 text-m600 rounded-m-md ml-3 w-28 select-none border py-3 font-medium focus:outline-none"
+        class="border-m600 text-m600 rounded-m-md w-28 border py-3 text-base font-medium focus:outline-none"
         type="button"
         (click)="cancel()"
         >Cancel</button
       >
-
-      <div *ngIf="copied" class="text-s1 ml-auto text-lg">Copied!</div>
-
-      <button
-        *ngIf="publicKey"
-        class="panel-outline-action"
-        [ngClass]="{ 'ml-auto': !copied, 'ml-3': copied }"
-        type="button"
-        (click)="copyToClipboard()"
-      >
-        Copy to Clipboard
-      </button>
-
-      <button
-        *ngIf="publicKey"
-        class="panel-outline-action ml-3 w-[140px]"
-        type="button"
-        (click)="togglePublicKey()"
-      >
-        {{ showPublicKey ? 'Hide Value' : 'Show Value' }}
-      </button>
     </div>
   </form>
 </div>
