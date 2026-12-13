@@ -222,16 +222,6 @@ m-auth-card {
     border-radius: var(--mprove-radius-medium);
     background: var(--auth-accent-soft);
     color: var(--auth-accent-ink);
-
-    svg {
-      width: 20px;
-      height: 20px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.5;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
   }
 
   @media (max-width: 420px) {

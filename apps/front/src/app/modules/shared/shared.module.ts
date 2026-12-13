@@ -86,6 +86,7 @@ import { ArrowRightIconComponent } from './icons/arrow-right-icon/arrow-right-ic
 import { ArrowUpIconComponent } from './icons/arrow-up-icon/arrow-up-icon.component';
 import { AscIconComponent } from './icons/asc-icon/asc-icon.component';
 import { BottomPanelIconComponent } from './icons/bottom-panel-icon/bottom-panel-icon.component';
+import { CheckCircleIconComponent } from './icons/check-circle-icon/check-circle-icon.component';
 import { CheckIconComponent } from './icons/check-icon/check-icon.component';
 import { ChevronDoubleRightIconComponent } from './icons/chevron-double-right-icon/chevron-double-right-icon.component';
 import { ChevronDownIconComponent } from './icons/chevron-down-icon/chevron-down-icon.component';
@@ -106,6 +107,7 @@ import { DotsVerticalIconComponent } from './icons/dots-vertical-icon/dots-verti
 import { DragIconComponent } from './icons/drag-icon/drag-icon.component';
 import { EditIconComponent } from './icons/edit-icon/edit-icon.component';
 import { EditorIconComponent } from './icons/editor-icon/editor-icon.component';
+import { EnvelopeIconComponent } from './icons/envelope-icon/envelope-icon.component';
 import { ExclamationIconComponent } from './icons/exclamation-icon/exclamation-icon.component';
 import { ExplorerIconComponent } from './icons/explorer-icon/explorer-icon.component';
 import { FilterIconComponent } from './icons/filter-icon/filter-icon.component';
@@ -217,6 +219,7 @@ let sharedComponents = [
   SaveIconComponent,
   StarIconComponent,
   ThumbsUpIconComponent,
+  CheckCircleIconComponent,
   CheckIconComponent,
   AddIconComponent,
   ChevronLeftIconComponent,
@@ -230,6 +233,7 @@ let sharedComponents = [
   FolderTreeIconComponent,
   DocumentIconComponent,
   DotsVerticalIconComponent,
+  EnvelopeIconComponent,
   ExclamationIconComponent,
   ArrowNarrowRightIconComponent,
   ArrowLeftIconComponent,

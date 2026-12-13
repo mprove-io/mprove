@@ -9,10 +9,11 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PATH_LOGIN, PATH_REGISTER } from '#common/constants/top';
+import { SharedModule } from '../../shared/shared.module';
 
 @Component({
   selector: 'm-auth-card',
-  imports: [RouterLink],
+  imports: [RouterLink, SharedModule],
   templateUrl: './auth-card.component.html',
   styleUrl: './auth-card.component.scss',
   encapsulation: ViewEncapsulation.None,

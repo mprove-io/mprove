@@ -26,18 +26,10 @@
         >
       </nav>
     }
-    @if (status) {
-      <div class="auth-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24">
-          @if (status === 'email') {
-            <rect x="3" y="5" width="18" height="14" rx="2" />
-            <path d="m3 7 9 6 9-6" />
-          } @else {
-            <circle cx="12" cy="12" r="9" />
-            <path d="m8 12 3 3 5-6" />
-          }
-        </svg>
-      </div>
+    @if (status === 'email') {
+      <m-envelope-icon class="auth-icon" />
+    } @else if (status === 'success') {
+      <m-check-circle-icon class="auth-icon" />
     }
     <h1 [hidden]="!!entry" [attr.data-cy]="titleTestId">{{ title }}</h1>
     <ng-content />

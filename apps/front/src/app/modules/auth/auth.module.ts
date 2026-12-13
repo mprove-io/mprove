@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { SharedModule } from '../shared/shared.module';
 import { AuthButtonLabelComponent } from './auth-button-label/auth-button-label.component';
 import { AuthCardComponent } from './auth-card/auth-card.component';
 import { AuthFieldComponent } from './auth-field/auth-field.component';
@@ -38,6 +39,7 @@ import { NewPasswordWasSetComponent } from './password/04-new-password-was-set/n
     CommonModule,
     ReactiveFormsModule,
     RouterLink,
+    SharedModule,
     AuthButtonLabelComponent,
     AuthCardComponent,
     AuthFieldComponent,
