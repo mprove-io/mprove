@@ -219,15 +219,14 @@
                   "
                 >
                   <ng-template #templateAddRole>
-                    <div *ngIf="isAdmin === false">Admin role required</div>
-
-                    <div
-                      *ngIf="
-                        isAdmin === true && member.roles.length >= roles.length
-                      "
-                      >All project roles are already selected for the current
-                      member (or the Project has no roles)</div
-                    >
+                    @if (isAdmin === false) {
+                      Admin role required
+                    } @else if (roles.length === 0) {
+                      Project has no roles to select from
+                    } @else if (member.roles.length >= roles.length) {
+                      All project roles are already selected for the current
+                      member
+                    }
                   </ng-template>
 
                   <button
