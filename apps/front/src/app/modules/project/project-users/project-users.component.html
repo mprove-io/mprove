@@ -53,39 +53,18 @@
         <tbody>
           <tr *ngFor="let member of members; let i = index">
             <td class="standard-table-action">
-              <ng-template #templateRemoveMember>
-                <div *ngIf="isAdmin === false">Admin role required</div>
-
-                <div *ngIf="isAdmin === true && member.memberId === userId"
-                  >Only another admin can remove you from project members</div
-                >
-              </ng-template>
-
               <div
-                [tp]="templateRemoveMember"
-                [tpIsEnabled]="member.memberId === userId || isAdmin === false"
+                *ngIf="member.memberId !== userId"
+                tp="Admin role required"
+                [tpIsEnabled]="isAdmin === false"
               >
                 <button
                   data-cy="projectUsersRemoveMemberButton"
-                  class="standard-table-icon-action text-s1"
-                  [ngClass]="{
-                    'cursor-default':
-                      member.memberId === userId || isAdmin === false,
-                    'hover:bg-m-basic-hover':
-                      member.memberId !== userId && isAdmin !== false
-                  }"
-                  [disabled]="member.memberId === userId || isAdmin === false"
+                  class="standard-table-icon-action text-s1 disabled:text-s400 disabled:cursor-default"
+                  [disabled]="isAdmin === false"
                   (click)="removeMember(member)"
                 >
-                  <div
-                    class="flex justify-center"
-                    [ngClass]="{
-                      'text-s400':
-                        member.memberId === userId || isAdmin === false
-                    }"
-                  >
-                    <m-delete-icon></m-delete-icon>
-                  </div>
+                  <m-delete-icon></m-delete-icon>
                 </button>
               </div>
             </td>

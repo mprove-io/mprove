@@ -7,12 +7,13 @@ import {
   OnInit
 } from '@angular/core';
 import { DialogRef } from '@ngneat/dialog';
-import { NgScrollbarModule } from 'ngx-scrollbar';
 import { take, tap } from 'rxjs/operators';
 import type { MemberGiven } from '#common/types/backend/parts/members/member-given';
 import type { ToBackendGetMemberGivensOutput } from '#common/types/backend/routes/members/get-member-givens/get-member-givens-output';
 import type { ToBackendGetMemberGivensRequest } from '#common/types/backend/routes/members/get-member-givens/get-member-givens-request';
-import { ApiService } from '#front/app/services/api.service';
+import { OverflowTooltipDirective } from '#front/app/modules/shared/overflow-tooltip.directive';
+import { StandardTableComponent } from '#front/app/modules/shared/standard-table/standard-table.component';
+import type { ApiService } from '#front/app/services/api.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
 
 export type GetMemberGivensDialogData = {
@@ -27,7 +28,7 @@ export type GetMemberGivensDialogData = {
   templateUrl: './get-member-givens-dialog.component.html',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [CommonModule, NgScrollbarModule]
+  imports: [CommonModule, OverflowTooltipDirective, StandardTableComponent]
 })
 export class GetMemberGivensDialogComponent implements OnInit {
   @HostListener('window:keyup.esc')

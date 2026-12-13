@@ -793,7 +793,8 @@ export class MyDialogService {
     this.dialogService.open(GetMemberGivensDialogComponent, {
       enableClose: true,
       data: item,
-      width: '90vw'
+      width: 'max-content',
+      maxWidth: 'min(1100px, 100%)'
     });
   }
 
