@@ -13,6 +13,7 @@ import type { ParameterField } from '../parameter-filters/parameter-field';
 export class BricksComponent implements OnChanges {
   @Input({ required: true }) mconfig: MconfigX;
   @Input() listen?: Record<string, string>;
+  @Input() readOnlyTooltip?: string;
 
   fields: ParameterField[] = [];
 

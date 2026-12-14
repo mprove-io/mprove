@@ -91,6 +91,8 @@
         <div class="parameter-toolbar-fractions">
           <div
             class="col-span-4 grid grid-cols-subgrid items-start"
+            [tp]="readOnlyTooltip"
+            [tpIsEnabled]="isReadOnly && !!readOnlyTooltip"
             *ngFor="
               let fraction of filter.fractions;
               let isFirst = first;

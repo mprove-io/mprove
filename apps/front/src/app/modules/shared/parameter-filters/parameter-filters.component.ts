@@ -31,6 +31,7 @@ export class ParameterFiltersComponent implements OnChanges {
   @Input() rowId?: string;
   @Input() metricsStartDateYYYYMMDD?: string;
   @Input() isReadOnly = false;
+  @Input() readOnlyTooltip?: string;
   @Input() isMetricsPage = false;
   @Input() isPlainAny = false;
   @Input() listenerLabel?: string;
