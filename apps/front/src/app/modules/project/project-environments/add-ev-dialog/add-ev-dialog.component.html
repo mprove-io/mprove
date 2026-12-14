@@ -1,45 +1,54 @@
-<div class="bg-m0 flex-grow select-none flex-col overflow-y-auto p-9">
+<div class="bg-m0 select-none p-[clamp(16px,3vw,24px)]">
   <div
     data-cy="addEvDialogTitle"
-    class="text-s2 mt-5 flex-grow text-left text-2xl font-semibold"
+    class="text-s2 mb-9 text-left text-2xl font-semibold"
     >Add Variable</div
   >
 
-  <form
-    class="flex w-[700px] flex-col"
-    [formGroup]="addEvForm"
-    (ngSubmit)="add()"
-  >
-    <input
-      autocomplete="off"
-      spellcheck="false"
-      data-cy="addEvDialogEvIdInput"
-      class="form-input border-s3 focus:border-m600 rounded-m-md mt-9"
-      [ngClass]="{
-        'border-r600':
-          addEvForm.controls['evId'].invalid &&
-          addEvForm.controls['evId'].touched
-      }"
-      formControlName="evId"
-      placeholder="Name"
-    />
-    <m-validation [control]="addEvForm.controls['evId']"></m-validation>
+  <form class="aligned-fields" [formGroup]="addEvForm" (ngSubmit)="add()">
+    <div class="aligned-field-row items-center">
+      <label class="mb-6" for="variableName">Name</label>
 
-    <input
-      autocomplete="off"
-      spellcheck="false"
-      data-cy="addEvDialogValInput"
-      class="form-input border-s3 focus:border-m600 rounded-m-md mt-1"
-      [ngClass]="{
-        'border-r600':
-          addEvForm.controls['val'].invalid && addEvForm.controls['val'].touched
-      }"
-      formControlName="val"
-      placeholder="Value"
-    />
-    <m-validation [control]="addEvForm.controls['val']"></m-validation>
+      <div class="flex flex-col">
+        <input
+          id="variableName"
+          autocomplete="off"
+          spellcheck="false"
+          data-cy="addEvDialogEvIdInput"
+          class="form-input border-s3 focus:border-m600 rounded-m-md w-[300px]"
+          [ngClass]="{
+            'border-r600':
+              addEvForm.controls['evId'].invalid &&
+              addEvForm.controls['evId'].touched
+          }"
+          formControlName="evId"
+        />
+        <m-validation [control]="addEvForm.controls['evId']"></m-validation>
+      </div>
+    </div>
 
-    <div class="mt-6">
+    <div class="aligned-field-row items-center">
+      <label class="mb-6" for="variableValue">Value</label>
+
+      <div class="flex flex-col">
+        <input
+          id="variableValue"
+          autocomplete="off"
+          spellcheck="false"
+          data-cy="addEvDialogValInput"
+          class="form-input border-s3 focus:border-m600 rounded-m-md w-[300px]"
+          [ngClass]="{
+            'border-r600':
+              addEvForm.controls['val'].invalid &&
+              addEvForm.controls['val'].touched
+          }"
+          formControlName="val"
+        />
+        <m-validation [control]="addEvForm.controls['val']"></m-validation>
+      </div>
+    </div>
+
+    <div class="dialog-actions">
       <button
         data-cy="addEvDialogAddButton"
         class="bg-m600 text-m0 rounded-m-md w-28 py-3 text-base font-medium focus:outline-none"
@@ -49,7 +58,7 @@
 
       <button
         data-cy="addEvDialogCancelButton"
-        class="border-m600 text-m600 rounded-m-md ml-3 w-28 border py-3 text-base font-medium focus:outline-none"
+        class="border-m600 text-m600 rounded-m-md w-28 border py-3 text-base font-medium focus:outline-none"
         type="button"
         (click)="cancel()"
         >Cancel</button

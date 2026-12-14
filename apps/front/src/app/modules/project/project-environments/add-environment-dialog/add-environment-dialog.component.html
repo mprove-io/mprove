@@ -1,34 +1,40 @@
-<div class="bg-m0 flex-grow select-none flex-col overflow-y-auto p-9">
+<div class="bg-m0 select-none p-[clamp(16px,3vw,24px)]">
   <div
     data-cy="addEnvironmentDialogTitle"
-    class="text-s2 mt-5 flex-grow text-left text-2xl font-semibold"
+    class="text-s2 mb-9 text-left text-2xl font-semibold"
     >Add Environment</div
   >
 
   <form
-    class="flex w-80 flex-col"
+    class="aligned-fields"
     [formGroup]="addEnvironmentForm"
     (ngSubmit)="add()"
   >
-    <input
-      autocomplete="off"
-      #envId
-      spellcheck="false"
-      data-cy="addEnvironmentDialogEnvironmentIdInput"
-      class="form-input border-s3 focus:border-m600 rounded-m-md mt-9"
-      [ngClass]="{
-        'border-r600':
-          addEnvironmentForm.controls['envId'].invalid &&
-          addEnvironmentForm.controls['envId'].touched
-      }"
-      formControlName="envId"
-      placeholder="Name"
-    />
-    <m-validation
-      [control]="addEnvironmentForm.controls['envId']"
-    ></m-validation>
+    <div class="aligned-field-row items-center">
+      <label class="mb-6" for="environmentName">Name</label>
 
-    <div class="mt-6">
+      <div class="flex flex-col">
+        <input
+          id="environmentName"
+          autocomplete="off"
+          #envId
+          spellcheck="false"
+          data-cy="addEnvironmentDialogEnvironmentIdInput"
+          class="form-input border-s3 focus:border-m600 rounded-m-md w-[200px]"
+          [ngClass]="{
+            'border-r600':
+              addEnvironmentForm.controls['envId'].invalid &&
+              addEnvironmentForm.controls['envId'].touched
+          }"
+          formControlName="envId"
+        />
+        <m-validation
+          [control]="addEnvironmentForm.controls['envId']"
+        ></m-validation>
+      </div>
+    </div>
+
+    <div class="dialog-actions">
       <button
         data-cy="addEnvironmentDialogAddButton"
         class="bg-m600 text-m0 rounded-m-md w-28 py-3 text-base font-medium focus:outline-none"
@@ -38,7 +44,7 @@
 
       <button
         data-cy="addEnvironmentDialogCancelButton"
-        class="border-m600 text-m600 rounded-m-md ml-3 w-28 border py-3 text-base font-medium focus:outline-none"
+        class="border-m600 text-m600 rounded-m-md w-28 border py-3 text-base font-medium focus:outline-none"
         type="button"
         (click)="cancel()"
         >Cancel</button

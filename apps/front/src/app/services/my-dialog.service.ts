@@ -886,7 +886,8 @@ export class MyDialogService {
     this.dialogService.open(AddEnvironmentDialogComponent, {
       enableClose: false,
       closeButton: false,
-      data: item
+      data: item,
+      width: compactFormDialogWidth
     });
   }
 
@@ -894,7 +895,8 @@ export class MyDialogService {
     this.dialogService.open(AddEnvUserDialogComponent, {
       enableClose: false,
       closeButton: false,
-      data: item
+      data: item,
+      width: compactFormDialogWidth
     });
   }
 
@@ -903,7 +905,7 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: 800
+      width: compactFormDialogWidth
     });
   }
 
@@ -912,7 +914,7 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: 800
+      width: compactFormDialogWidth
     });
   }
 

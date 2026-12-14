@@ -1,33 +1,38 @@
-<div class="bg-m0 flex-grow select-none flex-col overflow-y-auto p-9">
+<div class="bg-m0 select-none p-[clamp(16px,3vw,24px)]">
   <div
     data-cy="editEvDialogTitle"
-    class="text-s2 mt-5 flex-grow text-left text-2xl font-semibold"
+    class="text-s2 mb-9 text-left text-2xl font-semibold"
     >Edit Variable</div
   >
 
-  <form
-    class="flex w-[700px] flex-col"
-    [formGroup]="editEvForm"
-    (ngSubmit)="edit()"
-  >
-    <div class="mt-9 w-[700px] pr-5 text-base">{{ dataItem.ev.evId }}</div>
+  <form class="aligned-fields" [formGroup]="editEvForm" (ngSubmit)="edit()">
+    <div class="aligned-field-row mb-6 min-h-[30px] items-center">
+      <div>Name</div>
+      <div class="break-words px-[10px] text-lg">{{ dataItem.ev.evId }}</div>
+    </div>
 
-    <input
-      autocomplete="off"
-      spellcheck="false"
-      data-cy="editEvDialogValInput"
-      class="form-input border-s3 focus:border-m600 rounded-m-md mt-6"
-      [ngClass]="{
-        'border-r600':
-          editEvForm.controls['val'].invalid &&
-          editEvForm.controls['val'].touched
-      }"
-      formControlName="val"
-      placeholder="Value"
-    />
-    <m-validation [control]="editEvForm.controls['val']"></m-validation>
+    <div class="aligned-field-row items-center">
+      <label class="mb-6" for="variableValue">Value</label>
 
-    <div class="mt-6">
+      <div class="flex flex-col">
+        <input
+          id="variableValue"
+          autocomplete="off"
+          spellcheck="false"
+          data-cy="editEvDialogValInput"
+          class="form-input border-s3 focus:border-m600 rounded-m-md w-[300px]"
+          [ngClass]="{
+            'border-r600':
+              editEvForm.controls['val'].invalid &&
+              editEvForm.controls['val'].touched
+          }"
+          formControlName="val"
+        />
+        <m-validation [control]="editEvForm.controls['val']"></m-validation>
+      </div>
+    </div>
+
+    <div class="dialog-actions">
       <button
         data-cy="editEvDialogSaveButton"
         class="bg-m600 text-m0 rounded-m-md w-28 py-3 text-base font-medium focus:outline-none"
@@ -37,7 +42,7 @@
 
       <button
         data-cy="editEvDialogCancelButton"
-        class="border-m600 text-m600 rounded-m-md ml-3 w-28 border py-3 text-base font-medium focus:outline-none"
+        class="border-m600 text-m600 rounded-m-md w-28 border py-3 text-base font-medium focus:outline-none"
         type="button"
         (click)="cancel()"
         >Cancel</button
