@@ -1,4 +1,6 @@
-<div class="bg-m0 max-h-[92vh] overflow-y-auto p-6 sm:p-9">
+<div
+  class="bg-m0 max-h-[92vh] select-none overflow-y-auto p-6 sm:p-9 [&_input]:select-text"
+>
   <div
     data-cy="editProviderDialogTitle"
     class="text-s2 mt-2 text-left text-2xl font-semibold sm:mt-5"
@@ -6,26 +8,22 @@
   >
 
   <form
-    class="mt-8 flex w-full max-w-[720px] flex-col"
+    class="aligned-fields mt-8 w-full"
     [formGroup]="editProviderForm"
     (ngSubmit)="save()"
   >
-    <div class="mb-8 flex flex-col sm:flex-row sm:items-center">
-      <div class="mb-2 w-[200px] flex-shrink-0 font-semibold sm:mb-0">Type</div>
+    <div class="aligned-field-row mb-8 items-center">
+      <div>Type</div>
       <div class="text-s500">{{ providerTypeLabel }}</div>
     </div>
 
-    <div class="mb-6 flex flex-col sm:flex-row sm:items-center">
-      <div class="mb-2 w-[200px] flex-shrink-0 font-semibold sm:mb-0">
-        Provider ID
-      </div>
-      <div class="text-s500">{{ ref.data.provider.providerId }}</div>
+    <div class="aligned-field-row mb-6 items-center">
+      <div>Provider ID</div>
+      <div class="text-s500 break-all">{{ ref.data.provider.providerId }}</div>
     </div>
 
-    <div class="mb-6 flex flex-col sm:flex-row sm:items-start">
-      <label class="mb-2 w-[200px] flex-shrink-0 font-semibold sm:mb-0 sm:mt-3">
-        Name
-      </label>
+    <div class="aligned-field-row mb-6 items-start">
+      <label class="flex h-10 items-center">Name</label>
       <div class="flex w-full flex-col">
         <input
           *ngIf="ref.data.provider.type === 'OpenAICompatible'"
@@ -37,7 +35,7 @@
         />
         <div
           *ngIf="ref.data.provider.type !== 'OpenAICompatible'"
-          class="text-s500 py-3"
+          class="text-s500 flex min-h-10 items-center break-words"
         >
           {{ ref.data.provider.name }}
         </div>
@@ -50,11 +48,9 @@
 
     <div
       *ngIf="ref.data.provider.type === 'OpenAICompatible'"
-      class="mb-6 flex flex-col sm:flex-row sm:items-start"
+      class="aligned-field-row mb-6 items-start"
     >
-      <label class="mb-2 w-[200px] flex-shrink-0 font-semibold sm:mb-0 sm:mt-3">
-        Base URL
-      </label>
+      <label class="flex h-10 items-center">Base URL</label>
       <div class="flex w-full flex-col">
         <input
           autocomplete="off"
@@ -77,11 +73,9 @@
 
     <div
       *ngIf="ref.data.provider.type !== 'OpenAICodex'"
-      class="mb-6 flex flex-col sm:flex-row sm:items-start"
+      class="aligned-field-row mb-6 items-start"
     >
-      <label class="mb-2 w-[200px] flex-shrink-0 font-semibold sm:mb-0 sm:mt-3">
-        API Key
-      </label>
+      <label class="flex h-10 items-center">API Key</label>
       <div class="flex w-full flex-col">
         <input
           autocomplete="off"

@@ -1,12 +1,10 @@
-<div
-  class="bg-m0 flex max-h-[80vh] min-h-[40vh] select-none flex-col overflow-hidden p-9"
->
+<div class="bg-m0 flex max-h-[80vh] select-none flex-col overflow-hidden p-9">
   <div class="text-s2 mt-5 text-left text-2xl font-semibold">
     Edit Model for {{ ref.data.provider.name }}
   </div>
 
   <form
-    class="mt-9 grid min-h-0 w-full flex-1 grid-cols-1 gap-8 overflow-hidden lg:grid-cols-[minmax(0,3fr)_minmax(20rem,2fr)]"
+    class="mt-9 grid min-h-0 w-full flex-1 grid-cols-1 gap-x-4 gap-y-8 overflow-hidden lg:grid-cols-[fit-content(55%)_minmax(24rem,1fr)]"
     [formGroup]="modelForm"
     (ngSubmit)="save()"
   >
@@ -111,7 +109,7 @@
       </ng-container>
 
       <div
-        class="flex flex-col gap-4"
+        class="grid grid-cols-[max-content_1fr] items-center gap-x-1 gap-y-4"
         [class.mt-2]="
           ref.data.provider.type === 'OpenAICompatible' ||
           ref.data.model.isManual === true
@@ -122,7 +120,7 @@
         "
       >
         <div
-          class="llm-model-destination flex w-fit cursor-pointer items-center gap-3"
+          class="llm-model-destination flex items-center"
           [class.llm-model-destination-animated]="
             animatedDestination === 'isBuilder'
           "
@@ -131,20 +129,20 @@
           (click)="toggleDestination({ controlName: 'isBuilder' })"
         >
           <ui-switch
-            class="mt-1"
+            class="flex"
             [checked]="modelForm.controls['isBuilder'].value === true"
             [disabled]="modelForm.controls['isBuilder'].disabled"
             color="#64BD63"
           ></ui-switch>
-          <div
-            class="flex h-9 items-center"
-            [class.text-s400]="modelForm.controls['isBuilder'].disabled"
-            >Builder</div
-          >
         </div>
+        <div
+          class="flex h-9 items-center"
+          [class.text-s400]="modelForm.controls['isBuilder'].disabled"
+          >Builder</div
+        >
 
         <div
-          class="llm-model-destination flex w-fit cursor-pointer items-center gap-3"
+          class="llm-model-destination flex items-center"
           [class.llm-model-destination-animated]="
             animatedDestination === 'isExplorer'
           "
@@ -153,17 +151,17 @@
           (click)="toggleDestination({ controlName: 'isExplorer' })"
         >
           <ui-switch
-            class="mt-1"
+            class="flex"
             [checked]="modelForm.controls['isExplorer'].value === true"
             [disabled]="modelForm.controls['isExplorer'].disabled"
             color="#64BD63"
           ></ui-switch>
-          <div
-            class="flex h-9 items-center"
-            [class.text-s400]="modelForm.controls['isExplorer'].disabled"
-            >Explorer</div
-          >
         </div>
+        <div
+          class="flex h-9 items-center"
+          [class.text-s400]="modelForm.controls['isExplorer'].disabled"
+          >Explorer</div
+        >
       </div>
 
       <m-llm-model-variants

@@ -1,10 +1,12 @@
-<div class="mt-8 overflow-x-auto">
-  <div class="mb-4">
+<div
+  class="mt-8 grid grid-cols-[fit-content(100%)_5rem_2rem_5rem_2rem_max-content] gap-x-2 overflow-x-auto"
+>
+  <div class="col-span-full mb-4">
     <div class="text-lg font-semibold">Variants</div>
   </div>
 
   <div
-    class="border-s300 text-s400 mb-2 grid grid-cols-[minmax(11rem,1fr)_5rem_4rem_5rem_4rem_2.5rem] items-center gap-2 border-b px-1 py-2 text-xs font-semibold"
+    class="border-s300 text-s400 col-span-full mb-2 grid grid-cols-subgrid items-center border-b px-1 py-2 text-sm font-semibold"
   >
     <div>Variant</div>
     <div class="text-center">Builder</div>
@@ -15,9 +17,7 @@
   </div>
 
   @for (row of variants; track $index) {
-    <div
-      class="grid h-14 grid-cols-[minmax(11rem,1fr)_5rem_4rem_5rem_4rem_2.5rem] items-center gap-2 px-1"
-    >
+    <div class="col-span-full grid h-14 grid-cols-subgrid items-center px-1">
       @if (
         draftVariantStartIndex !== undefined && $index >= draftVariantStartIndex
       ) {
@@ -35,20 +35,30 @@
           "
         />
       } @else {
-        <div mOverflowTooltip class="min-w-0 truncate text-sm">
+        <div mOverflowTooltip class="min-w-0 truncate text-base">
           {{ displayName({ variant: row }) }}
         </div>
       }
 
-      <label class="flex items-center justify-self-center">
-        <ui-switch
+      <div class="justify-self-center">
+        <button
           *ngIf="isBuilder"
-          class="flex items-center"
-          [checked]="row.isBuilder"
-          color="#64BD63"
-          (change)="toggleEnabled({ row: row, destination: 'Builder' })"
-        ></ui-switch>
-      </label>
+          type="button"
+          role="checkbox"
+          class="standard-checkbox-button cursor-pointer"
+          [attr.aria-label]="'Builder: ' + displayName({ variant: row })"
+          [attr.aria-checked]="row.isBuilder"
+          (click)="toggleEnabled({ row: row, destination: 'Builder' })"
+        >
+          <span
+            class="standard-checkbox-box border-m600 text-m0"
+            aria-hidden="true"
+            [class.bg-m600]="row.isBuilder"
+          >
+            <m-check-icon *ngIf="row.isBuilder"></m-check-icon>
+          </span>
+        </button>
+      </div>
 
       <div class="mx-auto flex h-5 w-5 items-center justify-center">
         <button
@@ -64,15 +74,25 @@
         </button>
       </div>
 
-      <label class="flex items-center justify-self-center">
-        <ui-switch
+      <div class="justify-self-center">
+        <button
           *ngIf="isExplorer"
-          class="flex items-center"
-          [checked]="row.isExplorer"
-          color="#64BD63"
-          (change)="toggleEnabled({ row: row, destination: 'Explorer' })"
-        ></ui-switch>
-      </label>
+          type="button"
+          role="checkbox"
+          class="standard-checkbox-button cursor-pointer"
+          [attr.aria-label]="'Explorer: ' + displayName({ variant: row })"
+          [attr.aria-checked]="row.isExplorer"
+          (click)="toggleEnabled({ row: row, destination: 'Explorer' })"
+        >
+          <span
+            class="standard-checkbox-box border-m600 text-m0"
+            aria-hidden="true"
+            [class.bg-m600]="row.isExplorer"
+          >
+            <m-check-icon *ngIf="row.isExplorer"></m-check-icon>
+          </span>
+        </button>
+      </div>
 
       <div class="mx-auto flex h-5 w-5 items-center justify-center">
         <button
@@ -99,7 +119,7 @@
     </div>
   }
 
-  <div *ngIf="allowManualVariants" class="mt-4 flex">
+  <div *ngIf="allowManualVariants" class="col-span-full mt-4 flex">
     <button
       type="button"
       class="panel-outline-action"

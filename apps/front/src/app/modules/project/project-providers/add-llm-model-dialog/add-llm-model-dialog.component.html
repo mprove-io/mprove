@@ -1,43 +1,42 @@
-<div
-  class="bg-m0 flex max-h-[80vh] min-h-[40vh] select-none flex-col overflow-hidden p-9"
->
+<div class="bg-m0 flex max-h-[80vh] select-none flex-col overflow-hidden p-9">
   <div class="text-s2 mt-5 text-left text-2xl font-semibold">
     Add Model for {{ ref.data.provider.name }}
   </div>
 
+  @let isModelSelected = !!modelForm.controls.modelId.value?.trim();
   <form
-    class="mt-9 grid min-h-0 w-full flex-1 grid-cols-1 gap-8 overflow-hidden lg:grid-cols-[minmax(0,3fr)_minmax(20rem,2fr)]"
+    class="mt-9 grid min-h-0 w-full flex-1 grid-cols-1 gap-x-4 gap-y-8 overflow-hidden lg:has-[.model-info:not(:empty)]:grid-cols-[fit-content(55%)_minmax(24rem,1fr)]"
     [formGroup]="modelForm"
     (ngSubmit)="save()"
   >
     <div
-      class="flex min-h-0 min-w-0 flex-col overflow-y-auto pr-1 pt-px [scrollbar-gutter:stable]"
+      class="grid min-h-0 min-w-0 grid-cols-[fit-content(40%)_minmax(0,1fr)] content-start gap-x-5 overflow-y-auto pr-1 pt-px [scrollbar-gutter:stable] has-[m-form-picker]:gap-x-2 [&>*]:col-span-full"
     >
       <div
         *ngIf="ref.data.provider.type === 'OpenAICodex'"
-        class="mb-4 flex w-fit items-center gap-3"
-        [ngClass]="{
-          'cursor-pointer': isManualEntryRequired === false,
-          'cursor-default': isManualEntryRequired
-        }"
-        tp="add codex auth in user profile for model discovery"
-        [tpIsEnabled]="isManualEntryRequired"
-        (click)="toggleManualEntry()"
+        class="mb-4 grid grid-cols-subgrid items-center justify-items-start"
       >
-        <ui-switch
-          data-cy="llmModelDialogManualEntrySwitch"
-          class="mt-1"
-          [checked]="isManualEntry"
-          [disabled]="isManualEntryRequired"
-          color="#64BD63"
-        ></ui-switch>
-        <div class="flex h-9 items-center">Manual entry</div>
+        <div class="whitespace-nowrap font-semibold">Manual entry</div>
+        <div
+          class="flex w-fit items-center !px-[var(--popup-list-padding-inline)]"
+          tp="add codex auth in user profile for model discovery"
+          [tpIsEnabled]="isManualEntryRequired"
+          (click)="toggleManualEntry()"
+        >
+          <ui-switch
+            data-cy="llmModelDialogManualEntrySwitch"
+            class="flex"
+            [checked]="isManualEntry"
+            [disabled]="isManualEntryRequired"
+            color="#64BD63"
+          ></ui-switch>
+        </div>
       </div>
 
       <ng-container
         *ngIf="ref.data.provider.type !== 'OpenAICompatible' && isManualEntry"
       >
-        <div class="grid grid-cols-[10rem_minmax(0,1fr)] items-start gap-3">
+        <div class="grid grid-cols-subgrid items-start">
           <label class="pt-3 font-semibold">Model ID</label>
           <div class="flex min-w-0 flex-col">
             <input
@@ -53,7 +52,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-[10rem_minmax(0,1fr)] items-start gap-3">
+        <div class="grid grid-cols-subgrid items-start">
           <label class="pt-3 font-semibold">Name</label>
           <div class="flex min-w-0 flex-col">
             <input
@@ -68,8 +67,8 @@
           </div>
         </div>
 
-        <div>
-          <div class="grid grid-cols-[10rem_minmax(0,1fr)] items-start gap-3">
+        <div class="grid grid-cols-subgrid">
+          <div class="col-span-full grid grid-cols-subgrid items-start">
             <label class="pt-3 font-semibold">Context window</label>
             <div class="flex min-w-0 flex-col">
               <input
@@ -86,7 +85,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-[10rem_minmax(0,1fr)] items-start gap-3">
+          <div class="col-span-full grid grid-cols-subgrid items-start">
             <label class="pt-3 font-semibold">Max input tokens</label>
             <div class="flex min-w-0 flex-col">
               <input
@@ -104,7 +103,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-[10rem_minmax(0,1fr)] items-start gap-3">
+          <div class="col-span-full grid grid-cols-subgrid items-start">
             <label class="pt-3 font-semibold">Max output tokens</label>
             <div class="flex min-w-0 flex-col">
               <input
@@ -124,70 +123,78 @@
         </div>
       </ng-container>
 
-      <m-form-picker
-        #llmModelDialogModelIdSelect
+      <div
         *ngIf="ref.data.provider.type !== 'OpenAICompatible' && !isManualEntry"
-        data-cy="llmModelDialogModelIdSelect"
-        class="llm-model-select"
-        [items]="modelParts"
-        bindLabel="catalogName"
-        bindValue="modelId"
-        [clearable]="false"
-        [searchable]="true"
-        [loading]="modelsLoading"
-        formControlName="modelId"
-        (change)="modelSelected({ modelId: $any($event).modelId })"
-        placeholder="Select model"
+        class="grid grid-cols-subgrid items-start"
       >
-        <ng-template #pickerLabel let-item="item">
-          <div class="flex w-full items-center gap-3">
-            <span mOverflowTooltip class="min-w-0 flex-1 truncate"
-              >{{ item.catalogName }}
-              <span class="text-s400">{{ item.modelId }}</span></span
-            >
-            <span
-              *ngIf="item.isOpencodeSupported === false"
-              class="flex flex-shrink-0 gap-1 text-xs"
-            >
-              <span class="bg-r100 text-r700 rounded-m-md px-2 py-0.5"
-                >Builder</span
-              >
-            </span>
-          </div>
-        </ng-template>
-        <ng-template #pickerOption let-item="item">
-          <div
-            class="flex items-center gap-3"
-            [class.cursor-default]="item.isAlreadySelected"
-            tp="Model is already added"
-            [tpIsEnabled]="item.isAlreadySelected"
+        <div class="flex h-10 items-center font-semibold">Model</div>
+        <div class="flex min-w-0 flex-col">
+          <m-form-picker
+            #llmModelDialogModelIdSelect
+            data-cy="llmModelDialogModelIdSelect"
+            class="llm-model-select min-w-0"
+            [items]="modelParts"
+            bindLabel="catalogName"
+            bindValue="modelId"
+            [clearable]="false"
+            [searchable]="true"
+            [loading]="modelsLoading"
+            formControlName="modelId"
+            (change)="modelSelected({ modelId: $any($event).modelId })"
+            placeholder="Select model"
           >
-            <span
-              mOverflowTooltip
-              class="min-w-0 flex-1 truncate"
-              [class.text-s400]="item.isAlreadySelected"
-              >{{ item.catalogName }}
-              <span
-                [ngClass]="item.isAlreadySelected ? 'text-s300' : 'text-s400'"
-                >{{ item.modelId }}</span
-              ></span
-            >
-            <span
-              *ngIf="item.isOpencodeSupported === false"
-              class="flex flex-shrink-0 gap-1 text-xs"
-            >
-              <span class="bg-r100 text-r700 rounded-m-md px-2 py-0.5"
-                >Builder</span
+            <ng-template #pickerLabel let-item="item">
+              <div class="flex w-full items-center gap-3">
+                <span mOverflowTooltip class="min-w-0 flex-1 truncate"
+                  >{{ item.catalogName }}
+                  <span class="text-s400">{{ item.modelId }}</span></span
+                >
+                <span
+                  *ngIf="item.isOpencodeSupported === false"
+                  class="flex flex-shrink-0 gap-1 text-xs"
+                >
+                  <span class="bg-r100 text-r700 rounded-m-md px-2 py-0.5"
+                    >Builder</span
+                  >
+                </span>
+              </div>
+            </ng-template>
+            <ng-template #pickerOption let-item="item">
+              <div
+                class="flex items-center gap-3"
+                [class.cursor-default]="item.isAlreadySelected"
+                tp="Model is already added"
+                [tpIsEnabled]="item.isAlreadySelected"
               >
-            </span>
-          </div>
-        </ng-template>
-      </m-form-picker>
-      <m-validation
-        *ngIf="ref.data.provider.type !== 'OpenAICompatible' && !isManualEntry"
-        [control]="modelForm.controls['modelId']"
-      >
-      </m-validation>
+                <span
+                  mOverflowTooltip
+                  class="min-w-0 flex-1 truncate"
+                  [class.text-s400]="item.isAlreadySelected"
+                  >{{ item.catalogName }}
+                  <span
+                    [ngClass]="
+                      item.isAlreadySelected ? 'text-s300' : 'text-s400'
+                    "
+                    >{{ item.modelId }}</span
+                  ></span
+                >
+                <span
+                  *ngIf="item.isOpencodeSupported === false"
+                  class="flex flex-shrink-0 gap-1 text-xs"
+                >
+                  <span class="bg-r100 text-r700 rounded-m-md px-2 py-0.5"
+                    >Builder</span
+                  >
+                </span>
+              </div>
+            </ng-template>
+          </m-form-picker>
+          <m-validation
+            *ngIf="modelForm.controls.modelId.invalid"
+            [control]="modelForm.controls['modelId']"
+          ></m-validation>
+        </div>
+      </div>
 
       <div
         *ngIf="modelsErrorMessage"
@@ -196,59 +203,57 @@
         {{ modelsErrorMessage }}
       </div>
 
-      <div class="mt-2 flex flex-col gap-4">
+      <div
+        *ngIf="isModelSelected"
+        class="mt-4 grid grid-cols-subgrid items-center justify-items-start gap-y-4"
+      >
         <div
-          class="llm-model-destination flex w-fit cursor-pointer items-center gap-3"
+          class="font-semibold"
+          [class.text-s400]="modelForm.controls['isBuilder'].disabled"
+          >Builder</div
+        >
+        <div
+          class="llm-model-destination flex items-center !px-[var(--popup-list-padding-inline)]"
           [class.llm-model-destination-animated]="
             animatedDestination === 'isBuilder'
           "
-          [tp]="selectedModelPart ? 'Builder is not supported' : 'Select model'"
+          tp="Builder is not supported"
           [tpIsEnabled]="modelForm.controls['isBuilder'].disabled"
           (click)="toggleDestination({ controlName: 'isBuilder' })"
         >
           <ui-switch
-            class="mt-1"
+            class="flex"
             [checked]="modelForm.controls['isBuilder'].value === true"
             [disabled]="modelForm.controls['isBuilder'].disabled"
             color="#64BD63"
           ></ui-switch>
-          <div
-            class="flex h-9 items-center"
-            [class.text-s400]="modelForm.controls['isBuilder'].disabled"
-            >Builder</div
-          >
         </div>
 
         <div
-          class="llm-model-destination flex w-fit cursor-pointer items-center gap-3"
+          class="font-semibold"
+          [class.text-s400]="modelForm.controls['isExplorer'].disabled"
+          >Explorer</div
+        >
+        <div
+          class="llm-model-destination flex items-center !px-[var(--popup-list-padding-inline)]"
           [class.llm-model-destination-animated]="
             animatedDestination === 'isExplorer'
           "
-          [tp]="
-            selectedModelPart ? 'Explorer is not supported' : 'Select model'
-          "
+          tp="Explorer is not supported"
           [tpIsEnabled]="modelForm.controls['isExplorer'].disabled"
           (click)="toggleDestination({ controlName: 'isExplorer' })"
         >
           <ui-switch
-            class="mt-1"
+            class="flex"
             [checked]="modelForm.controls['isExplorer'].value === true"
             [disabled]="modelForm.controls['isExplorer'].disabled"
             color="#64BD63"
           ></ui-switch>
-          <div
-            class="flex h-9 items-center"
-            [class.text-s400]="modelForm.controls['isExplorer'].disabled"
-            >Explorer</div
-          >
         </div>
       </div>
 
       <m-llm-model-variants
-        *ngIf="
-          ref.data.provider.type === 'OpenAICompatible' ||
-          modelForm.controls['modelId'].value
-        "
+        *ngIf="isModelSelected"
         [variants]="variants"
         [isExplorer]="modelForm.controls['isExplorer'].value === true"
         [isBuilder]="modelForm.controls['isBuilder'].value === true"
@@ -281,12 +286,14 @@
       </div>
     </div>
 
-    <div class="relative min-h-[16rem] min-w-0 overflow-hidden">
+    <div
+      class="model-info relative min-h-[16rem] min-w-0 overflow-hidden empty:hidden"
+    >
       <div
         *ngIf="ref.data.provider.type === 'OpenAICompatible'"
         class="absolute inset-0 flex flex-col overflow-y-auto pl-4 pr-px pt-px"
       >
-        <div class="grid grid-cols-[10rem_minmax(0,1fr)] items-start gap-3">
+        <div class="grid grid-cols-[10rem_minmax(0,1fr)] items-start gap-5">
           <label class="pt-3 font-semibold">Model ID</label>
           <div class="flex min-w-0 flex-col">
             <input
@@ -302,7 +309,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-[10rem_minmax(0,1fr)] items-start gap-3">
+        <div class="grid grid-cols-[10rem_minmax(0,1fr)] items-start gap-5">
           <label class="pt-3 font-semibold">Name</label>
           <div class="flex min-w-0 flex-col">
             <input
@@ -317,7 +324,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-[10rem_minmax(0,1fr)] items-start gap-3">
+        <div class="grid grid-cols-[10rem_minmax(0,1fr)] items-start gap-5">
           <label class="pt-3 font-semibold">Context window</label>
           <div class="flex min-w-0 flex-col">
             <input
@@ -334,7 +341,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-[10rem_minmax(0,1fr)] items-start gap-3">
+        <div class="grid grid-cols-[10rem_minmax(0,1fr)] items-start gap-5">
           <label class="pt-3 font-semibold">Max input tokens</label>
           <div class="flex min-w-0 flex-col">
             <input
@@ -352,7 +359,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-[10rem_minmax(0,1fr)] items-start gap-3">
+        <div class="grid grid-cols-[10rem_minmax(0,1fr)] items-start gap-5">
           <label class="pt-3 font-semibold">Max output tokens</label>
           <div class="flex min-w-0 flex-col">
             <input
@@ -373,18 +380,7 @@
 
       <div
         *ngIf="
-          !selectedModelPart &&
-          ref.data.provider.type !== 'OpenAICompatible' &&
-          !isManualEntry
-        "
-        class="border-s300 bg-s100 text-s400 rounded-m-md absolute inset-0 flex items-center justify-center border p-4 text-sm"
-      >
-        Model info
-      </div>
-
-      <div
-        *ngIf="
-          !selectedModelPart &&
+          isModelSelected &&
           ref.data.provider.type !== 'OpenAICompatible' &&
           isManualEntry
         "

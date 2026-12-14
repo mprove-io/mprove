@@ -818,7 +818,7 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: 800
+      width: compactFormDialogWidth
     });
   }
 
@@ -827,7 +827,7 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: 800
+      width: compactFormDialogWidth
     });
   }
 
@@ -844,7 +844,9 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: 1100
+      width: 'fit-content',
+      minWidth: compactFormDialogWidth,
+      maxWidth: 'min(960px, 100%)'
     });
   }
 
@@ -853,7 +855,8 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: 1100
+      width: 'fit-content',
+      maxWidth: 'min(960px, 100%)'
     });
   }
 
