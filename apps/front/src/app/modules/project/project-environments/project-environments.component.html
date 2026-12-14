@@ -3,7 +3,7 @@
     <div class="flex min-h-11 shrink-0 flex-wrap items-center gap-x-8 gap-y-2">
       <div
         data-cy="projectEnvironmentsTitle"
-        class="text-s1 select-none text-2xl font-semibold"
+        class="text-s1 text-2xl font-semibold"
         >{{ pageTitle }}
       </div>
 
@@ -11,7 +11,7 @@
         <button
           mOverflowTooltip
           data-cy="projectEnvironmentsAddEnvironmentButton"
-          class="bg-m600 text-m0 disabled:bg-s400 rounded-m-md h-11 w-full select-none truncate px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
+          class="bg-m600 text-m0 disabled:bg-s400 rounded-m-md h-11 w-full truncate px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
           type="button"
           (click)="addEnvironment()"
           [disabled]="isAdmin === false"
@@ -28,25 +28,25 @@
         <thead>
           <tr>
             <th class="standard-table-action"></th>
-            <th class="select-none text-left">Environment Name</th>
-            <th class="select-none text-left">Users</th>
-            <th class="select-none text-left">Connections</th>
-            <th class="select-none text-center">Fallback to Env Prod</th>
+            <th class="text-left">Environment Name</th>
+            <th class="text-left">Users</th>
+            <th class="text-left">Connections</th>
+            <th class="text-center">Fallback to Env Prod</th>
 
-            <th class="select-none text-center">
+            <th class="text-center">
               <div class="flex flex-col">
                 <div>Use Prod Cache</div>
               </div>
             </th>
 
-            <!-- <th class="select-none text-center">
+            <!-- <th class="text-center">
                   <div class="flex flex-col">
                     <div>Variables Fallback</div>
                     <div>to Env Prod</div>
                   </div>
                 </th> -->
 
-            <!-- <th class="select-none pl-[60px] text-left">
+            <!-- <th class="pl-[60px] text-left">
                   <div class="mb-2 flex flex-row items-center">
                     <div>Environment Variables</div>
 
@@ -146,7 +146,7 @@
                     <div class="ml-5 flex flex-col">
                       <div *ngFor="let envUser of environment.envUsers">
                         <div class="flex flex-row items-center">
-                          <div>{{ envUser.alias }} </div>
+                          <div class="select-text">{{ envUser.alias }} </div>
 
                           <div
                             tp="Admin role required"

@@ -1,4 +1,4 @@
-<div class="bg-m0 flex select-none flex-col p-9">
+<div class="bg-m0 flex flex-col p-9">
   <div class="flex flex-col justify-start">
     <div
       data-cy="chartsReplaceColumnDialogTitle"
@@ -22,7 +22,7 @@
       </div>
 
       <div
-        class="mt-6 flex min-w-[2px] max-w-[1000px] flex-grow select-none flex-row items-start items-center"
+        class="mt-6 flex min-w-[2px] max-w-[1000px] flex-grow flex-row items-start items-center"
       >
         <form
           [formGroup]="addFieldForm"
@@ -96,7 +96,7 @@
     >
       <button
         data-cy="chartsReplaceColumnDialogSaveButton"
-        class="bg-m600 text-m0 rounded-m-md w-28 select-none py-3 text-base font-medium focus:outline-none"
+        class="bg-m600 text-m0 rounded-m-md w-28 py-3 text-base font-medium focus:outline-none"
         [ngClass]="{
           'bg-m600': isFieldAlreadySelected === false,
           'bg-s400 cursor-default': isFieldAlreadySelected === true

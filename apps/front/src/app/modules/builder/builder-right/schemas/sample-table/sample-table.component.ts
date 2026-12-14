@@ -13,7 +13,7 @@ import { StandardTableComponent } from '../../../../shared/standard-table/standa
           <tr>
             @for (col of columnNames(); track $index) {
               <th
-                class="max-w-[250px] select-none truncate text-left"
+                class="max-w-[250px] truncate text-left"
                 tp
                 tpUseTextContent
                 tpOnlyTextOverflow

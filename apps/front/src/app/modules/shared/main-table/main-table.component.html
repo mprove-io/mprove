@@ -72,7 +72,7 @@
         >
           <div class="flex items-center justify-start">
             <div
-              class="text-m500 flex h-8 w-4 select-none items-center justify-center"
+              class="text-m500 flex h-8 w-4 items-center justify-center"
               [ngClass]="{
                 invisible: isDrag === true
               }"
@@ -247,7 +247,7 @@
         >
           <div *cdkDragPlaceholder></div>
 
-          <div class="flex select-none flex-col items-start justify-center">
+          <div class="flex flex-col items-start justify-center">
             <div mOverflowTooltip class="truncate text-base font-normal">{{
               column.topLabel | capitalize
             }}</div>

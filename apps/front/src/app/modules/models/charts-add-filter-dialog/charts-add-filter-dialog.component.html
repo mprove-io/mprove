@@ -1,4 +1,4 @@
-<div class="bg-m0 flex select-none flex-col p-9">
+<div class="bg-m0 flex flex-col p-9">
   <div class="flex flex-col justify-start">
     <div
       data-cy="chartsAddFilterDialogTitle"
@@ -8,7 +8,7 @@
 
     <div class="flex flex-col">
       <div
-        class="mt-9 flex min-w-[2px] max-w-[1000px] flex-grow select-none flex-row items-start"
+        class="mt-9 flex min-w-[2px] max-w-[1000px] flex-grow flex-row items-start"
       >
         <form
           [formGroup]="addFilterForm"
@@ -82,7 +82,7 @@
     >
       <button
         data-cy="chartsAddFilterDialogSaveButton"
-        class="bg-m600 text-m0 rounded-m-md w-28 select-none py-3 text-base font-medium focus:outline-none"
+        class="bg-m600 text-m0 rounded-m-md w-28 py-3 text-base font-medium focus:outline-none"
         [ngClass]="{
           'bg-m600': isFieldAlreadyFiltered === false,
           'bg-s400 cursor-default': isFieldAlreadyFiltered === true

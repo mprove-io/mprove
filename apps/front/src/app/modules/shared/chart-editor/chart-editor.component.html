@@ -325,7 +325,7 @@
     "
     class="mb-5 ml-2 flex flex-row items-start"
   >
-    <div class="text-s1 flex h-9 select-none items-center text-base"
+    <div class="text-s1 flex h-9 items-center text-base"
       >Hide Columns</div
     >
 
@@ -369,7 +369,7 @@
     </ng-template>
 
     <ng-template #emptyMultiField>
-      <span class="text-s500 select-none">{{ empty }}</span>
+      <span class="text-s500">{{ empty }}</span>
     </ng-template>
 
     <div
@@ -562,7 +562,7 @@
 
     <div
       *ngIf="isReport === true && isChartOptionsAvailable"
-      class="text-s500 flex h-11 select-none items-center px-2 font-semibold"
+      class="text-s500 flex h-11 items-center px-2 font-semibold"
     >
       <div> CHART OPTIONS </div>
     </div>
@@ -707,7 +707,7 @@
       <!-- <div class="flex flex-row">
       <div
         (click)="toggleYAxis()"
-        class="text-s1 mb-5 flex cursor-pointer select-none flex-row items-start text-lg font-semibold"
+        class="text-s1 mb-5 flex cursor-pointer flex-row items-start text-lg font-semibold"
       >
         <div class="flex flex-row items-center">
           <m-chevron-right-icon *ngIf="!yAxisIsExpanded"></m-chevron-right-icon>
@@ -721,7 +721,7 @@
         *ngIf="yAxisIsExpanded === true || chart.yAxis.length === 0"
         type="button"
         data-cy="chartEditorAddYAxisButton"
-        class="ml-5 h-7 flex-shrink-0 select-none rounded-m-md border border-s400 px-[2px] py-[0px] text-sm font-medium text-s500 hover:bg-m0 focus:outline-none"
+        class="ml-5 h-7 flex-shrink-0 rounded-m-md border border-s400 px-[2px] py-[0px] text-sm font-medium text-s500 hover:bg-m0 focus:outline-none"
         (click)="addYAxis()"
         ><m-add-icon></m-add-icon
       ></button>
@@ -751,7 +751,7 @@
     class="mb-5 flex flex-row items-start"
   >
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-32 select-none items-center text-base"
+      <div class="text-s1 flex h-9 w-32 items-center text-base"
         >Color Scheme</div
       >
     </div>
@@ -760,7 +760,7 @@
       <m-form-picker
         #colorSchemeSelect
         data-cy="colorSchemeSelect"
-        class="text-base select-none"
+        class="text-base"
         [items]="colorSchemesList"
         [clearable]="false"
         [searchable]="false"
@@ -785,7 +785,7 @@
     class="mb-5 flex flex-row items-start"
   >
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-32 select-none items-center text-base"
+      <div class="text-s1 flex h-9 w-32 items-center text-base"
         >Scheme Type</div
       >
     </div>
@@ -794,7 +794,7 @@
       <m-form-picker
         #schemeTypeSelect
         data-cy="schemeTypeSelect"
-        class="text-base select-none"
+        class="text-base"
         [items]="schemeTypesList"
         [clearable]="false"
         [searchable]="false"
@@ -819,7 +819,7 @@
     class="mb-5 flex flex-row items-start"
   >
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-32 select-none items-center text-base"
+      <div class="text-s1 flex h-9 w-32 items-center text-base"
         >Interpolation</div
       >
     </div>
@@ -828,7 +828,7 @@
       <m-form-picker
         #interpolationSelect
         data-cy="interpolationSelect"
-        class="text-base select-none"
+        class="text-base"
         [items]="interpolationsList"
         [clearable]="false"
         [searchable]="false"
@@ -853,7 +853,7 @@
     class="mb-5 flex flex-row items-center"
   >
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+      <div class="text-s1 flex h-9 w-48 items-center text-base"
         >Card Color</div
       >
     </div>
@@ -870,7 +870,7 @@
     class="mb-5 flex flex-row items-center"
   >
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+      <div class="text-s1 flex h-9 w-48 items-center text-base"
         >Empty Card Color</div
       >
     </div>
@@ -887,7 +887,7 @@
     class="mb-5 flex flex-row items-center"
   >
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+      <div class="text-s1 flex h-9 w-48 items-center text-base"
         >Band Color</div
       >
     </div>
@@ -904,7 +904,7 @@
     class="mb-5 flex flex-row items-center"
   >
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+      <div class="text-s1 flex h-9 w-48 items-center text-base"
         >Text Color</div
       >
     </div>
@@ -921,7 +921,7 @@
     class="flex flex-row items-start"
   >
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-32 select-none items-center text-base"
+      <div class="text-s1 flex h-9 w-32 items-center text-base"
         >Units</div
       >
     </div>
@@ -949,7 +949,7 @@
     class="flex flex-row items-start"
   >
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-32 select-none items-center text-base"
+      <div class="text-s1 flex h-9 w-32 items-center text-base"
         >Legend Title</div
       >
     </div>
@@ -984,7 +984,7 @@
         chart.legend === false ||
         chart.schemeType === 'linear'
       "
-      class="text-s1 mb-6 ml-5 flex h-9 select-none items-center text-base"
+      class="text-s1 mb-6 ml-5 flex h-9 items-center text-base"
       ><m-minus-sm-icon></m-minus-sm-icon
     ></div>
   </div> -->
@@ -994,7 +994,7 @@
     class="flex flex-row items-start"
   >
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-32 select-none items-center text-base"
+      <div class="text-s1 flex h-9 w-32 items-center text-base"
         >X Axis Label</div
       >
     </div>
@@ -1024,7 +1024,7 @@
 
     <div
       *ngIf="chart.showXAxisLabel === false || chart.xAxis === false"
-      class="text-s1 mb-6 ml-5 flex h-9 select-none items-center text-base"
+      class="text-s1 mb-6 ml-5 flex h-9 items-center text-base"
       ><m-minus-sm-icon></m-minus-sm-icon
     ></div>
   </div> -->
@@ -1034,7 +1034,7 @@
     class="flex flex-row items-start"
   >
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-32 select-none items-center text-base"
+      <div class="text-s1 flex h-9 w-32 items-center text-base"
         >Y Axis Label</div
       >
     </div>
@@ -1064,7 +1064,7 @@
 
     <div
       *ngIf="chart.showYAxisLabel === false || chart.yAxis === false"
-      class="text-s1 mb-6 ml-5 flex h-9 select-none items-center text-base"
+      class="text-s1 mb-6 ml-5 flex h-9 items-center text-base"
       ><m-minus-sm-icon></m-minus-sm-icon
     ></div>
   </div> -->
@@ -1073,7 +1073,7 @@
     *ngIf="labelsChartTypes.indexOf(chart.type) > -1"
     class="mb-5 flex flex-row items-center"
   >
-    <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+    <div class="text-s1 flex h-9 w-48 items-center text-base"
       >Labels</div
     >
 
@@ -1089,7 +1089,7 @@
     *ngIf="showDataLabelChartTypes.indexOf(chart.type) > -1"
     class="mb-5 flex flex-row items-center"
   >
-    <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+    <div class="text-s1 flex h-9 w-48 items-center text-base"
       >Show Data Label</div
     >
 
@@ -1105,7 +1105,7 @@
     *ngIf="legendChartTypes.indexOf(chart.type) > -1"
     class="mb-5 flex flex-row items-center"
   >
-    <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+    <div class="text-s1 flex h-9 w-48 items-center text-base"
       >Legend</div
     >
 
@@ -1119,7 +1119,7 @@
 
     <div
       *ngIf="chart.schemeType === 'linear'"
-      class="text-s1 ml-5 flex h-9 select-none items-center text-base"
+      class="text-s1 ml-5 flex h-9 items-center text-base"
       ><m-minus-sm-icon></m-minus-sm-icon
     ></div>
   </div> -->
@@ -1128,7 +1128,7 @@
     *ngIf="doughnutChartTypes.indexOf(chart.type) > -1"
     class="mb-5 flex flex-row items-center"
   >
-    <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+    <div class="text-s1 flex h-9 w-48 items-center text-base"
       >Doughnut</div
     >
 
@@ -1144,7 +1144,7 @@
     *ngIf="explodeSlicesChartTypes.indexOf(chart.type) > -1"
     class="mb-5 flex flex-row items-center"
   >
-    <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+    <div class="text-s1 flex h-9 w-48 items-center text-base"
       >Explode Slices (doughnut off)</div
     >
 
@@ -1158,7 +1158,7 @@
 
     <div
       *ngIf="chart.doughnut === true"
-      class="text-s1 ml-5 flex h-9 select-none items-center text-base"
+      class="text-s1 ml-5 flex h-9 items-center text-base"
       ><m-minus-sm-icon></m-minus-sm-icon
     ></div>
   </div> -->
@@ -1167,7 +1167,7 @@
     *ngIf="xAxisChartTypes.indexOf(chart.type) > -1"
     class="mb-5 flex flex-row items-center"
   >
-    <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+    <div class="text-s1 flex h-9 w-48 items-center text-base"
       >X Axis</div
     >
 
@@ -1183,7 +1183,7 @@
     *ngIf="yAxisChartTypes.indexOf(chart.type) > -1"
     class="mb-5 flex flex-row items-center"
   >
-    <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+    <div class="text-s1 flex h-9 w-48 items-center text-base"
       >Y Axis</div
     >
 
@@ -1199,7 +1199,7 @@
     *ngIf="showXAxisLabelChartTypes.indexOf(chart.type) > -1"
     class="mb-5 flex flex-row items-center"
   >
-    <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+    <div class="text-s1 flex h-9 w-48 items-center text-base"
       >Show X Axis Label</div
     >
 
@@ -1213,7 +1213,7 @@
 
     <div
       *ngIf="chart.xAxis === false"
-      class="text-s1 ml-5 flex h-9 select-none items-center text-base"
+      class="text-s1 ml-5 flex h-9 items-center text-base"
       ><m-minus-sm-icon></m-minus-sm-icon
     ></div>
   </div> -->
@@ -1222,7 +1222,7 @@
     *ngIf="showYAxisLabelChartTypes.indexOf(chart.type) > -1"
     class="mb-5 flex flex-row items-center"
   >
-    <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+    <div class="text-s1 flex h-9 w-48 items-center text-base"
       >Show Y Axis Label</div
     >
 
@@ -1236,7 +1236,7 @@
 
     <div
       *ngIf="chart.yAxis === false"
-      class="text-s1 ml-5 flex h-9 select-none items-center text-base"
+      class="text-s1 ml-5 flex h-9 items-center text-base"
       ><m-minus-sm-icon></m-minus-sm-icon
     ></div>
   </div> -->
@@ -1245,7 +1245,7 @@
     *ngIf="showAxisChartTypes.indexOf(chart.type) > -1"
     class="mb-5 flex flex-row items-center"
   >
-    <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+    <div class="text-s1 flex h-9 w-48 items-center text-base"
       >Show Axis</div
     >
 
@@ -1261,7 +1261,7 @@
     *ngIf="roundDomainsChartTypes.indexOf(chart.type) > -1"
     class="mb-5 flex flex-row items-center"
   >
-    <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+    <div class="text-s1 flex h-9 w-48 items-center text-base"
       >Round Domains</div
     >
 
@@ -1277,7 +1277,7 @@
     *ngIf="showGridLinesChartTypes.indexOf(chart.type) > -1"
     class="mb-5 flex flex-row items-center"
   >
-    <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+    <div class="text-s1 flex h-9 w-48 items-center text-base"
       >Show Grid Lines</div
     >
 
@@ -1293,7 +1293,7 @@
   *ngIf="timelineChartTypes.indexOf(chart.type) > -1"
   class="flex flex-row items-center mb-5"
 >
-  <div class="flex h-9 w-48 text-s1 text-base items-center select-none"
+  <div class="flex h-9 w-48 text-s1 text-base items-center"
     >Timeline</div
   >
 
@@ -1309,7 +1309,7 @@
     *ngIf="roundEdgesChartTypes.indexOf(chart.type) > -1"
     class="mb-5 flex flex-row items-center"
   >
-    <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+    <div class="text-s1 flex h-9 w-48 items-center text-base"
       >Round Bar Edges</div
     >
 
@@ -1325,7 +1325,7 @@
     *ngIf="tooltipDisabledChartTypes.indexOf(chart.type) > -1"
     class="mb-5 flex flex-row items-center"
   >
-    <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+    <div class="text-s1 flex h-9 w-48 items-center text-base"
       >Disable Tooltip</div
     >
 
@@ -1341,7 +1341,7 @@
     *ngIf="gradientChartTypes.indexOf(chart.type) > -1"
     class="mb-5 flex flex-row items-center"
   >
-    <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+    <div class="text-s1 flex h-9 w-48 items-center text-base"
       >Gradient</div
     >
 
@@ -1357,7 +1357,7 @@
     *ngIf="animationsChartTypes.indexOf(chart.type) > -1"
     class="mb-5 flex flex-row items-center"
   >
-    <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+    <div class="text-s1 flex h-9 w-48 items-center text-base"
       >Animations</div
     >
 
@@ -1373,7 +1373,7 @@
     *ngIf="autoScaleChartTypes.indexOf(chart.type) > -1"
     class="mb-5 flex flex-row items-center"
   >
-    <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+    <div class="text-s1 flex h-9 w-48 items-center text-base"
       >Auto Scale</div
     >
 
@@ -1390,7 +1390,7 @@
     class="flex flex-row items-start"
   >
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+      <div class="text-s1 flex h-9 w-48 items-center text-base"
         >Angle Span</div
       >
     </div>
@@ -1420,7 +1420,7 @@
     class="flex flex-row items-start"
   >
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+      <div class="text-s1 flex h-9 w-48 items-center text-base"
         >Start Angle</div
       >
     </div>
@@ -1450,7 +1450,7 @@
     class="flex flex-row items-start"
   >
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+      <div class="text-s1 flex h-9 w-48 items-center text-base"
         >Arc Width (doughnut)</div
       >
     </div>
@@ -1480,7 +1480,7 @@
 
     <div
       *ngIf="chart.doughnut === false"
-      class="text-s1 mb-6 ml-5 flex h-9 select-none items-center text-base"
+      class="text-s1 mb-6 ml-5 flex h-9 items-center text-base"
       ><m-minus-sm-icon></m-minus-sm-icon
     ></div>
   </div> -->
@@ -1490,7 +1490,7 @@
     class="flex flex-row items-start"
   >
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+      <div class="text-s1 flex h-9 w-48 items-center text-base"
         >Min</div
       >
     </div>
@@ -1517,7 +1517,7 @@
     class="flex flex-row items-start"
   >
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+      <div class="text-s1 flex h-9 w-48 items-center text-base"
         >Max</div
       >
     </div>
@@ -1544,7 +1544,7 @@
     class="flex flex-row items-start"
   >
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+      <div class="text-s1 flex h-9 w-48 items-center text-base"
         >X Scale Max</div
       >
     </div>
@@ -1574,7 +1574,7 @@
     class="flex flex-row items-start"
   >
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+      <div class="text-s1 flex h-9 w-48 items-center text-base"
         >Y Scale Min</div
       >
     </div>
@@ -1604,7 +1604,7 @@
 
     <div
       *ngIf="chart.autoScale === true"
-      class="text-s1 mb-6 ml-5 flex h-9 select-none items-center text-base"
+      class="text-s1 mb-6 ml-5 flex h-9 items-center text-base"
       ><m-minus-sm-icon></m-minus-sm-icon
     ></div>
   </div> -->
@@ -1614,7 +1614,7 @@
     class="flex flex-row items-start"
   >
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+      <div class="text-s1 flex h-9 w-48 items-center text-base"
         >Y Scale Max</div
       >
     </div>
@@ -1644,7 +1644,7 @@
 
     <div
       *ngIf="chart.autoScale === true"
-      class="text-s1 mb-6 ml-5 flex h-9 select-none items-center text-base"
+      class="text-s1 mb-6 ml-5 flex h-9 items-center text-base"
       ><m-minus-sm-icon></m-minus-sm-icon
     ></div>
   </div> -->
@@ -1654,7 +1654,7 @@
     class="flex flex-row items-start"
   >
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+      <div class="text-s1 flex h-9 w-48 items-center text-base"
         >Padding between bars</div
       >
     </div>
@@ -1684,7 +1684,7 @@
     class="flex flex-row items-start"
   >
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+      <div class="text-s1 flex h-9 w-48 items-center text-base"
         >Big Segments</div
       >
     </div>
@@ -1714,7 +1714,7 @@
     class="flex flex-row items-start"
   >
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+      <div class="text-s1 flex h-9 w-48 items-center text-base"
         >Small Segments</div
       >
     </div>
@@ -1744,7 +1744,7 @@
     class="flex flex-row items-start"
   >
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+      <div class="text-s1 flex h-9 w-48 items-center text-base"
         >Group Padding</div
       >
     </div>
@@ -1774,7 +1774,7 @@
     class="flex flex-row items-start"
   >
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+      <div class="text-s1 flex h-9 w-48 items-center text-base"
         >Inner Padding</div
       >
     </div>
@@ -1804,7 +1804,7 @@
     class="flex flex-row items-start"
   >
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+      <div class="text-s1 flex h-9 w-48 items-center text-base"
         >Format # Data Label</div
       >
     </div>
@@ -1816,7 +1816,7 @@
     <m-form-picker
         #formatNumberDataLabelSelect  
         data-cy="formatNumberDataLabelSelect"
-        class="text-base select-none"
+        class="text-base"
         [items]="formatNumberExamples"
         [clearable]="false"
         [searchable]="false"
@@ -1867,7 +1867,7 @@
     class="flex flex-row items-start"
   >
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+      <div class="text-s1 flex h-9 w-48 items-center text-base"
         >Format # Value</div
       >
     </div>
@@ -1879,7 +1879,7 @@
       <m-form-picker
         #formatNumberValueSelect
         data-cy="formatNumberValueSelect"
-        class="text-base select-none"
+        class="text-base"
         [items]="formatNumberExamples"
         [clearable]="false"
         [searchable]="false"
@@ -1929,7 +1929,7 @@
     class="flex flex-row items-start"
   >
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+      <div class="text-s1 flex h-9 w-48 items-center text-base"
         >Format # Axis Tick</div
       >
     </div>
@@ -1941,7 +1941,7 @@
       <m-form-picker
         #formatNumberAxisTickSelect
         data-cy="formatNumberAxisTickSelect"
-        class="text-base select-none"
+        class="text-base"
         [items]="formatNumberExamples"
         [clearable]="false"
         [searchable]="false"
@@ -1993,7 +1993,7 @@
     class="flex flex-row items-start"
   >
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+      <div class="text-s1 flex h-9 w-48 items-center text-base"
         >Format # X Axis Tick</div
       >
     </div>
@@ -2005,7 +2005,7 @@
       <m-form-picker
         #formatNumberXAxisTickSelect
         data-cy="formatNumberXAxisTickSelect"
-        class="text-base select-none"
+        class="text-base"
         [items]="formatNumberExamples"
         [clearable]="false"
         [searchable]="false"
@@ -2056,7 +2056,7 @@
     class="flex flex-row items-start"
   >
     <div class="flex flex-col">
-      <div class="text-s1 flex h-9 w-48 select-none items-center text-base"
+      <div class="text-s1 flex h-9 w-48 items-center text-base"
         >Format # Y Axis Tick</div
       >
     </div>
@@ -2068,7 +2068,7 @@
       <m-form-picker
         #formatNumberYAxisTickSelect
         data-cy="formatNumberYAxisTickSelect"
-        class="text-base select-none"
+        class="text-base"
         [items]="formatNumberExamples"
         [clearable]="false"
         [searchable]="false"

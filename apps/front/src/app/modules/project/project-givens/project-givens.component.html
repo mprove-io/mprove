@@ -3,7 +3,7 @@
     <div class="flex min-h-11 shrink-0 flex-wrap items-center gap-x-8 gap-y-2">
       <div
         data-cy="projectGivensTitle"
-        class="text-s1 flex select-none text-2xl font-semibold"
+        class="text-s1 flex text-2xl font-semibold"
         >{{ pageTitle }}
       </div>
 
@@ -11,7 +11,7 @@
         <button
           mOverflowTooltip
           data-cy="projectGivensAddGivenButton"
-          class="bg-m600 text-m0 disabled:bg-s400 rounded-m-md h-11 w-full select-none truncate px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
+          class="bg-m600 text-m0 disabled:bg-s400 rounded-m-md h-11 w-full truncate px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
           type="button"
           (click)="addGiven()"
           [disabled]="isAdmin === false"
@@ -26,9 +26,9 @@
           <tr>
             <th class="standard-table-action"></th>
             <th class="standard-table-action"></th>
-            <th class="select-none text-left">Given</th>
-            <th class="select-none text-left">Type</th>
-            <th class="select-none text-left">Default Values</th>
+            <th class="text-left">Given</th>
+            <th class="text-left">Type</th>
+            <th class="text-left">Default Values</th>
           </tr>
         </thead>
 

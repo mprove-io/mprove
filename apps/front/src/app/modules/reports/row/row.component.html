@@ -1,7 +1,7 @@
 <div class="flex w-full flex-col p-5 pe-14" *ngIf="row as row">
   <div class="flex flex-wrap items-start">
     <div class="flex h-11 flex-row items-center text-lg">
-      <div class="text-s1 flex select-none items-center font-semibold">Row</div>
+      <div class="text-s1 flex items-center font-semibold">Row</div>
 
       <div class="ml-5 flex w-[26px] items-center">{{ row.rowId }}</div>
 
@@ -18,9 +18,7 @@
     </div>
 
     <div class="ml-9 flex h-11 flex-row items-center space-x-5">
-      <div class="text-s1 flex select-none items-center font-semibold"
-        >Type</div
-      >
+      <div class="text-s1 flex items-center font-semibold">Type</div>
 
       <div class="flex items-center">{{ row.rowType | capitalize }}</div>
     </div>
@@ -57,8 +55,7 @@
   >
     <div class="flex flex-wrap items-start gap-x-10 gap-y-7">
       <div class="flex flex-wrap items-center gap-x-2 gap-y-5">
-        <div
-          class="text-s1 flex flex-shrink-0 select-none items-center font-semibold"
+        <div class="text-s1 flex flex-shrink-0 items-center font-semibold"
           >Format Number</div
         >
 
@@ -124,8 +121,7 @@
           formatNumberForm.controls['formatNumber'].value?.indexOf('$') > -1
         "
       >
-        <div
-          class="text-s1 flex flex-shrink-0 select-none items-center font-semibold"
+        <div class="text-s1 flex flex-shrink-0 items-center font-semibold"
           >Currency Prefix</div
         >
 
@@ -157,8 +153,7 @@
           formatNumberForm.controls['formatNumber'].value?.indexOf('$') > -1
         "
       >
-        <div
-          class="text-s1 flex flex-shrink-0 select-none items-center font-semibold"
+        <div class="text-s1 flex flex-shrink-0 items-center font-semibold"
           >Currency Suffix</div
         >
 
@@ -195,7 +190,7 @@
     class="mt-7 flex h-11 flex-row items-center space-x-5"
   >
     <div
-      class="text-s1 flex flex-shrink-0 select-none items-center font-semibold"
+      class="text-s1 flex flex-shrink-0 items-center font-semibold"
       [ngClass]="{
         'w-[110px]': row.rowType === 'formula',
         'w-[70px]': row.rowType === 'header'
@@ -232,7 +227,7 @@
     class="mt-7 flex flex-1 flex-row items-start space-x-5"
   >
     <div
-      class="text-s1 mt-3 flex w-[110px] flex-shrink-0 select-none items-center font-semibold"
+      class="text-s1 mt-3 flex w-[110px] flex-shrink-0 items-center font-semibold"
       >Formula SQL</div
     >
 

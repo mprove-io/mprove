@@ -1,5 +1,8 @@
 <m-auth-card [title]="pageTitle" status="email" [isBusy]="isBusy()">
-  <p class="auth-status-copy">We sent an email to {{ email$ | async }}</p>
+  <p class="auth-status-copy"
+    >We sent an email to
+    <span class="select-text">{{ email$ | async }}</span></p
+  >
   <p class="auth-status-copy">Please check your inbox and confirm your email</p>
   <p class="auth-resend-prompt">Didn't receive the email?</p>
   <button

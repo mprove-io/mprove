@@ -1,12 +1,10 @@
-<img *ngIf="!!avatar" class="select-none rounded-full" [src]="avatar" />
+<img *ngIf="!!avatar" class="rounded-full" [src]="avatar" />
 
-<div *ngIf="!avatar && alias !== restrictedUserAlias" class="select-none">{{
-  initials
-}}</div>
+<div *ngIf="!avatar && alias !== restrictedUserAlias">{{ initials }}</div>
 
 <div
   *ngIf="!avatar && alias === restrictedUserAlias"
-  class="text-s500 flex select-none flex-row items-center justify-center"
+  class="text-s500 flex flex-row items-center justify-center"
 >
   <m-user-icon></m-user-icon>
 </div>

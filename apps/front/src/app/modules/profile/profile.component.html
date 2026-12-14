@@ -1,11 +1,9 @@
 <div class="bg-m1 flex h-full cursor-default flex-col">
   <div class="mx-6 mb-6 mt-6 flex h-2 flex-grow flex-col">
     <div class="flex h-11 items-center">
-      <div
-        data-cy="profileTitle"
-        class="text-s1 select-none text-2xl font-semibold"
-        >{{ pageTitle }}</div
-      >
+      <div data-cy="profileTitle" class="text-s1 text-2xl font-semibold">{{
+        pageTitle
+      }}</div>
     </div>
     <div class="bg-m0 rounded-m-lg mt-6 h-2 flex-1 shadow">
       <div class="h-full w-full overflow-auto">
@@ -18,31 +16,25 @@
             class="ml-32 mt-16 grid grid-cols-[max-content_max-content_max-content_1fr]"
           >
             <div class="text-s1 flex flex-col text-[11px]/7">
-              <div
-                class="flex h-24 select-none items-center justify-end font-semibold"
+              <div class="flex h-24 items-center justify-end font-semibold"
                 >Profile Photo</div
               >
-              <div
-                class="flex h-16 select-none items-center justify-end font-semibold"
+              <div class="flex h-16 items-center justify-end font-semibold"
                 >Name</div
               >
-              <div
-                class="flex h-16 select-none items-center justify-end font-semibold"
+              <div class="flex h-16 items-center justify-end font-semibold"
                 >Mprove CLI Api Key</div
               >
-              <div
-                class="flex h-16 select-none items-center justify-end font-semibold"
+              <div class="flex h-16 items-center justify-end font-semibold"
                 >OpenAI Codex Subscription</div
               >
               <!-- <div class="flex h-16 items-center justify-end font-semibold"
               >Default Time Zone</div
             > -->
-              <div
-                class="flex h-16 select-none items-center justify-end font-semibold"
+              <div class="flex h-16 items-center justify-end font-semibold"
                 >Email</div
               >
-              <div
-                class="flex h-16 select-none items-center justify-end font-semibold"
+              <div class="flex h-16 items-center justify-end font-semibold"
                 >Alias</div
               >
               <div class="flex items-center justify-end font-semibold"></div>
@@ -121,12 +113,16 @@
                 {{ isCodexAuthSet ? 'Auth Set' : 'Auth Not Set' }}
               </div>
 
-              <div data-cy="profileEmail" class="flex h-16 items-center">{{
-                user?.email
-              }}</div>
-              <div data-cy="profileAlias" class="flex h-16 items-center">{{
-                user?.alias
-              }}</div>
+              <div
+                data-cy="profileEmail"
+                class="flex h-16 select-text items-center"
+                >{{ user?.email }}</div
+              >
+              <div
+                data-cy="profileAlias"
+                class="flex h-16 select-text items-center"
+                >{{ user?.alias }}</div
+              >
             </div>
 
             <div class="ml-8 flex flex-col">

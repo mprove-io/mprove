@@ -1,4 +1,4 @@
-<div class="bg-m0 flex max-h-[80vh] select-none flex-col overflow-hidden p-9">
+<div class="bg-m0 flex max-h-[80vh] flex-col overflow-hidden p-9">
   <div class="text-s2 mt-5 text-left text-2xl font-semibold">
     Edit Model for {{ ref.data.provider.name }}
   </div>
@@ -18,9 +18,11 @@
         "
         class="min-w-0 text-base"
       >
-        <span class="min-w-0 break-words"
+        <span class="min-w-0 select-text break-words"
           >{{ ref.data.model.name || ref.data.model.catalogName }}
-          <span class="text-s400 break-all">{{ ref.data.model.modelId }}</span>
+          <span class="text-s400 select-text break-all">{{
+            ref.data.model.modelId
+          }}</span>
         </span>
       </div>
 
@@ -32,7 +34,7 @@
       >
         <div class="grid grid-cols-[10rem_minmax(0,1fr)] items-start gap-3">
           <label class="pt-3 font-semibold">Model ID</label>
-          <div class="text-s500 min-w-0 break-all pt-3">
+          <div class="text-s500 min-w-0 select-text break-all pt-3">
             {{ ref.data.model.modelId }}
           </div>
         </div>
@@ -175,7 +177,10 @@
         (variantsChange)="variants = $event"
       ></m-llm-model-variants>
 
-      <div *ngIf="variantsDiscoveryErrorMessage" class="text-r600 mt-3 text-sm">
+      <div
+        *ngIf="variantsDiscoveryErrorMessage"
+        class="text-r600 mt-3 select-text text-sm"
+      >
         {{ variantsDiscoveryErrorMessage }}
       </div>
 
@@ -196,7 +201,7 @@
         >
         <div
           *ngIf="showVariantsValidation && variantsErrorMessage"
-          class="text-r600 ml-4 text-sm"
+          class="text-r600 ml-4 select-text text-sm"
         >
           {{ variantsErrorMessage }}
         </div>
@@ -244,7 +249,7 @@
         >
           <div class="grid grid-cols-[10rem_minmax(0,1fr)] items-start gap-3">
             <label class="pt-3 font-semibold">Model ID</label>
-            <div class="text-s500 min-w-0 break-all pt-3">
+            <div class="text-s500 min-w-0 select-text break-all pt-3">
               {{ ref.data.model.modelId }}
             </div>
           </div>
@@ -422,7 +427,7 @@
             <div class="text-s400 mb-2">Provider model JSON</div>
             <pre
               data-cy="editLlmModelDialogProviderModelInfo"
-              class="bg-m0 rounded-m-md min-h-0 w-full min-w-0 max-w-full flex-1 select-text overflow-auto whitespace-pre p-3 text-xs"
+              class="bg-m0 rounded-m-md min-h-0 w-full min-w-0 max-w-full flex-1 overflow-auto whitespace-pre p-3 text-xs"
               >{{ model.providerModelInfo | json }}</pre
             >
           </div>

@@ -5,28 +5,31 @@
       class="text-s1 grid grid-cols-[fit-content(40%)_minmax(0,1fr)] gap-4 break-words text-base"
     >
       <div class="font-semibold">Message</div>
-      <div data-cy="errorDialogMessage">{{ message }}</div>
+      <div data-cy="errorDialogMessage" class="select-text">{{ message }}</div>
 
       <div *ngIf="description" class="font-semibold">Description</div>
-      <div *ngIf="description" data-cy="errorDialogDescription">{{
-        description
-      }}</div>
+      <div
+        *ngIf="description"
+        data-cy="errorDialogDescription"
+        class="select-text"
+        >{{ description }}</div
+      >
 
       <div *ngIf="originalErrorMessage" class="font-semibold">Info</div>
-      <div *ngIf="originalErrorMessage">
+      <div *ngIf="originalErrorMessage" class="select-text">
         {{ originalErrorMessage }}
       </div>
 
       <div *ngIf="path" class="font-semibold">Path</div>
-      <div *ngIf="path">{{ path }}</div>
+      <div *ngIf="path" class="select-text">{{ path }}</div>
 
       <div *ngIf="traceId" class="font-semibold">TraceId</div>
-      <div *ngIf="traceId">{{ traceId }}</div>
+      <div *ngIf="traceId" class="select-text">{{ traceId }}</div>
 
       <div
         *ngIf="displayData"
         data-cy="errorDialogDisplayData"
-        class="bg-m1 border-s300 rounded-m-md col-span-full max-h-[260px] overflow-auto whitespace-pre-wrap border p-3"
+        class="bg-m1 border-s300 rounded-m-md col-span-full max-h-[260px] select-text overflow-auto whitespace-pre-wrap border p-3"
         >{{ displayData }}</div
       >
     </div>

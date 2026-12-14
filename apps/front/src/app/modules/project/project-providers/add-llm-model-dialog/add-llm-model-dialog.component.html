@@ -1,4 +1,4 @@
-<div class="bg-m0 flex max-h-[80vh] select-none flex-col overflow-hidden p-9">
+<div class="bg-m0 flex max-h-[80vh] flex-col overflow-hidden p-9">
   <div class="text-s2 mt-5 text-left text-2xl font-semibold">
     Add Model for {{ ref.data.provider.name }}
   </div>
@@ -198,7 +198,7 @@
 
       <div
         *ngIf="modelsErrorMessage"
-        class="bg-r100 text-r700 rounded-m-md mt-3 break-words px-3 py-2 text-sm"
+        class="bg-r100 text-r700 rounded-m-md mt-3 select-text break-words px-3 py-2 text-sm"
       >
         {{ modelsErrorMessage }}
       </div>
@@ -279,7 +279,7 @@
         >
         <div
           *ngIf="showVariantsValidation && variantsErrorMessage"
-          class="text-r600 ml-4 text-sm"
+          class="text-r600 ml-4 select-text text-sm"
         >
           {{ variantsErrorMessage }}
         </div>
@@ -478,7 +478,7 @@
           <div class="text-s400 mb-2">Provider model JSON</div>
           <pre
             data-cy="llmModelDialogProviderModelInfo"
-            class="bg-m0 rounded-m-md min-h-0 w-full min-w-0 max-w-full flex-1 select-text overflow-auto whitespace-pre p-3 text-xs"
+            class="bg-m0 rounded-m-md min-h-0 w-full min-w-0 max-w-full flex-1 overflow-auto whitespace-pre p-3 text-xs"
             >{{ selectedModelPart.providerModelInfo | json }}</pre
           >
         </div>

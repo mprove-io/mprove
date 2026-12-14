@@ -23,7 +23,7 @@
 
           <button
             data-cy="explorerChartRunButton"
-            class="text-m0 rounded-m-md ml-5 flex h-12 w-24 flex-shrink-0 select-none items-center justify-center text-base font-medium focus:outline-none"
+            class="text-m0 rounded-m-md ml-5 flex h-12 w-24 flex-shrink-0 items-center justify-center text-base font-medium focus:outline-none"
             [ngClass]="{
               'bg-s400 cursor-default': query?.status === 'Running',
               'bg-m600 cursor-pointer': query?.status !== 'Running'
@@ -36,7 +36,7 @@
 
           <button
             data-cy="explorerChartExploreButton"
-            class="text-m0 bg-m600 rounded-m-md ml-5 h-12 cursor-pointer select-none px-6 text-base font-medium focus:outline-none"
+            class="text-m0 bg-m600 rounded-m-md ml-5 h-12 cursor-pointer px-6 text-base font-medium focus:outline-none"
             (click)="explore({ event: $event })"
           >
             Explore
@@ -52,7 +52,7 @@
         >
           <div
             mOverflowTooltip
-            class="mt-[2px] line-clamp-2 flex max-h-[60px] select-none flex-col items-center text-center text-xl font-semibold"
+            class="mt-[2px] line-clamp-2 flex max-h-[60px] flex-col items-center text-center text-xl font-semibold"
           >
             {{ title }}
           </div>
@@ -177,9 +177,7 @@
         </label>
 
         <div class="ml-10 flex flex-row items-center">
-          <div class="text-s400 select-none text-base font-semibold"
-            >Model:</div
-          >
+          <div class="text-s400 text-base font-semibold">Model:</div>
 
           <div
             class="ml-2 flex flex-row items-center"
@@ -188,7 +186,7 @@
           >
             <button
               type="button"
-              class="enabled:hover:text-m500 enabled:focus-visible:text-m500 select-none text-base enabled:cursor-pointer disabled:cursor-default"
+              class="enabled:hover:text-m500 enabled:focus-visible:text-m500 text-base enabled:cursor-pointer disabled:cursor-default"
               [disabled]="!tile?.hasAccessToModel || !mconfig?.modelId"
               (click)="goToModel({ modelId: mconfig.modelId })"
             >
@@ -205,11 +203,9 @@
         </div>
 
         <div class="ml-10 flex flex-row items-center">
-          <div class="text-s400 select-none text-base font-semibold"
-            >Timezone:</div
-          >
+          <div class="text-s400 text-base font-semibold">Timezone:</div>
 
-          <div class="text-s400 ml-2 select-none text-base">{{
+          <div class="text-s400 ml-2 text-base">{{
             mconfig?.timezone | capitalize
           }}</div>
         </div>

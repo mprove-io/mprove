@@ -3,7 +3,7 @@
     <div class="flex min-h-11 shrink-0 flex-wrap items-center gap-x-8 gap-y-2">
       <div
         data-cy="projectProvidersTitle"
-        class="text-s1 flex select-none text-2xl font-semibold"
+        class="text-s1 flex text-2xl font-semibold"
         >{{ pageTitle }}</div
       >
 
@@ -11,7 +11,7 @@
         <button
           mOverflowTooltip
           data-cy="projectProvidersAddProviderButton"
-          class="bg-m600 text-m0 disabled:bg-s400 rounded-m-md h-11 w-full select-none truncate px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
+          class="bg-m600 text-m0 disabled:bg-s400 rounded-m-md h-11 w-full truncate px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
           type="button"
           (click)="addProvider()"
           [disabled]="isAdmin === false"
@@ -29,12 +29,12 @@
           <tr>
             <th class="standard-table-action"></th>
             <th class="standard-table-action"></th>
-            <th class="select-none text-center">Enabled</th>
+            <th class="text-center">Enabled</th>
             <th class="standard-table-action"></th>
-            <th class="select-none text-left">Name</th>
-            <th class="select-none text-left">Models</th>
-            <th class="select-none text-left">URL</th>
-            <th class="select-none text-left">Extra</th>
+            <th class="text-left">Name</th>
+            <th class="text-left">Models</th>
+            <th class="text-left">URL</th>
+            <th class="text-left">Extra</th>
           </tr>
         </thead>
 
@@ -148,7 +148,7 @@
                     </div>
 
                     <div
-                      class="ml-auto flex flex-shrink-0 select-none items-center gap-2 text-xs"
+                      class="ml-auto flex flex-shrink-0 items-center gap-2 text-xs"
                     >
                       <span
                         class="rounded-m-md px-2.5 py-1 text-sm"
@@ -264,9 +264,12 @@
               </div>
             </td>
             <td>
-              <ng-container *ngIf="provider.type === 'OpenAICompatible'">
+              <span
+                *ngIf="provider.type === 'OpenAICompatible'"
+                class="select-text"
+              >
                 {{ provider.options.baseURL }}
-              </ng-container>
+              </span>
               <span *ngIf="provider.type === 'OpenAICodex'" class="text-s400"
                 >User's Codex subscription</span
               >
@@ -306,7 +309,10 @@
                 "
               >
                 <div class="mt-3 font-medium">Headers:</div>
-                <div *ngFor="let header of provider.options.headers">
+                <div
+                  *ngFor="let header of provider.options.headers"
+                  class="select-text"
+                >
                   <span class="ml-5 font-medium">{{ header.key }}: </span>
                   <span class="text-g700">{{ header.value }}</span>
                 </div>
@@ -320,7 +326,10 @@
                 "
               >
                 <div class="mt-2 font-medium">Query Parameters:</div>
-                <div *ngFor="let queryParam of provider.options.queryParams">
+                <div
+                  *ngFor="let queryParam of provider.options.queryParams"
+                  class="select-text"
+                >
                   <span class="ml-5 font-medium">{{ queryParam.key }}: </span>
                   <span class="text-g700">{{ queryParam.value }}</span>
                 </div>

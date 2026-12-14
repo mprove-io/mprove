@@ -86,7 +86,7 @@
     <m-form-picker
       #sessionAgentSelect
       *ngIf="sessionType !== 'Explorer'"
-      class="session-agents-select min-w-0 select-none text-base"
+      class="session-agents-select min-w-0 text-base"
       [items]="agents"
       [clearable]="false"
       [searchable]="true"
@@ -99,7 +99,7 @@
 
     <m-form-picker
       #sessionModelSelect
-      class="session-models-select min-w-0 select-none text-base [--popup-list-padding-inline:theme(spacing[2.5])]"
+      class="session-models-select min-w-0 text-base [--popup-list-padding-inline:theme(spacing[2.5])]"
       [class.session-models-select-error]="!modelExtraId && messageText.trim()"
       [items]="models"
       bindLabel="label"
@@ -153,7 +153,7 @@
 
     <m-form-picker
       #sessionVariantSelect
-      class="session-variants-select min-w-0 select-none text-base [--popup-list-padding-inline:theme(spacing[2.5])]"
+      class="session-variants-select min-w-0 text-base [--popup-list-padding-inline:theme(spacing[2.5])]"
       [items]="variants"
       bindLabel="label"
       bindValue="value"

@@ -1,14 +1,12 @@
 <div class="bg-m1 flex h-full cursor-default flex-col">
   <div class="m-6 flex min-h-0 flex-1 flex-col gap-6">
     <div class="flex min-h-11 shrink-0 flex-wrap items-center gap-x-8 gap-y-2">
-      <div
-        data-cy="orgUsersTitle"
-        class="text-s1 flex select-none text-2xl font-semibold"
+      <div data-cy="orgUsersTitle" class="text-s1 flex text-2xl font-semibold"
         >Organization - Users</div
       >
 
       <div class="flex min-w-0 flex-col font-semibold">
-        <div class="text-s400 flex select-none">
+        <div class="text-s400 flex">
           To manage users and roles, select Users from the project menu
         </div>
       </div>
@@ -28,13 +26,13 @@
         <thead>
           <tr>
             <th class="standard-table-action"></th>
-            <th class="select-none text-left">Email</th>
-            <th class="select-none text-left">Alias</th>
-            <th class="select-none text-left">Name</th>
-            <th class="select-none text-left">Project User</th>
-            <th class="select-none text-left">Project Admin</th>
-            <th class="select-none text-left">Files Editor</th>
-            <th class="select-none text-left">Explorer</th>
+            <th class="text-left">Email</th>
+            <th class="text-left">Alias</th>
+            <th class="text-left">Name</th>
+            <th class="text-left">Project User</th>
+            <th class="text-left">Project Admin</th>
+            <th class="text-left">Files Editor</th>
+            <th class="text-left">Explorer</th>
           </tr>
         </thead>
 
@@ -74,9 +72,9 @@
               <div mOverflowTooltip class="line-clamp-1">{{ user.alias }}</div>
             </td>
 
-            <td>{{ user.fullName }}</td>
+            <td class="select-text">{{ user.fullName }}</td>
 
-            <td>
+            <td class="select-text">
               <div class="flex flex-col">
                 <div
                   *ngFor="let projectUserProject of user.projectUserProjects"
@@ -87,7 +85,7 @@
                 </div>
               </div></td
             >
-            <td>
+            <td class="select-text">
               <div class="flex flex-col">
                 <div *ngFor="let adminProject of user.adminProjects">
                   <div class="flex items-center">
@@ -96,7 +94,7 @@
                 </div>
               </div></td
             >
-            <td>
+            <td class="select-text">
               <div class="flex flex-col">
                 <div *ngFor="let editorProject of user.editorProjects">
                   <div class="flex items-center">
@@ -105,7 +103,7 @@
                 </div>
               </div></td
             >
-            <td>
+            <td class="select-text">
               <div class="flex flex-col">
                 <div *ngFor="let explorerProject of user.explorerProjects">
                   <div class="flex items-center">

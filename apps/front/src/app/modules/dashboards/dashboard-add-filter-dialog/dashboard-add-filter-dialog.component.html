@@ -1,7 +1,7 @@
 <div
   mValidationScope
   #validation="mValidationScope"
-  class="bg-m0 flex select-none flex-col p-9"
+  class="bg-m0 flex flex-col p-9"
 >
   <div
     data-cy="dashboardAddFilterDialogTitle"
@@ -13,8 +13,7 @@
     <div class="aligned-field-group">
       <div class="aligned-field-row items-start">
         <div class="flex flex-col">
-          <div
-            class="text-s1 flex h-9 select-none items-center whitespace-nowrap text-base"
+          <div class="text-s1 flex h-9 items-center whitespace-nowrap text-base"
             >Label</div
           >
         </div>
@@ -40,8 +39,7 @@
 
     <div class="aligned-field-row items-start">
       <div class="flex flex-col">
-        <div
-          class="text-s1 flex h-10 select-none items-center whitespace-nowrap text-base"
+        <div class="text-s1 flex h-10 items-center whitespace-nowrap text-base"
           >Model Type</div
         >
       </div>
@@ -75,8 +73,7 @@
       *ngIf="modelTypeForm.get('modelType').value === 'Store'"
     >
       <div class="flex flex-col">
-        <div
-          class="text-s1 flex h-10 select-none items-center whitespace-nowrap text-base"
+        <div class="text-s1 flex h-10 items-center whitespace-nowrap text-base"
           >Model</div
         >
       </div>
@@ -130,8 +127,7 @@
       "
     >
       <div class="flex flex-col">
-        <div
-          class="text-s1 flex h-10 select-none items-center whitespace-nowrap text-base"
+        <div class="text-s1 flex h-10 items-center whitespace-nowrap text-base"
           >Add Controls from</div
         >
       </div>
@@ -168,8 +164,7 @@
       "
     >
       <div class="flex flex-col">
-        <div
-          class="text-s1 flex h-10 select-none items-center whitespace-nowrap text-base"
+        <div class="text-s1 flex h-10 items-center whitespace-nowrap text-base"
           >Filter</div
         >
       </div>
@@ -226,7 +221,7 @@
       >
         <div class="flex flex-col">
           <div
-            class="text-s1 flex h-10 select-none items-center whitespace-nowrap text-base"
+            class="text-s1 flex h-10 items-center whitespace-nowrap text-base"
             >Result</div
           >
         </div>
@@ -305,12 +300,12 @@
         <div class="flex flex-col">
           <div
             *ngIf="fieldResultForm.get('fieldResult').value !== 'string'"
-            class="text-s1 flex h-10 select-none items-center whitespace-nowrap text-base"
+            class="text-s1 flex h-10 items-center whitespace-nowrap text-base"
           ></div>
 
           <div
             *ngIf="fieldResultForm.get('fieldResult').value === 'string'"
-            class="text-s1 flex h-10 select-none items-center whitespace-nowrap text-base"
+            class="text-s1 flex h-10 items-center whitespace-nowrap text-base"
             >Suggest values from</div
           >
         </div>

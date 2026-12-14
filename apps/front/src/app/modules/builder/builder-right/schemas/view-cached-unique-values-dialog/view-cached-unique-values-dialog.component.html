@@ -4,8 +4,10 @@
   >
     <div class="flex flex-col">
       <span class="text-s500 text-base">{{ dataItem.title }}</span>
-      <span class="text-s1 text-lg font-medium">{{ dataItem.subtitle }}</span>
-      <span class="text-s1 text-lg font-medium">
+      <span class="text-s1 select-text text-lg font-medium">{{
+        dataItem.subtitle
+      }}</span>
+      <span class="text-s1 select-text text-lg font-medium">
         {{ dataItem.columnName }}
       </span>
 
@@ -75,7 +77,9 @@
     *ngIf="dataItem.errorMessage"
     class="flex flex-1 items-center justify-center px-8 py-12"
   >
-    <span class="text-base text-red-600">{{ dataItem.errorMessage }}</span>
+    <span class="select-text text-base text-red-600">{{
+      dataItem.errorMessage
+    }}</span>
   </div>
 
   <ng-scrollbar
@@ -97,9 +101,7 @@
                 <div
                   class="flex flex-col items-start justify-center overflow-hidden text-clip px-5 py-2"
                 >
-                  <div
-                    class="flex select-none flex-col items-start justify-center"
-                  >
+                  <div class="flex flex-col items-start justify-center">
                     <div class="flex flex-row text-left font-semibold">
                       {{ col }}
                     </div>

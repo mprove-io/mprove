@@ -3,7 +3,7 @@
     <div class="flex min-h-11 shrink-0 flex-wrap items-center gap-x-8 gap-y-2">
       <div
         data-cy="projectUsersTitle"
-        class="text-s1 flex select-none text-2xl font-semibold"
+        class="text-s1 flex text-2xl font-semibold"
         >{{ pageTitle }}
       </div>
 
@@ -11,7 +11,7 @@
         <button
           mOverflowTooltip
           data-cy="projectUsersInviteMemberButton"
-          class="bg-m600 text-m0 disabled:bg-s400 rounded-m-md h-11 w-full select-none truncate px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
+          class="bg-m600 text-m0 disabled:bg-s400 rounded-m-md h-11 w-full truncate px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
           type="button"
           (click)="inviteMember()"
           [disabled]="isAdmin === false"
@@ -38,15 +38,13 @@
           <tr>
             <th class="standard-table-action"></th>
             <th class="standard-table-action"></th>
-            <th class="select-none text-left">Email</th>
-            <th class="select-none text-left">Name</th>
-            <th class="select-none text-center">Project Admin</th>
-            <th class="select-none text-center">Files Editor</th>
-            <th class="select-none text-center">Explorer</th>
-            <th class="select-none text-left">Access Roles</th>
-            <th class="standard-table-action select-none text-center"
-              >Givens</th
-            >
+            <th class="text-left">Email</th>
+            <th class="text-left">Name</th>
+            <th class="text-center">Project Admin</th>
+            <th class="text-center">Files Editor</th>
+            <th class="text-center">Explorer</th>
+            <th class="text-left">Access Roles</th>
+            <th class="standard-table-action text-center">Givens</th>
           </tr>
         </thead>
 
@@ -101,7 +99,7 @@
               }}</div>
             </td>
 
-            <td>{{ member.fullName }}</td>
+            <td class="select-text">{{ member.fullName }}</td>
 
             <td>
               <div class="flex justify-center">

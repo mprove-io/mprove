@@ -3,7 +3,7 @@
     <div class="flex min-h-11 shrink-0 flex-wrap items-center gap-x-8 gap-y-2">
       <div
         data-cy="projectRolesTitle"
-        class="text-s1 flex select-none text-2xl font-semibold"
+        class="text-s1 flex text-2xl font-semibold"
         >{{ pageTitle }}
       </div>
 
@@ -11,7 +11,7 @@
         <button
           mOverflowTooltip
           data-cy="projectRolesAddRoleButton"
-          class="bg-m600 text-m0 disabled:bg-s400 rounded-m-md h-11 w-full select-none truncate px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
+          class="bg-m600 text-m0 disabled:bg-s400 rounded-m-md h-11 w-full truncate px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
           type="button"
           (click)="addRole()"
           [disabled]="isAdmin === false"
@@ -25,8 +25,8 @@
         <thead>
           <tr>
             <th class="standard-table-action"></th>
-            <th class="select-none text-left">Role Name</th>
-            <th class="select-none text-left">Role Givens</th>
+            <th class="text-left">Role Name</th>
+            <th class="text-left">Role Givens</th>
           </tr>
         </thead>
 
@@ -113,7 +113,7 @@
                     >
                       <button
                         data-cy="projectRolesEditGivenButton"
-                        class="catalog-row-action text-s1 disabled:text-s400 rounded-m-md invisible h-[24px] select-none px-[8px] text-[11px] disabled:cursor-default group-hover:visible"
+                        class="catalog-row-action text-s1 disabled:text-s400 rounded-m-md invisible h-[24px] px-[8px] text-[11px] disabled:cursor-default group-hover:visible"
                         (click)="editRoleGiven(role, gv)"
                         [disabled]="isAdmin === false"
                         >Edit</button

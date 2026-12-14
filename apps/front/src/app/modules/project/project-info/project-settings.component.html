@@ -1,9 +1,7 @@
 <div class="bg-m1 flex h-full cursor-default flex-col">
   <div class="mx-6 mb-6 mt-6 flex h-2 flex-grow flex-col">
     <div class="flex h-11 items-center">
-      <div
-        data-cy="projectInfoTitle"
-        class="text-s1 select-none text-2xl font-semibold"
+      <div data-cy="projectInfoTitle" class="text-s1 text-2xl font-semibold"
         >{{ pageTitle }}
       </div>
     </div>
@@ -19,30 +17,27 @@
             class="ml-32 mt-16 grid grid-flow-row-dense grid-cols-[max-content_1fr] gap-x-6"
           >
             <div class="text-s1 contents text-[11px]/7 [&>div]:col-start-1">
-              <div
-                class="flex h-16 select-none items-center justify-end font-semibold"
+              <div class="flex h-16 items-center justify-end font-semibold"
                 >Project Name</div
               >
               <!-- <div
-                class="flex h-16 select-none items-center justify-end font-semibold"
+                class="flex h-16 items-center justify-end font-semibold"
                 >Remote Repo Type</div
               > -->
-              <div
-                class="flex h-16 select-none items-center justify-end font-semibold"
+              <div class="flex h-16 items-center justify-end font-semibold"
                 >Remote Repo Default Branch</div
               >
               <div
                 *ngIf="project?.remoteType === 'GitClone'"
-                class="flex h-16 select-none items-center justify-end font-semibold"
+                class="flex h-16 items-center justify-end font-semibold"
                 >Remote Repo Git Url</div
               >
               <div
-                class="flex h-16 select-none items-center justify-end font-semibold"
+                class="flex h-16 items-center justify-end font-semibold"
                 *ngIf="project?.remoteType === 'GitClone'"
                 >Remote Repo Deploy Public Key</div
               >
-              <div
-                class="flex h-16 select-none items-center justify-end font-semibold"
+              <div class="flex h-16 items-center justify-end font-semibold"
                 >Sandbox Provider (E2B)</div
               >
             </div>
@@ -106,7 +101,7 @@
                 <div
                   *ngIf="isGitUrlVisible === true"
                   data-cy="projectInfoGitUrl"
-                  class="ml-5 flex max-w-xl items-center"
+                  class="ml-5 flex max-w-xl select-text items-center"
                   style="word-break: break-all"
                 >
                   {{ project?.gitUrl }}
@@ -134,7 +129,7 @@
                 <div
                   *ngIf="isPublicKeyVisible === true"
                   data-cy="projectInfoPublicKey"
-                  class="ml-5 flex max-w-xl items-center pb-6"
+                  class="ml-5 flex max-w-xl select-text items-center pb-6"
                   style="word-break: break-all"
                 >
                   {{ project?.publicKey }}

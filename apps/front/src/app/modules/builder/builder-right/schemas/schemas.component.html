@@ -5,7 +5,7 @@
     <input
       spellcheck="false"
       autocomplete="off"
-      class="form-input focus:border-m600 border-s400 rounded-m-md ml-3 h-10 w-56 select-none"
+      class="form-input focus:border-m600 border-s400 rounded-m-md ml-3 h-10 w-56"
       placeholder="Search"
       [ngClass]="{
         'bg-p200': !!searchWord
@@ -102,7 +102,7 @@
 
   <div
     *ngIf="schemasLoaded && treeNodes.length === 0"
-    class="text-s500 pointer-events-none absolute inset-0 flex select-none items-center justify-center text-xl"
+    class="text-s500 pointer-events-none absolute inset-0 flex items-center justify-center text-xl"
   >
     No SQL Schemas Found
   </div>
@@ -124,7 +124,7 @@
         >
           <ng-template #treeNodeTemplate let-node="node">
             <div
-              class="rounded-m-md group flex h-11 w-full select-none flex-row items-center pr-5"
+              class="rounded-m-md group flex h-11 w-full flex-row items-center pr-5"
               [ngClass]="{
                 'cursor-pointer': node.hasChildren,
                 'hover:bg-m-basic-hover': sampleSpinnerNodeId !== node.data.id
@@ -577,7 +577,7 @@
                       >Clear cache</button
                     >
                     <div
-                      class="border-s4 text-s500 mt-2 select-none border-t px-4 py-2 text-base"
+                      class="border-s4 text-s500 mt-2 border-t px-4 py-2 text-base"
                     >
                       <ng-container
                         *ngTemplateOutlet="templateCachedColumnInfo"

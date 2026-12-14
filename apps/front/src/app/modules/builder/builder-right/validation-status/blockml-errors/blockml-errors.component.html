@@ -1,4 +1,4 @@
-<div class="flex h-full w-full min-w-[2px] select-none flex-col">
+<div class="flex h-full w-full min-w-[2px] flex-col">
   <div
     class="panel-toolbar-height text-r1 ml-7 mr-6 flex shrink-0 items-center space-x-3 text-2xl font-semibold"
   >
@@ -45,7 +45,7 @@
           <div class="text-s1 flex w-full flex-row pr-5">
             <div
               data-cy="blockmlErrorsTreeItem"
-              class="rounded-m-md flex w-full select-none flex-row"
+              class="rounded-m-md flex w-full flex-row"
               [ngClass]="{
                 'h-11 px-5': node.data.isError === false,
                 'hover:bg-m-basic-hover cursor-pointer': node.hasChildren,
@@ -90,7 +90,7 @@
                     <div class="flex items-center pr-4">
                       <div
                         mOverflowTooltip
-                        class="text-r1 min-w-0 select-text truncate py-2 pl-8 pr-4 text-base"
+                        class="text-r1 min-w-0 truncate py-2 pl-8 pr-4 text-base"
                         >{{ node.data.title }}</div
                       >
                       @if (node.data.reporters?.length) {

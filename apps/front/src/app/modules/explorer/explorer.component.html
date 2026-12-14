@@ -10,7 +10,7 @@
       >
         <div
           data-cy="explorerTitle"
-          class="text-s1 flex select-none items-center self-center text-2xl font-semibold"
+          class="text-s1 flex items-center self-center text-2xl font-semibold"
         >
           {{ pageTitle }}
         </div>
@@ -20,7 +20,7 @@
             mOverflowTooltip
             data-cy="explorerNewChatButton"
             type="button"
-            class="bg-m600 text-m0 rounded-m-md h-11 w-full select-none truncate px-5 py-2 text-base font-medium focus:outline-none"
+            class="bg-m600 text-m0 rounded-m-md h-11 w-full truncate px-5 py-2 text-base font-medium focus:outline-none"
             (click)="newChat()"
             >New Session</button
           >
@@ -39,7 +39,7 @@
           (click)="toggleHistory({ trigger: historyButton })"
         >
           <span
-            class="select-none whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)]"
+            class="whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)]"
             data-label="History"
             [ngClass]="{
               'text-m500 font-semibold': showHistory,
@@ -82,16 +82,12 @@
           >
             @switch (content.status) {
               @case ('idle') {
-                <div
-                  class="flex flex-1 select-none items-center justify-center"
-                >
+                <div class="flex flex-1 items-center justify-center">
                   <div class="loading-spinner size-10 border-4"> </div>
                 </div>
               }
               @case ('loading') {
-                <div
-                  class="flex flex-1 select-none items-center justify-center"
-                >
+                <div class="flex flex-1 items-center justify-center">
                   <div class="loading-spinner size-10 border-4"> </div>
                 </div>
               }
@@ -102,7 +98,7 @@
                   <div class="text-r1 mb-2 text-xl font-semibold">Errors</div>
                   @for (e of content.errors; track e) {
                     <div
-                      class="bg-r100 text-r700 rounded-m-md mb-2 w-fit max-w-full px-4 py-3"
+                      class="bg-r100 text-r700 rounded-m-md mb-2 w-fit max-w-full select-text px-4 py-3"
                     >
                       <div class="text-r1 font-semibold">{{ e.title }}</div>
                       <div class="mt-1 whitespace-pre-wrap break-words">{{
@@ -129,7 +125,7 @@
 
           <ng-template #noTab>
             <div
-              class="text-s500 flex flex-1 select-none items-center justify-center text-xl"
+              class="text-s500 flex flex-1 items-center justify-center text-xl"
             >
               No tab selected
             </div>

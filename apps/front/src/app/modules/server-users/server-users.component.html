@@ -3,7 +3,7 @@
     <div class="flex min-h-11 shrink-0 flex-wrap items-center gap-x-8 gap-y-2">
       <div
         data-cy="serverUsersTitle"
-        class="text-s1 flex select-none text-2xl font-semibold"
+        class="text-s1 flex text-2xl font-semibold"
         >{{ pageTitle }}</div
       >
     </div>
@@ -28,12 +28,12 @@
         <thead>
           <tr>
             <th class="standard-table-action"></th>
-            <th class="select-none text-left">Email</th>
-            <th class="select-none text-left">Alias</th>
-            <th class="select-none text-left">Name</th>
-            <th class="select-none text-left">Created</th>
-            <th class="select-none text-left">UserId</th>
-            <th class="select-none text-left">Memberships</th>
+            <th class="text-left">Email</th>
+            <th class="text-left">Alias</th>
+            <th class="text-left">Name</th>
+            <th class="text-left">Created</th>
+            <th class="text-left">UserId</th>
+            <th class="text-left">Memberships</th>
           </tr>
         </thead>
 
@@ -73,7 +73,7 @@
               <div mOverflowTooltip class="line-clamp-1">{{ user.alias }}</div>
             </td>
 
-            <td>{{ user.fullName }}</td>
+            <td class="select-text">{{ user.fullName }}</td>
 
             <td>
               <span *ngIf="user.createdTs">{{

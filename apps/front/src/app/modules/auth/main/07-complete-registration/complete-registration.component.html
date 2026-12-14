@@ -1,6 +1,6 @@
 <m-auth-card [title]="pageTitle" [isBusy]="isBusy()">
   @if (email) {
-    <p>{{ email }}</p>
+    <p class="select-text">{{ email }}</p>
   }
   <form [formGroup]="setPasswordForm" (ngSubmit)="setPassword()">
     <m-auth-field

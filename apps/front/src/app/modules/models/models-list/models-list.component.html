@@ -8,11 +8,11 @@
       <thead>
         <tr>
           <th class="standard-table-action"></th>
-          <th mOverflowTooltip class="select-none text-left">Model</th>
-          <th mOverflowTooltip class="select-none text-left">Model Id</th>
-          <th mOverflowTooltip class="select-none text-left">Space</th>
-          <th mOverflowTooltip class="select-none text-left">Access Roles</th>
-          <th mOverflowTooltip class="select-none text-left">Connection</th>
+          <th mOverflowTooltip class="text-left">Model</th>
+          <th mOverflowTooltip class="text-left">Model Id</th>
+          <th mOverflowTooltip class="text-left">Space</th>
+          <th mOverflowTooltip class="text-left">Access Roles</th>
+          <th mOverflowTooltip class="text-left">Connection</th>
         </tr>
       </thead>
 
@@ -56,7 +56,7 @@
             <button
               mOverflowTooltip
               type="button"
-              class="block max-w-full select-none truncate text-left"
+              class="block max-w-full truncate text-left"
               [tp]="templateModelsModel"
               [tpIsEnabled]="item.hasAccess === false"
               [class.font-semibold]="item.modelId === modelId"

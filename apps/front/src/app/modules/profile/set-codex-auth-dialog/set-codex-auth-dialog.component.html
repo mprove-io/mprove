@@ -1,9 +1,9 @@
 <div class="bg-m0 flex flex-col p-9">
-  <div class="text-s2 mt-5 select-none text-left text-2xl font-semibold"
+  <div class="text-s2 mt-5 text-left text-2xl font-semibold"
     >Sign In with ChatGPT</div
   >
 
-  <div class="text-s2 mt-9 select-none text-left text-base"
+  <div class="text-s2 mt-9 text-left text-base"
     >Open this URL on any device</div
   >
 
@@ -31,13 +31,11 @@
     </ngx-spinner>
   </div>
 
-  <div class="text-s2 mt-5 select-none text-left text-base"
-    >Enter this code</div
-  >
+  <div class="text-s2 mt-5 text-left text-base">Enter this code</div>
 
   <div class="relative mt-3 h-[56px] w-full">
     <div *ngIf="userCode" class="flex h-full items-center justify-between">
-      <span class="text-s2 font-mono text-2xl tracking-widest">{{
+      <span class="text-s2 select-text font-mono text-2xl tracking-widest">{{
         userCode
       }}</span>
       <button
@@ -51,12 +49,10 @@
   </div>
 
   <div class="relative mt-5 h-6">
-    <div
-      *ngIf="userCode && !errorMessage"
-      class="text-s500 select-none text-left text-base"
+    <div *ngIf="userCode && !errorMessage" class="text-s500 text-left text-base"
       >Waiting for authorization…</div
     >
-    <div *ngIf="errorMessage" class="text-r1 select-none text-left text-base">{{
+    <div *ngIf="errorMessage" class="text-r1 select-text text-left text-base">{{
       errorMessage
     }}</div>
   </div>
@@ -64,13 +60,13 @@
   <div class="mt-8 flex flex-row items-center">
     <button
       *ngIf="errorMessage"
-      class="bg-m600 text-m0 rounded-m-md w-28 select-none py-3 font-medium focus:outline-none"
+      class="bg-m600 text-m0 rounded-m-md w-28 py-3 font-medium focus:outline-none"
       type="button"
       (click)="retry()"
       >Retry</button
     >
     <button
-      class="border-m600 text-m600 rounded-m-md select-none border py-3 font-medium focus:outline-none"
+      class="border-m600 text-m600 rounded-m-md border py-3 font-medium focus:outline-none"
       [ngClass]="{ 'ml-3 w-28': errorMessage, 'w-28': !errorMessage }"
       type="button"
       (click)="close()"

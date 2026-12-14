@@ -51,7 +51,7 @@
       *ngIf="nav?.repoType === 'production'"
       class="ml-5 mr-6 flex flex-shrink-0 flex-col font-semibold"
     >
-      <div class="text-ui-17 flex select-none text-gray-500">
+      <div class="text-ui-17 flex text-gray-500">
         To make changes, select the dev repo branch
       </div>
     </div>
@@ -65,7 +65,7 @@
       <button
         type="button"
         data-cy="fileEditorSaveButton"
-        class="text-m0 rounded-m-md h-11 select-none px-5 py-2 text-base font-medium focus:outline-none"
+        class="text-m0 rounded-m-md h-11 px-5 py-2 text-base font-medium focus:outline-none"
         [ngClass]="{
           'bg-s400 cursor-default': !needSave,
           'bg-m600': needSave
@@ -91,7 +91,7 @@
         *ngIf="nav?.repoType !== 'production'"
         type="button"
         data-cy="fileEditorCancelButton"
-        class="rounded-m-md flex h-11 flex-shrink-0 select-none border px-5 py-2 text-base font-medium focus:outline-none"
+        class="rounded-m-md flex h-11 flex-shrink-0 border px-5 py-2 text-base font-medium focus:outline-none"
         [ngClass]="{
           'border-s400 text-s400 cursor-default': !needSave,
           'border-m600 text-m600': needSave

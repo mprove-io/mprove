@@ -9,12 +9,12 @@
         >
           <div
             data-cy="builderTitle"
-            class="text-s1 shrink-0 select-none whitespace-nowrap text-2xl font-semibold"
+            class="text-s1 shrink-0 whitespace-nowrap text-2xl font-semibold"
           >
             {{ pageTitle }}
           </div>
 
-          <div class="flex shrink-0 select-none flex-row items-center">
+          <div class="flex shrink-0 flex-row items-center">
             <div
               class="flex flex-row items-center"
               tp="Need to Save changes"
@@ -107,7 +107,7 @@
 
           <button
             type="button"
-            class="bg-m600 text-m0 rounded-m-md ml-auto h-11 shrink-0 select-none whitespace-nowrap px-5 py-2 text-base font-medium focus:outline-none"
+            class="bg-m600 text-m0 rounded-m-md ml-auto h-11 shrink-0 whitespace-nowrap px-5 py-2 text-base font-medium focus:outline-none"
             (click)="newSession()"
             >New Session</button
           >
@@ -153,7 +153,7 @@
             <button
               type="button"
               data-cy="filesCommitButton"
-              class="bg-m600 text-m0 rounded-m-md ml-3 h-11 select-none px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
+              class="bg-m600 text-m0 rounded-m-md ml-3 h-11 px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
               (click)="commit()"
               [disabled]="repo.repoStatus !== 'NeedCommit' || needSave === true"
               >Commit</button
@@ -236,7 +236,7 @@
             <button
               type="button"
               data-cy="filesPushButton"
-              class="text-m0 rounded-m-md ml-3 h-11 select-none px-5 py-2 text-base font-medium focus:outline-none"
+              class="text-m0 rounded-m-md ml-3 h-11 px-5 py-2 text-base font-medium focus:outline-none"
               [ngClass]="{
                 'bg-m600':
                   needSave === false &&
@@ -344,7 +344,7 @@
             <button
               *ngIf="isSessionRoute || nav?.repoType === 'session'"
               type="button"
-              class="list-toolbar-action text-s500 aria-pressed:text-m500 cursor-pointer select-none whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] aria-pressed:font-semibold"
+              class="list-toolbar-action text-s500 aria-pressed:text-m500 cursor-pointer whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] aria-pressed:font-semibold"
               data-label="Session"
               [attr.aria-pressed]="
                 isRightPanelVisible && !showEvents && builderRight === 'Info'
@@ -358,7 +358,7 @@
 
             <button
               type="button"
-              class="list-toolbar-action text-s500 aria-pressed:text-m500 ml-2 flex cursor-pointer select-none items-center gap-2 whitespace-nowrap text-lg aria-pressed:font-semibold"
+              class="list-toolbar-action text-s500 aria-pressed:text-m500 ml-2 flex cursor-pointer items-center gap-2 whitespace-nowrap text-lg aria-pressed:font-semibold"
               [attr.aria-pressed]="isValidationActive"
               (click)="setBuilderRight({ tab: 'Validation' })"
               ><span
@@ -367,7 +367,7 @@
                 >Validation</span
               >
               <div
-                class="text-m0 rounded-m-md flex h-7 min-w-7 flex-shrink-0 select-none items-center justify-center px-2 py-[1px] font-normal"
+                class="text-m0 rounded-m-md flex h-7 min-w-7 flex-shrink-0 items-center justify-center px-2 py-[1px] font-normal"
                 [ngClass]="{
                   'bg-m500': isValidationActive,
                   'bg-a500': !isValidationActive && nav?.needValidate === true,
@@ -391,7 +391,7 @@
             >
               <button
                 type="button"
-                class="list-toolbar-action text-s500 aria-pressed:text-m500 select-none whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] enabled:cursor-pointer disabled:cursor-default disabled:opacity-60 aria-pressed:font-semibold"
+                class="list-toolbar-action text-s500 aria-pressed:text-m500 whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] enabled:cursor-pointer disabled:cursor-default disabled:opacity-60 aria-pressed:font-semibold"
                 data-label="DWH Schema"
                 [attr.aria-pressed]="
                   isRightPanelVisible && builderRight === 'Schema'
@@ -406,7 +406,7 @@
               #sessionsButton
               data-cy="builderSessionsButton"
               type="button"
-              class="list-toolbar-action text-s500 aria-expanded:text-m500 ml-2 mr-5 cursor-pointer select-none whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] aria-expanded:font-semibold"
+              class="list-toolbar-action text-s500 aria-expanded:text-m500 ml-2 mr-5 cursor-pointer whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] aria-expanded:font-semibold"
               data-label="Sessions"
               [attr.aria-expanded]="showSessions"
               (click)="toggleSessions({ trigger: sessionsButton })"

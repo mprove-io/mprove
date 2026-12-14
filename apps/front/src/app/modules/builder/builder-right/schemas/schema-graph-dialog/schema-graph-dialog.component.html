@@ -416,7 +416,9 @@
           *ngIf="sampleErrorMessage"
           class="flex flex-1 items-center justify-center px-8 py-12"
         >
-          <span class="text-base text-red-600">{{ sampleErrorMessage }}</span>
+          <span class="select-text text-base text-red-600">{{
+            sampleErrorMessage
+          }}</span>
         </div>
 
         <m-sample-table
@@ -491,7 +493,7 @@
           ) {
             <!-- Schema row -->
             <div
-              class="hover:bg-m-basic-hover rounded-m-md group flex h-11 cursor-pointer select-none flex-row items-center pr-5"
+              class="hover:bg-m-basic-hover rounded-m-md group flex h-11 cursor-pointer flex-row items-center pr-5"
               (click)="toggleSchemaExpanded({ schemaNode: schemaNode })"
             >
               <div class="flex flex-row items-center pl-4">
@@ -554,7 +556,7 @@
             @if (schemaNode.expanded) {
               @for (tableNode of schemaNode.tables; track tableNode.tableName) {
                 <div
-                  class="rounded-m-md group flex h-11 cursor-pointer select-none flex-row items-center pr-5"
+                  class="rounded-m-md group flex h-11 cursor-pointer flex-row items-center pr-5"
                   [ngClass]="{
                     'bg-selected-row':
                       selectedTableKey === tableNode.tableFullId,

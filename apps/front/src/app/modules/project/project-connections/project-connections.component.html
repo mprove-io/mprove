@@ -3,7 +3,7 @@
     <div class="flex min-h-11 shrink-0 flex-wrap items-center gap-x-8 gap-y-2">
       <div
         data-cy="projectConnectionsTitle"
-        class="text-s1 select-none text-2xl font-semibold"
+        class="text-s1 text-2xl font-semibold"
         >{{ pageTitle }}</div
       >
 
@@ -11,7 +11,7 @@
         <button
           mOverflowTooltip
           data-cy="projectConnectionsAddConnectionButton"
-          class="bg-m600 text-m0 disabled:bg-s400 rounded-m-md h-11 w-full select-none truncate px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
+          class="bg-m600 text-m0 disabled:bg-s400 rounded-m-md h-11 w-full truncate px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
           type="button"
           (click)="addConnection()"
           [disabled]="isAdmin === false"
@@ -29,15 +29,15 @@
           <tr>
             <th class="standard-table-action"></th>
             <th class="standard-table-action"></th>
-            <th class="select-none text-left">Connection Name</th>
-            <th class="select-none text-left">Environment</th>
-            <th class="select-none text-left">Type</th>
-            <th class="select-none text-left">SSL</th>
-            <th class="select-none text-left">Host / API Base URL</th>
-            <th class="select-none text-left">Port</th>
-            <th class="select-none text-left">Database</th>
-            <th class="select-none text-left">User</th>
-            <th class="select-none text-left">Extra</th>
+            <th class="text-left">Connection Name</th>
+            <th class="text-left">Environment</th>
+            <th class="text-left">Type</th>
+            <th class="text-left">SSL</th>
+            <th class="text-left">Host / API Base URL</th>
+            <th class="text-left">Port</th>
+            <th class="text-left">Database</th>
+            <th class="text-left">User</th>
+            <th class="text-left">Extra</th>
           </tr>
         </thead>
 
@@ -111,7 +111,7 @@
               }}
             </td>
 
-            <td data-cy="projectConnectionsHost">
+            <td data-cy="projectConnectionsHost" class="select-text">
               {{
                 (connection.type === 'PostgreSQL'
                   ? connection.options.postgres?.host
@@ -155,7 +155,7 @@
                 connection.options.postgres?.extraPort ??
                 connection.options.mysql?.extraPort ??
                 connection.options.presto?.extraPort;
-              <div *ngIf="extraPort" class="text-s400">
+              <div *ngIf="extraPort" class="text-s400 select-text">
                 {{ extraPort }}
               </div>
             </td>
@@ -208,7 +208,7 @@
               </ng-container>
             </td>
 
-            <td class="space-y-2">
+            <td class="select-text space-y-2">
               <div
                 *ngIf="
                   connection.type === 'BigQuery' ||

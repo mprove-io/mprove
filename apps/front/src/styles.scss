@@ -18,7 +18,7 @@ body {
 }
 
 body {
-  @apply text-base;
+  @apply select-none text-base;
   color: var(--mprove-text-color);
   font-feature-settings: 'tnum';
 
@@ -26,6 +26,27 @@ body {
     * {
       cursor: grabbing !important;
     }
+  }
+}
+
+@layer base {
+  input,
+  textarea,
+  [contenteditable='true'],
+  [contenteditable=''],
+  [contenteditable='plaintext-only'],
+  .cm-content,
+  pre {
+    @apply select-text;
+  }
+
+  a,
+  [role='link'],
+  button,
+  [role='button'],
+  input::placeholder,
+  textarea::placeholder {
+    @apply select-none;
   }
 }
 
@@ -259,7 +280,7 @@ dialog.error-dialog-layer {
   }
 
   .catalog-section-heading {
-    @apply ml-6 mr-5 mt-5 flex h-10 select-none items-center pl-3 pr-2 font-semibold;
+    @apply ml-6 mr-5 mt-5 flex h-10 items-center pl-3 pr-2 font-semibold;
   }
 
   .standard-table {
@@ -475,7 +496,7 @@ dialog.error-dialog-layer {
   }
 
   .panel-outline-action {
-    @apply bg-m0 rounded-m-md shrink-0 select-none border font-normal text-[#626978];
+    @apply bg-m0 rounded-m-md shrink-0 border font-normal text-[#626978];
 
     height: $panel-outline-action-height;
     padding: 0 8px;
@@ -580,15 +601,15 @@ dialog.error-dialog-layer {
   }
 
   .chart-setting-label {
-    @apply text-s500 flex min-h-8 shrink-0 select-none items-center text-base font-normal;
+    @apply text-s500 flex min-h-8 shrink-0 items-center text-base font-normal;
   }
 
   .chart-setting-switch {
-    @apply rounded-m-md cursor-pointer select-none gap-3 text-base;
+    @apply rounded-m-md cursor-pointer gap-3 text-base;
   }
 
   .chart-setting-disclosure {
-    @apply cursor-pointer select-none;
+    @apply cursor-pointer;
   }
 
   .list-toolbar-action {
@@ -1345,7 +1366,7 @@ ngneat-dialog .aligned-fields {
 }
 
 .parameter-toolbar-filters {
-  @apply grid w-fit select-none;
+  @apply grid w-fit;
 
   row-gap: calc(2 * var(--parameter-toolbar-divider-spacing) + 1px);
   grid-template-columns:
@@ -1634,7 +1655,7 @@ ngneat-dialog .aligned-fields {
 }
 
 .parameter-toolbar-toggle {
-  @apply text-s500 hover:bg-m-basic-hover rounded-m-md flex h-10 shrink-0 cursor-pointer select-none items-center gap-3 px-2.5 text-lg;
+  @apply text-s500 hover:bg-m-basic-hover rounded-m-md flex h-10 shrink-0 cursor-pointer items-center gap-3 px-2.5 text-lg;
 
   margin-block-start: theme('spacing.1');
 }

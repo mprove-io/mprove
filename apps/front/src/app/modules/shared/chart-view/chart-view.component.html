@@ -1,7 +1,7 @@
 <div class="h-full w-full overflow-auto">
   <div
     *ngIf="isSelectValid === false"
-    class="text-s500 flex h-full w-full select-none flex-row items-center justify-center text-lg font-semibold"
+    class="text-s500 flex h-full w-full flex-row items-center justify-center text-lg font-semibold"
     ><div class="w-3/5 text-center">
       {{ errorMessage || 'this chart type is not supported' }}
     </div>
@@ -9,7 +9,7 @@
 
   <div
     *ngIf="isSelectValid === true && chart.isValid === false"
-    class="text-r1 flex h-full select-none items-center justify-center text-lg"
+    class="text-r1 flex h-full items-center justify-center text-lg"
     >Chart parameters are not valid</div
   >
 
@@ -20,7 +20,7 @@
       qData?.length === 0 &&
       (queryStatus === 'New' || queryStatus === 'Canceled')
     "
-    class="text-s500 flex h-full select-none items-center justify-center text-lg font-semibold"
+    class="text-s500 flex h-full items-center justify-center text-lg font-semibold"
     >Run query to get data</div
   >
 
@@ -31,7 +31,7 @@
       qData?.length === 0 &&
       queryStatus === 'Running'
     "
-    class="text-s500 flex h-full select-none items-center justify-center text-lg font-semibold"
+    class="text-s500 flex h-full items-center justify-center text-lg font-semibold"
     >Query is Running</div
   >
 
@@ -42,7 +42,7 @@
       qData?.length === 0 &&
       queryStatus === 'Completed'
     "
-    class="text-s500 flex h-full select-none items-center justify-center text-lg font-semibold"
+    class="text-s500 flex h-full items-center justify-center text-lg font-semibold"
     >Query returned zero rows</div
   >
 
@@ -52,7 +52,7 @@
       chart.isValid === true &&
       queryStatus === 'Error'
     "
-    class="text-r1 flex h-full select-none items-center justify-center text-lg font-semibold"
+    class="text-r1 flex h-full items-center justify-center text-lg font-semibold"
     >Query Error</div
   >
 

@@ -7,7 +7,7 @@
       showDataRowsLength === true &&
       showLastCompleteDuration === true
     "
-    class="select-none truncate"
+    class="truncate"
   >
     <ng-template #t1>
       <span
@@ -27,7 +27,7 @@
       showDataRowsLength === true &&
       showLastCompleteDuration === false
     "
-    class="select-none truncate"
+    class="truncate"
   >
     <ng-template #t2>
       <span
@@ -47,7 +47,7 @@
       showDataRowsLength === false &&
       showLastCompleteDuration === true
     "
-    class="select-none truncate"
+    class="truncate"
   >
     <ng-template #t3>
       <span
@@ -67,7 +67,7 @@
       showDataRowsLength === false &&
       showLastCompleteDuration === false
     "
-    class="select-none truncate"
+    class="truncate"
   >
     <ng-template #t4>
       <span>{{ completedWord }} - {{ completedTimeAgo }}</span>
@@ -77,7 +77,7 @@
   </div>
 
   <div *ngIf="query?.status === 'Running'" class="flex min-w-0 items-center">
-    <div [tp]="t5" tpOnlyTextOverflow class="select-none truncate">
+    <div [tp]="t5" tpOnlyTextOverflow class="truncate">
       <ng-template #t5>
         <span>Running - seconds</span>
         <span class="ml-1 w-8">{{ runSecondsAgo }}</span>
@@ -113,7 +113,7 @@
       </div>
     </div>
 
-    <div [tp]="t7" tpOnlyTextOverflow class="ml-5 select-none truncate">
+    <div [tp]="t7" tpOnlyTextOverflow class="ml-5 truncate">
       <ng-template #t7>
         <span>Error - {{ errorTimeAgo }}</span>
       </ng-template>
@@ -126,7 +126,7 @@
     [tp]="t8"
     tpOnlyTextOverflow
     *ngIf="query?.status === 'Canceled'"
-    class="select-none truncate"
+    class="truncate"
   >
     <ng-template #t8>
       <span>Canceled - {{ canceledTimeAgo }}</span>

@@ -13,7 +13,7 @@
             spellcheck="false"
             autocomplete="off"
             data-cy="dashboardsSearchInput"
-            class="form-input focus:border-m600 border-s400 rounded-m-md ml-3 h-10 w-56 min-w-0 select-none"
+            class="form-input focus:border-m600 border-s400 rounded-m-md ml-3 h-10 w-56 min-w-0"
             placeholder="Search Files"
             [ngClass]="{
               'bg-p200': !!word
@@ -148,7 +148,7 @@
                   <div
                     data-cy="filesTreeItem"
                     (click)="nodeOnClick(node)"
-                    class="mycls rounded-m-md group flex w-full cursor-pointer select-none flex-row"
+                    class="mycls rounded-m-md group flex w-full cursor-pointer flex-row"
                     [style.padding-left.px]="(node.level - 2) * 12"
                     [ngClass]="{
                       'bg-selected-row':
@@ -285,7 +285,7 @@
         <button
           mOverflowTooltip
           type="button"
-          class="list-toolbar-action text-s500 aria-pressed:text-m500 cursor-pointer select-none whitespace-nowrap text-lg aria-pressed:font-semibold"
+          class="list-toolbar-action text-s500 aria-pressed:text-m500 cursor-pointer whitespace-nowrap text-lg aria-pressed:font-semibold"
           [attr.aria-pressed]="builderLeft === 'ChangesToCommit'"
           (click)="subNavToCommitOnClick()"
         >
@@ -304,7 +304,7 @@
         >
           <button
             type="button"
-            class="list-toolbar-action text-s500 aria-pressed:text-m500 select-none whitespace-nowrap text-lg enabled:cursor-pointer aria-pressed:font-semibold"
+            class="list-toolbar-action text-s500 aria-pressed:text-m500 whitespace-nowrap text-lg enabled:cursor-pointer aria-pressed:font-semibold"
             [attr.aria-pressed]="builderLeft === 'ChangesToPush'"
             [disabled]="repo?.changesToCommit?.length > 0"
             (click)="subNavToPushOnClick()"

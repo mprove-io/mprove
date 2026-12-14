@@ -1,4 +1,4 @@
-<div class="bg-m0 select-none">
+<div class="bg-m0">
   <div data-cy="createProjectDialogTitle" class="dialog-heading"
     >Create Project</div
   >
@@ -68,7 +68,10 @@
       </div>
 
       <div class="relative mt-6 h-[min(12lh,30dvh)] text-base">
-        <div *ngIf="publicKey" class="text-s1 h-full overflow-y-auto break-all">
+        <div
+          *ngIf="publicKey"
+          class="text-s1 h-full select-text overflow-y-auto break-all"
+        >
           {{ showPublicKey ? publicKey : maskedPublicKey }}
         </div>
         <ngx-spinner
