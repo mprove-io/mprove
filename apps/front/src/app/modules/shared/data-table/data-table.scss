@@ -1,5 +1,14 @@
 $outline-color: color-mix(in srgb, var(--table-outline-color) 70%, transparent);
 
+thead > tr > th {
+  // A definite minimum lets the inner cell fill the tallest wrapped header.
+  height: 1px;
+
+  > .data-table-header-cell {
+    height: 100%;
+  }
+}
+
 thead > tr > th,
 tbody > tr > td {
   // Target a visible width of 230 px at 150% browser zoom.

@@ -20,9 +20,11 @@
           class="group max-w-[350px] p-0 align-top"
           *ngFor="let column of mconfigFields"
         >
-          <ng-container
-            *ngTemplateOutlet="tHeader; context: { column: column }"
-          ></ng-container>
+          <div class="flex h-full flex-col">
+            <ng-container
+              *ngTemplateOutlet="tHeader; context: { column: column }"
+            ></ng-container>
+          </div>
         </th>
 
         <!-- <div
@@ -233,7 +235,7 @@
           cdkDrag
           cdkDragHandle
           [cdkDragDisabled]="isEdit === false || canAccessModel === false"
-          class="data-table-header-cell draggable-element flex flex-col items-start justify-center overflow-hidden text-clip px-5 py-2"
+          class="data-table-header-cell draggable-element flex flex-auto flex-col items-start justify-start overflow-hidden text-clip px-5 py-2"
           [ngClass]="{
             'drag-handle': isEdit === true && canAccessModel !== false,
             'cursor-default': canAccessModel === false,
