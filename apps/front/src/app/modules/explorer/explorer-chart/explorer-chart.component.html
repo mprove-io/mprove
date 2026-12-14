@@ -98,14 +98,14 @@
           mconfig?.filters?.length > 0 ||
           isGivens === true
         "
-        class="mt-10 flex max-h-[24%] min-h-[24%] flex-row"
+        class="mt-10 flex max-h-[24%] min-h-[24%] flex-row gap-10"
       >
         <div
           *ngIf="isData && mconfig?.fields?.length > 0"
           class="flex w-full max-w-max flex-1 overflow-auto"
         >
           <m-main-table
-            class="block h-full w-full"
+            class="block h-full w-full [&_table]:me-0"
             [isEdit]="false"
             [isFormat]="isFormat"
             [mconfig]="mconfig"
@@ -115,7 +115,7 @@
         </div>
 
         <div
-          class="ml-10 flex flex-shrink-0 flex-row items-start"
+          class="flex flex-shrink-0 flex-row items-start"
           *ngIf="mconfig?.filters?.length > 0"
         >
           <m-bricks
@@ -126,7 +126,7 @@
         </div>
 
         <div
-          class="border-s300 rounded-m-md ml-10 flex max-h-[150px] min-w-0 flex-1 overflow-auto border bg-white p-3"
+          class="border-s300 rounded-m-md flex max-h-[150px] min-w-0 flex-1 overflow-auto border bg-white p-3"
           *ngIf="isGivens === true"
         >
           <pre class="text-s1 text-sm leading-6">{{ appliedGivensJson }}</pre>

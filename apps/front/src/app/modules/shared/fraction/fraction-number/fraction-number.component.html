@@ -60,9 +60,6 @@
           [control]="numberValuesForm.controls.numberValues"
           (valueCommit)="numberValuesBlur()"
         ></m-fraction-value-input>
-        <m-validation
-          [control]="numberValuesForm.controls['numberValues']"
-        ></m-validation>
       </fieldset>
     </div>
   </form>
@@ -92,10 +89,6 @@
           [control]="numberSingleValueForm.controls.numberValue1"
           (valueCommit)="numberSingleValueBlur()"
         ></m-fraction-value-input>
-
-        <m-validation
-          [control]="numberSingleValueForm.controls['numberValue1']"
-        ></m-validation>
       </fieldset>
     </div>
   </form>
@@ -157,10 +150,6 @@
           ></m-fraction-value-input>
         </fieldset>
       </div>
-
-      <m-validation
-        [control]="numberBetweenForm.controls['numberBetweenFirstValue']"
-      ></m-validation>
     </div>
 
     <div>
@@ -178,10 +167,6 @@
           ></m-fraction-value-input>
         </fieldset>
       </div>
-
-      <m-validation
-        [control]="numberBetweenForm.controls['numberBetweenSecondValue']"
-      ></m-validation>
     </div>
   </form>
 </div>
