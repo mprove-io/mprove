@@ -887,6 +887,18 @@ ui-switch .switch:where(:not(.rail *, .rail-popup *)) {
   outline: none;
 }
 
+.aligned-field-row div:has(> ui-switch),
+.llm-model-destination,
+m-add-llm-model-dialog div:has(> ui-switch),
+m-store-fraction-switch div:has(> ui-switch),
+m-llm-model-variants label:has(> ui-switch) {
+  @apply rounded-m-md min-h-10 px-2.5;
+
+  &:not(:has(> ui-switch .disabled)) {
+    @apply hover:bg-m-basic-hover cursor-pointer;
+  }
+}
+
 .llm-model-destination .switch,
 .llm-model-destination .switch small {
   cursor: pointer !important;
@@ -1298,9 +1310,12 @@ ngneat-dialog .aligned-fields {
     color: #767676;
   }
 
+  div:has(> ui-switch) {
+    padding-inline: var(--popup-list-padding-inline);
+  }
+
   ui-switch {
     display: flex;
-    margin-inline-start: var(--popup-list-padding-inline);
   }
 }
 
