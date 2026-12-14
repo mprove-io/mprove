@@ -5,11 +5,15 @@
     >Merge</div
   >
 
-  <form class="aligned-fields" [formGroup]="mergeForm" (ngSubmit)="merge()">
+  <form
+    class="aligned-fields !gap-x-2"
+    [formGroup]="mergeForm"
+    (ngSubmit)="merge()"
+  >
     <div class="aligned-field-row items-center">
       <div>Branch</div>
 
-      <div class="flex min-w-0 flex-col">
+      <div class="flex min-w-0 items-center gap-2">
         <m-form-picker
           #mergeBranchSelect
           data-cy="mergeBranchSelect"
@@ -34,14 +38,17 @@
             }}</div>
           </ng-template>
         </m-form-picker>
-      </div>
-    </div>
 
-    <div class="mt-5 flex items-center justify-start text-lg">
-      <span>To the current branch</span>
-      <span class="ml-2 min-w-0 break-words font-semibold">{{
-        ref.data.currentBranchExtraName
-      }}</span>
+        <span
+          class="text-s1 shrink-0 text-[11px]/7 font-semibold max-sm:max-w-[35%]"
+          >to the current branch</span
+        >
+        <span
+          mOverflowTooltip
+          class="ms-[var(--popup-list-padding-inline)] truncate text-[length:var(--popup-list-font-size)] font-normal"
+          >{{ ref.data.currentBranchExtraName }}</span
+        >
+      </div>
     </div>
 
     <div class="mt-9">

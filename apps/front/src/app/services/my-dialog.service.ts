@@ -475,7 +475,8 @@ export class MyDialogService {
     this.dialogService.open(CreateBranchDialogComponent, {
       enableClose: false,
       closeButton: false,
-      data: item
+      data: item,
+      width: compactFormDialogWidth
     });
   }
 
@@ -687,7 +688,10 @@ export class MyDialogService {
     this.dialogService.open(MergeBranchDialogComponent, {
       enableClose: false,
       closeButton: false,
-      data: item
+      data: item,
+      width: 'fit-content',
+      minWidth: compactFormDialogWidth,
+      maxWidth: 'min(960px, 100%)'
     });
   }
 
