@@ -1417,6 +1417,12 @@ ngneat-dialog .aligned-fields {
     }
 
     .parameter-toolbar-field:has(
+        > .parameter-toolbar-label:first-child
+      )::before {
+      @apply start-1.5;
+    }
+
+    .parameter-toolbar-field:has(
         m-searchable-picker.parameter-toolbar-listener
       )::before {
       inset-inline-start: calc(
