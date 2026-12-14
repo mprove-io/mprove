@@ -10,13 +10,14 @@ import {
   Sandbox,
   type SandboxInfo
 } from 'e2b';
-import pIteration from 'p-iteration';
 import type { BackendConfig } from '#backend/config/backend-config';
 import type { ProjectTab } from '#backend/drizzle/postgres/tables/projects';
 import type { ProviderTab } from '#backend/drizzle/postgres/tables/providers';
 import type { SessionTab } from '#backend/drizzle/postgres/tables/sessions';
 import { sessionsTable } from '#backend/drizzle/postgres/tables/sessions';
 import { DbService } from '#backend/services/db/db.service';
+import type { SandboxFile } from '#backend/services/editor/editor-connections/editor-connections.service';
+import { SANDBOX_CONNECTIONS_DIR } from '#backend/services/editor/editor-connections/sandbox-connection-paths';
 import { anthropicModelToOpenCodeConfig } from '#backend/services/editor/editor-opencode/anthropic-model-to-open-code-config/anthropic-model-to-open-code-config';
 import { llmModelToOpenCodeConfig } from '#backend/services/editor/editor-opencode/llm-model-to-open-code-config/llm-model-to-open-code-config';
 import { openAiModelToOpenCodeConfig } from '#backend/services/editor/editor-opencode/open-ai-model-to-open-code-config/open-ai-model-to-open-code-config';
@@ -28,7 +29,6 @@ import type { RestartOpencodeServerError } from '#common/types/backend/function-
 import type { SandboxType } from '#common/types/backend/parts/session/sandbox-type';
 import { wrapError } from '#node-common/functions/wrap-error/wrap-error';
 
-const { forEachSeries } = pIteration;
 export const OPENCODE_PROJECT_OPENAI_PROVIDER_ID = '_mprove_openai';
 export type CreateSandboxResult = {
   sandboxId: string;
@@ -271,10 +271,7 @@ export class EditorOpencodeService {
     sandboxType: SandboxType;
     sandboxTimeoutMs: number;
     sandboxEnvs: Record<string, string>;
-    sandboxFiles: {
-      path: string;
-      data: string;
-    }[];
+    sandboxFiles: SandboxFile[];
     project: ProjectTab;
     sessionBranch: string;
   }): Promise<CreateSandboxResult> {
@@ -305,19 +302,11 @@ export class EditorOpencodeService {
               sessionBranch: item.sessionBranch
             });
           }
-          if (item.sandboxFiles.length > 0) {
-            let uniqueDirPaths = [
-              ...new Set(
-                item.sandboxFiles.map(f =>
-                  f.path.substring(0, f.path.lastIndexOf('/'))
-                )
-              )
-            ];
-            await sandbox.commands.run(`mkdir -p ${uniqueDirPaths.join(' ')}`);
-            await forEachSeries(item.sandboxFiles, async f => {
-              await sandbox.files.write(f.path, f.data);
-            });
-          }
+          await this.writeSandboxFiles({
+            sandbox: sandbox,
+            sandboxFiles: item.sandboxFiles,
+            isRestart: false
+          });
           let opencodePassword = crypto.randomBytes(32).toString('hex');
           await sandbox.commands.run(
             `cd /home/user/project && opencode serve --port 3000`,
@@ -359,6 +348,25 @@ export class EditorOpencodeService {
       });
     }
   }
+
+  private async writeSandboxFiles(item: {
+    sandbox: Sandbox;
+    sandboxFiles: SandboxFile[];
+    isRestart: boolean;
+  }): Promise<void> {
+    let { sandbox, sandboxFiles, isRestart } = item;
+
+    if (isRestart && (await sandbox.files.exists(SANDBOX_CONNECTIONS_DIR))) {
+      await sandbox.files.remove(SANDBOX_CONNECTIONS_DIR);
+    }
+
+    await sandbox.files.makeDir(SANDBOX_CONNECTIONS_DIR);
+
+    if (sandboxFiles.length > 0) {
+      await sandbox.files.write(sandboxFiles);
+    }
+  }
+
   async restartOpencodeServer(item: {
     sessionId: string;
     sandboxType: SandboxType;
@@ -367,6 +375,7 @@ export class EditorOpencodeService {
     sandboxBaseUrl: string;
     opencodePassword: string;
     sandboxEnvs: Record<string, string>;
+    sandboxFiles: SandboxFile[];
     sessionApiKey: string;
   }): Result.ResultAsync<void, RestartOpencodeServerError> {
     let {
@@ -377,6 +386,7 @@ export class EditorOpencodeService {
       sandboxBaseUrl,
       opencodePassword,
       sandboxEnvs,
+      sandboxFiles,
       sessionApiKey
     } = item;
 
@@ -392,6 +402,7 @@ export class EditorOpencodeService {
           let opencodeProcesses: ProcessInfo[] = processes.filter(process =>
             [process.cmd, ...process.args].join(' ').includes('opencode serve')
           );
+
           let refreshedSandboxEnvs: Record<string, string> = {
             ...sandboxEnvs,
             MPROVE_CLI_API_KEY: sessionApiKey
@@ -410,6 +421,12 @@ export class EditorOpencodeService {
           }
 
           this.disposeOpenCodeClient({ sessionId: sessionId });
+
+          await this.writeSandboxFiles({
+            sandbox: sandbox,
+            sandboxFiles: sandboxFiles,
+            isRestart: true
+          });
 
           let serverProcess: CommandHandle = await sandbox.commands.run(
             `cd /home/user/project && opencode serve --port 3000`,

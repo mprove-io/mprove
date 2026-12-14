@@ -17,6 +17,10 @@ import {
   zBackendEditorSessionLockFailedError
 } from '#common/types/backend/errors/backend-editor-session-lock-failed-error';
 import {
+  type BackendEnvDoesNotExistError,
+  zBackendEnvDoesNotExistError
+} from '#common/types/backend/errors/backend-env-does-not-exist-error';
+import {
   type BackendHashSecretIsNotDefinedError,
   zBackendHashSecretIsNotDefinedError
 } from '#common/types/backend/errors/backend-hash-secret-is-not-defined-error';
@@ -44,6 +48,18 @@ import {
   type BackendLlmModelVariantNotAvailableError,
   zBackendLlmModelVariantNotAvailableError
 } from '#common/types/backend/errors/backend-llm-model-variant-not-available-error';
+import {
+  type BackendMemberDoesNotExistError,
+  zBackendMemberDoesNotExistError
+} from '#common/types/backend/errors/backend-member-does-not-exist-error';
+import {
+  type BackendMemberDoesNotHaveAccessToEnvError,
+  zBackendMemberDoesNotHaveAccessToEnvError
+} from '#common/types/backend/errors/backend-member-does-not-have-access-to-env-error';
+import {
+  type BackendMemberIsNotEditorError,
+  zBackendMemberIsNotEditorError
+} from '#common/types/backend/errors/backend-member-is-not-editor-error';
 import {
   type BackendMessageAgentRequiredError,
   zBackendMessageAgentRequiredError
@@ -138,9 +154,13 @@ export type ToBackendSendMessageToEditorSessionError =
   | BackendCodexAuthTokenExpiresInIsMissingError
   | BackendCodexAuthTokenExpiresInIsTooShortError
   | BackendEditorSessionLockFailedError
+  | BackendEnvDoesNotExistError
   | BackendHashSecretIsNotDefinedError
   | BackendInteractFailedError
   | BackendInteractTimeoutError
+  | BackendMemberDoesNotExistError
+  | BackendMemberDoesNotHaveAccessToEnvError
+  | BackendMemberIsNotEditorError
   | BackendMessageAgentRequiredError
   | BackendMessageModelRequiredError
   | BackendMessageProviderRequiredError
@@ -175,9 +195,13 @@ export let zToBackendSendMessageToEditorSessionError = z.discriminatedUnion(
     zBackendCodexAuthTokenExpiresInIsMissingError,
     zBackendCodexAuthTokenExpiresInIsTooShortError,
     zBackendEditorSessionLockFailedError,
+    zBackendEnvDoesNotExistError,
     zBackendHashSecretIsNotDefinedError,
     zBackendInteractFailedError,
     zBackendInteractTimeoutError,
+    zBackendMemberDoesNotExistError,
+    zBackendMemberDoesNotHaveAccessToEnvError,
+    zBackendMemberIsNotEditorError,
     zBackendMessageAgentRequiredError,
     zBackendMessageModelRequiredError,
     zBackendMessageProviderRequiredError,

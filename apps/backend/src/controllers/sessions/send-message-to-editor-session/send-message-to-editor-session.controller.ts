@@ -23,6 +23,8 @@ import type { UserTab } from '#backend/drizzle/postgres/tables/users';
 import { buildSessionApiKey } from '#backend/functions/api-key/build-session-api-key/build-session-api-key';
 import { generateApiKeyParts } from '#backend/functions/api-key/generate-api-key-parts/generate-api-key-parts';
 import { customRetry } from '#backend/functions/custom-retry/custom-retry';
+import { getEnvCheckExistsAndAccess } from '#backend/functions/db/envs/get-env-check-exists-and-access/get-env-check-exists-and-access';
+import { getMemberCheckIsEditor } from '#backend/functions/db/members/get-member-check-is-editor/get-member-check-is-editor';
 import { getProviderModelSelection } from '#backend/functions/db/providers/get-provider-model-selection/get-provider-model-selection';
 import { tabToSessionApi } from '#backend/functions/db/sessions/tab-to-session-api/tab-to-session-api';
 import { getUserCheckExists } from '#backend/functions/db/users/get-user-check-exists/get-user-check-exists';
@@ -31,6 +33,7 @@ import { getRetryOption } from '#backend/functions/top/get-retry-option/get-retr
 import { ThrottlerUserIdGuard } from '#backend/guards/throttler-user-id/throttler-user-id.guard';
 import { DbService } from '#backend/services/db/db.service';
 import { EditorCodexService } from '#backend/services/editor/editor-codex/editor-codex.service';
+import { EditorConnectionsService } from '#backend/services/editor/editor-connections/editor-connections.service';
 import {
   EditorOpencodeService,
   type ProviderConfigResult
@@ -79,6 +82,7 @@ export class SendMessageToEditorSessionController {
     private editorSessionLockService: EditorSessionLockService,
     private editorOpencodeService: EditorOpencodeService,
     private editorCodexService: EditorCodexService,
+    private editorConnectionsService: EditorConnectionsService,
     private editorSandboxService: EditorSandboxService,
     private cs: ConfigService<BackendConfig>,
     private logger: Logger,
@@ -409,6 +413,39 @@ export class SendMessageToEditorSessionController {
               freshSession.providerConfigHash !== providerConfig.hash;
 
             if (isRefreshNeeded) {
+              let connectionFilesResult = await Result.pipe(
+                Result.succeed({
+                  projectId: freshSession.projectId,
+                  envId: freshSession.envId,
+                  userId: user.userId
+                }),
+                Result.bind('member', v =>
+                  getMemberCheckIsEditor({
+                    db: this.db,
+                    projectId: v.projectId,
+                    memberId: v.userId
+                  })
+                ),
+                Result.andThrough(v =>
+                  getEnvCheckExistsAndAccess({
+                    db: this.db,
+                    projectId: v.projectId,
+                    envId: v.envId,
+                    member: v.member
+                  })
+                ),
+                Result.andThen(v =>
+                  this.editorConnectionsService.getSandboxConnectionFiles({
+                    projectId: v.projectId,
+                    envId: v.envId
+                  })
+                )
+              );
+
+              if (Result.isFailure(connectionFilesResult)) {
+                return connectionFilesResult;
+              }
+
               let isLockExist: boolean =
                 await this.editorStreamService.publishStopSessionStream({
                   sessionId: session.sessionId
@@ -439,6 +476,7 @@ export class SendMessageToEditorSessionController {
                     e2bApiKey: project.e2bApiKey,
                     sandboxBaseUrl: rotationOutput.session.sandboxBaseUrl,
                     opencodePassword: rotationOutput.session.opencodePassword,
+                    sandboxFiles: connectionFilesResult.value,
                     sandboxEnvs: {
                       ...providerConfig.envs,
                       OPENCODE_CONFIG_CONTENT: providerConfig.content,

@@ -26,6 +26,7 @@ import { generateApiKeyParts } from '#backend/functions/api-key/generate-api-key
 import { rebuildBlockmlBranchBridges } from '#backend/functions/blockml/rebuild-blockml-branch-bridges/rebuild-blockml-branch-bridges';
 import { makeBranch } from '#backend/functions/db/branches/make-branch/make-branch';
 import { makeBridge } from '#backend/functions/db/bridges/make-bridge/make-bridge';
+import { getEnvCheckExistsAndAccess } from '#backend/functions/db/envs/get-env-check-exists-and-access/get-env-check-exists-and-access';
 import { getMemberCheckIsEditor } from '#backend/functions/db/members/get-member-check-is-editor/get-member-check-is-editor';
 import { makeOcSession } from '#backend/functions/db/oc-sessions/make-oc-session/make-oc-session';
 import { projectTabToBaseProject } from '#backend/functions/db/projects/project-tab-to-base-project/project-tab-to-base-project';
@@ -40,7 +41,11 @@ import { logToConsoleBackend } from '#backend/functions/top/log-to-console-backe
 import { ThrottlerUserIdGuard } from '#backend/guards/throttler-user-id/throttler-user-id.guard';
 import { DbService } from '#backend/services/db/db.service';
 import { EditorCodexService } from '#backend/services/editor/editor-codex/editor-codex.service';
-import { EditorConnectionsService } from '#backend/services/editor/editor-connections/editor-connections.service';
+import {
+  EditorConnectionsService,
+  type SandboxFile
+} from '#backend/services/editor/editor-connections/editor-connections.service';
+import { SANDBOX_CONNECTIONS_DIR } from '#backend/services/editor/editor-connections/sandbox-connection-paths';
 import {
   EditorOpencodeService,
   type ProviderConfigResult
@@ -77,8 +82,6 @@ type CreateEditorSessionRecordPayload = {
 };
 
 type CreateSessionRepoOutput = { repoId: string; branchId: string };
-
-type SandboxFile = { path: string; data: string };
 
 @ApiTags('Sessions')
 @UseGuards(ThrottlerUserIdGuard)
@@ -130,11 +133,19 @@ export class CreateEditorSessionController {
           where: eq(projectsTable.projectId, v.projectId)
         })
       ),
-      Result.andThrough(v =>
+      Result.bind('member', v =>
         getMemberCheckIsEditor({
           memberId: v.user.userId,
           projectId: v.projectId,
           db: this.db
+        })
+      ),
+      Result.andThrough(v =>
+        getEnvCheckExistsAndAccess({
+          db: this.db,
+          projectId: v.projectId,
+          envId: v.envId,
+          member: v.member
         })
       ),
       Result.bind('maxActiveEditorSessionsPerProjectUser', v =>
@@ -297,15 +308,12 @@ export class CreateEditorSessionController {
         >('sandboxMproveCliHost');
         return v;
       }),
-      // Malloy CLI files remain disabled in the sandbox, but preparation is still awaited.
-      Result.andThrough(v =>
-        this.editorConnectionsService.getMalloySandboxEnvsAndFiles({
+      Result.bind('connectionFiles', v =>
+        this.editorConnectionsService.getSandboxConnectionFiles({
           projectId: v.projectId,
           envId: v.envId
         })
       ),
-      // disabled malloy-cli in sandbox
-      // Object.assign(sandboxEnvs, malloyConnectionEnvs);
       Result.bind('sandboxFiles', v => {
         let sessionDataFile: SandboxFile = {
           path: '/home/user/.config/opencode/mprove-session.json',
@@ -315,6 +323,7 @@ export class CreateEditorSessionController {
               repoId: v.createEditorSessionRecordPayload.session.sessionId,
               branchId: v.createEditorSessionRecordPayload.session.sessionId,
               envId: v.envId,
+              connectionsDirectory: SANDBOX_CONNECTIONS_DIR,
               note: 'For mprove cli - no need to specify projectId, because it is already set in MPROVE_CLI_PROJECT_ID env var'
             },
             null,
@@ -334,18 +343,16 @@ export class CreateEditorSessionController {
           });
         }
 
-        return Result.succeed<SandboxFile[]>(
-          codexAuthFile
-            ? [
-                // ...malloySandboxFiles,  // disabled malloy-cli in sandbox
-                sessionDataFile,
-                codexAuthFile
-              ]
-            : [
-                // ...malloySandboxFiles, // disabled malloy-cli in sandbox
-                sessionDataFile
-              ]
-        );
+        let sandboxFiles: SandboxFile[] = [
+          ...v.connectionFiles,
+          sessionDataFile
+        ];
+
+        if (isDefined(codexAuthFile)) {
+          sandboxFiles.push(codexAuthFile);
+        }
+
+        return Result.succeed(sandboxFiles);
       }),
       Result.andThrough(v => {
         void this.activateSessionAsync({
@@ -406,7 +413,7 @@ export class CreateEditorSessionController {
     agent?: string;
     sandboxType: SandboxType;
     sandboxEnvs: Record<string, string>;
-    sandboxFiles: { path: string; data: string }[];
+    sandboxFiles: SandboxFile[];
     project: any;
     variant?: string;
     firstMessage?: string;

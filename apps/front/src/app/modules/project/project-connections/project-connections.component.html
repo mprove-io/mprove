@@ -130,33 +130,14 @@
                       ? connection.options.storeGoogleApi?.baseUrl
                       : undefined)
               }}
-              <span
-                *ngIf="
-                  (connection.type === 'PostgreSQL' &&
-                    connection.options.postgres?.internalHost) ||
-                  (connection.type === 'MySQL' &&
-                    connection.options.mysql?.internalHost) ||
-                  (connection.type === 'Trino' &&
-                    connection.options.trino?.internalServer) ||
-                  (connection.type === 'Presto' &&
-                    connection.options.presto?.internalServer) ||
-                  (connection.type === 'Databricks' &&
-                    connection.options.databricks?.internalHost)
-                "
-                class="text-s400 block"
-                >{{
-                  connection.type === 'PostgreSQL'
-                    ? connection.options.postgres?.internalHost
-                    : connection.type === 'MySQL'
-                      ? connection.options.mysql?.internalHost
-                      : connection.type === 'Trino'
-                        ? connection.options.trino?.internalServer
-                        : connection.type === 'Presto'
-                          ? connection.options.presto?.internalServer
-                          : connection.type === 'Databricks'
-                            ? connection.options.databricks?.internalHost
-                            : undefined
-                }}</span
+              @let extraHost =
+                connection.options.postgres?.extraHost ??
+                connection.options.mysql?.extraHost ??
+                connection.options.trino?.extraServer ??
+                connection.options.presto?.extraServer ??
+                connection.options.databricks?.extraHost;
+              <span *ngIf="extraHost" class="text-s400 block"
+                >Extra: {{ extraHost }}</span
               >
             </td>
 
@@ -170,16 +151,12 @@
                       ? connection.options.presto?.port
                       : undefined
               }}
-              @let internalPort =
-                connection.type === 'PostgreSQL'
-                  ? connection.options.postgres?.internalPort
-                  : connection.type === 'MySQL'
-                    ? connection.options.mysql?.internalPort
-                    : connection.type === 'Presto'
-                      ? connection.options.presto?.internalPort
-                      : undefined;
-              <div *ngIf="internalPort" class="text-s400">
-                {{ internalPort }}
+              @let extraPort =
+                connection.options.postgres?.extraPort ??
+                connection.options.mysql?.extraPort ??
+                connection.options.presto?.extraPort;
+              <div *ngIf="extraPort" class="text-s400">
+                {{ extraPort }}
               </div>
             </td>
 

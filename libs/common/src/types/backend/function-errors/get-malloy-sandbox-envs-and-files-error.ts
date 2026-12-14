@@ -1,22 +1,13 @@
-import { z } from 'zod';
+import type { z } from 'zod';
 import { assertTypesEqual } from '#common/functions/assert-types-equal/assert-types-equal';
 import {
-  type DbConnectionsFindManyError,
-  zDbConnectionsFindManyError
-} from '#common/types/backend/function-errors/db/connections/db-connections-find-many-error';
-import {
-  type GetApiEnvsError,
-  zGetApiEnvsError
-} from '#common/types/backend/function-errors/get-api-envs-error';
+  type GetSandboxConnectionsError,
+  zGetSandboxConnectionsError
+} from '#common/types/backend/function-errors/get-sandbox-connections-error';
 
-export type GetMalloySandboxEnvsAndFilesError =
-  | GetApiEnvsError
-  | DbConnectionsFindManyError;
+export type GetMalloySandboxEnvsAndFilesError = GetSandboxConnectionsError;
 
-export let zGetMalloySandboxEnvsAndFilesError = z.union([
-  zGetApiEnvsError,
-  zDbConnectionsFindManyError
-]);
+export let zGetMalloySandboxEnvsAndFilesError = zGetSandboxConnectionsError;
 
 assertTypesEqual<
   GetMalloySandboxEnvsAndFilesError,

@@ -4,7 +4,7 @@ import { assertTypesEqual } from '#common/functions/assert-types-equal/assert-ty
 
 type OptionsPrestoTrinoCommonOwnKeys =
   | 'server'
-  | 'internalServer'
+  | 'extraServer'
   | 'catalog'
   | 'schema'
   | 'user'
@@ -13,7 +13,7 @@ type OptionsPrestoTrinoCommonOwnKeys =
 
 export type OptionsPrestoTrinoCommon = {
   server?: string;
-  internalServer?: string;
+  extraServer?: string;
   catalog?: string;
   schema?: string;
   user?: string;
@@ -26,7 +26,7 @@ export type OptionsPrestoTrinoCommon = {
 export let zOptionsPrestoTrinoCommon = z
   .object({
     server: z.string().nullish(),
-    internalServer: z.string().nullish(),
+    extraServer: z.string().nullish(),
     catalog: z.string().nullish(),
     schema: z.string().nullish(),
     user: z.string().nullish(),

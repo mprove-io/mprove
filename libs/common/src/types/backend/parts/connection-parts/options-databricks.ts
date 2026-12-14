@@ -8,7 +8,7 @@ import {
 export type OptionsDatabricks = {
   authType?: DatabricksAuthType;
   host?: string;
-  internalHost?: string;
+  extraHost?: string;
   path?: string;
   token?: string;
   oauthClientId?: string;
@@ -21,7 +21,7 @@ export let zOptionsDatabricks = z
   .object({
     authType: zDatabricksAuthType.nullish(),
     host: z.string().nullish(),
-    internalHost: z.string().nullish(),
+    extraHost: z.string().nullish(),
     path: z.string().nullish(),
     token: z.string().nullish(),
     oauthClientId: z.string().nullish(),

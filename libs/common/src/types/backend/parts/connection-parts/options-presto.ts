@@ -8,13 +8,13 @@ import type { Extend } from '#common/types/extend';
 
 export type OptionsPresto = Extend<
   OptionsPrestoTrinoCommon,
-  { port?: number; internalPort?: number }
+  { port?: number; extraPort?: number }
 >;
 
 export let zOptionsPresto = zOptionsPrestoTrinoCommon
   .extend({
     port: z.number().int().nullish(),
-    internalPort: z.number().int().nullish()
+    extraPort: z.number().int().min(1).max(65535).nullish()
   })
   .meta({ id: 'OptionsPresto' });
 

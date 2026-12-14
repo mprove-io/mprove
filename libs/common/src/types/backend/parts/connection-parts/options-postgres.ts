@@ -3,9 +3,9 @@ import { assertTypesEqual } from '#common/functions/assert-types-equal/assert-ty
 
 export type OptionsPostgres = {
   host?: string;
-  internalHost?: string;
+  extraHost?: string;
   port?: number;
-  internalPort?: number;
+  extraPort?: number;
   database?: string;
   username?: string;
   password?: string;
@@ -15,9 +15,9 @@ export type OptionsPostgres = {
 export let zOptionsPostgres = z
   .object({
     host: z.string().nullish(),
-    internalHost: z.string().nullish(),
+    extraHost: z.string().nullish(),
     port: z.number().int().nullish(),
-    internalPort: z.number().int().nullish(),
+    extraPort: z.number().int().min(1).max(65535).nullish(),
     database: z.string().nullish(),
     username: z.string().nullish(),
     password: z.string().nullish(),

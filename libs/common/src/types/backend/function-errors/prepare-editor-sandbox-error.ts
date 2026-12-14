@@ -9,9 +9,21 @@ import {
   zDbSessionsFindFirstCheckExistsError
 } from '#common/types/backend/function-errors/db/sessions/db-sessions-find-first-check-exists-error';
 import {
+  type GetEnvCheckExistsAndAccessError,
+  zGetEnvCheckExistsAndAccessError
+} from '#common/types/backend/function-errors/get-env-check-exists-and-access-error';
+import {
+  type GetMemberCheckIsEditorError,
+  zGetMemberCheckIsEditorError
+} from '#common/types/backend/function-errors/get-member-check-is-editor-error';
+import {
   type GetOpenCodeClientError,
   zGetOpenCodeClientError
 } from '#common/types/backend/function-errors/get-open-code-client-error';
+import {
+  type GetSandboxConnectionFilesError,
+  zGetSandboxConnectionFilesError
+} from '#common/types/backend/function-errors/get-sandbox-connection-files-error';
 import {
   type HealthCheckOpenCodeError,
   zHealthCheckOpenCodeError
@@ -33,6 +45,9 @@ export type PrepareEditorSandboxError =
   | ResumeSandboxError
   | DbProvidersFindManyError
   | DbSessionsFindFirstCheckExistsError
+  | GetMemberCheckIsEditorError
+  | GetEnvCheckExistsAndAccessError
+  | GetSandboxConnectionFilesError
   | RestartOpencodeServerError
   | SaveSessionError
   | GetOpenCodeClientError
@@ -42,6 +57,9 @@ export let zPrepareEditorSandboxError = z.union([
   zResumeSandboxError,
   zDbProvidersFindManyError,
   zDbSessionsFindFirstCheckExistsError,
+  zGetMemberCheckIsEditorError,
+  zGetEnvCheckExistsAndAccessError,
+  zGetSandboxConnectionFilesError,
   zRestartOpencodeServerError,
   zSaveSessionError,
   zGetOpenCodeClientError,

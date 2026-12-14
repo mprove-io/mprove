@@ -42,6 +42,7 @@ import {
 } from '#common/types/backend/parts/connection-parts/options-trino';
 
 export type ConnectionOptions = {
+  isProvideCredentialsToSandbox?: boolean;
   bigquery?: OptionsBigquery;
   databricks?: OptionsDatabricks;
   motherduck?: OptionsMotherduck;
@@ -56,6 +57,7 @@ export type ConnectionOptions = {
 
 export let zConnectionOptions = z
   .object({
+    isProvideCredentialsToSandbox: z.boolean().nullish(),
     bigquery: zOptionsBigquery.nullish(),
     databricks: zOptionsDatabricks.nullish(),
     // clickhouse: zOptionsClickhouse.nullish(),

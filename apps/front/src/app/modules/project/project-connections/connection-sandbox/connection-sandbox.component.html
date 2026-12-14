@@ -1,0 +1,80 @@
+@if (connectionType !== 'Api' && connectionType !== 'GoogleApi') {
+  <div class="aligned-field-row mb-6 items-start">
+    <div class="flex min-h-9 items-center">Sandbox</div>
+    <div class="flex flex-col gap-2">
+      <button
+        type="button"
+        role="checkbox"
+        [attr.aria-checked]="isProvideCredentials.value"
+        aria-describedby="sandboxCredentialsInfo"
+        data-cy="provideCredentialsToSandbox"
+        class="hover:bg-m-basic-hover rounded-m-md flex min-h-9 w-fit cursor-pointer items-center gap-3 px-[10px] text-left text-base"
+        (click)="isProvideCredentials.setValue(!isProvideCredentials.value)"
+      >
+        <span
+          class="standard-checkbox-box border-m600 text-m0"
+          aria-hidden="true"
+          [class.bg-m600]="isProvideCredentials.value"
+        >
+          @if (isProvideCredentials.value) {
+            <m-check-icon></m-check-icon>
+          }
+        </span>
+        <span>Provide credentials to sandbox</span>
+      </button>
+      <div id="sandboxCredentialsInfo" class="text-s400 max-w-[300px] text-sm">
+        This lets the sandbox agent in Builder sessions connect directly to the
+        database in addition to using the Mprove API
+      </div>
+    </div>
+  </div>
+  @if (isHostSupported) {
+    <div class="aligned-field-row mb-6 items-center">
+      <label for="connectionExtraHost">Extra Host</label>
+      <input
+        id="connectionExtraHost"
+        aria-describedby="sandboxExtraInfo"
+        data-cy="connectionExtraHostInput"
+        autocomplete="off"
+        spellcheck="false"
+        class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
+        [formControl]="extraHost"
+        [placeholder]="
+          connectionType === 'Trino' ? 'http(s)://hostname:port' : 'Optional'
+        "
+      />
+    </div>
+  }
+  @if (isPortSupported) {
+    <div class="aligned-field-row items-center">
+      <label class="mb-6" for="connectionExtraPort">Extra Port</label>
+      <div class="flex flex-col">
+        <input
+          id="connectionExtraPort"
+          aria-describedby="sandboxExtraInfo"
+          data-cy="connectionExtraPortInput"
+          autocomplete="off"
+          spellcheck="false"
+          class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
+          [formControl]="extraPort"
+          placeholder="Optional"
+        />
+        <m-validation [control]="extraPort"></m-validation>
+      </div>
+    </div>
+  }
+  @if (isHostSupported) {
+    <div class="aligned-field-row">
+      <div></div>
+      <div id="sandboxExtraInfo" class="text-s400 max-w-[300px] text-sm">
+        @if (isPortSupported) {
+          If Extra Host and Extra Port are set, the sandbox agent uses them
+          instead of the primary host and port
+        } @else {
+          If Extra Host is set, the sandbox agent uses it instead of the primary
+          host
+        }
+      </div>
+    </div>
+  }
+}

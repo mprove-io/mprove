@@ -3,9 +3,9 @@ import { assertTypesEqual } from '#common/functions/assert-types-equal/assert-ty
 
 export type OptionsMysql = {
   host?: string;
-  internalHost?: string;
+  extraHost?: string;
   port?: number;
-  internalPort?: number;
+  extraPort?: number;
   database?: string;
   user?: string;
   password?: string;
@@ -14,9 +14,9 @@ export type OptionsMysql = {
 export let zOptionsMysql = z
   .object({
     host: z.string().nullish(),
-    internalHost: z.string().nullish(),
+    extraHost: z.string().nullish(),
     port: z.number().int().nullish(),
-    internalPort: z.number().int().nullish(),
+    extraPort: z.number().int().min(1).max(65535).nullish(),
     database: z.string().nullish(),
     user: z.string().nullish(),
     password: z.string().nullish()

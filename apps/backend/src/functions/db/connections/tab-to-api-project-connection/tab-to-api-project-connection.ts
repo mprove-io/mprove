@@ -18,6 +18,8 @@ export function tabToApiProjectConnection(item: {
     envId: connection.envId,
     type: connection.type,
     options: {
+      isProvideCredentialsToSandbox:
+        options.isProvideCredentialsToSandbox === true,
       bigquery: isDefined(options.bigquery)
         ? {
             serviceAccountCredentials:
@@ -45,7 +47,7 @@ export function tabToApiProjectConnection(item: {
         ? {
             authType: options.databricks.authType,
             host: options.databricks.host,
-            internalHost: options.databricks.internalHost,
+            extraHost: options.databricks.extraHost,
             path: options.databricks.path,
             token:
               isIncludePasswords === true
@@ -74,9 +76,9 @@ export function tabToApiProjectConnection(item: {
       postgres: isDefined(options.postgres)
         ? {
             host: options.postgres.host,
-            internalHost: options.postgres.internalHost,
+            extraHost: options.postgres.extraHost,
             port: options.postgres.port,
-            internalPort: options.postgres.internalPort,
+            extraPort: options.postgres.extraPort,
             database: options.postgres.database,
             username: options.postgres.username,
             password:
@@ -89,9 +91,9 @@ export function tabToApiProjectConnection(item: {
       mysql: isDefined(options.mysql)
         ? {
             host: options.mysql.host,
-            internalHost: options.mysql.internalHost,
+            extraHost: options.mysql.extraHost,
             port: options.mysql.port,
-            internalPort: options.mysql.internalPort,
+            extraPort: options.mysql.extraPort,
             database: options.mysql.database,
             user: options.mysql.user,
             password:
@@ -101,7 +103,7 @@ export function tabToApiProjectConnection(item: {
       trino: isDefined(options.trino)
         ? {
             server: options.trino.server,
-            internalServer: options.trino.internalServer,
+            extraServer: options.trino.extraServer,
             catalog: options.trino.catalog,
             schema: options.trino.schema,
             user: options.trino.user,
@@ -112,9 +114,9 @@ export function tabToApiProjectConnection(item: {
       presto: isDefined(options.presto)
         ? {
             server: options.presto.server,
-            internalServer: options.presto.internalServer,
+            extraServer: options.presto.extraServer,
             port: options.presto.port,
-            internalPort: options.presto.internalPort,
+            extraPort: options.presto.extraPort,
             catalog: options.presto.catalog,
             schema: options.presto.schema,
             user: options.presto.user,

@@ -41,7 +41,7 @@
 
         <div class="flex flex-col">
           <textarea
-            rows="7"
+            rows="4"
             data-cy="editConnectionDialogBigqueryServiceAccountCredentialsInput"
             class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px] resize-none whitespace-nowrap font-mono"
             [ngClass]="{
@@ -340,22 +340,6 @@
           </div>
         </div>
 
-        <div class="aligned-field-row mb-6 items-center">
-          <div class="font-semibold">Internal Host</div>
-
-          <div class="flex flex-col">
-            <input
-              autocomplete="off"
-              spellcheck="false"
-              data-cy="editConnectionDialogPostgresInternalHostInput"
-              class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
-              formControlName="internalHost"
-              (input)="isInternalPairErrorShown = false"
-              placeholder="Optional"
-            />
-          </div>
-        </div>
-
         <div class="aligned-field-row items-center">
           <div class="mb-6 font-semibold">Port</div>
 
@@ -374,25 +358,6 @@
             />
             <m-validation
               [control]="editPostgresForm.controls['port']"
-            ></m-validation>
-          </div>
-        </div>
-
-        <div class="aligned-field-row items-center">
-          <div class="mb-6 font-semibold">Internal Port</div>
-
-          <div class="flex flex-col">
-            <input
-              autocomplete="off"
-              spellcheck="false"
-              data-cy="editConnectionDialogPostgresInternalPortInput"
-              class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
-              formControlName="internalPort"
-              (input)="isInternalPairErrorShown = false"
-              placeholder="Optional"
-            />
-            <m-validation
-              [control]="editPostgresForm.controls['internalPort']"
             ></m-validation>
           </div>
         </div>
@@ -494,22 +459,6 @@
           </div>
         </div>
 
-        <div class="aligned-field-row mb-6 items-center">
-          <div class="font-semibold">Internal Host</div>
-
-          <div class="flex flex-col">
-            <input
-              autocomplete="off"
-              spellcheck="false"
-              data-cy="editConnectionDialogMysqlInternalHostInput"
-              class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
-              formControlName="internalHost"
-              (input)="isInternalPairErrorShown = false"
-              placeholder="Optional"
-            />
-          </div>
-        </div>
-
         <div class="aligned-field-row items-center">
           <div class="mb-6 font-semibold">Port</div>
 
@@ -528,25 +477,6 @@
             />
             <m-validation
               [control]="editMysqlForm.controls['port']"
-            ></m-validation>
-          </div>
-        </div>
-
-        <div class="aligned-field-row items-center">
-          <div class="mb-6 font-semibold">Internal Port</div>
-
-          <div class="flex flex-col">
-            <input
-              autocomplete="off"
-              spellcheck="false"
-              data-cy="editConnectionDialogMysqlInternalPortInput"
-              class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
-              formControlName="internalPort"
-              (input)="isInternalPairErrorShown = false"
-              placeholder="Optional"
-            />
-            <m-validation
-              [control]="editMysqlForm.controls['internalPort']"
             ></m-validation>
           </div>
         </div>
@@ -646,21 +576,6 @@
             <m-validation
               [control]="editTrinoForm.controls['server']"
             ></m-validation>
-          </div>
-        </div>
-
-        <div class="aligned-field-row mb-6 items-center">
-          <div class="font-semibold">Internal Server</div>
-
-          <div class="flex flex-col">
-            <input
-              autocomplete="off"
-              spellcheck="false"
-              data-cy="editConnectionDialogTrinoInternalServerInput"
-              class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
-              formControlName="internalServer"
-              placeholder="Optional"
-            />
           </div>
         </div>
       </div>
@@ -784,21 +699,6 @@
           </div>
         </div>
 
-        <div class="aligned-field-row mb-6 items-center">
-          <div class="font-semibold">Internal Server</div>
-
-          <div class="flex flex-col">
-            <input
-              autocomplete="off"
-              spellcheck="false"
-              data-cy="editConnectionDialogPrestoInternalServerInput"
-              class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
-              formControlName="internalServer"
-              placeholder="Optional"
-            />
-          </div>
-        </div>
-
         <div class="aligned-field-row items-center">
           <div class="mb-6 font-semibold">Port</div>
 
@@ -817,25 +717,6 @@
             />
             <m-validation
               [control]="editPrestoForm.controls['port']"
-            ></m-validation>
-          </div>
-        </div>
-
-        <div class="aligned-field-row items-center">
-          <div class="mb-6 font-semibold">Internal Port</div>
-
-          <div class="flex flex-col">
-            <input
-              autocomplete="off"
-              spellcheck="false"
-              data-cy="editConnectionDialogPrestoInternalPortInput"
-              class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
-              formControlName="internalPort"
-              (input)="isInternalPairErrorShown = false"
-              placeholder="Optional"
-            />
-            <m-validation
-              [control]="editPrestoForm.controls['internalPort']"
             ></m-validation>
           </div>
         </div>
@@ -1073,22 +954,6 @@
           <m-validation
             [control]="editDatabricksForm.controls['host']"
           ></m-validation>
-        </div>
-      </div>
-
-      <div class="aligned-field-row mb-6 items-center">
-        <div class="font-semibold">Internal Host</div>
-
-        <div class="flex flex-col">
-          <input
-            autocomplete="off"
-            spellcheck="false"
-            data-cy="editConnectionDialogDatabricksInternalHostInput"
-            class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px]"
-            formControlName="internalHost"
-            (input)="isInternalPairErrorShown = false"
-            placeholder="Optional"
-          />
         </div>
       </div>
 
@@ -1356,7 +1221,7 @@
 
         <div class="flex flex-col">
           <textarea
-            rows="7"
+            rows="4"
             data-cy="editConnectionDialogGoogleApiServiceAccountCredentialsInput"
             class="form-input border-s3 focus:border-m600 rounded-m-md w-[400px] resize-none whitespace-nowrap font-mono"
             [ngClass]="{
@@ -1516,6 +1381,12 @@
       </div>
     </form>
 
+    <m-connection-sandbox
+      class="aligned-field-group"
+      [connectionType]="ref.data.connection.type"
+      [options]="dataItem.connection.options"
+    ></m-connection-sandbox>
+
     <div class="mt-6 flex flex-wrap items-start gap-3">
       <button
         data-cy="editConnectionDialogSaveButton"
@@ -1567,55 +1438,65 @@
             data-cy="editConnectionDialogTestConnectionButton"
             class="bg-m600 text-m0 rounded-m-md w-60 py-3 text-base font-medium focus:outline-none"
             type="button"
-            (click)="testConnection()"
+            (click)="validation.show(); testConnection()"
             >Test Connection</button
           >
         </div>
 
-        <div class="flex flex-wrap items-center justify-end gap-2">
+        <div
+          *ngIf="sandbox.isHostSupported"
+          class="flex max-w-full items-center justify-end gap-2"
+        >
           <div
-            *ngIf="testInternalHostResult?.isSuccess === true"
-            class="flex flex-shrink-0 items-center px-3 font-semibold text-green-600"
+            *ngIf="sandbox.isSubmitted && sandbox.isPairInvalid"
+            class="min-w-0 px-3 text-right text-sm font-semibold text-red-500"
+            role="alert"
           >
-            Internal is valid
+            Set both Extra Host and Extra Port, or neither
           </div>
 
           <div
-            *ngIf="testInternalHostResult?.isSuccess === false"
-            class="flex flex-shrink-0 items-center px-3 font-semibold text-red-500"
-            [tp]="internalErrorMessageTemplate"
+            *ngIf="
+              sandbox.isExtraTestEnabled &&
+              testExtraHostResult?.isSuccess === true
+            "
+            class="min-w-0 px-3 text-right font-semibold text-green-600"
           >
-            Internal failed
+            Extra connection is valid
           </div>
 
-          <ng-template #internalErrorMessageTemplate>
+          <div
+            *ngIf="
+              sandbox.isExtraTestEnabled &&
+              testExtraHostResult?.isSuccess === false
+            "
+            class="min-w-0 px-3 text-right font-semibold text-red-500"
+            [tp]="extraErrorMessageTemplate"
+          >
+            Extra connection failed
+          </div>
+
+          <ng-template #extraErrorMessageTemplate>
             <div class="break-words">{{
-              !!testInternalHostResult?.errorMessage
-                ? testInternalHostResult?.errorMessage
+              !!testExtraHostResult?.errorMessage
+                ? testExtraHostResult?.errorMessage
                 : 'Error message is empty'
             }}</div>
           </ng-template>
 
           <button
-            data-cy="editConnectionDialogTestInternalHostButton"
-            class="text-m0 rounded-m-md w-60 py-3 text-base font-medium focus:outline-none"
+            data-cy="editConnectionDialogTestExtraHostButton"
+            class="text-m0 rounded-m-md w-60 shrink-0 py-3 text-base font-medium focus:outline-none"
             [ngClass]="
-              isInternalFieldsComplete() ? 'bg-m600' : 'bg-s400 cursor-default'
+              sandbox.isExtraTestEnabled ? 'bg-m600' : 'bg-s400 cursor-default'
             "
             type="button"
-            [disabled]="!isInternalFieldsComplete()"
-            (click)="testInternalHost()"
-            >Test Internal Connection</button
+            [disabled]="!sandbox.isExtraTestEnabled"
+            (click)="validation.show(); testExtraHost()"
+            >Test Extra Connection</button
           >
         </div>
       </div>
-    </div>
-
-    <div
-      *ngIf="isInternalPairErrorShown"
-      class="mt-2 text-right text-sm font-semibold text-red-500"
-    >
-      {{ getInternalPairErrorMessage() }}
     </div>
   </div>
 </div>

@@ -20,6 +20,7 @@ import { TippyDirective } from '@ngneat/helipopper';
 import { UiSwitchModule } from 'ngx-ui-switch';
 import { finalize, take, tap } from 'rxjs/operators';
 import { PROJECT_ENV_PROD } from '#common/constants/top';
+import { getExtraConnectionOptions } from '#common/functions/get-extra-connection-options/get-extra-connection-options';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import type { ConnectionOptions } from '#common/types/backend/parts/connection-parts/connection-options';
@@ -33,6 +34,7 @@ import type { ToBackendTestConnectionOutput } from '#common/types/backend/routes
 import type { ToBackendTestConnectionRequest } from '#common/types/backend/routes/connections/test-connection/test-connection-request';
 import type { ToBackendGetEnvsListOutput } from '#common/types/backend/routes/envs/get-envs-list/get-envs-list-output';
 import type { ToBackendGetEnvsListRequest } from '#common/types/backend/routes/envs/get-envs-list/get-envs-list-request';
+import { ConnectionSandboxComponent } from '#front/app/modules/project/project-connections/connection-sandbox/connection-sandbox.component';
 import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { SharedModule } from '#front/app/modules/shared/shared.module';
 import { ConnectionsQuery } from '#front/app/queries/connections.query';
@@ -54,6 +56,7 @@ export type AddConnectionDialogData = {
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [
     CommonModule,
+    ConnectionSandboxComponent,
     UiSwitchModule,
     ReactiveFormsModule,
     SharedModule,
@@ -101,7 +104,6 @@ export class AddConnectionDialogComponent implements OnInit {
   addDatabricksForm: FormGroup<{
     authType: FormControl<DatabricksAuthType>;
     host: FormControl<string>;
-    internalHost: FormControl<string>;
     path: FormControl<string>;
     token: FormControl<string>;
     oauthClientId: FormControl<string>;
@@ -116,9 +118,7 @@ export class AddConnectionDialogComponent implements OnInit {
 
   addPostgresForm: FormGroup<{
     host: FormControl<string>;
-    internalHost: FormControl<string>;
     port: FormControl<string | number>;
-    internalPort: FormControl<string | number>;
     database: FormControl<string>;
     username: FormControl<string>;
     password: FormControl<string>;
@@ -126,9 +126,7 @@ export class AddConnectionDialogComponent implements OnInit {
 
   addMysqlForm: FormGroup<{
     host: FormControl<string>;
-    internalHost: FormControl<string>;
     port: FormControl<string | number>;
-    internalPort: FormControl<string | number>;
     database: FormControl<string>;
     user: FormControl<string>;
     password: FormControl<string>;
@@ -136,7 +134,6 @@ export class AddConnectionDialogComponent implements OnInit {
 
   addTrinoForm: FormGroup<{
     server: FormControl<string>;
-    internalServer: FormControl<string>;
     catalog: FormControl<string>;
     schema: FormControl<string>;
     user: FormControl<string>;
@@ -145,9 +142,7 @@ export class AddConnectionDialogComponent implements OnInit {
 
   addPrestoForm: FormGroup<{
     server: FormControl<string>;
-    internalServer: FormControl<string>;
     port: FormControl<string | number>;
-    internalPort: FormControl<string | number>;
     catalog: FormControl<string>;
     schema: FormControl<string>;
     user: FormControl<string>;
@@ -204,10 +199,11 @@ export class AddConnectionDialogComponent implements OnInit {
     'PersonalAccessToken'
   ];
 
-  isInternalPairErrorShown = false;
+  @ViewChild(ConnectionSandboxComponent, { static: true })
+  sandbox: ConnectionSandboxComponent;
 
   testConnectionResult: TestConnectionResult;
-  testInternalHostResult: TestConnectionResult;
+  testExtraHostResult: TestConnectionResult;
 
   constructor(
     private spinnerService: SpinnerService,
@@ -259,13 +255,9 @@ export class AddConnectionDialogComponent implements OnInit {
 
     this.addPostgresForm = this.fb.group({
       host: this.fb.control<string>(undefined, [Validators.required]),
-      internalHost: this.fb.control<string>(undefined, []),
       port: this.fb.control<string | number>(undefined, [
         ValidationService.integerOrEmptyValidator,
         Validators.required
-      ]),
-      internalPort: this.fb.control<string | number>(undefined, [
-        ValidationService.integerOrEmptyValidator
       ]),
       database: this.fb.control<string>(undefined, [Validators.required]),
       username: this.fb.control<string>(undefined, [Validators.required]),
@@ -274,13 +266,9 @@ export class AddConnectionDialogComponent implements OnInit {
 
     this.addMysqlForm = this.fb.group({
       host: this.fb.control<string>(undefined, [Validators.required]),
-      internalHost: this.fb.control<string>(undefined, []),
       port: this.fb.control<string | number>(undefined, [
         ValidationService.integerOrEmptyValidator,
         Validators.required
-      ]),
-      internalPort: this.fb.control<string | number>(undefined, [
-        ValidationService.integerOrEmptyValidator
       ]),
       database: this.fb.control<string>(undefined, [Validators.required]),
       user: this.fb.control<string>(undefined, [Validators.required]),
@@ -289,7 +277,6 @@ export class AddConnectionDialogComponent implements OnInit {
 
     this.addTrinoForm = this.fb.group({
       server: this.fb.control<string>(undefined, [Validators.required]),
-      internalServer: this.fb.control<string>(undefined, []),
       catalog: this.fb.control<string>(undefined, []),
       schema: this.fb.control<string>(undefined, []),
       user: this.fb.control<string>(undefined, [Validators.required]),
@@ -298,13 +285,9 @@ export class AddConnectionDialogComponent implements OnInit {
 
     this.addPrestoForm = this.fb.group({
       server: this.fb.control<string>(undefined, [Validators.required]),
-      internalServer: this.fb.control<string>(undefined, []),
       port: this.fb.control<string | number>(undefined, [
         ValidationService.integerOrEmptyValidator,
         Validators.required
-      ]),
-      internalPort: this.fb.control<string | number>(undefined, [
-        ValidationService.integerOrEmptyValidator
       ]),
       catalog: this.fb.control<string>(undefined, []),
       schema: this.fb.control<string>(undefined, []),
@@ -325,7 +308,6 @@ export class AddConnectionDialogComponent implements OnInit {
         Validators.required
       ]),
       host: this.fb.control<string>(undefined, [Validators.required]),
-      internalHost: this.fb.control<string>(undefined, []),
       path: this.fb.control<string>(undefined, [Validators.required]),
       token: this.fb.control<string>(undefined, []),
       oauthClientId: this.fb.control<string>(undefined, [Validators.required]),
@@ -577,9 +559,8 @@ export class AddConnectionDialogComponent implements OnInit {
   }
 
   changeType(type: ConnectionType) {
-    this.isInternalPairErrorShown = false;
     this.testConnectionResult = undefined;
-    this.testInternalHostResult = undefined;
+    this.testExtraHostResult = undefined;
 
     if (type !== 'BigQuery') {
       this.addBigqueryForm.controls['serviceAccountCredentials'].reset();
@@ -600,9 +581,7 @@ export class AddConnectionDialogComponent implements OnInit {
 
     if (type !== 'PostgreSQL') {
       this.addPostgresForm.controls['host'].reset();
-      this.addPostgresForm.controls['internalHost'].reset();
       this.addPostgresForm.controls['port'].reset();
-      this.addPostgresForm.controls['internalPort'].reset();
       this.addPostgresForm.controls['database'].reset();
       this.addPostgresForm.controls['username'].reset();
       this.addPostgresForm.controls['password'].reset();
@@ -610,9 +589,7 @@ export class AddConnectionDialogComponent implements OnInit {
 
     if (type !== 'MySQL') {
       this.addMysqlForm.controls['host'].reset();
-      this.addMysqlForm.controls['internalHost'].reset();
       this.addMysqlForm.controls['port'].reset();
-      this.addMysqlForm.controls['internalPort'].reset();
       this.addMysqlForm.controls['database'].reset();
       this.addMysqlForm.controls['user'].reset();
       this.addMysqlForm.controls['password'].reset();
@@ -620,7 +597,6 @@ export class AddConnectionDialogComponent implements OnInit {
 
     if (type !== 'Trino') {
       this.addTrinoForm.controls['server'].reset();
-      this.addTrinoForm.controls['internalServer'].reset();
       this.addTrinoForm.controls['catalog'].reset();
       this.addTrinoForm.controls['schema'].reset();
       this.addTrinoForm.controls['user'].reset();
@@ -629,9 +605,7 @@ export class AddConnectionDialogComponent implements OnInit {
 
     if (type !== 'Presto') {
       this.addPrestoForm.controls['server'].reset();
-      this.addPrestoForm.controls['internalServer'].reset();
       this.addPrestoForm.controls['port'].reset();
-      this.addPrestoForm.controls['internalPort'].reset();
       this.addPrestoForm.controls['catalog'].reset();
       this.addPrestoForm.controls['schema'].reset();
       this.addPrestoForm.controls['user'].reset();
@@ -651,7 +625,6 @@ export class AddConnectionDialogComponent implements OnInit {
         'OAuthM2M' satisfies DatabricksAuthType
       );
       this.addDatabricksForm.controls['host'].reset();
-      this.addDatabricksForm.controls['internalHost'].reset();
       this.addDatabricksForm.controls['path'].reset();
       this.addDatabricksForm.controls['token'].reset();
       this.addDatabricksForm.controls['oauthClientId'].reset();
@@ -693,86 +666,9 @@ export class AddConnectionDialogComponent implements OnInit {
     }
   }
 
-  isPostgresInternalPairInvalid() {
-    let host = this.addPostgresForm?.value?.internalHost;
-    let port = this.addPostgresForm?.value?.internalPort;
-    let hostSet = isDefined(host) && host !== '';
-    let portSet = isDefined(port) && port !== '';
-    return (hostSet && !portSet) || (!hostSet && portSet);
-  }
-
-  isMysqlInternalPairInvalid() {
-    let host = this.addMysqlForm?.value?.internalHost;
-    let port = this.addMysqlForm?.value?.internalPort;
-    let hostSet = isDefined(host) && host !== '';
-    let portSet = isDefined(port) && port !== '';
-    return (hostSet && !portSet) || (!hostSet && portSet);
-  }
-
-  isPrestoInternalPairInvalid() {
-    let server = this.addPrestoForm?.value?.internalServer;
-    let port = this.addPrestoForm?.value?.internalPort;
-    let serverSet = isDefined(server) && server !== '';
-    let portSet = isDefined(port) && port !== '';
-    return (serverSet && !portSet) || (!serverSet && portSet);
-  }
-
-  isCurrentInternalPairInvalid() {
-    let cType = this.addForm?.value?.type;
-
-    if (cType === ('PostgreSQL' satisfies ConnectionType)) {
-      return this.isPostgresInternalPairInvalid();
-    }
-    if (cType === ('MySQL' satisfies ConnectionType)) {
-      return this.isMysqlInternalPairInvalid();
-    }
-    if (cType === ('Presto' satisfies ConnectionType)) {
-      return this.isPrestoInternalPairInvalid();
-    }
-    return false;
-  }
-
-  getInternalPairErrorMessage() {
-    let cType = this.addForm?.value?.type;
-
-    if (cType === ('Presto' satisfies ConnectionType)) {
-      return 'Set both Internal Server and Internal Port, or neither';
-    }
-    return 'Set both Internal Host and Internal Port, or neither';
-  }
-
-  isInternalFieldsComplete() {
-    let cType = this.addForm?.value?.type;
-
-    if (cType === ('PostgreSQL' satisfies ConnectionType)) {
-      let host = this.addPostgresForm?.value?.internalHost;
-      let port = this.addPostgresForm?.value?.internalPort;
-      return isDefined(host) && host !== '' && isDefined(port) && port !== '';
-    }
-    if (cType === ('MySQL' satisfies ConnectionType)) {
-      let host = this.addMysqlForm?.value?.internalHost;
-      let port = this.addMysqlForm?.value?.internalPort;
-      return isDefined(host) && host !== '' && isDefined(port) && port !== '';
-    }
-    if (cType === ('Presto' satisfies ConnectionType)) {
-      let server = this.addPrestoForm?.value?.internalServer;
-      let port = this.addPrestoForm?.value?.internalPort;
-      return (
-        isDefined(server) && server !== '' && isDefined(port) && port !== ''
-      );
-    }
-    if (cType === ('Trino' satisfies ConnectionType)) {
-      let server = this.addTrinoForm?.value?.internalServer;
-      return isDefined(server) && server !== '';
-    }
-    if (cType === ('Databricks' satisfies ConnectionType)) {
-      let host = this.addDatabricksForm?.value?.internalHost;
-      return isDefined(host) && host !== '';
-    }
-    return false;
-  }
-
   prepareOptions() {
+    let isSandboxValid: boolean = this.sandbox.validate();
+
     this.addForm.markAllAsTouched();
 
     this.addBigqueryForm.markAllAsTouched();
@@ -816,18 +712,7 @@ export class AddConnectionDialogComponent implements OnInit {
       return;
     }
 
-    let postgresInternalPairInvalid = this.isPostgresInternalPairInvalid();
-    let mysqlInternalPairInvalid = this.isMysqlInternalPairInvalid();
-    let prestoInternalPairInvalid = this.isPrestoInternalPairInvalid();
-
-    if (
-      (cType === ('PostgreSQL' satisfies ConnectionType) &&
-        postgresInternalPairInvalid) ||
-      (cType === ('MySQL' satisfies ConnectionType) &&
-        mysqlInternalPairInvalid) ||
-      (cType === ('Presto' satisfies ConnectionType) &&
-        prestoInternalPairInvalid)
-    ) {
+    if (!isSandboxValid) {
       return;
     }
 
@@ -844,6 +729,7 @@ export class AddConnectionDialogComponent implements OnInit {
       : undefined;
 
     let options: ConnectionOptions = {
+      isProvideCredentialsToSandbox: this.sandbox.isProvideCredentials.value,
       bigquery:
         cType === ('BigQuery' satisfies ConnectionType)
           ? {
@@ -884,16 +770,11 @@ export class AddConnectionDialogComponent implements OnInit {
         cType === ('PostgreSQL' satisfies ConnectionType)
           ? {
               host: this.addPostgresForm.value.host,
-              internalHost:
-                this.addPostgresForm.value.internalHost || undefined,
+              extraHost: this.sandbox.extraHostValue,
               port: isDefined(this.addPostgresForm.value.port)
                 ? Number(this.addPostgresForm.value.port)
                 : undefined,
-              internalPort:
-                isDefined(this.addPostgresForm.value.internalPort) &&
-                this.addPostgresForm.value.internalPort !== ''
-                  ? Number(this.addPostgresForm.value.internalPort)
-                  : undefined,
+              extraPort: this.sandbox.extraPortValue,
               database: this.addPostgresForm.value.database,
               username: this.addPostgresForm.value.username,
               password: this.addPostgresForm.value.password,
@@ -904,15 +785,11 @@ export class AddConnectionDialogComponent implements OnInit {
         cType === ('MySQL' satisfies ConnectionType)
           ? {
               host: this.addMysqlForm.value.host,
-              internalHost: this.addMysqlForm.value.internalHost || undefined,
+              extraHost: this.sandbox.extraHostValue,
               port: isDefined(this.addMysqlForm.value.port)
                 ? Number(this.addMysqlForm.value.port)
                 : undefined,
-              internalPort:
-                isDefined(this.addMysqlForm.value.internalPort) &&
-                this.addMysqlForm.value.internalPort !== ''
-                  ? Number(this.addMysqlForm.value.internalPort)
-                  : undefined,
+              extraPort: this.sandbox.extraPortValue,
               database: this.addMysqlForm.value.database,
               user: this.addMysqlForm.value.user,
               password: this.addMysqlForm.value.password
@@ -922,8 +799,7 @@ export class AddConnectionDialogComponent implements OnInit {
         cType === ('Trino' satisfies ConnectionType)
           ? {
               server: this.addTrinoForm.value.server,
-              internalServer:
-                this.addTrinoForm.value.internalServer || undefined,
+              extraServer: this.sandbox.extraHostValue,
               catalog: this.addTrinoForm.value.catalog,
               schema: this.addTrinoForm.value.schema,
               user: this.addTrinoForm.value.user,
@@ -934,16 +810,11 @@ export class AddConnectionDialogComponent implements OnInit {
         cType === ('Presto' satisfies ConnectionType)
           ? {
               server: this.addPrestoForm.value.server,
-              internalServer:
-                this.addPrestoForm.value.internalServer || undefined,
+              extraServer: this.sandbox.extraHostValue,
               port: isDefined(this.addPrestoForm.value.port)
                 ? Number(this.addPrestoForm.value.port)
                 : undefined,
-              internalPort:
-                isDefined(this.addPrestoForm.value.internalPort) &&
-                this.addPrestoForm.value.internalPort !== ''
-                  ? Number(this.addPrestoForm.value.internalPort)
-                  : undefined,
+              extraPort: this.sandbox.extraPortValue,
               catalog: this.addPrestoForm.value.catalog,
               schema: this.addPrestoForm.value.schema,
               user: this.addPrestoForm.value.user,
@@ -965,8 +836,7 @@ export class AddConnectionDialogComponent implements OnInit {
           ? {
               authType: this.addDatabricksForm.value.authType,
               host: this.addDatabricksForm.value.host,
-              internalHost:
-                this.addDatabricksForm.value.internalHost || undefined,
+              extraHost: this.sandbox.extraHostValue,
               path: this.addDatabricksForm.value.path,
               token: this.addDatabricksForm.value.token,
               oauthClientId: this.addDatabricksForm.value.oauthClientId,
@@ -1019,25 +889,6 @@ export class AddConnectionDialogComponent implements OnInit {
       return;
     }
 
-    if (isDefined(options.postgres)) {
-      options.postgres.internalHost = undefined;
-      options.postgres.internalPort = undefined;
-    }
-    if (isDefined(options.mysql)) {
-      options.mysql.internalHost = undefined;
-      options.mysql.internalPort = undefined;
-    }
-    if (isDefined(options.databricks)) {
-      options.databricks.internalHost = undefined;
-    }
-    if (isDefined(options.trino)) {
-      options.trino.internalServer = undefined;
-    }
-    if (isDefined(options.presto)) {
-      options.presto.internalServer = undefined;
-      options.presto.internalPort = undefined;
-    }
-
     let payload: ToBackendTestConnectionRequest['input'] = {
       projectId: this.ref.data.projectId,
       connectionId: this.addForm.value.connectionId,
@@ -1072,8 +923,8 @@ export class AddConnectionDialogComponent implements OnInit {
       .subscribe();
   }
 
-  testInternalHost() {
-    this.testInternalHostResult = undefined;
+  testExtraHost() {
+    this.testExtraHostResult = undefined;
 
     let options = this.prepareOptions();
 
@@ -1086,7 +937,7 @@ export class AddConnectionDialogComponent implements OnInit {
       connectionId: this.addForm.value.connectionId,
       envId: this.addForm.value.envId,
       type: this.addForm.value.type,
-      options: options,
+      options: getExtraConnectionOptions({ options: options }),
       storeMethod: undefined
     };
 
@@ -1105,7 +956,7 @@ export class AddConnectionDialogComponent implements OnInit {
 
           let output: ToBackendTestConnectionOutput = resp.output;
 
-          this.testInternalHostResult = output.testConnectionResult;
+          this.testExtraHostResult = output.testConnectionResult;
 
           this.cd.detectChanges();
         }),
@@ -1116,8 +967,6 @@ export class AddConnectionDialogComponent implements OnInit {
   }
 
   add() {
-    this.isInternalPairErrorShown = this.isCurrentInternalPairInvalid();
-
     let options = this.prepareOptions();
 
     if (isUndefined(options)) {

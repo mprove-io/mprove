@@ -17,6 +17,10 @@ import {
   zBackendCreateSessionFailedError
 } from '#common/types/backend/errors/backend-create-session-failed-error';
 import {
+  type BackendEnvDoesNotExistError,
+  zBackendEnvDoesNotExistError
+} from '#common/types/backend/errors/backend-env-does-not-exist-error';
+import {
   type BackendErrorResponseFromBlockmlError,
   zBackendErrorResponseFromBlockmlError
 } from '#common/types/backend/errors/backend-error-response-from-blockml-error';
@@ -52,6 +56,10 @@ import {
   type BackendMemberDoesNotExistError,
   zBackendMemberDoesNotExistError
 } from '#common/types/backend/errors/backend-member-does-not-exist-error';
+import {
+  type BackendMemberDoesNotHaveAccessToEnvError,
+  zBackendMemberDoesNotHaveAccessToEnvError
+} from '#common/types/backend/errors/backend-member-does-not-have-access-to-env-error';
 import {
   type BackendMemberIsNotEditorError,
   zBackendMemberIsNotEditorError
@@ -146,11 +154,13 @@ export type ToBackendCreateEditorSessionError =
   | BackendCodexAuthTokenExpiresInIsMissingError
   | BackendCodexAuthTokenExpiresInIsTooShortError
   | BackendCreateSessionFailedError
+  | BackendEnvDoesNotExistError
   | BackendErrorResponseFromBlockmlError
   | BackendErrorResponseFromDiskError
   | BackendFailedToGetInitialCommitError
   | BackendHashSecretIsNotDefinedError
   | BackendMemberDoesNotExistError
+  | BackendMemberDoesNotHaveAccessToEnvError
   | BackendMemberIsNotEditorError
   | BackendMessageVariantRequiredError
   | BackendProjectDoesNotExistError
@@ -183,11 +193,13 @@ export let zToBackendCreateEditorSessionError = z.discriminatedUnion('code', [
   zBackendCodexAuthTokenExpiresInIsMissingError,
   zBackendCodexAuthTokenExpiresInIsTooShortError,
   zBackendCreateSessionFailedError,
+  zBackendEnvDoesNotExistError,
   zBackendErrorResponseFromBlockmlError,
   zBackendErrorResponseFromDiskError,
   zBackendFailedToGetInitialCommitError,
   zBackendHashSecretIsNotDefinedError,
   zBackendMemberDoesNotExistError,
+  zBackendMemberDoesNotHaveAccessToEnvError,
   zBackendMemberIsNotEditorError,
   zBackendMessageVariantRequiredError,
   zBackendProjectDoesNotExistError,
