@@ -678,6 +678,10 @@ textarea:is(.form-input, .form-textarea):not(:focus) {
   font-size: 11px;
 }
 
+.session-input-textarea::placeholder {
+  font-size: 13px;
+}
+
 // Keep the validation slot in the layout without letting messages widen the form.
 m-validation:not(.absolute) {
   display: block;

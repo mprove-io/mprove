@@ -26,7 +26,12 @@
   >
     <textarea
       class="session-input-textarea block w-full resize-none bg-transparent py-[0.5rem] pl-4 pr-2 text-[0.875rem]/[1.25rem] text-[color:var(--mprove-text-color)] placeholder-gray-500 [field-sizing:content] focus:outline-none"
-      placeholder="Ask anything..."
+      [placeholder]="
+        sessionType === 'Explorer'
+          ? 'Ask a question about your data…'
+          : 'Ask to create connection schemas, build Malloy models, and more…'
+      "
+      aria-label="Chat message"
       [(ngModel)]="messageText"
       (keydown)="onKeyDown($event)"
       [disabled]="effectiveDisabled"
@@ -188,7 +193,10 @@
   </div>
 </div>
 
-<div *ngIf="scrollableInput" class="mt-5 empty:mt-0">
+<div
+  *ngIf="scrollableInput"
+  class="absolute inset-x-0 top-full mt-5 empty:hidden"
+>
   <ng-container [ngTemplateOutlet]="errorMessages"></ng-container>
 </div>
 
