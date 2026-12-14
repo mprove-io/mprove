@@ -654,11 +654,7 @@ textarea:is(.form-input, .form-textarea):not(:focus) {
 }
 
 :is(input, textarea)::placeholder {
-  font-size: 0.875em;
-}
-
-.session-input-textarea::placeholder {
-  font-size: 0.8125rem;
+  font-size: 11px;
 }
 
 // Keep the validation slot in the layout without letting messages widen the form.

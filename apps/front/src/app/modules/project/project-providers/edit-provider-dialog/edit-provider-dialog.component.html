@@ -91,7 +91,7 @@
           formControlName="apiKey"
           [placeholder]="
             ref.data.provider.type === 'OpenAICompatible'
-              ? 'Will be empty after Save if not set'
+              ? 'Clears on save if left blank'
               : ''
           "
           type="text"
@@ -158,7 +158,7 @@
               spellcheck="false"
               class="form-input border-s3 focus:border-m600 rounded-m-md w-full"
               formControlName="value"
-              placeholder="Will be empty after Save if not set"
+              placeholder="Clears on save if left blank"
               type="text"
             />
             <m-validation
