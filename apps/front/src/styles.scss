@@ -1186,6 +1186,10 @@ ngneat-dialog {
     margin-block: 0;
     padding-block-start: var(--dialog-actions-gap);
 
+    &:has(> button.bg-r1) {
+      padding-block-start: var(--dialog-section-gap);
+    }
+
     > :where(button, a[href]):not([class~='ml-auto'], [class~='mr-auto']) {
       margin-inline: 0;
     }
@@ -1774,6 +1778,13 @@ m-session-input {
   p {
     margin-top: 0.5em;
     margin-bottom: 0.5em;
+  }
+
+  p:has(> button.list-toolbar-action:only-child)
+    + p:not(:has(> button.list-toolbar-action)) {
+    @apply mt-6;
+    // Match the link button's inset to align with the arrow.
+    @apply ps-2.5;
   }
 
   pre {

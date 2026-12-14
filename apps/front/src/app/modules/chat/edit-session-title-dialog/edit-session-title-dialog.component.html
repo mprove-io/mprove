@@ -1,25 +1,34 @@
-<div class="bg-m0 flex flex-col p-9">
-  <div class="text-s2 mt-5 flex-grow text-left text-2xl font-semibold"
-    >Edit Session Title</div
+<div class="bg-m0 p-[clamp(16px,3vw,24px)]">
+  <div class="text-s2 mb-9 text-left text-2xl font-semibold"
+    >Rename Session</div
   >
 
-  <form class="flex flex-col" [formGroup]="editTitleForm" (ngSubmit)="save()">
-    <input
-      autocomplete="off"
-      #titleInput
-      spellcheck="false"
-      class="form-input border-s3 focus:border-m600 rounded-m-md mt-9"
-      [ngClass]="{
-        'border-r600':
-          editTitleForm.controls['title'].invalid &&
-          editTitleForm.controls['title'].touched
-      }"
-      formControlName="title"
-      placeholder="Title"
-    />
-    <m-validation [control]="editTitleForm.controls['title']"></m-validation>
+  <form
+    class="aligned-fields dialog-field-spacing text-base"
+    [formGroup]="editTitleForm"
+    (ngSubmit)="save()"
+  >
+    <div class="aligned-field-row items-center max-sm:pb-3">
+      <label class="mb-6 font-semibold" for="editSessionTitle">Title</label>
 
-    <div class="mt-6">
+      <div class="relative flex flex-col">
+        <input
+          id="editSessionTitle"
+          autocomplete="off"
+          #titleInput
+          spellcheck="false"
+          class="form-input border-s3 focus:border-m600 rounded-m-md w-full"
+          formControlName="title"
+          placeholder="Title"
+        />
+        <m-validation
+          class="absolute top-full w-full"
+          [control]="editTitleForm.controls['title']"
+        ></m-validation>
+      </div>
+    </div>
+
+    <div class="mt-6 flex flex-wrap items-start gap-3">
       <button
         class="bg-m600 text-m0 rounded-m-md w-28 py-3 text-base font-medium focus:outline-none"
         type="submit"
@@ -27,7 +36,7 @@
       >
 
       <button
-        class="border-m600 text-m600 rounded-m-md ml-3 w-28 border py-3 text-base font-medium focus:outline-none"
+        class="border-m600 text-m600 rounded-m-md w-28 border py-3 text-base font-medium focus:outline-none"
         type="button"
         (click)="cancel()"
         >Cancel</button

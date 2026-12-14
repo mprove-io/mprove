@@ -4,11 +4,14 @@
   >
 
   <div class="text-s1 mt-6 text-lg"
-    >Are you sure you want to delete session
-    <span class="font-semibold"> {{ this.ref.data.title }} </span>?</div
+    >Are you sure you want to delete
+    <span class="font-semibold [overflow-wrap:anywhere]">{{
+      ref.data.title
+    }}</span
+    >?</div
   >
 
-  <div class="mt-6">
+  <div class="dialog-actions">
     <button
       class="bg-r1 text-m0 rounded-m-md w-28 border py-3 text-base font-medium focus:outline-none"
       (click)="delete()"

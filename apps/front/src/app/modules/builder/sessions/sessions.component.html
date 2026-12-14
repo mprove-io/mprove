@@ -148,8 +148,11 @@
             class="ml-3 flex h-9 w-9 flex-shrink-0 items-center justify-center"
           >
             <button
+              type="button"
+              aria-label="Session actions"
               class="catalog-row-action rounded-m-md flex h-8 w-8 items-center justify-center opacity-0 focus-visible:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100"
               [cdkMenuTriggerFor]="templateSessionMenu"
+              [cdkMenuPosition]="popupPositions"
               mPopupDismissal
               (click)="$event.stopPropagation()"
             >
@@ -159,7 +162,7 @@
             <ng-template #templateSessionMenu>
               @let isExplorerSession = session.type === 'Explorer';
               @let isNewSession = session.status === 'New';
-              <div class="rail-popup popup-menu-surface w-48" cdkMenu>
+              <div class="rail-popup" cdkMenu>
                 <button
                   *ngIf="session.status === 'Active'"
                   class="rail-item"

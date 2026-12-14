@@ -87,8 +87,8 @@
       "
     >
       <!-- Agent message -->
-      <div *ngIf="msg.role === 'agent'" class="ml-10">
-        <div class="rounded-m-lg py-2 pl-4">
+      <div *ngIf="msg.role === 'agent'">
+        <div class="rounded-m-lg py-2">
           <div
             class="prose prose-gray max-w-none select-text break-words text-xl text-gray-800"
           >
@@ -100,23 +100,13 @@
                   : msg.text
               "
             >
-              <ng-template
-                [remarkTemplate]="'link'"
-                let-node
-                let-parent="parent"
-              >
+              <ng-template [remarkTemplate]="'link'" let-node>
                 <ng-container
                   *ngIf="parseMproveTabUrl(node.url) as tabId; else extLink"
                 >
                   <button
                     type="button"
-                    class="list-toolbar-action text-s1 inline-flex h-auto min-h-10 items-center py-1 text-left align-middle text-lg leading-6"
-                    [ngClass]="
-                      parent?.type === 'paragraph' &&
-                      parent.children.length === 1
-                        ? '-ml-14 w-[calc(100%+theme(spacing.14))] max-w-none'
-                        : 'w-full'
-                    "
+                    class="list-toolbar-action text-s1 inline-flex h-auto min-h-10 w-full items-center py-1 text-left align-middle text-lg leading-6"
                     [attr.aria-current]="tabId === activeTabId ? 'true' : null"
                     [title]="node.title ?? ''"
                     (click)="onMproveTabLinkClick(tabId)"

@@ -17,6 +17,7 @@ import type { ToBackendGetSessionsListOutput } from '#common/types/backend/route
 import type { ToBackendGetSessionsListRequest } from '#common/types/backend/routes/sessions/get-sessions-list/get-sessions-list-request';
 import type { SessionApiX } from '#common/types/front/session/session-api-x';
 import { makeTitle } from '#front/app/functions/make-title';
+import { verticalPositions } from '#front/app/modules/shared/popup-panel/popup-panel.component';
 import { NavQuery } from '#front/app/queries/nav.query';
 import { SessionQuery } from '#front/app/queries/session.query';
 import { SessionBundleQuery } from '#front/app/queries/session-bundle.query';
@@ -45,6 +46,8 @@ export class ExplorerHistoryComponent implements OnInit {
   @Output() close = new EventEmitter<void>();
 
   readonly projectEnvProd = PROJECT_ENV_PROD;
+
+  readonly popupPositions = verticalPositions;
 
   sessions: SessionApiX[] = [];
   sessionGroups: HistorySessionGroup[] = [];

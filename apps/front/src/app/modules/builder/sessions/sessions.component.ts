@@ -18,6 +18,7 @@ import type { ToBackendPauseEditorSessionOutput } from '#common/types/backend/ro
 import type { ToBackendPauseEditorSessionRequest } from '#common/types/backend/routes/sessions/pause-editor-session/pause-editor-session-request';
 import type { SessionApiX } from '#common/types/front/session/session-api-x';
 import { makeTitle } from '#front/app/functions/make-title';
+import { verticalPositions } from '#front/app/modules/shared/popup-panel/popup-panel.component';
 import { NavQuery } from '#front/app/queries/nav.query';
 import { RepoQuery } from '#front/app/queries/repo.query';
 import { SessionQuery } from '#front/app/queries/session.query';
@@ -39,6 +40,8 @@ import { SpinnerService } from '#front/app/services/spinner.service';
 })
 export class SessionsComponent implements OnInit {
   @Output() close = new EventEmitter<void>();
+
+  readonly popupPositions = verticalPositions;
 
   sessions: SessionApiX[] = [];
   sessionsLoaded = false;

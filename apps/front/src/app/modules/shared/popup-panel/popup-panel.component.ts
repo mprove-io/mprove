@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { PopupDismissalDirective } from '../popup-dismissal.directive';
 
-const verticalPositions: ConnectedPosition[] = [
+export const verticalPositions: ConnectedPosition[] = [
   {
     originX: 'end',
     originY: 'bottom',
