@@ -472,15 +472,23 @@
                 </div>
 
                 <div *ngIf="filteredChartNodes?.length > 0" class="ml-5">
+                  @let tree = { nodes: filteredChartNodes } | catalogTree;
                   <tree-root
                     class="h-2 w-full"
                     #chartsTree
-                    [nodes]="filteredChartNodes"
+                    [nodes]="tree.nodes"
                     [options]="treeOptions"
                     (initialized)="treeOnInitialized()"
                     (updateData)="treeOnUpdateData()"
                   >
                     <ng-template #treeNodeTemplate let-node="node">
+                      @if (node.data === tree.firstSpace) {
+                        <div
+                          class="catalog-section-heading text-s500 mb-2 ml-1"
+                        >
+                          Spaces
+                        </div>
+                      }
                       <div
                         *ngIf="node.data.type === 'spaceFolder'"
                         data-cy="chartsTreeItem"

@@ -161,6 +161,8 @@ import { ParameterFiltersComponent } from './parameter-filters/parameter-filters
 import { CapitalizePipe } from './pipes/capitalize.pipe';
 import { CapitalizeDowPipe } from './pipes/capitalize-dow.pipe';
 import { CapitalizeWordsPipe } from './pipes/capitalize-words.pipe';
+import { CatalogSpaceTitlePipe } from './pipes/catalog-space-title.pipe';
+import { CatalogTreePipe } from './pipes/catalog-tree.pipe';
 import { GoFromFileExtPipe } from './pipes/go-from-file-ext.pipe';
 import { HideColumnsPipe } from './pipes/hide-columns.pipe';
 import { MproveDirPipe } from './pipes/mprove-dir.pipe';
@@ -188,6 +190,8 @@ let pipesArray = [
   CapitalizePipe,
   CapitalizeWordsPipe,
   CapitalizeDowPipe,
+  CatalogSpaceTitlePipe,
+  CatalogTreePipe,
   MproveDirPipe,
   HideColumnsPipe,
   ResultPipe,

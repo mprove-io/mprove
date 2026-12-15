@@ -459,13 +459,22 @@
                         *ngIf="filteredDashboardNodes?.length > 0"
                         class="ml-5"
                       >
+                        @let tree =
+                          { nodes: filteredDashboardNodes } | catalogTree;
                         <tree-root
                           class="h-2 w-full"
                           #dashboardsTree
-                          [nodes]="filteredDashboardNodes"
+                          [nodes]="tree.nodes"
                           [options]="treeOptions"
                         >
                           <ng-template #treeNodeTemplate let-node="node">
+                            @if (node.data === tree.firstSpace) {
+                              <div
+                                class="catalog-section-heading text-s500 mb-2 ml-1"
+                              >
+                                Spaces
+                              </div>
+                            }
                             <div
                               *ngIf="node.data.type === 'spaceFolder'"
                               class="group/bar rounded-m-md flex h-11 w-full flex-row pr-5 hover:cursor-pointer"
