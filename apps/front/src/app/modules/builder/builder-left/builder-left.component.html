@@ -159,56 +159,40 @@
                   >
                     <div
                       class="rounded-m-md relative flex w-full flex-row items-center py-1 pr-2"
-                      [ngClass]="{
-                        'pl-3': !node.data.isFolder,
-                        'pl-4':
-                          node.data.isFolder === true &&
-                          !!node.data.parent?.data?.parent
-                      }"
                     >
                       <div class="ml-3 flex min-w-[2px] items-center">
-                        <div
-                          *ngIf="node.data.isFolder"
-                          class="flex flex-shrink-0 flex-row space-x-1"
-                        >
-                          <div class="h-6 w-6" *ngIf="!node.hasChildren"></div>
+                        @let canExpand = node.data.isFolder && node.hasChildren;
+                        @let isOpen = canExpand && node.isExpanded;
+                        <div class="mr-1 h-6 w-6 shrink-0">
                           <m-chevron-right-icon
                             class="text-s500"
-                            *ngIf="!node.isExpanded && node.hasChildren"
+                            *ngIf="canExpand && !isOpen"
                           ></m-chevron-right-icon>
                           <m-chevron-down-icon
                             class="text-s500"
-                            *ngIf="node.isExpanded && node.hasChildren"
+                            *ngIf="isOpen"
                           ></m-chevron-down-icon>
+                        </div>
 
+                        <div class="text-s500 h-6 w-6 shrink-0">
                           <m-folder-closed-icon
-                            class="text-s500"
-                            *ngIf="!node.isExpanded || !node.hasChildren"
+                            *ngIf="node.data.isFolder && !isOpen"
                           ></m-folder-closed-icon>
                           <svg
-                            *ngIf="node.isExpanded && node.hasChildren"
+                            *ngIf="isOpen"
                             xmlns="http://www.w3.org/2000/svg"
                             viewBox="0 0 24 24"
                             fill="currentColor"
-                            class="text-s500 h-6 w-6"
+                            class="h-6 w-6"
                             aria-hidden="true"
                           >
                             <path
                               d="M19.906 9c.382 0 .749.057 1.094.162V9a3 3 0 0 0-3-3h-3.879a.75.75 0 0 1-.53-.22L11.47 3.66A2.25 2.25 0 0 0 9.879 3H6a3 3 0 0 0-3 3v3.162A3.756 3.756 0 0 1 4.094 9h15.812ZM4.094 10.5a2.25 2.25 0 0 0-2.227 2.568l.857 6A2.25 2.25 0 0 0 4.951 21H19.05a2.25 2.25 0 0 0 2.227-1.932l.857-6a2.25 2.25 0 0 0-2.227-2.568H4.094Z"
                             />
                           </svg>
-                        </div>
-
-                        <div
-                          *ngIf="!node.data.isFolder"
-                          class="h-9 w-[6px]"
-                        ></div>
-
-                        <div
-                          *ngIf="!node.data.isFolder"
-                          class="text-s500 ml-3 w-7 flex-shrink-0 text-center"
-                        >
-                          <m-document-icon></m-document-icon>
+                          <m-document-icon
+                            *ngIf="!node.data.isFolder"
+                          ></m-document-icon>
                         </div>
 
                         <div

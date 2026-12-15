@@ -30,8 +30,10 @@ import type { ToBackendGetRolesRequest } from '#common/types/backend/routes/role
 import type { Space } from '#common/types/blockml/parts/space';
 import type { RepoType } from '#common/types/disk/parts/repo/repo-type';
 import type { AccessRoleCombined } from '#common/types/shared/access-role-combined';
+import { isUnitInfoUnchanged } from '#front/app/functions/is-unit-info-unchanged';
 import { makeUnitDisplayPath } from '#front/app/functions/make-unit-display-path';
 import { setValueAndMark } from '#front/app/functions/set-value-and-mark';
+import { getEditSpace } from '#front/app/functions/space/get-edit-space';
 import { railMenuTooltip } from '#front/app/modules/navbar/rail-menu-tooltip';
 import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { ChartQuery } from '#front/app/queries/chart.query';
@@ -127,10 +129,12 @@ export class EditChartInfoDialogComponent implements OnInit {
   makeSpacesPlusEmpty(item: { spaces: Space[] }): SpaceOption[] {
     let { spaces } = item;
 
-    let spaceOptions = (spaces ?? []).map(space => ({
-      ...space,
-      label: this.makeSpaceLabel({ space: space, spaces: spaces ?? [] })
-    }));
+    let spaceOptions: SpaceOption[] = (spaces ?? [])
+      .filter(x => getEditSpace({ space: x.space }) !== EMPTY_SPACE_NAME)
+      .map(space => ({
+        ...space,
+        label: this.makeSpaceLabel({ space: space, spaces: spaces ?? [] })
+      }));
 
     let options: SpaceOption[] = [this.emptySpace, ...spaceOptions];
 
@@ -202,7 +206,7 @@ export class EditChartInfoDialogComponent implements OnInit {
     });
 
     this.selectedAccessRoles = [...(this.ref.data.chart.accessRoles || [])];
-    this.selectedSpace = this.ref.data.chart.space ?? EMPTY_SPACE.space;
+    this.selectedSpace = getEditSpace({ space: this.ref.data.chart.space });
     this.updateCombinedAccessRoles();
     this.updateChartPath();
 
@@ -223,7 +227,7 @@ export class EditChartInfoDialogComponent implements OnInit {
       selectedSpace: this.selectedSpace,
       unitId: this.ref.data.chart.chartId,
       filePath: this.ref.data.chart.filePath,
-      unitSpace: this.ref.data.chart.space,
+      unitSpace: getEditSpace({ space: this.ref.data.chart.space }),
       extension: '.chart',
       spaces: this.struct.spaces
     });
@@ -232,6 +236,17 @@ export class EditChartInfoDialogComponent implements OnInit {
   save() {
     if (this.titleForm.controls['title'].valid) {
       this.ref.close();
+
+      if (
+        isUnitInfoUnchanged({
+          unit: this.ref.data.chart,
+          title: this.titleForm.controls['title'].value,
+          selectedSpace: this.selectedSpace,
+          selectedAccessRoles: this.selectedAccessRoles
+        })
+      ) {
+        return;
+      }
 
       let newTitle: string = this.titleForm.controls['title'].value;
       let roles = [...this.selectedAccessRoles];

@@ -17,14 +17,6 @@
 <ng-template #templateChartOptions>
   @let isEditDisabled = currentChartUnit.canEditOrDeleteChart === false;
   <div class="rail-popup popup-menu-surface w-64" cdkMenu>
-    <button
-      data-cy="chartOptionsGoToFile"
-      class="rail-item"
-      cdkMenuItem
-      (click)="goToFile($event)"
-      >Go to File</button
-    >
-
     <div
       tp="Admin or Editor role required"
       placement="left"
@@ -40,6 +32,14 @@
         >Edit Info</button
       >
     </div>
+
+    <button
+      data-cy="chartOptionsGoToFile"
+      class="rail-item"
+      cdkMenuItem
+      (click)="goToFile($event)"
+      >Go to File</button
+    >
 
     <div
       tp="Admin or Editor role required"
