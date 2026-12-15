@@ -544,7 +544,26 @@ dialog.error-dialog-layer {
     }
   }
 
-  .catalog-row-action:not(:disabled):hover:not(:active) {
+  // The menu overlay takes the pointer outside the row and its action wrapper.
+  [class~='hover:bg-m-basic-hover'][aria-expanded='true']:has(
+      > m-dots-vertical-icon
+    ),
+  [class~='hover:bg-m-basic-hover']:has(
+      .catalog-row-action[aria-expanded='true']
+    ) {
+    @apply bg-m-basic-hover;
+  }
+
+  :is([class~='invisible'], [class~='opacity-0']):has(
+      .catalog-row-action[aria-expanded='true']
+    ) {
+    @apply visible opacity-100;
+  }
+
+  .catalog-row-action:not(:disabled):hover:not(:active),
+  .catalog-row-action:is(:active, [aria-expanded='true']):has(
+      > m-dots-vertical-icon
+    ) {
     @apply bg-m-basic-hover-extra;
 
     .bg-selected-row & {
