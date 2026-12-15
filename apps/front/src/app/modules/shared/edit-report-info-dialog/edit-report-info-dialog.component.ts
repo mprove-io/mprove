@@ -33,6 +33,7 @@ import type { RepoType } from '#common/types/disk/parts/repo/repo-type';
 import type { AccessRoleCombined } from '#common/types/shared/access-role-combined';
 import { makeUnitDisplayPath } from '#front/app/functions/make-unit-display-path';
 import { setValueAndMark } from '#front/app/functions/set-value-and-mark';
+import { railMenuTooltip } from '#front/app/modules/navbar/rail-menu-tooltip';
 import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { MemberQuery } from '#front/app/queries/member.query';
 import { ReportQuery } from '#front/app/queries/report.query';
@@ -58,7 +59,7 @@ type SpaceOption = typeof EMPTY_SPACE;
 
 @Component({
   selector: 'm-edit-report-info-dialog',
-  templateUrl: './edit-report-info-dialog.component.html',
+  templateUrl: '../edit-unit-info-dialog.component.html',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [
@@ -70,21 +71,28 @@ type SpaceOption = typeof EMPTY_SPACE;
   ]
 })
 export class EditReportInfoDialogComponent implements OnInit {
-  @ViewChild('editReportInfoDialogRoleSelect', { static: false })
-  editReportInfoDialogRoleSelectElement: FormPickerComponent;
+  @ViewChild('roleSelect', { static: false })
+  roleSelectElement: FormPickerComponent;
 
-  @ViewChild('editReportInfoDialogSpaceSelect', { static: false })
-  editReportInfoDialogSpaceSelectElement: FormPickerComponent;
+  @ViewChild('spaceSelect', { static: false })
+  spaceSelectElement: FormPickerComponent;
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {
-    this.editReportInfoDialogRoleSelectElement?.close();
-    this.editReportInfoDialogSpaceSelectElement?.close();
+    this.roleSelectElement?.close();
+    this.spaceSelectElement?.close();
     this.ref.close();
   }
 
-  emptySpaceName = EMPTY_SPACE_NAME;
-  selectedRepPath: string;
+  readonly unitLabel = 'Report';
+  readonly menuTooltip = railMenuTooltip;
+
+  readonly emptySpace: SpaceOption = {
+    ...makeCopy(EMPTY_SPACE),
+    label: 'None'
+  };
+
+  unitPath: string;
 
   titleForm: FormGroup<{
     title: FormControl<string>;
@@ -99,8 +107,9 @@ export class EditReportInfoDialogComponent implements OnInit {
   selectedAccessRoles: string[] = [];
   selectedSpace: string;
   combinedAccessRoles: AccessRoleCombined[] = [];
+  rolesAtOpen?: AccessRoleCombined[];
   canChangeSpace = false;
-  spacesPlusEmpty: SpaceOption[] = [makeCopy(EMPTY_SPACE)];
+  spacesPlusEmpty: SpaceOption[] = [this.emptySpace];
 
   struct: StructState;
 
@@ -125,7 +134,9 @@ export class EditReportInfoDialogComponent implements OnInit {
       label: this.makeSpaceLabel({ space: space, spaces: spaces ?? [] })
     }));
 
-    return [makeCopy(EMPTY_SPACE), ...spaceOptions];
+    let options: SpaceOption[] = [this.emptySpace, ...spaceOptions];
+
+    return options;
   }
 
   makeSpaceLabel(item: { space: Space; spaces: Space[] }) {
@@ -207,7 +218,7 @@ export class EditReportInfoDialogComponent implements OnInit {
   updateSelectedReportPath() {
     let alias = this.userQuery.getValue().alias;
 
-    this.selectedRepPath = makeUnitDisplayPath({
+    this.unitPath = makeUnitDisplayPath({
       projectId: this.ref.data.projectId,
       mproveDirValue: this.struct.mproveConfig.mproveDirValue,
       userAlias: alias,

@@ -68,6 +68,7 @@ export class FormPickerComponent<T = unknown> implements ControlValueAccessor {
   readonly clearable = input(false);
   readonly notFoundText = input('No items found');
   readonly sidePlacement = input(false);
+  readonly coverTrigger = input(false);
   readonly isCentered = input(false);
   readonly popupWidth = input<string>();
   readonly compact = input(false, { transform: booleanAttribute });
@@ -88,6 +89,9 @@ export class FormPickerComponent<T = unknown> implements ControlValueAccessor {
     'pickerOptionActions'
   );
   readonly labelTemplate = contentChild<FormPickerItemTemplate>('pickerLabel');
+  readonly selectionTemplate =
+    contentChild<TemplateRef<unknown>>('pickerSelection');
+  readonly headerTemplate = contentChild<TemplateRef<unknown>>('pickerHeader');
   readonly groupTemplate =
     contentChild<TemplateRef<{ group: string }>>('pickerGroup');
   readonly placeholderTemplate =
@@ -243,12 +247,11 @@ export class FormPickerComponent<T = unknown> implements ControlValueAccessor {
         option => option.modelValue === entry.modelValue
       );
 
-      let entries: FormPickerEntry<T>[] =
-        selectionIndex < 0
-          ? [...selected, entry]
-          : selected.filter((_, index) => index !== selectionIndex);
-
-      this.updateSelection({ entries: entries });
+      if (selectionIndex < 0) {
+        this.updateSelection({ entries: [...selected, entry] });
+      } else {
+        this.removeChip({ index: selectionIndex });
+      }
     } else {
       this.updateSelection({ entries: [entry] });
       this.close();
@@ -257,6 +260,14 @@ export class FormPickerComponent<T = unknown> implements ControlValueAccessor {
 
   clear(): void {
     this.updateSelection({ entries: [] });
+  }
+
+  removeChip(item: { index: number }): void {
+    let { index } = item;
+
+    this.updateSelection({
+      entries: this.selected().filter((_, i) => i !== index)
+    });
   }
 
   private updateSelection(item: { entries: FormPickerEntry<T>[] }): void {

@@ -21,10 +21,12 @@
     [isOverlayReady]="!waitForLoad() || !loading()"
     [isSearchEnabled]="searchable()"
     [searchFilter]="searchFn() || typeahead() ? filterOption : undefined"
-    [showSelectedSummary]="multiple()"
+    [showSelectedSummary]="multiple() && !headerTemplate()"
+    [headerTemplate]="headerTemplate()"
     [useToolbarTextStyle]="true"
     align="start"
     [isSidePlacementPreferred]="sidePlacement()"
+    [coverTrigger]="coverTrigger()"
     [sidePopupGap]="2"
     [isCentered]="isCentered()"
     [label]="label() || placeholder() || 'Option'"
@@ -59,7 +61,9 @@
     class="flex min-w-0 items-center gap-1 overflow-hidden text-start"
     [class.flex-wrap]="multiple()"
   >
-    @if (multiple()) {
+    @if (selectionTemplate(); as template) {
+      <ng-container *ngTemplateOutlet="template"></ng-container>
+    } @else if (multiple()) {
       @for (option of selected(); track option.modelValue) {
         <span
           mOverflowTooltip

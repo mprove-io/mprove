@@ -1,0 +1,226 @@
+<div
+  mValidationScope
+  #validation="mValidationScope"
+  class="aligned-fields bg-m0 p-9"
+>
+  <div
+    [attr.data-cy]="'edit' + unitLabel + 'InfoDialogTitle'"
+    class="text-s2 mb-9 mt-5 flex-grow text-left text-2xl font-semibold"
+    >Edit {{ unitLabel }}</div
+  >
+
+  <div class="text-s400 text-base">{{ unitPath }}</div>
+
+  <div class="aligned-field-row mt-9 items-start">
+    <div class="flex flex-col">
+      <div
+        class="text-s1 flex h-10 shrink-0 items-center whitespace-nowrap text-base"
+        >Title</div
+      >
+    </div>
+
+    <div [formGroup]="titleForm" class="flex min-w-0 flex-col items-start">
+      <input
+        autocomplete="off"
+        spellcheck="false"
+        [attr.data-cy]="'edit' + unitLabel + 'InfoDialogTitleInput'"
+        class="form-input border-s3 focus:border-m600 rounded-m-md h-10 w-96"
+        [ngClass]="{
+          'border-r600':
+            titleForm.controls['title'].invalid &&
+            titleForm.controls['title'].touched
+        }"
+        formControlName="title"
+      />
+      <m-validation [control]="titleForm.controls['title']"></m-validation>
+    </div>
+  </div>
+
+  <div class="aligned-field-row mt-2 items-start">
+    <div class="flex flex-col">
+      <div
+        class="text-s1 flex h-10 shrink-0 items-center whitespace-nowrap text-base"
+        >Space</div
+      >
+    </div>
+
+    <div
+      class="flex min-w-0 flex-col items-start"
+      tp="Admin or Editor role required"
+      [tpIsEnabled]="canChangeSpace === false"
+    >
+      <m-form-picker
+        #spaceSelect
+        [attr.data-cy]="'edit' + unitLabel + 'InfoDialogSpaceSelect'"
+        class="text-base"
+        label="Space"
+        [coverTrigger]="true"
+        popupWidth="24rem"
+        [ngClass]="{
+          'pointer-events-none': canChangeSpace === false
+        }"
+        [items]="spacesPlusEmpty"
+        [multiple]="false"
+        [searchable]="true"
+        [clearable]="false"
+        [disabled]="canChangeSpace === false"
+        [(ngModel)]="selectedSpace"
+        (change)="spaceChange()"
+        bindLabel="label"
+        bindValue="space"
+      >
+        <ng-template #pickerLabel let-item="item">
+          <span
+            mOverflowTooltip
+            class="truncate"
+            [class.text-s400]="item.space === emptySpace.space"
+            >{{ item.label }}</span
+          >
+        </ng-template>
+
+        <ng-template #pickerOption let-item="item">
+          <div mOverflowTooltip class="ml-1 truncate">{{ item.label }}</div>
+        </ng-template>
+      </m-form-picker>
+    </div>
+  </div>
+
+  <div class="aligned-field-row mt-8 items-start">
+    <div class="flex flex-col">
+      <div
+        class="text-s1 flex h-10 shrink-0 items-center whitespace-nowrap text-base"
+        >Access Roles</div
+      >
+    </div>
+
+    <div class="flex min-w-0 flex-col items-start">
+      <div
+        class="w-96 max-w-full"
+        [tp]="templateAccessRoles"
+        [tpIsEnabled]="roles.length === 0"
+      >
+        <ng-template #templateAccessRoles>
+          <div>Project has no roles</div>
+        </ng-template>
+
+        <m-form-picker
+          #roleSelect
+          [attr.data-cy]="'edit' + unitLabel + 'InfoDialogRoleSelect'"
+          class="text-base"
+          label="Access Roles"
+          [coverTrigger]="true"
+          popupWidth="24rem"
+          [items]="roles"
+          [multiple]="true"
+          [searchable]="true"
+          [(ngModel)]="selectedAccessRoles"
+          (open)="rolesAtOpen = combinedAccessRoles"
+          (close)="rolesAtOpen = undefined"
+          (selectionChange)="accessRolesChange()"
+          bindLabel="roleId"
+          bindValue="roleId"
+        >
+          <ng-template #pickerSelection>
+            <ng-container *ngTemplateOutlet="roleChips"></ng-container>
+          </ng-template>
+
+          <ng-template #pickerHeader>
+            @if (combinedAccessRoles.length > 0) {
+              <div class="mb-2 flex max-h-24 flex-wrap gap-1 overflow-y-auto">
+                <ng-container
+                  *ngTemplateOutlet="roleChips; context: { isPopup: true }"
+                ></ng-container>
+              </div>
+            }
+          </ng-template>
+
+          <ng-template #roleChips let-isPopup="isPopup">
+            @let visibleRoles =
+              isPopup
+                ? combinedAccessRoles
+                : (rolesAtOpen ?? combinedAccessRoles);
+            @for (accessRole of visibleRoles; track accessRole.role) {
+              @let isRemovable = isPopup && accessRole.isDirect;
+              <span
+                class="rounded-m-md inline-flex min-h-7 max-w-full shrink-0 items-center gap-1 pl-2"
+                [class.pr-2]="!isRemovable"
+                [ngClass]="{
+                  'bg-green-200 text-green-700': accessRole.isDirect,
+                  'bg-slate-200 text-slate-700': !accessRole.isDirect
+                }"
+              >
+                @let source =
+                  accessRole.isDirect ? 'Direct' : 'Inherited from space';
+                <span
+                  class="truncate"
+                  [tp]="accessRole.role + ' (' + source + ')'"
+                  tpPlacement="top"
+                  [tpAppendTo]="menuTooltip.appendTo"
+                  >{{ accessRole.role }}</span
+                >
+                <span class="sr-only">{{ source }}</span>
+                @if (isRemovable) {
+                  <button
+                    type="button"
+                    class="rounded-m-md flex size-7 shrink-0 items-center justify-center opacity-60 hover:bg-green-300 hover:opacity-100 focus-visible:opacity-100"
+                    [attr.aria-label]="'Remove ' + accessRole.role"
+                    (click)="
+                      roleSelect.removeChip({
+                        index: selectedAccessRoles.indexOf(accessRole.role)
+                      })
+                    "
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="size-4"
+                      viewBox="0 0 16 16"
+                      stroke="currentColor"
+                      stroke-width="1.25"
+                      stroke-linecap="round"
+                    >
+                      <path d="M3 3l10 10M13 3L3 13" />
+                    </svg>
+                  </button>
+                }
+              </span>
+            } @empty {
+              <span class="form-picker-placeholder text-s400">None</span>
+            }
+          </ng-template>
+
+          <ng-template #pickerOption let-item="item">
+            @let isSelected = selectedAccessRoles.includes(item.roleId);
+            <span
+              class="standard-checkbox-box border-m600 text-m0"
+              aria-hidden="true"
+              [class.bg-m600]="isSelected"
+            >
+              @if (isSelected) {
+                <m-check-icon></m-check-icon>
+              }
+            </span>
+            <div mOverflowTooltip class="ml-1 truncate">{{ item.roleId }}</div>
+          </ng-template>
+        </m-form-picker>
+      </div>
+    </div>
+  </div>
+
+  <div class="dialog-actions items-start">
+    <button
+      [attr.data-cy]="'edit' + unitLabel + 'InfoDialogCreateButton'"
+      class="bg-m600 text-m0 rounded-m-md w-28 py-3 text-base font-medium focus:outline-none"
+      type="button"
+      (click)="validation.show(); save()"
+      >Save</button
+    >
+
+    <button
+      [attr.data-cy]="'edit' + unitLabel + 'InfoDialogCancelButton'"
+      class="border-m600 text-m600 rounded-m-md w-28 border py-3 text-base font-medium focus:outline-none"
+      type="button"
+      (click)="cancel()"
+      >Cancel</button
+    >
+  </div>
+</div>

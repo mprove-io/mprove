@@ -626,7 +626,7 @@
   .rail-item:not(.searchable-picker-selection):is(
       [aria-current='page'],
       [aria-current='true'],
-      [aria-pressed='true']
+      [aria-pressed='true']:not(:where(:has(> .standard-checkbox-box)))
     ) {
     color: var(--rail-active);
     font-weight: 600;

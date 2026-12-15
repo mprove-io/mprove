@@ -638,7 +638,7 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: 800
+      width: compactFormDialogWidth
     });
   }
 
@@ -647,7 +647,7 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: 800
+      width: compactFormDialogWidth
     });
   }
 
@@ -656,7 +656,7 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: 800
+      width: compactFormDialogWidth
     });
   }
 

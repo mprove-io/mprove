@@ -422,6 +422,10 @@ dialog.error-dialog-layer {
         > td {
           @apply py-0.5;
         }
+
+        > .catalog-table-roles > div {
+          @apply py-2;
+        }
       }
 
       > :is(thead, tbody) > tr > :is(th, td):not(.standard-table-action) {

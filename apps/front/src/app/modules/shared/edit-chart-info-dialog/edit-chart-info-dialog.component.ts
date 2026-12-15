@@ -32,6 +32,7 @@ import type { RepoType } from '#common/types/disk/parts/repo/repo-type';
 import type { AccessRoleCombined } from '#common/types/shared/access-role-combined';
 import { makeUnitDisplayPath } from '#front/app/functions/make-unit-display-path';
 import { setValueAndMark } from '#front/app/functions/set-value-and-mark';
+import { railMenuTooltip } from '#front/app/modules/navbar/rail-menu-tooltip';
 import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { ChartQuery } from '#front/app/queries/chart.query';
 import { ChartsQuery } from '#front/app/queries/charts.query';
@@ -57,7 +58,7 @@ type SpaceOption = typeof EMPTY_SPACE;
 
 @Component({
   selector: 'm-edit-chart-info-dialog',
-  templateUrl: './edit-chart-info-dialog.component.html',
+  templateUrl: '../edit-unit-info-dialog.component.html',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [
@@ -69,21 +70,28 @@ type SpaceOption = typeof EMPTY_SPACE;
   ]
 })
 export class EditChartInfoDialogComponent implements OnInit {
-  @ViewChild('editChartInfoDialogRoleSelect', { static: false })
-  editChartInfoDialogRoleSelectElement: FormPickerComponent;
+  @ViewChild('roleSelect', { static: false })
+  roleSelectElement: FormPickerComponent;
 
-  @ViewChild('editChartInfoDialogSpaceSelect', { static: false })
-  editChartInfoDialogSpaceSelectElement: FormPickerComponent;
+  @ViewChild('spaceSelect', { static: false })
+  spaceSelectElement: FormPickerComponent;
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {
-    this.editChartInfoDialogRoleSelectElement?.close();
-    this.editChartInfoDialogSpaceSelectElement?.close();
+    this.roleSelectElement?.close();
+    this.spaceSelectElement?.close();
     this.ref.close();
   }
 
-  emptySpaceName = EMPTY_SPACE_NAME;
-  chartPath: string;
+  readonly unitLabel = 'Chart';
+  readonly menuTooltip = railMenuTooltip;
+
+  readonly emptySpace: SpaceOption = {
+    ...makeCopy(EMPTY_SPACE),
+    label: 'None'
+  };
+
+  unitPath: string;
 
   titleForm: FormGroup<{
     title: FormControl<string>;
@@ -98,8 +106,9 @@ export class EditChartInfoDialogComponent implements OnInit {
   selectedAccessRoles: string[] = [];
   selectedSpace: string;
   combinedAccessRoles: AccessRoleCombined[] = [];
+  rolesAtOpen?: AccessRoleCombined[];
   canChangeSpace = false;
-  spacesPlusEmpty: SpaceOption[] = [makeCopy(EMPTY_SPACE)];
+  spacesPlusEmpty: SpaceOption[] = [this.emptySpace];
   struct: StructState;
 
   constructor(
@@ -123,7 +132,9 @@ export class EditChartInfoDialogComponent implements OnInit {
       label: this.makeSpaceLabel({ space: space, spaces: spaces ?? [] })
     }));
 
-    return [makeCopy(EMPTY_SPACE), ...spaceOptions];
+    let options: SpaceOption[] = [this.emptySpace, ...spaceOptions];
+
+    return options;
   }
 
   makeSpaceLabel(item: { space: Space; spaces: Space[] }) {
@@ -205,7 +216,7 @@ export class EditChartInfoDialogComponent implements OnInit {
   updateChartPath() {
     let alias = this.userQuery.getValue().alias;
 
-    this.chartPath = makeUnitDisplayPath({
+    this.unitPath = makeUnitDisplayPath({
       projectId: this.ref.data.projectId,
       mproveDirValue: this.struct.mproveConfig.mproveDirValue,
       userAlias: alias,

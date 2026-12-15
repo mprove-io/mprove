@@ -110,6 +110,7 @@ export class SearchablePickerComponent {
   readonly testId = input<string>();
   readonly align = input<'start' | 'end'>('end');
   readonly isSidePlacementPreferred = input(false);
+  readonly coverTrigger = input(false);
   readonly sidePopupGap = input(8);
   readonly isOverlayReady = input(true);
 
@@ -122,17 +123,17 @@ export class SearchablePickerComponent {
     let verticalPositions: ConnectedPosition[] = [
       {
         originX: this.align(),
-        originY: 'bottom',
+        originY: this.coverTrigger() ? 'top' : 'bottom',
         overlayX: this.align(),
         overlayY: 'top',
-        offsetY: 8
+        offsetY: this.coverTrigger() ? 0 : 8
       },
       {
         originX: this.align(),
-        originY: 'top',
+        originY: this.coverTrigger() ? 'bottom' : 'top',
         overlayX: this.align(),
         overlayY: 'bottom',
-        offsetY: -8
+        offsetY: this.coverTrigger() ? 0 : -8
       }
     ];
 
