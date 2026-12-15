@@ -11,7 +11,8 @@ export type CatalogSearchDialogData = {
   label: string;
   inputTestId: string;
   word: string;
-  preview: (word: string) => SearchNode[];
+  chartsByModel?: boolean;
+  preview: (word: string, chartsByModel: boolean) => SearchNode[];
 };
 
 export type CatalogSearchDialogResult =
@@ -25,7 +26,6 @@ type SearchRow = {
   parentId?: string;
   labelParts: SearchHighlightPart[];
   field?: SearchField;
-  fieldLabelParts: SearchHighlightPart[][];
 };
 
 @Component({
@@ -36,7 +36,14 @@ type SearchRow = {
 export class CatalogSearchDialogComponent {
   readonly minLength = 2;
 
+  readonly placeholder =
+    this.ref.data.label === 'Models'
+      ? 'Search Models by Space, Name, Fields'
+      : `Search ${this.ref.data.label} by Space, Title`;
+
   word = this.ref.data.word;
+
+  chartsByModel = this.ref.data.chartsByModel;
 
   rows: SearchRow[] = [];
 
@@ -64,8 +71,16 @@ export class CatalogSearchDialogComponent {
     this.word = word;
     this.activeIndex = 0;
     this.collapsedFolderIdSet.clear();
-    this.nodes = this.canSearch ? this.ref.data.preview(word.trim()) : [];
+    this.nodes = this.canSearch
+      ? this.ref.data.preview(word.trim(), this.chartsByModel)
+      : [];
     this.rows = this.makeRowsRecursive({ nodes: this.nodes, level: 1 });
+  }
+
+  toggleChartsByModel(): void {
+    this.chartsByModel = !this.chartsByModel;
+
+    this.updatePreview({ word: this.word });
   }
 
   apply(): void {
@@ -191,7 +206,7 @@ export class CatalogSearchDialogComponent {
 
     nodes.forEach(node => {
       let matchedFields: SearchField[] =
-        node.kind === 'result' ? node.matchedFields : undefined;
+        node.kind === 'model' ? node.matchedFields : undefined;
 
       let row: SearchRow = {
         node: node,
@@ -199,9 +214,8 @@ export class CatalogSearchDialogComponent {
         parentId: parentId,
         labelParts: getSearchHighlightParts({
           text: node.label,
-          word: isDefined(matchedFields) ? this.word.trim() : ''
-        }),
-        fieldLabelParts: []
+          word: this.word.trim()
+        })
       };
 
       rows.push(row);
@@ -213,17 +227,12 @@ export class CatalogSearchDialogComponent {
           isFieldMatch: true
         });
 
-        if (isDefined(field.fieldClass)) {
-          rows.push({
-            node: node,
-            level: level + 1,
-            field: field,
-            labelParts: labelParts,
-            fieldLabelParts: []
-          });
-        } else {
-          row.fieldLabelParts.push(labelParts);
-        }
+        rows.push({
+          node: node,
+          level: level + 1,
+          field: field,
+          labelParts: labelParts
+        });
       });
 
       if (

@@ -125,7 +125,7 @@ export async function getChartsCatalog(item: {
     Result.bind('chartMconfigIds', v =>
       Result.succeed([
         ...new Set(
-          v.chartsGrantedAccess.flatMap(chart =>
+          v.sortedDraftCharts.flatMap(chart =>
             chart.tiles.map(tile => tile.mconfigId)
           )
         )
@@ -146,16 +146,11 @@ export async function getChartsCatalog(item: {
         new Map(v.chartMconfigs.map(mconfig => [mconfig.mconfigId, mconfig]))
       )
     ),
-    Result.bind('modelById', v =>
-      Result.succeed(new Map(v.models.map(model => [model.modelId, model])))
-    ),
     Result.bind('chartSpaceUnits', v =>
       Result.succeed(
         v.sortedSavedCharts.map(chart =>
           makeChartSpaceUnit({
             chart: chart,
-            modelById: v.modelById,
-            mconfigById: v.mconfigById,
             member: v.apiUserMember,
             favoriteChartIds: v.favoriteChartIds
           })

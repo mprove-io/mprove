@@ -12,13 +12,8 @@ export function matchModels(item: {
 
   let matches: CatalogItemMatch<ModelX>[] = matchCatalogItems({
     items: models,
-    getSearchText: model => {
-      let roles: string = model.accessRolesCombined
-        .map(role => role.role)
-        .join(' ');
-
-      return `${model.label} ${model.modelId} ${model.connectionId} ${model.spaceFullTitle} ${roles}`;
-    },
+    getSearchText: model =>
+      `${model.spaceFullTitle ?? ''} ${model.label ?? ''}`,
     getFields: model => (model.fields ?? []).filter(field => !field.hidden),
     word: word
   });

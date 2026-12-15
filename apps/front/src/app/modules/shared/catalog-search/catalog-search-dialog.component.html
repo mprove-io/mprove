@@ -20,7 +20,7 @@
         class="search-popup-input form-input block !pe-12 [&::-webkit-search-cancel-button]:hidden"
         spellcheck="false"
         autocomplete="off"
-        [placeholder]="'Search ' + ref.data.label"
+        [placeholder]="placeholder"
         [value]="word"
         (input)="updatePreview({ word: searchInput.value })"
       />
@@ -36,11 +36,26 @@
       }
     </div>
 
+    @if (chartsByModel !== undefined) {
+      <button
+        type="button"
+        tp="Group by model"
+        aria-label="Group by model"
+        [attr.aria-pressed]="chartsByModel"
+        class="hover:bg-m-basic-hover rounded-m-md flex size-9 shrink-0 items-center justify-center"
+        [class.text-m600]="chartsByModel"
+        [class.text-s500]="!chartsByModel"
+        (click)="toggleChartsByModel()"
+      >
+        <m-folder-tree-icon class="[&_svg]:size-[16px]"></m-folder-tree-icon>
+      </button>
+    }
+
     <button
       type="submit"
-      class="bg-m600 text-m0 rounded-m-md h-9 flex-shrink-0 px-2 text-xs font-medium disabled:cursor-default"
+      class="bg-m600 text-m0 rounded-m-md h-9 flex-shrink-0 px-4 text-xs font-medium disabled:cursor-default"
       [disabled]="!canSearch"
-      >Apply</button
+      >Filter List</button
     >
   </form>
 
@@ -51,13 +66,15 @@
     role="tree"
   >
     @for (row of rows; track row.field ?? row.node; let i = $index) {
+      @let isSpaceRow = row.node.kind !== 'model';
       <button
         type="button"
         role="treeitem"
         class="rail-item min-w-0 text-sm"
         [class.searchable-picker-compact]="!!row.field"
         [style.min-height]="row.field ? 'var(--popup-list-row-height)' : null"
-        [class.py-1]="row.fieldLabelParts.length > 0"
+        [style.--rail-item-min-height]="isSpaceRow ? '30px' : null"
+        [style.padding-block.px]="isSpaceRow ? 5 : null"
         [attr.tabindex]="i === activeIndex ? 0 : -1"
         [attr.aria-level]="row.level"
         [attr.aria-expanded]="
@@ -94,42 +111,29 @@
             }
           </span>
         } @else {
-          @if (row.node.kind === 'folder' || row.level > 1) {
+          @if (row.node.kind === 'folder') {
             <span
-              class="text-s500 flex w-10 flex-shrink-0 items-center gap-1"
+              class="text-s500 flex size-4 shrink-0 items-center [&_svg]:size-4"
               aria-hidden="true"
             >
-              @if (row.node.kind === 'folder') {
-                @if (collapsedFolderIdSet.has(row.node.id)) {
-                  <m-chevron-right-icon></m-chevron-right-icon>
-                  <m-folder-closed-icon
-                    class="text-m500"
-                  ></m-folder-closed-icon>
-                } @else {
-                  <m-chevron-down-icon></m-chevron-down-icon>
-                  <m-folder-open-icon class="text-m600"></m-folder-open-icon>
-                }
+              @if (collapsedFolderIdSet.has(row.node.id)) {
+                <m-chevron-right-icon></m-chevron-right-icon>
+              } @else {
+                <m-chevron-down-icon></m-chevron-down-icon>
               }
             </span>
+          } @else if (row.node.kind === 'result' && row.node.iconPath) {
+            <img class="size-4 shrink-0" [src]="row.node.iconPath" alt="" />
+          } @else if (row.node.kind === 'result') {
+            <m-document-icon
+              class="text-s500 shrink-0 [&_svg]:size-4"
+              aria-hidden="true"
+            ></m-document-icon>
           }
 
-          <span class="min-w-0">
-            <span mOverflowTooltip class="block truncate">
-              @for (part of row.labelParts; track $index) {
-                <span [class.font-semibold]="part.isMatch">{{
-                  part.text
-                }}</span>
-              }
-            </span>
-            @for (parts of row.fieldLabelParts; track $index) {
-              <span mOverflowTooltip class="block truncate pl-4">
-                <span class="text-s500 mr-2" aria-hidden="true">›</span>
-                @for (part of parts; track $index) {
-                  <span [class.font-semibold]="part.isMatch">{{
-                    part.text
-                  }}</span>
-                }
-              </span>
+          <span mOverflowTooltip class="truncate">
+            @for (part of row.labelParts; track $index) {
+              <span [class.text-m600]="part.isMatch">{{ part.text }}</span>
             }
           </span>
         }

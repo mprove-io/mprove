@@ -13,8 +13,9 @@ export type SearchField = CatalogSearchField & {
 
 export type SearchNode =
   | { kind: 'folder'; id: string; label: string; children: SearchNode[] }
+  | { kind: 'result'; id: string; label: string; iconPath?: string }
   | {
-      kind: 'result';
+      kind: 'model';
       id: string;
       label: string;
       matchedFields?: SearchField[];

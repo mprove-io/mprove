@@ -95,6 +95,7 @@
               label="Charts"
               inputTestId="chartsSearchInput"
               [word]="searchChartsWord"
+              [chartsByModel]="chartsByModel"
               [preview]="previewChartsSearch"
               (wordChange)="applyChartsSearch({ word: $event })"
               (resultOpen)="navigateToSearchChart({ id: $event })"

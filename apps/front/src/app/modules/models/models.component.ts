@@ -214,11 +214,21 @@ export class ModelsComponent implements OnInit, OnDestroy {
 
   searchChartsWord: string;
 
-  readonly previewChartsSearch = (word: string): SearchNode[] =>
-    this.spaceUiService.makeSearchPreview({
-      nodes: this.chartsQuery.getValue().chartSpaceNodes,
+  readonly previewChartsSearch = (
+    word: string,
+    chartsByModel: boolean
+  ): SearchNode[] => {
+    let nodes: SpaceNode[] = this.chartsQuery.getValue().chartSpaceNodes ?? [];
+
+    let preview: SearchNode[] = this.spaceUiService.makeSearchPreview({
+      nodes: chartsByModel
+        ? nodes
+        : this.removeModelLevelFromChartNodes({ nodes: nodes }),
       word: word
     });
+
+    return preview;
+  };
 
   searchSchemaWord: string;
 

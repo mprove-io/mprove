@@ -1,10 +1,9 @@
-import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import { matchSearchItems } from './match-search-items';
 import type { SearchField } from './search-node';
 
 export type CatalogItemMatch<T> = {
   item: T;
-  matchedFields?: SearchField[];
+  matchedFields: SearchField[];
 };
 
 type FieldCandidate<T> = {
@@ -26,19 +25,11 @@ export function matchCatalogItems<T>(item: {
     word: word
   });
 
-  let itemWithFieldsSet = new Set<T>();
+  let directMatchSet = new Set(directMatches);
 
-  let fieldCandidates: FieldCandidate<T>[] = items.flatMap(owner => {
-    let fields: SearchField[] = getFields(owner);
-
-    if (isUndefined(fields)) {
-      return [];
-    }
-
-    itemWithFieldsSet.add(owner);
-
-    return fields.map(field => ({ item: owner, field: field }));
-  });
+  let fieldCandidates: FieldCandidate<T>[] = items.flatMap(owner =>
+    getFields(owner).map(field => ({ item: owner, field: field }))
+  );
 
   let fieldMatches: FieldCandidate<T>[] =
     fieldCandidates.length === 0
@@ -46,31 +37,19 @@ export function matchCatalogItems<T>(item: {
       : matchSearchItems({
           items: fieldCandidates,
           getSearchText: candidate =>
-            `${candidate.field.label} ${candidate.field.id}`,
+            directMatchSet.has(candidate.item)
+              ? (candidate.field.label ?? '')
+              : `${getSearchText(candidate.item)} ${candidate.field.label ?? ''}`,
           word: word
         });
 
   let fieldMapByItem = new Map<T, Map<string, SearchField>>();
 
-  let searchWord: string = word.toLowerCase();
-
   fieldMatches.forEach(({ item: owner, field }) => {
-    let label: string = field.label || field.id;
-
-    if (
-      label.toLowerCase().indexOf(searchWord) < 0 &&
-      field.id.toLowerCase().includes(searchWord)
-    ) {
-      label = `${label} (${field.id})`;
-    }
-
     let fieldMap: Map<string, SearchField> =
       fieldMapByItem.get(owner) ?? new Map<string, SearchField>();
 
-    fieldMap.set(
-      isUndefined(field.fieldClass) ? label : field.id,
-      label === field.label ? field : { ...field, label: label }
-    );
+    fieldMap.set(field.id, field);
 
     fieldMapByItem.set(owner, fieldMap);
   });
@@ -79,9 +58,7 @@ export function matchCatalogItems<T>(item: {
 
   let matches: CatalogItemMatch<T>[] = [...matchingItems].map(owner => ({
     item: owner,
-    matchedFields: itemWithFieldsSet.has(owner)
-      ? [...(fieldMapByItem.get(owner)?.values() ?? [])]
-      : undefined
+    matchedFields: [...(fieldMapByItem.get(owner)?.values() ?? [])]
   }));
 
   return matches;

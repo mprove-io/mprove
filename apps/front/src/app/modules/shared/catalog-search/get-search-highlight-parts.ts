@@ -10,12 +10,17 @@ export function getSearchHighlightParts(item: {
 }): SearchHighlightPart[] {
   let { text, word, isFieldMatch } = item;
 
-  let escapedWord: string = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  let escapedWord: string = word
+    .split(/\s+/)
+    .filter(term => term.length > 0)
+    .sort((a, b) => b.length - a.length)
+    .map(term => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('|');
 
   let pattern = new RegExp(escapedWord, 'gi');
 
   let matches: RegExpMatchArray[] =
-    word.length === 0 ? [] : [...text.matchAll(pattern)];
+    escapedWord.length === 0 ? [] : [...text.matchAll(pattern)];
 
   if (matches.length === 0) {
     return [{ text: text, isMatch: isFieldMatch === true }];

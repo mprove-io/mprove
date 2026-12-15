@@ -14,7 +14,6 @@ import {
   type CatalogSearchDialogData,
   type CatalogSearchDialogResult
 } from './catalog-search-dialog.component';
-import type { SearchNode } from './search-node';
 
 @Component({
   standalone: false,
@@ -26,7 +25,9 @@ export class CatalogSearchComponent implements OnDestroy {
 
   @Input({ required: true }) inputTestId: string;
 
-  @Input({ required: true }) preview: (word: string) => SearchNode[];
+  @Input({ required: true }) preview: CatalogSearchDialogData['preview'];
+
+  @Input() chartsByModel?: boolean;
 
   @Input() word?: string;
 
@@ -70,6 +71,7 @@ export class CatalogSearchComponent implements OnDestroy {
           label: this.label,
           inputTestId: this.inputTestId,
           word: this.word ?? '',
+          chartsByModel: this.chartsByModel,
           preview: this.preview
         }
       });

@@ -83,9 +83,14 @@ export class ModelsListComponent implements OnInit {
     let preview: SearchNode[] = matches
       .slice(0, CATALOG_SEARCH_PREVIEW_LIMIT)
       .map(({ item: model, matchedFields }) => ({
-        kind: 'result',
+        kind: 'model',
         id: model.modelId,
-        label: model.label || model.modelId,
+        label: word
+          .toLowerCase()
+          .split(/\s+/)
+          .some(term => model.spaceFullTitle?.toLowerCase().includes(term))
+          ? `${model.spaceFullTitle} / ${model.label || model.modelId}`
+          : model.label || model.modelId,
         matchedFields: this.orderSearchFields({
           model: model,
           fields: matchedFields
