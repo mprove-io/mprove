@@ -67,43 +67,6 @@
               type="button"
               class="list-toolbar-action flex flex-shrink-0 cursor-pointer flex-row items-center"
               [attr.aria-current]="
-                toolbarListPath === pathModelsList ? 'page' : null
-              "
-              (click)="navToModelsList()"
-            >
-              <!-- <m-view-list-icon
-                [ngClass]="{
-                  'text-m500': lastUrl === pathModelsList,
-                  'text-s400': lastUrl !== pathModelsList
-                }"
-              ></m-view-list-icon> -->
-
-              <span
-                class="whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)]"
-                data-label="Models List"
-                [ngClass]="{
-                  'text-m500 font-semibold': toolbarListPath === pathModelsList,
-                  'text-s500': toolbarListPath !== pathModelsList
-                }"
-              >
-                Models List
-              </span>
-            </button>
-
-            <m-catalog-search
-              class="ml-1 min-w-0 max-w-40 flex-shrink-0"
-              label="Models"
-              inputTestId="modelsSearchInput"
-              [word]="(searchModelsWord$ | async) ?? ''"
-              [preview]="previewModelsSearch"
-              (wordChange)="applyModelsSearch({ word: $event })"
-              (resultOpen)="navigateToSearchModel({ id: $event })"
-            ></m-catalog-search>
-
-            <button
-              type="button"
-              class="list-toolbar-action ml-6 flex flex-shrink-0 cursor-pointer flex-row items-center"
-              [attr.aria-current]="
                 toolbarListPath === pathChartsList ? 'page' : null
               "
               (click)="navToChartsList()"
@@ -720,22 +683,12 @@
 
         <div
           class="flex h-full flex-1 flex-col"
-          *ngIf="
-            !(
-              lastUrl !== pathModels &&
-              lastUrl !== pathChartsList &&
-              lastUrl !== pathModelsList
-            )
-          "
+          *ngIf="lastUrl === pathModels || lastUrl === pathChartsList"
         >
           <div class="ml-6 flex h-full flex-grow">
             <div
               class="bg-m0 rounded-m-lg flex min-w-[2px] flex-grow flex-col shadow"
-              *ngIf="
-                lastUrl !== pathChartsList &&
-                lastUrl !== pathModelsList &&
-                lastUrl === pathModels
-              "
+              *ngIf="lastUrl === pathModels"
             >
               <div
                 class="text-s1 flex h-full w-full items-center justify-center text-xl"
@@ -744,10 +697,7 @@
               </div>
             </div>
 
-            <div
-              class="h-full w-full"
-              *ngIf="lastUrl === pathChartsList || lastUrl === pathModelsList"
-            >
+            <div class="h-full w-full" *ngIf="lastUrl === pathChartsList">
               <router-outlet></router-outlet>
             </div>
           </div>
@@ -755,11 +705,7 @@
 
         <div
           class="-m-2 ml-4 flex min-h-0 min-w-[2px] flex-grow flex-col gap-6 overflow-auto p-2"
-          *ngIf="
-            lastUrl !== pathModels &&
-            lastUrl !== pathChartsList &&
-            lastUrl !== pathModelsList
-          "
+          *ngIf="lastUrl !== pathModels && lastUrl !== pathChartsList"
         >
           <div
             class="bg-m0 rounded-m-lg flex min-w-0 shrink-0 flex-col px-3 shadow"

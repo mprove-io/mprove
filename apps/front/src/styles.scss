@@ -107,10 +107,6 @@ hr.border-s300,
     .rail-context-popup
   ) {
   padding: 0;
-
-  &[role='menu'] {
-    padding-bottom: 4px;
-  }
 }
 
 :where(

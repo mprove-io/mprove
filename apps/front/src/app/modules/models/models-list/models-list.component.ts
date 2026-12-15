@@ -4,15 +4,20 @@ import { ActivatedRoute } from '@angular/router';
 import { combineLatest } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { MODELS_LIST_PAGE_TITLE } from '#common/constants/page-titles';
+import { EMPTY_CHART_ID } from '#common/constants/top';
 import { encodeFilePath } from '#common/functions/encode-file-path/encode-file-path';
 import { isDefinedAndNotEmpty } from '#common/functions/is-defined-and-not-empty/is-defined-and-not-empty';
 import type { ModelX } from '#common/types/backend/parts/model/model-x';
 import { MemberQuery } from '#front/app/queries/member.query';
-import { ModelQuery } from '#front/app/queries/model.query';
 import { ModelsQuery } from '#front/app/queries/models.query';
 import { UiQuery } from '#front/app/queries/ui.query';
 import { NavigateService } from '#front/app/services/navigate.service';
+import type { CatalogItemMatch } from '../../shared/catalog-search/match-catalog-items';
 import { matchModels } from '../../shared/catalog-search/match-models';
+import {
+  CATALOG_SEARCH_PREVIEW_LIMIT,
+  type SearchNode
+} from '../../shared/catalog-search/search-node';
 
 @Component({
   standalone: false,
@@ -21,6 +26,8 @@ import { matchModels } from '../../shared/catalog-search/match-models';
 })
 export class ModelsListComponent implements OnInit {
   pageTitle = MODELS_LIST_PAGE_TITLE;
+
+  models: ModelX[] = [];
 
   filteredModels: ModelX[];
 
@@ -39,15 +46,13 @@ export class ModelsListComponent implements OnInit {
     tap(([state, params]) => {
       this.word = params.get('search') ?? '';
 
-      let models: ModelX[] = state.models.filter(
-        model => model.hasAccess === true
-      );
+      this.models = state.models.filter(model => model.hasAccess === true);
 
       let matches: ModelX[] = isDefinedAndNotEmpty(this.word)
-        ? matchModels({ models: models, word: this.word }).map(
+        ? matchModels({ models: this.models, word: this.word }).map(
             match => match.item
           )
-        : models;
+        : this.models;
 
       this.filteredModels = matches.sort((a, b) => {
         let aLabel = a.label || a.modelId;
@@ -60,15 +65,25 @@ export class ModelsListComponent implements OnInit {
     })
   );
 
-  modelId: string;
-  model$ = this.modelQuery.select().pipe(
-    tap(x => {
-      this.modelId = x.modelId;
-      this.cd.detectChanges();
-    })
-  );
+  readonly previewModelsSearch = (word: string): SearchNode[] => {
+    let matches: CatalogItemMatch<ModelX>[] = matchModels({
+      models: this.models,
+      word: word
+    });
 
-  word: string;
+    let preview: SearchNode[] = matches
+      .slice(0, CATALOG_SEARCH_PREVIEW_LIMIT)
+      .map(({ item: model, matchedFieldLabels }) => ({
+        kind: 'result',
+        id: model.modelId,
+        label: model.label || model.modelId,
+        matchedFieldLabels: matchedFieldLabels
+      }));
+
+    return preview;
+  };
+
+  word = '';
 
   constructor(
     private route: ActivatedRoute,
@@ -76,7 +91,6 @@ export class ModelsListComponent implements OnInit {
     private uiQuery: UiQuery,
     private modelsQuery: ModelsQuery,
     private memberQuery: MemberQuery,
-    private modelQuery: ModelQuery,
     private navigateService: NavigateService,
     private title: Title
   ) {}
@@ -109,18 +123,22 @@ export class ModelsListComponent implements OnInit {
     });
   }
 
-  navigateToModel(item: ModelX) {
-    if (item.hasAccess === false) {
+  async applyModelsSearch(item: { word: string }): Promise<void> {
+    let { word } = item;
+
+    await this.navigateService.navigateToModelsList({ search: word });
+  }
+
+  async navigateToModel(item: { modelId: string }): Promise<void> {
+    let { modelId } = item;
+
+    if (this.models.findIndex(model => model.modelId === modelId) < 0) {
       return;
     }
 
-    void this.navigateService.navigateToModelsList({
-      modelId: item.modelId,
-      search: this.word
+    await this.navigateService.navigateToChart({
+      modelId: modelId,
+      chartId: EMPTY_CHART_ID
     });
-
-    if (this.uiQuery.getValue().showSchema === false) {
-      this.uiQuery.updatePart({ showSchema: true });
-    }
   }
 }

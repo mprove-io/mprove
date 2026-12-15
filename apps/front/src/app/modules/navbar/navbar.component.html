@@ -9,6 +9,7 @@
   activePage === pathExplorer ||
   activePage === pathReports ||
   activePage === pathModels ||
+  activePage === pathModelsList ||
   activePage === pathDashboards;
 
 <div class="mprove-shell grid h-full w-full" [class.side-menu]="isSideMenu">
@@ -132,6 +133,24 @@
                   [disabled]="needSave || member?.isExplorer !== true"
                 >
                   <span data-page-label="Explorer">Explorer</span>
+                </button>
+              </div>
+
+              <div
+                tp="Explorer role required"
+                [tpPlacement]="isSideMenu ? 'right' : 'bottom'"
+                [tpIsEnabled]="member?.isExplorer === false"
+              >
+                <button
+                  type="button"
+                  class="rail-item"
+                  [attr.aria-current]="
+                    selectedPage === pathModelsList ? 'page' : null
+                  "
+                  (click)="navigateModels()"
+                  [disabled]="needSave || member?.isExplorer !== true"
+                >
+                  <span data-page-label="Models">Models</span>
                 </button>
               </div>
 

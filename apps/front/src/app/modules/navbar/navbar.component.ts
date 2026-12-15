@@ -20,6 +20,7 @@ import {
   PATH_DASHBOARDS,
   PATH_EXPLORER,
   PATH_MODELS,
+  PATH_MODELS_LIST,
   PATH_REPORTS
 } from '#common/constants/top';
 import { isDefined } from '#common/functions/is-defined/is-defined';
@@ -159,6 +160,7 @@ export class NavbarComponent implements OnInit {
   readonly pathBuilder = PATH_BUILDER;
   readonly pathExplorer = PATH_EXPLORER;
   readonly pathModels = PATH_MODELS;
+  readonly pathModelsList = PATH_MODELS_LIST;
   readonly pathDashboards = PATH_DASHBOARDS;
   readonly pathReports = PATH_REPORTS;
 
@@ -515,6 +517,12 @@ export class NavbarComponent implements OnInit {
     this.sessionEventsQuery.reset();
 
     this.navigateService.navigateToExplorer();
+  }
+
+  navigateModels(): void {
+    if (this.beginPageNavigation({ path: PATH_MODELS_LIST })) {
+      void this.navigateService.navigateToModelsList({});
+    }
   }
 
   navigateCharts() {

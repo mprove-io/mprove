@@ -389,6 +389,11 @@ export const appRoutes: Routes = [
                               ]
                             : []),
                           {
+                            component: ModelsListComponent,
+                            path: PATH_MODELS_LIST,
+                            resolve: [StructChartsResolver]
+                          },
+                          {
                             component: ModelsComponent,
                             path: PATH_MODELS,
                             resolve: [StructChartsResolver],
@@ -397,10 +402,6 @@ export const appRoutes: Routes = [
                               {
                                 component: ChartsListComponent,
                                 path: PATH_CHARTS_LIST
-                              },
-                              {
-                                component: ModelsListComponent,
-                                path: PATH_MODELS_LIST
                               },
                               {
                                 component: ModelComponent,
@@ -416,10 +417,6 @@ export const appRoutes: Routes = [
                                   {
                                     component: ChartsListComponent,
                                     path: PATH_CHARTS_LIST
-                                  },
-                                  {
-                                    component: ModelsListComponent,
-                                    path: PATH_MODELS_LIST
                                   }
                                 ]
                               }

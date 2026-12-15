@@ -733,7 +733,6 @@
     --picker-search-inset: 11px;
   }
 
-  .rail-item,
   .searchable-picker-action-row {
     border-radius: 0;
   }
@@ -742,6 +741,10 @@
 .rail-popup:is(.searchable-picker-popup, [role='menu']):not(
     .rail-context-popup
   ) {
+  .rail-item {
+    border-radius: 0;
+  }
+
   .rail-item,
   .rail-picker-note,
   .searchable-picker-empty,

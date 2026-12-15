@@ -36,7 +36,6 @@ import {
   PATH_CHART,
   PATH_CHARTS_LIST,
   PATH_MODELS,
-  PATH_MODELS_LIST,
   PERSONAL_SPACE_ID,
   RESTRICTED_USER_ALIAS,
   SHARED_SPACE_ID
@@ -78,12 +77,7 @@ import type { QueryPart } from '#common/types/front/query-info/query-part';
 import { chartTypeIconPath } from '#front/app/constants/chart-type-icon-path';
 import { getSelectValid } from '#front/app/functions/get-select-valid';
 import type { EditChartValue } from '#front/app/modules/models/edit-chart-value-dialog/edit-chart-value-dialog.component';
-import type { CatalogItemMatch } from '#front/app/modules/shared/catalog-search/match-catalog-items';
-import { matchModels } from '#front/app/modules/shared/catalog-search/match-models';
-import {
-  CATALOG_SEARCH_PREVIEW_LIMIT,
-  type SearchNode
-} from '#front/app/modules/shared/catalog-search/search-node';
+import type { SearchNode } from '#front/app/modules/shared/catalog-search/search-node';
 import type { SearchablePickerOption } from '#front/app/modules/shared/searchable-picker/searchable-picker.component';
 import { ChartQuery } from '#front/app/queries/chart.query';
 import { ChartsQuery } from '#front/app/queries/charts.query';
@@ -170,7 +164,6 @@ export class ModelsComponent implements OnInit, OnDestroy {
 
   pathModels = PATH_MODELS;
   pathChartsList = PATH_CHARTS_LIST;
-  pathModelsList = PATH_MODELS_LIST;
   personalSpaceId = PERSONAL_SPACE_ID;
   sharedSpaceId = SHARED_SPACE_ID;
 
@@ -221,33 +214,11 @@ export class ModelsComponent implements OnInit, OnDestroy {
 
   searchChartsWord: string;
 
-  readonly searchModelsWord$ = this.route.queryParamMap.pipe(
-    map(params => params.get('search') ?? '')
-  );
-
   readonly previewChartsSearch = (word: string): SearchNode[] =>
     this.spaceUiService.makeSearchPreview({
       nodes: this.chartsQuery.getValue().chartSpaceNodes,
       word: word
     });
-
-  readonly previewModelsSearch = (word: string): SearchNode[] => {
-    let matches: CatalogItemMatch<ModelX>[] = matchModels({
-      models: this.filteredModels ?? [],
-      word: word
-    });
-
-    let preview: SearchNode[] = matches
-      .slice(0, CATALOG_SEARCH_PREVIEW_LIMIT)
-      .map(({ item: model, matchedFieldLabels }) => ({
-        kind: 'result',
-        id: model.modelId,
-        label: model.label || model.modelId,
-        matchedFieldLabels: matchedFieldLabels
-      }));
-
-    return preview;
-  };
 
   searchSchemaWord: string;
 
@@ -1021,10 +992,6 @@ export class ModelsComponent implements OnInit, OnDestroy {
       await this.navigateService.navigateToChartsList({
         modelId: modelId
       });
-    } else if (this.lastUrl === this.pathModelsList) {
-      await this.navigateService.navigateToModelsList({
-        modelId: modelId
-      });
     } else {
       await this.navigateService.navigateToChart({
         modelId: modelId,
@@ -1521,16 +1488,6 @@ export class ModelsComponent implements OnInit, OnDestroy {
     }
   }
 
-  navToModelsList() {
-    if (this.toolbarListPath !== this.pathModelsList) {
-      this.chartQuery.reset();
-
-      this.navigateService.navigateToModelsList({
-        modelId: this.model?.modelId
-      });
-    }
-  }
-
   searchSchemaWordChange() {
     if (this.searchSchemaTimer) {
       clearTimeout(this.searchSchemaTimer);
@@ -1586,34 +1543,6 @@ export class ModelsComponent implements OnInit, OnDestroy {
     if (this.chart?.chartId === id) {
       this.scrollToSelectedChart({ isSmooth: true });
     }
-  }
-
-  async applyModelsSearch(item: { word: string }): Promise<void> {
-    let { word } = item;
-
-    if (this.lastUrl !== this.pathModelsList) {
-      this.chartQuery.reset();
-    }
-
-    await this.navigateService.navigateToModelsList({
-      modelId: this.model?.modelId,
-      search: word
-    });
-  }
-
-  async navigateToSearchModel(item: { id: string }): Promise<void> {
-    let { id } = item;
-
-    if (
-      (this.filteredModels ?? []).findIndex(model => model.modelId === id) < 0
-    ) {
-      return;
-    }
-
-    await this.navigateService.navigateToChart({
-      modelId: id,
-      chartId: EMPTY_CHART_ID
-    });
   }
 
   updateModelSelectItems(): void {

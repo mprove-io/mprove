@@ -369,43 +369,22 @@ export class NavigateService {
     return this.router.navigate(navTo);
   }
 
-  async navigateToModelsList(item: {
-    modelId: string;
-    search?: string;
-  }): Promise<boolean> {
-    let { modelId, search } = item;
+  async navigateToModelsList(item: { search?: string }): Promise<boolean> {
+    let { search } = item;
 
-    let navTo = isDefined(modelId)
-      ? [
-          PATH_ORG,
-          this.nav.orgId,
-          PATH_PROJECT,
-          this.nav.projectId,
-          PATH_REPO,
-          this.nav.repoId,
-          PATH_BRANCH,
-          this.nav.branchId,
-          PATH_ENV,
-          this.nav.envId,
-          PATH_MODELS,
-          PATH_MODEL,
-          modelId,
-          PATH_MODELS_LIST
-        ]
-      : [
-          PATH_ORG,
-          this.nav.orgId,
-          PATH_PROJECT,
-          this.nav.projectId,
-          PATH_REPO,
-          this.nav.repoId,
-          PATH_BRANCH,
-          this.nav.branchId,
-          PATH_ENV,
-          this.nav.envId,
-          PATH_MODELS,
-          PATH_MODELS_LIST
-        ];
+    let navTo: string[] = [
+      PATH_ORG,
+      this.nav.orgId,
+      PATH_PROJECT,
+      this.nav.projectId,
+      PATH_REPO,
+      this.nav.repoId,
+      PATH_BRANCH,
+      this.nav.branchId,
+      PATH_ENV,
+      this.nav.envId,
+      PATH_MODELS_LIST
+    ];
 
     return this.router.navigate(navTo, {
       queryParams: { search: search || undefined }

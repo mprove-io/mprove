@@ -1,4 +1,20 @@
-<div class="flex h-full flex-col">
+<div class="flex h-full flex-col gap-6 bg-[var(--rail-background)] p-6">
+  <div class="flex h-11 shrink-0 items-center gap-3">
+    <h1 class="text-s1 shrink-0 whitespace-nowrap text-2xl font-semibold">
+      {{ pageTitle }}
+    </h1>
+
+    <m-catalog-search
+      class="min-w-0 max-w-40 flex-shrink-0"
+      label="Models"
+      inputTestId="modelsSearchInput"
+      [word]="word"
+      [preview]="previewModelsSearch"
+      (wordChange)="applyModelsSearch({ word: $event })"
+      (resultOpen)="navigateToModel({ modelId: $event })"
+    ></m-catalog-search>
+  </div>
+
   <m-standard-table
     class="catalog-table"
     [isEmpty]="!filteredModels?.length"
@@ -20,7 +36,7 @@
         <tr
           *ngFor="let item of filteredModels; trackBy: trackByFn"
           class="hover:bg-m-basic-hover group hover:cursor-pointer"
-          (click)="navigateToModel(item)"
+          (click)="navigateToModel({ modelId: item.modelId })"
         >
           <td class="standard-table-action">
             <button
@@ -59,7 +75,6 @@
               class="block max-w-full truncate text-left"
               [tp]="templateModelsModel"
               [tpIsEnabled]="item.hasAccess === false"
-              [class.font-semibold]="item.modelId === modelId"
             >
               {{ item.label || item.modelId | capitalize }}
             </button>
@@ -90,6 +105,5 @@
   </m-standard-table>
 </div>
 
-<div *ngIf="model$ | async"></div>
 <div *ngIf="models$ | async"></div>
 <div *ngIf="isExplorer$ | async"></div>

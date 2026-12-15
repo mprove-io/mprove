@@ -40,20 +40,18 @@ export function checkNavMain(item: {
 
   let nextNavAr = [...navArray];
 
-  if (urlParts[11] === PATH_MODELS) {
+  if (urlParts[11] === PATH_MODELS_LIST) {
+    nextNavAr.push(PATH_MODELS_LIST);
+  } else if (urlParts[11] === PATH_MODELS) {
     nextNavAr.push(PATH_MODELS);
     if (urlParts[12] === PATH_CHARTS_LIST) {
       nextNavAr.push(PATH_CHARTS_LIST);
-    } else if (urlParts[12] === PATH_MODELS_LIST) {
-      nextNavAr.push(PATH_MODELS_LIST);
     } else if (urlParts[12] === PATH_MODEL) {
       if (isDefined(lastModelId)) {
         nextNavAr.push(PATH_MODEL);
         nextNavAr.push(lastModelId);
         if (urlParts[14] === PATH_CHARTS_LIST) {
           nextNavAr.push(PATH_CHARTS_LIST);
-        } else if (urlParts[14] === PATH_MODELS_LIST) {
-          nextNavAr.push(PATH_MODELS_LIST);
         } else if (urlParts[14] === PATH_CHART) {
           if (isDefined(lastChartId)) {
             nextNavAr.push(PATH_CHART);
@@ -63,7 +61,7 @@ export function checkNavMain(item: {
           }
         }
       } else {
-        nextNavAr.push(PATH_MODELS_LIST);
+        nextNavAr.push(PATH_CHARTS_LIST);
       }
     }
   } else if (urlParts[11] === PATH_DASHBOARDS) {
