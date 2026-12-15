@@ -39,9 +39,13 @@ export class StandardTableComponent {
         return;
       }
 
-      let observer: ResizeObserver = new ResizeObserver(() => {
+      let measureHeader = (): void => {
         this.headerHeight.set(header.getBoundingClientRect().height);
-      });
+      };
+
+      measureHeader();
+
+      let observer: ResizeObserver = new ResizeObserver(measureHeader);
 
       observer.observe(header, { box: 'border-box' });
 
