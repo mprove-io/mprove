@@ -99,7 +99,7 @@ export class SpaceUiService {
             kind: 'result',
             id: node.unitId,
             label: node.title || node.unitId,
-            matchedFieldLabels: matchById.get(node.unitId)?.matchedFieldLabels
+            matchedFields: matchById.get(node.unitId)?.matchedFields
           }
     );
 

@@ -1,21 +1,21 @@
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
-import type { CatalogSearchField } from '#common/types/backend/parts/catalog-search-field';
 import { matchSearchItems } from './match-search-items';
+import type { SearchField } from './search-node';
 
 export type CatalogItemMatch<T> = {
   item: T;
-  matchedFieldLabels?: string[];
+  matchedFields?: SearchField[];
 };
 
 type FieldCandidate<T> = {
   item: T;
-  field: CatalogSearchField;
+  field: SearchField;
 };
 
 export function matchCatalogItems<T>(item: {
   items: T[];
   getSearchText: (item: T) => string;
-  getFields: (item: T) => CatalogSearchField[] | undefined;
+  getFields: (item: T) => SearchField[];
   word: string;
 }): CatalogItemMatch<T>[] {
   let { items, getSearchText, getFields, word } = item;
@@ -29,7 +29,7 @@ export function matchCatalogItems<T>(item: {
   let itemWithFieldsSet = new Set<T>();
 
   let fieldCandidates: FieldCandidate<T>[] = items.flatMap(owner => {
-    let fields: CatalogSearchField[] = getFields(owner);
+    let fields: SearchField[] = getFields(owner);
 
     if (isUndefined(fields)) {
       return [];
@@ -50,7 +50,7 @@ export function matchCatalogItems<T>(item: {
           word: word
         });
 
-  let labelsByItem = new Map<T, Set<string>>();
+  let fieldMapByItem = new Map<T, Map<string, SearchField>>();
 
   let searchWord: string = word.toLowerCase();
 
@@ -64,19 +64,23 @@ export function matchCatalogItems<T>(item: {
       label = `${label} (${field.id})`;
     }
 
-    let labels: Set<string> = labelsByItem.get(owner) ?? new Set<string>();
+    let fieldMap: Map<string, SearchField> =
+      fieldMapByItem.get(owner) ?? new Map<string, SearchField>();
 
-    labels.add(label);
+    fieldMap.set(
+      isUndefined(field.fieldClass) ? label : field.id,
+      label === field.label ? field : { ...field, label: label }
+    );
 
-    labelsByItem.set(owner, labels);
+    fieldMapByItem.set(owner, fieldMap);
   });
 
-  let matchingItems = new Set([...directMatches, ...labelsByItem.keys()]);
+  let matchingItems = new Set([...directMatches, ...fieldMapByItem.keys()]);
 
   let matches: CatalogItemMatch<T>[] = [...matchingItems].map(owner => ({
     item: owner,
-    matchedFieldLabels: itemWithFieldsSet.has(owner)
-      ? [...(labelsByItem.get(owner) ?? [])]
+    matchedFields: itemWithFieldsSet.has(owner)
+      ? [...(fieldMapByItem.get(owner)?.values() ?? [])]
       : undefined
   }));
 

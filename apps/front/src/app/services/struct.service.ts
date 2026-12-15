@@ -56,22 +56,21 @@ export class StructService {
     this.chart$.subscribe();
   }
 
-  makeMconfig(): MconfigX {
-    let newMconfigId = makeId();
-    let newQueryId = makeId();
+  makeEmptyMconfig(item: { model: ModelState }): MconfigX {
+    let { model } = item;
 
     let emptyMconfig: MconfigX = {
-      structId: this.model.structId,
-      mconfigId: newMconfigId,
-      queryId: newQueryId,
-      modelId: this.model.modelId,
-      modelType: this.model.type,
+      structId: model.structId,
+      mconfigId: makeId(),
+      queryId: makeId(),
+      modelId: model.modelId,
+      modelType: model.type,
       parentType: 'Chart',
       parentId: undefined,
-      dateRangeIncludesRightSide: this.model.dateRangeIncludesRightSide,
+      dateRangeIncludesRightSide: model.dateRangeIncludesRightSide,
       storePart: undefined,
-      modelLabel: this.model.label,
-      modelFilePath: this.model.filePath,
+      modelLabel: model.label,
+      modelFilePath: model.filePath,
       malloyQueryStable: undefined,
       malloyQueryExtra: undefined,
       compiledQuery: undefined,
@@ -87,14 +86,19 @@ export class StructService {
       serverTs: 1
     };
 
-    let mconfigCopy = makeCopy(this.mconfig);
+    return emptyMconfig;
+  }
 
-    return isDefined(this.mconfig.structId)
-      ? Object.assign(mconfigCopy, <MconfigX>{
-          mconfigId: newMconfigId,
-          queryId: newQueryId,
+  makeMconfig(): MconfigX {
+    let mconfig: MconfigX = isDefined(this.mconfig.structId)
+      ? {
+          ...makeCopy(this.mconfig),
+          mconfigId: makeId(),
+          queryId: makeId(),
           serverTs: 1
-        })
-      : emptyMconfig;
+        }
+      : this.makeEmptyMconfig({ model: this.model });
+
+    return mconfig;
   }
 }

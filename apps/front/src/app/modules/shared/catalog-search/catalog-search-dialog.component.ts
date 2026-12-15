@@ -5,7 +5,7 @@ import {
   getSearchHighlightParts,
   type SearchHighlightPart
 } from './get-search-highlight-parts';
-import type { SearchNode } from './search-node';
+import type { SearchField, SearchNode } from './search-node';
 
 export type CatalogSearchDialogData = {
   label: string;
@@ -16,13 +16,15 @@ export type CatalogSearchDialogData = {
 
 export type CatalogSearchDialogResult =
   | { kind: 'apply'; word: string }
-  | { kind: 'open'; id: string };
+  | { kind: 'open'; id: string }
+  | { kind: 'field'; modelId: string; fieldId: string };
 
 type SearchRow = {
   node: SearchNode;
   level: number;
   parentId?: string;
   labelParts: SearchHighlightPart[];
+  field?: SearchField;
   fieldLabelParts: SearchHighlightPart[][];
 };
 
@@ -77,6 +79,12 @@ export class CatalogSearchDialogComponent {
 
     if (row.node.kind === 'folder') {
       this.toggleFolder({ id: row.node.id });
+    } else if (isDefined(row.field)) {
+      this.ref.close({
+        kind: 'field',
+        modelId: row.node.id,
+        fieldId: row.field.id
+      });
     } else {
       this.ref.close({ kind: 'open', id: row.node.id });
     }
@@ -143,12 +151,23 @@ export class CatalogSearchDialogComponent {
       } else {
         buttons[index + 1]?.focus();
       }
+    } else if (
+      event.key === 'ArrowRight' &&
+      row.level < this.rows[index + 1]?.level
+    ) {
+      buttons[index + 1]?.focus();
     } else if (event.key === 'ArrowLeft') {
       if (
         row.node.kind === 'folder' &&
         this.collapsedFolderIdSet.has(row.node.id) === false
       ) {
         this.toggleFolder({ id: row.node.id });
+      } else if (isDefined(row.field)) {
+        let modelIndex: number = this.rows.findIndex(
+          candidate => candidate.node === row.node
+        );
+
+        buttons[modelIndex]?.focus();
       } else if (isDefined(row.parentId)) {
         let parentIndex: number = this.rows.findIndex(
           candidate =>
@@ -171,24 +190,40 @@ export class CatalogSearchDialogComponent {
     let rows: SearchRow[] = [];
 
     nodes.forEach(node => {
-      let matchedFieldLabels: string[] =
-        node.kind === 'result' ? node.matchedFieldLabels : undefined;
+      let matchedFields: SearchField[] =
+        node.kind === 'result' ? node.matchedFields : undefined;
 
-      rows.push({
+      let row: SearchRow = {
         node: node,
         level: level,
         parentId: parentId,
         labelParts: getSearchHighlightParts({
           text: node.label,
-          word: isDefined(matchedFieldLabels) ? this.word.trim() : ''
+          word: isDefined(matchedFields) ? this.word.trim() : ''
         }),
-        fieldLabelParts: (matchedFieldLabels ?? []).map(label =>
-          getSearchHighlightParts({
-            text: label,
-            word: this.word.trim(),
-            isFieldMatch: true
-          })
-        )
+        fieldLabelParts: []
+      };
+
+      rows.push(row);
+
+      matchedFields?.forEach(field => {
+        let labelParts: SearchHighlightPart[] = getSearchHighlightParts({
+          text: field.label,
+          word: this.word.trim(),
+          isFieldMatch: true
+        });
+
+        if (isDefined(field.fieldClass)) {
+          rows.push({
+            node: node,
+            level: level + 1,
+            field: field,
+            labelParts: labelParts,
+            fieldLabelParts: []
+          });
+        } else {
+          row.fieldLabelParts.push(labelParts);
+        }
       });
 
       if (

@@ -34,6 +34,11 @@ export class CatalogSearchComponent implements OnDestroy {
 
   @Output() resultOpen = new EventEmitter<string>();
 
+  @Output() fieldOpen = new EventEmitter<{
+    modelId: string;
+    fieldId: string;
+  }>();
+
   private readonly dialog =
     signal<DialogRef<CatalogSearchDialogData, CatalogSearchDialogResult>>(
       undefined
@@ -83,6 +88,11 @@ export class CatalogSearchComponent implements OnDestroy {
         this.wordChange.emit(result.word);
       } else if (result?.kind === 'open') {
         this.resultOpen.emit(result.id);
+      } else if (result?.kind === 'field') {
+        this.fieldOpen.emit({
+          modelId: result.modelId,
+          fieldId: result.fieldId
+        });
       }
     });
   }

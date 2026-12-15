@@ -2,6 +2,10 @@ import { Injectable } from '@angular/core';
 import { take, tap } from 'rxjs/operators';
 import { EMPTY_CHART_ID } from '#common/constants/top';
 import { isDefined } from '#common/functions/is-defined/is-defined';
+import { setChartFields } from '#common/functions/set-chart-fields/set-chart-fields';
+import { setChartTitleOnSelectChange } from '#common/functions/set-chart-title-on-select-change/set-chart-title-on-select-change';
+import { sortChartFieldsOnSelectChange } from '#common/functions/sort-chart-fields-on-select-change/sort-chart-fields-on-select-change';
+import { sortFieldsOnSelectChange } from '#common/functions/sort-fields-on-select-change/sort-fields-on-select-change';
 import type { MconfigX } from '#common/types/backend/parts/mconfig/mconfig-x';
 import type { QueryOperation } from '#common/types/backend/parts/query-operation/query-operation';
 import type { ToBackendCreateDraftChartOutput } from '#common/types/backend/routes/charts/create-draft-chart/create-draft-chart-output';
@@ -10,11 +14,13 @@ import type { ToBackendDeleteDraftChartsOutput } from '#common/types/backend/rou
 import type { ToBackendDeleteDraftChartsRequest } from '#common/types/backend/routes/charts/delete-draft-charts/delete-draft-charts-request';
 import type { ToBackendEditDraftChartOutput } from '#common/types/backend/routes/charts/edit-draft-chart/edit-draft-chart-output';
 import type { ToBackendEditDraftChartRequest } from '#common/types/backend/routes/charts/edit-draft-chart/edit-draft-chart-request';
+import type { ModelField } from '#common/types/blockml/parts/model/model-field';
 import { ChartQuery } from '../queries/chart.query';
 import { ChartsQuery } from '../queries/charts.query';
 import { ModelQuery } from '../queries/model.query';
 import { NavQuery, NavState } from '../queries/nav.query';
 import { ApiService } from './api.service';
+import { MconfigService } from './mconfig.service';
 import { NavigateService } from './navigate.service';
 import { SpinnerService } from './spinner.service';
 
@@ -30,6 +36,7 @@ export class ChartService {
   constructor(
     private spinnerService: SpinnerService,
     private apiService: ApiService,
+    private mconfigService: MconfigService,
     private navigateService: NavigateService,
     private navQuery: NavQuery,
     private chartsQuery: ChartsQuery,
@@ -37,6 +44,67 @@ export class ChartService {
     private modelQuery: ModelQuery
   ) {
     this.nav$.subscribe();
+  }
+
+  toggleField(item: {
+    mconfig: MconfigX;
+    fields: ModelField[];
+    fieldId: string;
+    isSelected: boolean;
+    isDraft: boolean;
+    chartId: string;
+  }): void {
+    let { mconfig, fields, fieldId, isSelected, isDraft, chartId } = item;
+
+    let queryOperation: QueryOperation;
+
+    if (mconfig.modelType === 'Malloy') {
+      let { queryOperationType, sortFieldId, desc } = sortFieldsOnSelectChange({
+        mconfig: mconfig,
+        selectFieldId: fieldId,
+        modelFields: fields,
+        mconfigFields: mconfig.fields
+      });
+
+      queryOperation = {
+        type: queryOperationType,
+        fieldId: fieldId,
+        sortFieldId: sortFieldId,
+        desc: desc,
+        timezone: mconfig.timezone
+      };
+    } else {
+      if (isSelected) {
+        mconfig = this.mconfigService.removeField({
+          newMconfig: mconfig,
+          fieldId: fieldId
+        });
+      } else {
+        mconfig.select = [...mconfig.select, fieldId];
+      }
+
+      mconfig = setChartTitleOnSelectChange({
+        mconfig: mconfig,
+        fields: fields
+      });
+
+      mconfig = setChartFields({
+        mconfig: mconfig,
+        fields: fields
+      });
+
+      mconfig = sortChartFieldsOnSelectChange({
+        mconfig: mconfig,
+        fields: fields
+      });
+    }
+
+    this.editChart({
+      mconfig: mconfig,
+      isDraft: isDraft,
+      chartId: chartId,
+      queryOperation: queryOperation
+    });
   }
 
   editChart(item: {

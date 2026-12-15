@@ -7,17 +7,26 @@ import { MODELS_LIST_PAGE_TITLE } from '#common/constants/page-titles';
 import { EMPTY_CHART_ID } from '#common/constants/top';
 import { encodeFilePath } from '#common/functions/encode-file-path/encode-file-path';
 import { isDefinedAndNotEmpty } from '#common/functions/is-defined-and-not-empty/is-defined-and-not-empty';
+import { isUndefined } from '#common/functions/is-undefined/is-undefined';
+import type { MconfigX } from '#common/types/backend/parts/mconfig/mconfig-x';
 import type { ModelX } from '#common/types/backend/parts/model/model-x';
+import type { FieldClass } from '#common/types/blockml/parts/field/field-class';
+import type { Fraction } from '#common/types/blockml/parts/fraction/fraction';
+import type { ModelField } from '#common/types/blockml/parts/model/model-field';
 import { MemberQuery } from '#front/app/queries/member.query';
 import { ModelsQuery } from '#front/app/queries/models.query';
 import { UiQuery } from '#front/app/queries/ui.query';
+import { ChartService } from '#front/app/services/chart.service';
 import { NavigateService } from '#front/app/services/navigate.service';
+import { StructService } from '#front/app/services/struct.service';
 import type { CatalogItemMatch } from '../../shared/catalog-search/match-catalog-items';
 import { matchModels } from '../../shared/catalog-search/match-models';
 import {
   CATALOG_SEARCH_PREVIEW_LIMIT,
+  type SearchField,
   type SearchNode
 } from '../../shared/catalog-search/search-node';
+import { makeDefaultParameterFraction } from '../../shared/parameter-filters/make-default-parameter-fraction';
 
 @Component({
   standalone: false,
@@ -73,11 +82,14 @@ export class ModelsListComponent implements OnInit {
 
     let preview: SearchNode[] = matches
       .slice(0, CATALOG_SEARCH_PREVIEW_LIMIT)
-      .map(({ item: model, matchedFieldLabels }) => ({
+      .map(({ item: model, matchedFields }) => ({
         kind: 'result',
         id: model.modelId,
         label: model.label || model.modelId,
-        matchedFieldLabels: matchedFieldLabels
+        matchedFields: this.orderSearchFields({
+          model: model,
+          fields: matchedFields
+        })
       }));
 
     return preview;
@@ -92,6 +104,8 @@ export class ModelsListComponent implements OnInit {
     private modelsQuery: ModelsQuery,
     private memberQuery: MemberQuery,
     private navigateService: NavigateService,
+    private structService: StructService,
+    private chartService: ChartService,
     private title: Title
   ) {}
 
@@ -123,10 +137,110 @@ export class ModelsListComponent implements OnInit {
     });
   }
 
+  private orderSearchFields(item: {
+    model: ModelX;
+    fields: SearchField[];
+  }): SearchField[] {
+    let { model, fields } = item;
+
+    if (fields.length < 2) {
+      return fields;
+    }
+
+    let classOrder: FieldClass[] = [
+      'measure',
+      'calculation',
+      'dimension',
+      'filter'
+    ];
+
+    let treeOrder: Map<string, number> = new Map();
+
+    model.nodes?.forEach(join => {
+      join.children?.forEach(node => {
+        if (node.children?.length > 0) {
+          node.children.forEach(leaf => treeOrder.set(leaf.id, treeOrder.size));
+        } else {
+          treeOrder.set(node.id, treeOrder.size);
+        }
+      });
+    });
+
+    let orderedFields: SearchField[] = [...fields].sort(
+      (a, b) =>
+        classOrder.indexOf(a.fieldClass) - classOrder.indexOf(b.fieldClass) ||
+        (treeOrder.get(a.id) ?? treeOrder.size) -
+          (treeOrder.get(b.id) ?? treeOrder.size)
+    );
+
+    return orderedFields;
+  }
+
   async applyModelsSearch(item: { word: string }): Promise<void> {
     let { word } = item;
 
     await this.navigateService.navigateToModelsList({ search: word });
+  }
+
+  createFieldDraft(item: { modelId: string; fieldId: string }): void {
+    let { modelId, fieldId } = item;
+
+    let model: ModelX = this.models.find(
+      candidate => candidate.modelId === modelId
+    );
+
+    let field: ModelField = model?.fields.find(
+      candidate => candidate.id === fieldId && !candidate.hidden
+    );
+
+    if (isUndefined(field)) {
+      return;
+    }
+
+    let mconfig: MconfigX = this.structService.makeEmptyMconfig({
+      model: model
+    });
+
+    this.uiQuery.updatePart({ showSchema: true });
+
+    if (field.fieldClass === 'filter') {
+      let isStore: boolean = model.type === 'Store';
+
+      let fraction: Fraction = makeDefaultParameterFraction({
+        field: {
+          id: fieldId,
+          label: field.label,
+          fractions: [],
+          result: field.result,
+          storeModel: isStore ? modelId : undefined,
+          storeFilter: isStore ? fieldId : undefined,
+          storeResult: field.result,
+          storeContent: model.storeContent
+        },
+        isPlainAny: true
+      });
+
+      if (isUndefined(fraction)) {
+        return;
+      }
+
+      mconfig.filters = [{ fieldId: fieldId, fractions: [fraction] }];
+
+      this.chartService.editChart({
+        mconfig: mconfig,
+        isDraft: false,
+        chartId: EMPTY_CHART_ID
+      });
+    } else {
+      this.chartService.toggleField({
+        mconfig: mconfig,
+        fields: model.fields,
+        fieldId: fieldId,
+        isSelected: false,
+        isDraft: false,
+        chartId: EMPTY_CHART_ID
+      });
+    }
   }
 
   async navigateToModel(item: { modelId: string }): Promise<void> {

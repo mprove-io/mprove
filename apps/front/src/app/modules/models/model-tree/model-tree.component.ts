@@ -11,17 +11,13 @@ import {
 } from '@angular/core';
 import uFuzzy from '@leeoniya/ufuzzy';
 import { combineLatest } from 'rxjs';
-import { take, tap } from 'rxjs/operators';
+import { tap } from 'rxjs/operators';
 import { TRIPLE_UNDERSCORE } from '#common/constants/top';
 import { encodeFilePath } from '#common/functions/encode-file-path/encode-file-path';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isDefinedAndNotEmpty } from '#common/functions/is-defined-and-not-empty/is-defined-and-not-empty';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import { makeCopy } from '#common/functions/make-copy/make-copy';
-import { setChartFields } from '#common/functions/set-chart-fields/set-chart-fields';
-import { setChartTitleOnSelectChange } from '#common/functions/set-chart-title-on-select-change/set-chart-title-on-select-change';
-import { sortChartFieldsOnSelectChange } from '#common/functions/sort-chart-fields-on-select-change/sort-chart-fields-on-select-change';
-import { sortFieldsOnSelectChange } from '#common/functions/sort-fields-on-select-change/sort-fields-on-select-change';
 import type { ChartX } from '#common/types/backend/parts/chart/chart-x';
 import type { MconfigX } from '#common/types/backend/parts/mconfig/mconfig-x';
 import type { ModelTreeLevel } from '#common/types/backend/parts/ui/model-tree-level';
@@ -32,7 +28,6 @@ import type { Fraction } from '#common/types/blockml/parts/fraction/fraction';
 import type { FractionControl } from '#common/types/blockml/parts/fraction/fraction-control';
 import type { FractionLogic } from '#common/types/blockml/parts/fraction/fraction-logic';
 import type { FractionSubTypeOption } from '#common/types/blockml/parts/fraction/fraction-sub-type-option';
-import type { ModelField } from '#common/types/blockml/parts/model/model-field';
 import type { ModelNode } from '#common/types/blockml/parts/model/model-node';
 import type { ModelNodeIdSuffix } from '#common/types/blockml/parts/model/model-node-id-suffix';
 import type { ModelNodeLabel } from '#common/types/blockml/parts/model/model-node-label';
@@ -42,7 +37,6 @@ import { ChartQuery } from '#front/app/queries/chart.query';
 import { ModelQuery, ModelState } from '#front/app/queries/model.query';
 import { UiQuery } from '#front/app/queries/ui.query';
 import { ChartService } from '#front/app/services/chart.service';
-import { MconfigService } from '#front/app/services/mconfig.service';
 import { NavigateService } from '#front/app/services/navigate.service';
 import { StructService } from '#front/app/services/struct.service';
 import { UiService } from '#front/app/services/ui.service';
@@ -129,7 +123,6 @@ export class ModelTreeComponent implements AfterViewInit {
     private uiQuery: UiQuery,
     private uiService: UiService,
     private structService: StructService,
-    private mconfigService: MconfigService,
     private chartService: ChartService,
     private navigateService: NavigateService
   ) {}
@@ -246,68 +239,17 @@ export class ModelTreeComponent implements AfterViewInit {
     }
   }
 
-  selectField(nodeData: ModelNodeExtra) {
-    let newMconfig = this.structService.makeMconfig();
+  selectField(item: { id: string; isSelected: boolean }): void {
+    let { id, isSelected } = item;
 
-    if (this.model.type === 'Malloy') {
-      let { queryOperationType, sortFieldId, desc } = sortFieldsOnSelectChange({
-        mconfig: newMconfig,
-        selectFieldId: nodeData.id,
-        modelFields: this.model.fields,
-        mconfigFields: this.mconfig.fields
-      });
-
-      this.chartService.editChart({
-        mconfig: newMconfig,
-        isDraft: this.chart.draft,
-        chartId: this.chart.chartId,
-        queryOperation: {
-          type: queryOperationType,
-          fieldId: nodeData.id,
-          sortFieldId: sortFieldId,
-          desc: desc,
-          timezone: newMconfig.timezone
-        }
-      });
-    } else {
-      if (nodeData.isSelected === true) {
-        newMconfig = this.mconfigService.removeField({
-          newMconfig,
-          fieldId: nodeData.id
-        });
-      } else {
-        newMconfig.select = [...newMconfig.select, nodeData.id];
-      }
-
-      let fields: ModelField[];
-      this.modelQuery.fields$
-        .pipe(
-          tap(x => (fields = x)),
-          take(1)
-        )
-        .subscribe();
-
-      newMconfig = setChartTitleOnSelectChange({
-        mconfig: newMconfig,
-        fields: fields
-      });
-
-      newMconfig = setChartFields({
-        mconfig: newMconfig,
-        fields: fields
-      });
-
-      newMconfig = sortChartFieldsOnSelectChange({
-        mconfig: newMconfig,
-        fields: fields
-      });
-
-      this.chartService.editChart({
-        mconfig: newMconfig,
-        isDraft: this.chart.draft,
-        chartId: this.chart.chartId
-      });
-    }
+    this.chartService.toggleField({
+      mconfig: this.structService.makeMconfig(),
+      fields: this.model.fields,
+      fieldId: id,
+      isSelected: isSelected,
+      isDraft: this.chart.draft,
+      chartId: this.chart.chartId
+    });
   }
 
   filterField(node: TreeNode, event: MouseEvent) {
