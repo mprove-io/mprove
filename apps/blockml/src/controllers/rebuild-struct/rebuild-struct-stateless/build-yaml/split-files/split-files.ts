@@ -211,7 +211,7 @@ export function splitFiles(item: {
           break;
         }
 
-        spaces.push({
+        let newSpaceOptions: FileSpace = {
           space: file.space,
           space_line_num: file.space_line_num,
           fileName: fileName,
@@ -220,7 +220,9 @@ export function splitFiles(item: {
           title_line_num: file.title_line_num,
           access_roles: file.access_roles,
           access_roles_line_num: file.access_roles_line_num
-        });
+        };
+
+        spaces.push(newSpaceOptions);
 
         break;
       }
