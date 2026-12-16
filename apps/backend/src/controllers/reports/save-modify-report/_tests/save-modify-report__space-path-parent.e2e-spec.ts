@@ -161,7 +161,7 @@ test('1', async t => {
     assert.equal(resp.type, 'Success');
     assert.equal(
       unwrapBackendResponseOutput({ response: resp }).report.filePath,
-      `${projectId}/data/s1/reports/r2.report`
+      `${projectId}/data/spaces/s1/reports/r2.report`
     );
 
     isPass = true;

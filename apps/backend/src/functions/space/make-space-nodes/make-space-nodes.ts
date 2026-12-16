@@ -1,3 +1,4 @@
+import { checkMemberAccess } from '#backend/functions/db/members/check-member-access/check-member-access';
 import { makeSpaceFolder } from '#backend/functions/space/make-space-nodes/make-space-folder/make-space-folder';
 import {
   makeSpaceUnitTarget,
@@ -51,46 +52,68 @@ export function makeSpaceNodes(item: {
     return aTitle > bTitle ? 1 : bTitle > aTitle ? -1 : 0;
   });
 
+  let spaceByName: Map<string, Space> = new Map(
+    spaces.map(space => [space.space, space])
+  );
+
+  let visibleSpaceNames: Set<string> = new Set(
+    spaces
+      .filter(space =>
+        checkMemberAccess({
+          member: member,
+          accessRoles: space.accessRolesCombined
+        })
+      )
+      .map(space => space.space)
+  );
+
+  sortedUnits.forEach(unit => {
+    if (isDefinedAndNotEmpty(unit.space)) {
+      visibleSpaceNames.add(unit.space);
+    }
+  });
+
+  visibleSpaceNames.forEach(spaceName => {
+    let selectedSpace: Space = spaceByName.get(spaceName);
+
+    if (isUndefined(selectedSpace)) {
+      return;
+    }
+
+    [...selectedSpace.ancestorSpaces, spaceName].forEach(id => {
+      if (!nodesBySpace.has(id)) {
+        let space: Space = spaceByName.get(id);
+
+        let spaceNode: SpaceFolder = makeSpaceFolder({
+          space: space,
+          title: space.title || id.split('.').at(-1)
+        });
+
+        nodesBySpace.set(id, spaceNode);
+
+        let parentSpaceName: string = space.ancestorSpaces.at(-1);
+
+        let parentNode = isDefined(parentSpaceName)
+          ? nodesBySpace.get(parentSpaceName)
+          : undefined;
+
+        if (isDefined(parentNode)) {
+          parentNode.children.push(spaceNode);
+        } else {
+          rootNodes.push(spaceNode);
+        }
+      }
+    });
+  });
+
   sortedUnits.forEach(unit => {
     let spaceName = unit.space ?? '';
 
     if (isDefinedAndNotEmpty(spaceName)) {
-      let parts: string[] = spaceName.split('.');
-
-      for (let index = 0; index < parts.length; index++) {
-        let partSpaceName: string = parts.slice(0, index + 1).join('.');
-
-        let space: Space = spaces.find(x => x.space === partSpaceName);
-
-        let existingNode: SpaceFolder = nodesBySpace.get(partSpaceName);
-
-        if (isDefined(space) && isUndefined(existingNode)) {
-          let spaceNode: SpaceFolder = makeSpaceFolder({
-            space: space,
-            title: space.title || parts[index]
-          });
-
-          nodesBySpace.set(partSpaceName, spaceNode);
-
-          let parentSpaceName =
-            index > 0 ? parts.slice(0, index).join('.') : undefined;
-
-          let parentNode = isDefined(parentSpaceName)
-            ? nodesBySpace.get(parentSpaceName)
-            : undefined;
-
-          if (isDefined(parentNode)) {
-            parentNode.children.push(spaceNode);
-          } else {
-            rootNodes.push(spaceNode);
-          }
-        }
-      }
-
       let spaceNode: SpaceFolder = nodesBySpace.get(spaceName);
 
       if (isDefined(spaceNode)) {
-        let space: Space = spaces.find(x => x.space === spaceName);
+        let space: Space = spaceByName.get(spaceName);
 
         if (isUndefined(space)) {
           return;

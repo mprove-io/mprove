@@ -5,10 +5,10 @@ import type { BlockmlConfig } from '#blockml/config/blockml-config';
 import { log } from '#blockml/functions/log/log';
 import {
   MPROVE_CONFIG_FILENAME,
-  MPROVE_CONFIG_NAME,
-  MPROVE_USERS_FOLDER
+  MPROVE_CONFIG_NAME
 } from '#common/constants/top';
 import { capitalizeFirstLetter } from '#common/functions/capitalize-first-letter/capitalize-first-letter';
+import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import type { Caller } from '#common/types/blockml/diagnostics/caller';
 import type { Func } from '#common/types/blockml/diagnostics/func';
 import type { FileExtension } from '#common/types/blockml/parts/file/file-extension';
@@ -199,79 +199,29 @@ export function splitFiles(item: {
       }
 
       case '.space' satisfies FileExtension: {
-        let pathParts = file.path
-          .split('/')
-          .filter((part: string) => part !== '');
-
-        let folderParts = pathParts.slice(0, -1);
-
-        let parentFolderName = folderParts[folderParts.length - 1];
-
-        let isFileNameMatch =
-          file.name === file.space + ('.space' satisfies FileExtension);
-
-        let isParentFolderNameMatch = parentFolderName === file.space;
-        let isInsideMproveUsersFolder = pathParts.includes(MPROVE_USERS_FOLDER);
-
-        if (isInsideMproveUsersFolder === true) {
+        if (isUndefined(file.space)) {
           item.errors.push(
             new BmError({
-              title: 'WRONG_SPACE_PLACEMENT',
-              message: `.space files can not exist inside "${MPROVE_USERS_FOLDER}" folder`,
-              lines: [
-                {
-                  line: file.space_line_num,
-                  name: file.name,
-                  path: file.path
-                }
-              ]
+              title: 'MISSING_SPACE',
+              message: `parameter "${'space' satisfies FileParameter}" must be specified`,
+              lines: [{ line: 0, name: fileName, path: filePath }]
             })
           );
-        } else if (isFileNameMatch && isParentFolderNameMatch) {
-          delete file.ext;
-          delete file.name;
-          delete file.path;
 
-          let newSpaceOptions: FileSpace = {
-            name: file.space,
-            fileName: fileName,
-            filePath: filePath,
-            fileExt: fileExt,
-            accessRolesCombined: []
-          };
-
-          let space = Object.assign(file, newSpaceOptions);
-
-          spaces.push(space);
-        } else if (isFileNameMatch === false) {
-          item.errors.push(
-            new BmError({
-              title: 'WRONG_SPACE_NAME',
-              message: `filename ${file.name} does not match "${'space' satisfies FileParameter}: ${file.space}"`,
-              lines: [
-                {
-                  line: file.space_line_num,
-                  name: file.name,
-                  path: file.path
-                }
-              ]
-            })
-          );
-        } else if (isParentFolderNameMatch === false) {
-          item.errors.push(
-            new BmError({
-              title: 'WRONG_SPACE_PARENT_FOLDER_NAME',
-              message: `parent folder ${parentFolderName} does not match "${'space' satisfies FileParameter}: ${file.space}"`,
-              lines: [
-                {
-                  line: file.space_line_num,
-                  name: file.name,
-                  path: file.path
-                }
-              ]
-            })
-          );
+          break;
         }
+
+        spaces.push({
+          space: file.space,
+          space_line_num: file.space_line_num,
+          fileName: fileName,
+          filePath: filePath,
+          title: file.title,
+          title_line_num: file.title_line_num,
+          access_roles: file.access_roles,
+          access_roles_line_num: file.access_roles_line_num
+        });
+
         break;
       }
 

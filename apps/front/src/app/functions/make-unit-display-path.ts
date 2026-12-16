@@ -3,6 +3,7 @@ import {
   MPROVE_USERS_FOLDER
 } from '#common/constants/top';
 import { EMPTY_SPACE_NAME } from '#common/constants/top-front';
+import { getUnitFolderPath } from '#common/functions/get-unit-folder-path/get-unit-folder-path';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isDefinedAndNotEmpty } from '#common/functions/is-defined-and-not-empty/is-defined-and-not-empty';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
@@ -57,24 +58,7 @@ export function makeUnitDisplayPath(item: {
     let selectedSpace = spaces.find(x => x.space === normalizedSelectedSpace);
 
     if (isDefined(selectedSpace)) {
-      let selectedSpaceFilePathParts = selectedSpace.filePath.split('/');
-
-      let selectedSpaceFolderParts = selectedSpaceFilePathParts.slice(0, -1);
-
-      let selectedSpaceFileName = selectedSpaceFilePathParts[
-        selectedSpaceFilePathParts.length - 1
-      ].replace('.space' satisfies FileExtension, '');
-
-      let spaceParts = selectedSpace.space.split('.');
-
-      let childSpaceParts =
-        spaceParts[0] === selectedSpaceFileName
-          ? spaceParts.slice(1)
-          : spaceParts;
-
-      let targetFolderParts = [...selectedSpaceFolderParts, ...childSpaceParts];
-
-      parentNodeId = targetFolderParts.join('/');
+      parentNodeId = selectedSpace.filePath.split('/').slice(0, -1).join('/');
     }
   }
 
@@ -96,12 +80,14 @@ export function makeUnitDisplayPath(item: {
     unitFolder = 'dashboards';
   }
 
-  let unitPathParts = isUndefined(unitFolder)
-    ? [parentNodeId, `${unitId}${extension}`]
-    : [parentNodeId, unitFolder, `${unitId}${extension}`];
+  let folderPath: string = getUnitFolderPath({
+    parentNodeId: parentNodeId,
+    targetFolder: unitFolder,
+    spaces: spaces
+  });
 
   return makeDisplayPath({
-    filePath: unitPathParts.join('/')
+    filePath: `${folderPath}/${unitId}${extension}`
   });
 }
 

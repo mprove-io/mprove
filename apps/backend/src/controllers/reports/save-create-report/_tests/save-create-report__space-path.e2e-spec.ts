@@ -171,7 +171,7 @@ test('1', async t => {
 
     assert.equal(
       output.report.filePath,
-      `${projectId}/data/s1/reports/created_space.report`
+      `${projectId}/data/spaces/s1/reports/created_space.report`
     );
 
     let draftReportIds: string[] = output.reportUnitDrafts.map(x => x.reportId);

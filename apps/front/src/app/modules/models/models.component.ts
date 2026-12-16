@@ -36,16 +36,13 @@ import {
   PATH_CHART,
   PATH_CHARTS_LIST,
   PATH_MODELS,
-  PERSONAL_SPACE_ID,
-  RESTRICTED_USER_ALIAS,
-  SHARED_SPACE_ID
+  RESTRICTED_USER_ALIAS
 } from '#common/constants/top';
 import { encodeFilePath } from '#common/functions/encode-file-path/encode-file-path';
 
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isDefinedAndNotEmpty } from '#common/functions/is-defined-and-not-empty/is-defined-and-not-empty';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
-import { makeCopy } from '#common/functions/make-copy/make-copy';
 import { makeId } from '#common/functions/make-id/make-id';
 import { makeSpaceUnits } from '#common/functions/make-space-units/make-space-units';
 import { setChartFields } from '#common/functions/set-chart-fields/set-chart-fields';
@@ -164,8 +161,6 @@ export class ModelsComponent implements OnInit, OnDestroy {
 
   pathModels = PATH_MODELS;
   pathChartsList = PATH_CHARTS_LIST;
-  personalSpaceId = PERSONAL_SPACE_ID;
-  sharedSpaceId = SHARED_SPACE_ID;
 
   restrictedUserAlias = RESTRICTED_USER_ALIAS;
 
@@ -1631,11 +1626,7 @@ export class ModelsComponent implements OnInit, OnDestroy {
   updateFiltered(item: { chartSpaceNodes: SpaceNode[] }) {
     let { chartSpaceNodes } = item;
 
-    let nodes = makeCopy(chartSpaceNodes ?? []);
-
-    let searchNodes = this.spaceUiService.pruneEmptySpaceNodes({
-      nodes: nodes
-    });
+    let searchNodes: SpaceNode[] = chartSpaceNodes ?? [];
 
     let chartMatchedIds: Set<string> | undefined;
 
@@ -1899,26 +1890,12 @@ export class ModelsComponent implements OnInit, OnDestroy {
   expandSpacePath(item: { space: string }) {
     let { space } = item;
 
-    let isSlashSeparatedSyntheticSpace = [
-      this.personalSpaceId,
-      this.sharedSpaceId
-    ].some(spaceId => space.startsWith(`${spaceId}/`));
+    let path: string[] = this.spaceUiService.getExpansionPath({
+      space: space,
+      spaces: this.structQuery.getValue().spaces
+    });
 
-    let parts =
-      isSlashSeparatedSyntheticSpace === true
-        ? space.split('/')
-        : space.split('.');
-
-    let currentSpace = '';
-
-    parts.forEach((part, index) => {
-      currentSpace =
-        index === 0
-          ? part
-          : isSlashSeparatedSyntheticSpace === true
-            ? `${currentSpace}/${part}`
-            : `${currentSpace}.${part}`;
-
+    path.forEach(currentSpace => {
       let node = this.chartsTree?.treeModel?.getNodeById(currentSpace);
 
       if (isDefined(node)) {

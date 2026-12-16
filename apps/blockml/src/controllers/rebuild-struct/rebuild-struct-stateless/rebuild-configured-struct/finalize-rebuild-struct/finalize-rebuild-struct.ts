@@ -107,6 +107,7 @@ export async function finalizeRebuildStruct(item: {
 
   let spaces: Space[] = item.spaces.map(space => ({
     space: space.space,
+    ancestorSpaces: space.ancestorSpaces,
     title: space.title,
     fullTitle: space.fullTitle,
     filePath: space.filePath,

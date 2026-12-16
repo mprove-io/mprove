@@ -42,6 +42,7 @@ import { structTabToApi } from '#backend/functions/db/structs/struct-tab-to-api/
 import { checkUserIsNotRestricted } from '#backend/functions/db/users/check-user-is-not-restricted/check-user-is-not-restricted';
 import { dbErrorToResult } from '#backend/functions/db-error-to-result/db-error-to-result';
 import { getTargetParentNodeId } from '#backend/functions/get-target-parent-node-id/get-target-parent-node-id';
+import { getAncestorSpaceFiles } from '#backend/functions/space/get-ancestor-space-files/get-ancestor-space-files';
 import { getRetryOption } from '#backend/functions/top/get-retry-option/get-retry-option';
 import { ThrottlerUserIdGuard } from '#backend/guards/throttler-user-id/throttler-user-id.guard';
 import { CalcDbService } from '#backend/services/calc-db/calc-db.service';
@@ -83,7 +84,6 @@ type PrepareReportFilePayload = {
 
 type PrepareRebuildPayload = {
   diskFiles: DiskCatalogFile[];
-  selectedSpaceFilePath: string;
 };
 
 type SaveReportPayload = {
@@ -373,24 +373,16 @@ export class SaveCreateReportController {
             `${v.prepareReportFilePayload.parentNodeId}/${v.prepareReportFilePayload.fileName}`
         );
 
-        let selectedSpaceFilePath: string = v.currentStruct.spaces.find(
-          x => x.space === v.space
-        )?.filePath;
-
-        if (isDefined(selectedSpaceFilePath)) {
-          let spaceDiskFile: DiskCatalogFile =
-            v.diskCreateFileOutput.files.find(
-              file => file.fileNodeId === selectedSpaceFilePath
-            );
-
-          if (isDefined(spaceDiskFile)) {
-            diskFiles.push(spaceDiskFile);
-          }
-        }
+        diskFiles.push(
+          ...getAncestorSpaceFiles({
+            files: v.diskCreateFileOutput.files,
+            units: diskFiles,
+            spaces: v.currentStruct.spaces
+          })
+        );
 
         let prepareRebuildPayload: PrepareRebuildPayload = {
-          diskFiles: diskFiles,
-          selectedSpaceFilePath: selectedSpaceFilePath
+          diskFiles: diskFiles
         };
 
         return Result.succeed(prepareRebuildPayload);

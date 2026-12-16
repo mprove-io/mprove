@@ -35,16 +35,18 @@ export async function collectFiles(
     let walker = walk.walk(item.dir, { followLinks: false });
 
     walker.on('file', async (root: any, stat: any, next: any) => {
-      if (!stat.name.match(MyRegex.IGNORED_FILE_NAMES())) {
-        let fullPath = root + '/' + stat.name;
+      let fullPath: string = root + '/' + stat.name;
 
+      let path: string = fullPath.slice(item.dir.length + 1);
+
+      if (
+        path
+          .split('/')
+          .findIndex(part => MyRegex.IGNORED_FILE_NAMES().test(part)) < 0
+      ) {
         let pathRelativeToRepo = isDefined(item.repoDir)
           ? fullPath.substr(item.repoDir.length + 1)
           : undefined;
-
-        fullPath.substr(item.dir.length + 1);
-
-        let path = fullPath.substr(item.dir.length + 1);
 
         let relativePath = path;
         let absolutePath = item.dir + '/' + relativePath;

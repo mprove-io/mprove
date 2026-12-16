@@ -49,7 +49,11 @@ export function removeWrongExt(item: {
         ] satisfies FileExtension[]
       ).includes(ext)
     ) {
-      let f: File2 = file2s.find(y => y.name === x.name);
+      let f: File2 = file2s.find(
+        y =>
+          y.name === x.name &&
+          (y.ext !== '.space' || y.pathContents[0].path === x.path)
+      );
 
       if (f) {
         f.pathContents.push(fp);

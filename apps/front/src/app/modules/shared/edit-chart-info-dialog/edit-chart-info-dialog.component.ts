@@ -34,6 +34,7 @@ import { isUnitInfoUnchanged } from '#front/app/functions/is-unit-info-unchanged
 import { makeUnitDisplayPath } from '#front/app/functions/make-unit-display-path';
 import { setValueAndMark } from '#front/app/functions/set-value-and-mark';
 import { getEditSpace } from '#front/app/functions/space/get-edit-space';
+import { makeSpaceOptions } from '#front/app/functions/space/make-space-options';
 import { railMenuTooltip } from '#front/app/modules/navbar/rail-menu-tooltip';
 import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { ChartQuery } from '#front/app/queries/chart.query';
@@ -129,32 +130,15 @@ export class EditChartInfoDialogComponent implements OnInit {
   makeSpacesPlusEmpty(item: { spaces: Space[] }): SpaceOption[] {
     let { spaces } = item;
 
-    let spaceOptions: SpaceOption[] = (spaces ?? [])
-      .filter(x => getEditSpace({ space: x.space }) !== EMPTY_SPACE_NAME)
-      .map(space => ({
-        ...space,
-        label: this.makeSpaceLabel({ space: space, spaces: spaces ?? [] })
-      }));
+    let spaceOptions: SpaceOption[] = makeSpaceOptions({
+      spaces: (spaces ?? []).filter(
+        x => getEditSpace({ space: x.space }) !== EMPTY_SPACE_NAME
+      )
+    });
 
     let options: SpaceOption[] = [this.emptySpace, ...spaceOptions];
 
     return options;
-  }
-
-  makeSpaceLabel(item: { space: Space; spaces: Space[] }) {
-    let { space, spaces } = item;
-    let parts = space.space.split('.');
-    let currentSpace = '';
-
-    return parts
-      .map((part, index) => {
-        currentSpace = index === 0 ? part : `${currentSpace}.${part}`;
-
-        let foundSpace = spaces.find(x => x.space === currentSpace);
-
-        return foundSpace?.title || part;
-      })
-      .join(' - ');
   }
 
   updateCombinedAccessRoles() {

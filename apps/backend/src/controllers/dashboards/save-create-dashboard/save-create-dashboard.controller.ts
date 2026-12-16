@@ -40,6 +40,7 @@ import { getStructCheckExists } from '#backend/functions/db/structs/get-struct-c
 import { checkUserIsNotRestricted } from '#backend/functions/db/users/check-user-is-not-restricted/check-user-is-not-restricted';
 import { dbErrorToResult } from '#backend/functions/db-error-to-result/db-error-to-result';
 import { getTargetParentNodeId } from '#backend/functions/get-target-parent-node-id/get-target-parent-node-id';
+import { getAncestorSpaceFiles } from '#backend/functions/space/get-ancestor-space-files/get-ancestor-space-files';
 import { getRetryOption } from '#backend/functions/top/get-retry-option/get-retry-option';
 import { ThrottlerUserIdGuard } from '#backend/guards/throttler-user-id/throttler-user-id.guard';
 import { DbService } from '#backend/services/db/db.service';
@@ -70,7 +71,6 @@ import type { DiskCatalogFile } from '#common/types/disk/parts/catalog/disk-cata
 
 type PrepareRebuildPayload = {
   diskFiles: DiskCatalogFile[];
-  selectedSpaceFilePath: string;
   modelIds: string[];
 };
 
@@ -411,20 +411,13 @@ export class SaveCreateDashboardController {
           )
         ];
 
-        let selectedSpaceFilePath: string = v.currentStruct.spaces.find(
-          x => x.space === v.space
-        )?.filePath;
-
-        if (isDefined(selectedSpaceFilePath)) {
-          let spaceDiskFile: DiskCatalogFile =
-            v.diskCreateFileOutput.files.find(
-              file => file.fileNodeId === selectedSpaceFilePath
-            );
-
-          if (isDefined(spaceDiskFile)) {
-            diskFiles.push(spaceDiskFile);
-          }
-        }
+        diskFiles.push(
+          ...getAncestorSpaceFiles({
+            files: v.diskCreateFileOutput.files,
+            units: diskFiles,
+            spaces: v.currentStruct.spaces
+          })
+        );
 
         let modelIds: string[] = [
           ...(
@@ -441,7 +434,6 @@ export class SaveCreateDashboardController {
 
         let prepareRebuildPayload: PrepareRebuildPayload = {
           diskFiles: diskFiles,
-          selectedSpaceFilePath: selectedSpaceFilePath,
           modelIds: modelIds
         };
 

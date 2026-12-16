@@ -49,6 +49,7 @@ import type { Space } from '#common/types/blockml/parts/space';
 import type { AccessRoleCombined } from '#common/types/shared/access-role-combined';
 import { makeUnitDisplayPath } from '#front/app/functions/make-unit-display-path';
 import { setValueAndMark } from '#front/app/functions/set-value-and-mark';
+import { makeSpaceOptions } from '#front/app/functions/space/make-space-options';
 import { spaceUnitToDashboardUnit } from '#front/app/functions/space/space-unit-to-dashboard-unit';
 import type { ChartSaveAs } from '#front/app/modules/shared/chart-save-as-dialog/chart-save-as';
 import type { TileSaveAs } from '#front/app/modules/shared/chart-save-as-dialog/tile-save-as';
@@ -163,28 +164,11 @@ export class ChartSaveAsDialogComponent implements OnInit, OnDestroy {
   makeSpacesPlusEmpty(item: { spaces: Space[] }): SpaceOption[] {
     let { spaces } = item;
 
-    let spaceOptions = (spaces ?? []).map(space => ({
-      ...space,
-      label: this.makeSpaceLabel({ space: space, spaces: spaces ?? [] })
-    }));
+    let spaceOptions: SpaceOption[] = makeSpaceOptions({
+      spaces: spaces ?? []
+    });
 
     return [makeCopy(EMPTY_SPACE), ...spaceOptions];
-  }
-
-  makeSpaceLabel(item: { space: Space; spaces: Space[] }) {
-    let { space, spaces } = item;
-    let parts = space.space.split('.');
-    let currentSpace = '';
-
-    return parts
-      .map((part, index) => {
-        currentSpace = index === 0 ? part : `${currentSpace}.${part}`;
-
-        let foundSpace = spaces.find(x => x.space === currentSpace);
-
-        return foundSpace?.title || part;
-      })
-      .join(' - ');
   }
 
   updateCombinedAccessRoles() {

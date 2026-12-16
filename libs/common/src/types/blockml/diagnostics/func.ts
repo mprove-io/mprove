@@ -97,8 +97,6 @@ export const funcValues = [
   'build-yaml/split-files',
   'build-yaml/check-project-config',
   'build-yaml/check-schema',
-  'build-spaces/check-space-folders',
-  'build-spaces/check-space-parents',
   'build-spaces/build-space-full-titles',
   'build-spaces/build-space-access-roles',
 

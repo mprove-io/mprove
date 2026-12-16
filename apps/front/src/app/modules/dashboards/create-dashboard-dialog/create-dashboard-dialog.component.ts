@@ -31,6 +31,7 @@ import type { ToBackendGetRolesOutput } from '#common/types/backend/routes/roles
 import type { ToBackendGetRolesRequest } from '#common/types/backend/routes/roles/get-roles/get-roles-request';
 import type { Space } from '#common/types/blockml/parts/space';
 import { makeUnitDisplayPath } from '#front/app/functions/make-unit-display-path';
+import { makeSpaceOptions } from '#front/app/functions/space/make-space-options';
 import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { DashboardUnitsQuery } from '#front/app/queries/dashboard-units.query';
 import { MemberQuery } from '#front/app/queries/member.query';
@@ -150,28 +151,11 @@ export class CreateDashboardDialogComponent implements OnInit {
   makeSpacesPlusEmpty(item: { spaces: Space[] }): SpaceOption[] {
     let { spaces } = item;
 
-    let spaceOptions = (spaces ?? []).map(space => ({
-      ...space,
-      label: this.makeSpaceLabel({ space: space, spaces: spaces ?? [] })
-    }));
+    let spaceOptions: SpaceOption[] = makeSpaceOptions({
+      spaces: spaces ?? []
+    });
 
     return [makeCopy(EMPTY_SPACE), ...spaceOptions];
-  }
-
-  makeSpaceLabel(item: { space: Space; spaces: Space[] }) {
-    let { space, spaces } = item;
-    let parts = space.space.split('.');
-    let currentSpace = '';
-
-    return parts
-      .map((part, index) => {
-        currentSpace = index === 0 ? part : `${currentSpace}.${part}`;
-
-        let foundSpace = spaces.find(x => x.space === currentSpace);
-
-        return foundSpace?.title || part;
-      })
-      .join(' - ');
   }
 
   updateCombinedAccessRoles() {

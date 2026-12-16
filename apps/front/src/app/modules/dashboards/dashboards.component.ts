@@ -18,15 +18,12 @@ import {
   PATH_DASHBOARD,
   PATH_DASHBOARDS,
   PATH_DASHBOARDS_LIST,
-  PERSONAL_SPACE_ID,
-  RESTRICTED_USER_ALIAS,
-  SHARED_SPACE_ID
+  RESTRICTED_USER_ALIAS
 } from '#common/constants/top';
 
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isDefinedAndNotEmpty } from '#common/functions/is-defined-and-not-empty/is-defined-and-not-empty';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
-import { makeCopy } from '#common/functions/make-copy/make-copy';
 import { makeSpaceUnits } from '#common/functions/make-space-units/make-space-units';
 import type { DashboardUnit } from '#common/types/backend/parts/dashboard/dashboard-unit';
 import type { DashboardX } from '#common/types/backend/parts/dashboard/dashboard-x';
@@ -71,9 +68,6 @@ export class DashboardsComponent implements OnInit, OnDestroy {
   @ViewChild('leftDashboardsContainer') leftDashboardsContainer!: ElementRef;
 
   @ViewChild('dashboardsTree') dashboardsTree: TreeComponent;
-
-  personalSpaceId = PERSONAL_SPACE_ID;
-  sharedSpaceId = SHARED_SPACE_ID;
 
   isInitialScrollCompleted = false;
 
@@ -485,11 +479,7 @@ export class DashboardsComponent implements OnInit, OnDestroy {
   updateFiltered(item: { dashboardSpaceNodes: SpaceNode[] }) {
     let { dashboardSpaceNodes } = item;
 
-    let nodes = makeCopy(dashboardSpaceNodes ?? []);
-
-    let searchNodes = this.spaceUiService.pruneEmptySpaceNodes({
-      nodes: nodes
-    });
+    let searchNodes: SpaceNode[] = dashboardSpaceNodes ?? [];
 
     let dashboardMatchedIds: Set<string> | undefined;
 
@@ -763,26 +753,12 @@ export class DashboardsComponent implements OnInit, OnDestroy {
   expandSpacePath(item: { space: string }) {
     let { space } = item;
 
-    let isSlashSeparatedSyntheticSpace = [
-      this.personalSpaceId,
-      this.sharedSpaceId
-    ].some(spaceId => space.startsWith(`${spaceId}/`));
+    let path: string[] = this.spaceUiService.getExpansionPath({
+      space: space,
+      spaces: this.structQuery.getValue().spaces
+    });
 
-    let parts =
-      isSlashSeparatedSyntheticSpace === true
-        ? space.split('/')
-        : space.split('.');
-
-    let currentSpace = '';
-
-    parts.forEach((part, index) => {
-      currentSpace =
-        index === 0
-          ? part
-          : isSlashSeparatedSyntheticSpace === true
-            ? `${currentSpace}/${part}`
-            : `${currentSpace}.${part}`;
-
+    path.forEach(currentSpace => {
       let node = this.dashboardsTree?.treeModel?.getNodeById(currentSpace);
 
       if (isDefined(node)) {

@@ -10,8 +10,8 @@ import type { Caller } from '#common/types/blockml/diagnostics/caller';
 import type { Func } from '#common/types/blockml/diagnostics/func';
 import type { FileSpace } from '#common/types/blockml/parts/internal/file-space';
 
-let caller: Caller = 'BuildYaml';
-let func: Func = 'build-yaml/split-files';
+let caller: Caller = 'BuildSpace';
+let func: Func = 'extra/make-file-part-spaces';
 let testId = 'e__wrong-space-placement';
 
 test('1', async t => {
@@ -50,7 +50,7 @@ test('1', async t => {
     });
 
     errors = await readLog(fromDir, 'out_errors.log');
-    spaces = await readLog(fromDir, 'out_filesAny.log');
+    spaces = await readLog(fromDir, 'out_spaces.log');
     if (isDefined(toDir)) {
       fse.copySync(fromDir, toDir);
     }

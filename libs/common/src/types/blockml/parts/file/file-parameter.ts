@@ -56,7 +56,6 @@ export const fileParameterValues = [
   'tiles',
   'result',
   'fraction_types',
-  'folders',
   'suggest_model_dimension',
   'rows',
   'query',

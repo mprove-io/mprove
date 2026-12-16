@@ -3,7 +3,6 @@ import { Result } from '@praha/byethrow';
 import type { BmError } from '#blockml/classes/bm-error/bm-error';
 import type { BlockmlConfig } from '#blockml/config/blockml-config';
 import { log } from '#blockml/functions/log/log';
-import { isDefined } from '#common/functions/is-defined/is-defined';
 import { makeAccessRolesCombined } from '#common/functions/make-access-roles-combined/make-access-roles-combined';
 import type { Caller } from '#common/types/blockml/diagnostics/caller';
 import type { Func } from '#common/types/blockml/diagnostics/func';
@@ -25,36 +24,19 @@ export function buildSpaceAccessRoles(item: {
 
   log(cs, caller, func, structId, 'input.log', logItem);
 
+  let spaceById: Map<string, FilePartSpace> = new Map(
+    item.spaces.map(space => [space.space, space])
+  );
+
   item.spaces.forEach(space => {
-    let accessRolesInherited: AccessRoleCombined[] = [];
-
-    let parts: string[] = space.space.split('.');
-
-    parts.pop();
-
-    let parentSpaceName = parts.length > 0 ? parts.join('.') : undefined;
-
-    while (isDefined(parentSpaceName)) {
-      let parentSpace: FilePartSpace = item.spaces.find(
-        x => x.space === parentSpaceName
+    let accessRolesInherited: AccessRoleCombined[] = [...space.ancestorSpaces]
+      .reverse()
+      .flatMap(id =>
+        (spaceById.get(id).access_roles ?? []).map(role => ({
+          role: role,
+          isDirect: false
+        }))
       );
-
-      if (isDefined(parentSpace)) {
-        accessRolesInherited = [
-          ...accessRolesInherited,
-          ...(parentSpace.access_roles ?? []).map(role => ({
-            role: role,
-            isDirect: false
-          }))
-        ];
-      }
-
-      parts = parentSpaceName.split('.');
-
-      parts.pop();
-
-      parentSpaceName = parts.length > 0 ? parts.join('.') : undefined;
-    }
 
     space.accessRolesCombined = makeAccessRolesCombined({
       accessRoles: space.access_roles ?? [],

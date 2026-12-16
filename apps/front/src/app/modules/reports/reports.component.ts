@@ -34,9 +34,7 @@ import {
   PATH_REPORT,
   PATH_REPORTS,
   PATH_REPORTS_LIST,
-  PERSONAL_SPACE_ID,
-  RESTRICTED_USER_ALIAS,
-  SHARED_SPACE_ID
+  RESTRICTED_USER_ALIAS
 } from '#common/constants/top';
 
 import { isDefined } from '#common/functions/is-defined/is-defined';
@@ -105,9 +103,6 @@ export class TimeSpecItem {
   styleUrls: ['reports.component.scss']
 })
 export class ReportsComponent implements OnInit, OnDestroy {
-  personalSpaceId = PERSONAL_SPACE_ID;
-  sharedSpaceId = SHARED_SPACE_ID;
-
   @ViewChild('leftReportsContainer') leftReportsContainer!: ElementRef;
 
   @ViewChild('reportsTree') reportsTree: TreeComponent;
@@ -1253,26 +1248,12 @@ export class ReportsComponent implements OnInit, OnDestroy {
   expandSpacePath(item: { space: string }) {
     let { space } = item;
 
-    let isSlashSeparatedSyntheticSpace = [
-      this.personalSpaceId,
-      this.sharedSpaceId
-    ].some(spaceId => space.startsWith(`${spaceId}/`));
+    let path: string[] = this.spaceUiService.getExpansionPath({
+      space: space,
+      spaces: this.structQuery.getValue().spaces
+    });
 
-    let parts =
-      isSlashSeparatedSyntheticSpace === true
-        ? space.split('/')
-        : space.split('.');
-
-    let currentSpace = '';
-
-    parts.forEach((part, index) => {
-      currentSpace =
-        index === 0
-          ? part
-          : isSlashSeparatedSyntheticSpace === true
-            ? `${currentSpace}/${part}`
-            : `${currentSpace}.${part}`;
-
+    path.forEach(currentSpace => {
       let node = this.reportsTree?.treeModel?.getNodeById(currentSpace);
 
       if (isDefined(node)) {
@@ -1436,11 +1417,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
   updateFiltered(item: { reportSpaceNodes: SpaceNode[] }) {
     let { reportSpaceNodes } = item;
 
-    let nodes = makeCopy(reportSpaceNodes ?? []);
-
-    let searchNodes = this.spaceUiService.pruneEmptySpaceNodes({
-      nodes: nodes
-    });
+    let searchNodes: SpaceNode[] = reportSpaceNodes ?? [];
 
     let reportMatchedIds: Set<string> | undefined;
 

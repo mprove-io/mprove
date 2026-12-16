@@ -64,6 +64,6 @@ test('1', async t => {
 
   t.is(errors.length, 1);
   t.is(filesAny.length, 1);
-  t.is(errors[0].title, 'PARAMETER_IS_NOT_A_LIST');
+  t.is(errors[0].title, 'UNKNOWN_SPACE_PARAMETER');
   t.is(errors[0].lines[0].line, 2);
 });

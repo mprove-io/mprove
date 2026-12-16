@@ -7,12 +7,11 @@ import type { FilePartSpace } from '#common/types/blockml/parts/internal/file-pa
 import type { FileSpace } from '#common/types/blockml/parts/internal/file-space';
 import { buildSpaceAccessRoles } from './build-space-access-roles/build-space-access-roles';
 import { buildSpaceFullTitles } from './build-space-full-titles/build-space-full-titles';
-import { checkSpaceFolders } from './check-space-folders/check-space-folders';
-import { checkSpaceParents } from './check-space-parents/check-space-parents';
 import { makeFilePartSpaces } from './make-file-part-spaces/make-file-part-spaces';
 
 export function buildSpace(item: {
   spaces: FileSpace[];
+  spacesRoot: string;
   errors: BmError[];
   structId: string;
   caller: Caller;
@@ -20,26 +19,10 @@ export function buildSpace(item: {
 }): Result.Result<FilePartSpace[], never> {
   return Result.pipe(
     Result.succeed(item),
-    Result.bind('fileSpaces', v =>
-      checkSpaceFolders({
-        spaces: v.spaces,
-        errors: v.errors,
-        structId: v.structId,
-        caller: v.caller,
-        cs: v.cs
-      })
-    ),
     Result.bind('filePartSpaces', v =>
       makeFilePartSpaces({
-        spaces: v.fileSpaces,
-        structId: v.structId,
-        caller: v.caller,
-        cs: v.cs
-      })
-    ),
-    Result.bind('parentCheckedSpaces', v =>
-      checkSpaceParents({
-        spaces: v.filePartSpaces,
+        spaces: v.spaces,
+        spacesRoot: v.spacesRoot,
         errors: v.errors,
         structId: v.structId,
         caller: v.caller,
@@ -48,7 +31,7 @@ export function buildSpace(item: {
     ),
     Result.bind('fullTitleSpaces', v =>
       buildSpaceFullTitles({
-        spaces: v.parentCheckedSpaces,
+        spaces: v.filePartSpaces,
         errors: v.errors,
         structId: v.structId,
         caller: v.caller,

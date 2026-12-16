@@ -55,7 +55,7 @@ import { getStructCheckExists } from '#backend/functions/db/structs/get-struct-c
 import { checkUserIsNotRestricted } from '#backend/functions/db/users/check-user-is-not-restricted/check-user-is-not-restricted';
 import { dbErrorToResult } from '#backend/functions/db-error-to-result/db-error-to-result';
 import { getTargetParentNodeId } from '#backend/functions/get-target-parent-node-id/get-target-parent-node-id';
-import { getSpaceFromFilePath } from '#backend/functions/space/get-space-from-file-path/get-space-from-file-path';
+import { getAncestorSpaceFiles } from '#backend/functions/space/get-ancestor-space-files/get-ancestor-space-files';
 import { getRetryOption } from '#backend/functions/top/get-retry-option/get-retry-option';
 import { ThrottlerUserIdGuard } from '#backend/guards/throttler-user-id/throttler-user-id.guard';
 import { DbService } from '#backend/services/db/db.service';
@@ -64,7 +64,7 @@ import { TabService } from '#backend/services/tab/tab.service';
 import type { BackendResultForOperation } from '#backend/types/backend-result-for-operation';
 import { THROTTLE_CUSTOM } from '#common/constants/top-backend';
 import { encodeFilePath } from '#common/functions/encode-file-path/encode-file-path';
-import { isDefined } from '#common/functions/is-defined/is-defined';
+import { getSpaceFromFilePath } from '#common/functions/get-space-from-file-path/get-space-from-file-path';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import type { CheckChartPathError } from '#common/types/backend/function-errors/check-chart-path-error';
 import type { CheckProjectIsNotRestrictedError } from '#common/types/backend/function-errors/check-project-is-not-restricted-error';
@@ -92,7 +92,6 @@ import type { ToDiskMoveCatalogNodeOutput } from '#common/types/disk/routes/cata
 
 type PrepareRebuildPayload = {
   diskFiles: DiskCatalogFile[];
-  selectedSpaceFilePath: string;
   modelIds: string[];
 };
 
@@ -459,25 +458,18 @@ export class SaveModifyChartController {
             file.fileNodeId === v.prepareChartFileMovePayload.finalChartFilePath
         );
 
-        let selectedSpaceFilePath: string = v.currentStruct.spaces.find(
-          x => x.space === v.space
-        )?.filePath;
-
-        if (isDefined(selectedSpaceFilePath)) {
-          let spaceDiskFile: DiskCatalogFile = v.diskSaveFileOutput.files.find(
-            file => file.fileNodeId === selectedSpaceFilePath
-          );
-
-          if (isDefined(spaceDiskFile)) {
-            diskFiles.push(spaceDiskFile);
-          }
-        }
+        diskFiles.push(
+          ...getAncestorSpaceFiles({
+            files: v.diskSaveFileOutput.files,
+            units: diskFiles,
+            spaces: v.currentStruct.spaces
+          })
+        );
 
         let modelIds: string[] = [v.mconfig.modelId];
 
         let prepareRebuildPayload: PrepareRebuildPayload = {
           diskFiles: diskFiles,
-          selectedSpaceFilePath: selectedSpaceFilePath,
           modelIds: modelIds
         };
 

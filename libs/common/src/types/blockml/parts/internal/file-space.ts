@@ -1,8 +1,10 @@
-import type { FilePartSpace } from '#common/types/blockml/parts/internal/file-part-space';
-import type { FileSpaceFolder } from '#common/types/blockml/parts/internal/file-space-folder';
-import type { Extend } from '#common/types/extend';
-
-export type FileSpace = Extend<
-  FilePartSpace,
-  { folders?: FileSpaceFolder[]; folders_line_num?: number }
->;
+export type FileSpace = {
+  space: string;
+  space_line_num: number;
+  fileName: string;
+  filePath: string;
+  title?: string;
+  title_line_num?: number;
+  access_roles?: string[];
+  access_roles_line_num?: number;
+};

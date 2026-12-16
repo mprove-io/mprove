@@ -9,7 +9,6 @@ import type { Caller } from '#common/types/blockml/diagnostics/caller';
 import type { Func } from '#common/types/blockml/diagnostics/func';
 import type { FileExtension } from '#common/types/blockml/parts/file/file-extension';
 import type { FileParameter } from '#common/types/blockml/parts/file/file-parameter';
-import { checkSpaceFolderValuesRecursive } from './check-space-folder-values-recursive/check-space-folder-values-recursive';
 
 let func: Func = 'build-yaml/check-top-values';
 
@@ -115,14 +114,6 @@ export function checkTopValues(item: {
           return;
         }
       });
-
-    if (file.ext === ('.space' satisfies FileExtension)) {
-      checkSpaceFolderValuesRecursive({
-        file: file,
-        rootFile: file,
-        errors: item.errors
-      });
-    }
 
     if (errorsOnStart === item.errors.length) {
       newFilesAny.push(file);

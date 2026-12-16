@@ -3,11 +3,11 @@ import { Result } from '@praha/byethrow';
 import type { BmError } from '#blockml/classes/bm-error/bm-error';
 import type { BlockmlConfig } from '#blockml/config/blockml-config';
 import { log } from '#blockml/functions/log/log';
+import { capitalizeFirstLetter } from '#common/functions/capitalize-first-letter/capitalize-first-letter';
 import type { Caller } from '#common/types/blockml/diagnostics/caller';
 import type { Func } from '#common/types/blockml/diagnostics/func';
 
 import type { FilePartSpace } from '#common/types/blockml/parts/internal/file-part-space';
-import { setSpaceFullTitleRecursive } from './set-space-full-title-recursive/set-space-full-title-recursive';
 
 let func: Func = 'build-spaces/build-space-full-titles';
 
@@ -24,16 +24,17 @@ export function buildSpaceFullTitles(item: {
 
   log(cs, caller, func, structId, 'input.log', logItem);
 
-  item.spaces.forEach(space => {
-    let parts: string[] = space.space.split('.');
-    let isRootSpace = parts.length === 1;
+  let titleBySpace: Map<string, string> = new Map(
+    item.spaces.map(space => [
+      space.space,
+      capitalizeFirstLetter(space.title || space.space.split('.').at(-1))
+    ])
+  );
 
-    if (isRootSpace) {
-      setSpaceFullTitleRecursive({
-        space: space,
-        spaces: item.spaces
-      });
-    }
+  item.spaces.forEach(space => {
+    space.fullTitle = [...space.ancestorSpaces, space.space]
+      .map(id => titleBySpace.get(id))
+      .join(' - ');
   });
 
   log(cs, caller, func, structId, 'out_errors.log', item.errors);

@@ -7,6 +7,7 @@ import {
 
 export type Space = {
   space: string;
+  ancestorSpaces: string[];
   title?: string;
   fullTitle: string;
   filePath: string;
@@ -17,6 +18,7 @@ export type Space = {
 export let zSpace = z
   .object({
     space: z.string(),
+    ancestorSpaces: z.array(z.string()),
     title: z.string().nullish(),
     fullTitle: z.string(),
     filePath: z.string(),

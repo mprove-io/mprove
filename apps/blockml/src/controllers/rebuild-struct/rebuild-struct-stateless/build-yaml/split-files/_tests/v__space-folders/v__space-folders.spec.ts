@@ -8,15 +8,15 @@ import { PROJECT_ENV_PROD } from '#common/constants/top';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import type { Caller } from '#common/types/blockml/diagnostics/caller';
 import type { Func } from '#common/types/blockml/diagnostics/func';
-import type { FileSpace } from '#common/types/blockml/parts/internal/file-space';
+import type { FilePartSpace } from '#common/types/blockml/parts/internal/file-part-space';
 
-let caller: Caller = 'BuildYaml';
-let func: Func = 'build-yaml/split-files';
+let caller: Caller = 'BuildSpace';
+let func: Func = 'build-spaces/build-space-access-roles';
 let testId = 'v__space-folders';
 
 test('1', async t => {
   let errors: BmError[];
-  let spaces: FileSpace[];
+  let spaces: FilePartSpace[];
 
   let wLogger;
   let configService;
@@ -52,7 +52,7 @@ test('1', async t => {
     });
 
     errors = await readLog(fromDir, 'out_errors.log');
-    spaces = await readLog(fromDir, 'out_filesAny.log');
+    spaces = await readLog(fromDir, 'out_spaces.log');
     if (isDefined(toDir)) {
       fse.copySync(fromDir, toDir);
     }
@@ -68,14 +68,6 @@ test('1', async t => {
   t.is(errors.length, 0);
   t.deepEqual(
     spaces.map(space => space.space),
-    ['s1']
-  );
-  t.deepEqual(
-    spaces[0].folders?.map(folder => folder.space),
-    ['s2']
-  );
-  t.deepEqual(
-    spaces[0].folders?.[0].folders?.map(folder => folder.space),
-    ['s3']
+    ['s1', 's1.s2', 's1.s2.s3']
   );
 });

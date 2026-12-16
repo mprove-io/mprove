@@ -21,7 +21,6 @@ const topLevelArrayParameters = [
   'results',
   'rows',
   'access_roles',
-  'folders',
   'tables'
 ] satisfies FileParameter[];
 
@@ -252,12 +251,7 @@ export function checkTopUnknownParameters(item: {
           case '.space' satisfies FileExtension: {
             if (
               (
-                [
-                  'space',
-                  'title',
-                  'access_roles',
-                  'folders'
-                ] satisfies FileParameter[]
+                ['space', 'title', 'access_roles'] satisfies FileParameter[]
               ).findIndex(candidate => candidate === parameter) < 0
             ) {
               item.errors.push(
@@ -305,9 +299,9 @@ export function checkTopUnknownParameters(item: {
 
         if (
           file[parameter]?.constructor === Object &&
-          (
-            ['options', 'access_roles', 'folders'] satisfies FileParameter[]
-          ).findIndex(candidate => candidate === parameter) < 0
+          (['options', 'access_roles'] satisfies FileParameter[]).findIndex(
+            candidate => candidate === parameter
+          ) < 0
         ) {
           item.errors.push(
             new BmError({

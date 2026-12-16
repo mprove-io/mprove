@@ -65,15 +65,6 @@ export async function rebuildStructStateless(item: {
 
       return Result.succeed(stores);
     }),
-    Result.bind('spaces', v =>
-      buildSpace({
-        spaces: v.yamlBuildItem.spaces,
-        errors: v.errors,
-        structId: v.structId,
-        caller: 'BuildSpace',
-        cs: v.cs
-      })
-    ),
     Result.bind('projectConfig', v =>
       getProjectConfig({
         isUseCache: v.isUseCache,
@@ -81,6 +72,26 @@ export async function rebuildStructStateless(item: {
         yamlProjectConfig: v.yamlBuildItem.projectConfig
       })
     ),
+    Result.bind('spaces', v => {
+      let directory: string = (v.projectConfig?.mprove_dir ?? './')
+        .split('/')
+        .filter(part => part !== '.' && part !== '')
+        .join('/');
+
+      // Local compilation already uses paths relative to mprove_dir.
+      let spacesRoot: string = v.isTest
+        ? 'spaces/'
+        : [v.projectId, directory, 'spaces'].filter(Boolean).join('/') + '/';
+
+      return buildSpace({
+        spaces: v.yamlBuildItem.spaces,
+        spacesRoot: spacesRoot,
+        errors: v.errors,
+        structId: v.structId,
+        caller: 'BuildSpace',
+        cs: v.cs
+      });
+    }),
     Result.andThen(async v =>
       isUndefined(v.projectConfig)
         ? makeEmptyRebuildStructPrep({ errors: v.errors })

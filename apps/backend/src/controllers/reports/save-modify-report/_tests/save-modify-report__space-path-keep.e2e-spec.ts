@@ -128,7 +128,7 @@ test('1', async t => {
             .reportId,
           modReportId: 'r2',
           title: 'Modified Space',
-          space: 's1.s2',
+          space: 's1.regions.s2',
           accessRoles: [],
           timezone: 'UTC',
           timeSpec: 'months',
@@ -159,9 +159,15 @@ test('1', async t => {
     }
 
     assert.equal(resp.type, 'Success');
+    let { report } = unwrapBackendResponseOutput({ response: resp });
+
+    assert.equal(report.space, 's1.regions.s2');
+    assert.deepEqual(report.accessRolesCombined, [
+      { role: 'parent_team', isDirect: false }
+    ]);
     assert.equal(
-      unwrapBackendResponseOutput({ response: resp }).report.filePath,
-      `${projectId}/data/s1/s2/unk/s3/r2.report`
+      report.filePath,
+      `${projectId}/data/spaces/s1/regions/s2/unk/s3/r2.report`
     );
 
     isPass = true;
