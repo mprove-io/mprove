@@ -8,7 +8,10 @@
     suggestField.partFieldLabel | capitalize
   }}</span>
 
-  <span class="text-s400" *ngIf="!!suggestField.connectionType">
+  <span
+    class="text-s400"
+    *ngIf="isShowConnectionType && !!suggestField.connectionType"
+  >
     <span class="ml-[5px]">- {{ suggestField.connectionType }}</span>
   </span>
 </div>

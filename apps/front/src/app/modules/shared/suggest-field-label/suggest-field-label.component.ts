@@ -10,5 +10,5 @@ export class SuggestFieldLabelComponent {
   @Input()
   suggestField: SuggestField;
 
-  constructor() {}
+  @Input() isShowConnectionType = true;
 }
