@@ -70,10 +70,7 @@ export async function getMproveDir(item: {
         return Result.succeed(undefined);
       }
 
-      let mproveDir: string = [
-        item.dir,
-        ...mdir.split('/').filter(Boolean)
-      ].join('/');
+      let mproveDir: string = item.dir + '/' + mdir;
 
       let isDirPathExist: boolean = await fse.pathExists(mproveDir);
 
