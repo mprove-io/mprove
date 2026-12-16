@@ -479,7 +479,7 @@ export class ReportSaveAsDialogComponent implements OnInit {
         selectedSpace: this.selectedSpace,
         unitId: selectedReport.reportId,
         filePath: selectedReport.filePath,
-        unitSpace: selectedReport.space,
+        unitSpace: getEditSpace({ space: selectedReport.space }),
         extension: '.report',
         spaces: this.struct.spaces
       });

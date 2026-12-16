@@ -71,6 +71,7 @@ export class FormPickerComponent<T = unknown> implements ControlValueAccessor {
   readonly coverTrigger = input(false);
   readonly isCentered = input(false);
   readonly popupWidth = input<string>();
+  readonly popupMinWidth = input<string>();
   readonly compact = input(false, { transform: booleanAttribute });
   readonly resultListHeight = input<string>();
   readonly resultListMaxHeight = input<string>();

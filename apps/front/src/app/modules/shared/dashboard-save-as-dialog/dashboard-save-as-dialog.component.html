@@ -87,6 +87,8 @@
         data-cy="dashboardSaveAsDialogExistingDashboardSelect"
         *ngIf="!!dashboardUnits && saveAs === 'REPLACE_EXISTING_DASHBOARD'"
         class="text-base"
+        popupWidth="max-content"
+        popupMinWidth="min(24rem, calc(100vw - 1rem))"
         [items]="dashboardUnits"
         [searchable]="true"
         [searchFn]="existingDashboardSearchFn"
@@ -96,21 +98,27 @@
         bindLabel="title"
         bindValue="dashboardId"
       >
-        <ng-template #pickerLabel #pickerOption let-item="item">
+        <ng-template #pickerLabel let-item="item">
+          <span mOverflowTooltip class="truncate">
+            {{ item.title || item.dashboardId }}
+          </span>
+        </ng-template>
+
+        <ng-template #pickerOption let-item="item">
           <div
-            class="ml-1 flex flex-row"
+            class="flex min-w-0 max-w-[40rem] flex-auto items-center gap-5 pl-1"
             [tpIsEnabled]="item.canEditOrDeleteDashboard === false"
             tp="Dashboard can be modified by author and project members with ProjectAdmin or FilesEditor role. Try to save dashboard as new to become an author."
           >
-            <div class="flex truncate">
-              <div mOverflowTooltip class="truncate">
-                {{ item.title || item.dashboardId }}
-              </div>
+            <div mOverflowTooltip class="min-w-0 flex-auto truncate">
+              {{ item.title || item.dashboardId }}
             </div>
-            <div class="flex flex-grow"></div>
-            <div class="ml-5 mr-5 flex flex-shrink-0 font-semibold">{{
-              item.author
-            }}</div>
+            <div
+              mOverflowTooltip
+              class="max-w-[50%] shrink-0 truncate text-right font-semibold"
+            >
+              {{ item.author }}
+            </div>
           </div>
         </ng-template>
       </m-form-picker>

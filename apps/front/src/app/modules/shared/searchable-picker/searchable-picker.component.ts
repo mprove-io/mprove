@@ -91,6 +91,7 @@ export class SearchablePickerComponent {
   readonly placeholder = input('Select');
   readonly searchPlaceholder = input('Search');
   readonly popupWidth = input<string>();
+  readonly popupMinWidth = input<string>();
   readonly compact = input(false, { transform: booleanAttribute });
   readonly resultListHeight = input<string>();
   readonly resultListMaxHeight = input<string>();

@@ -452,7 +452,7 @@ export class DashboardSaveAsDialogComponent implements OnInit {
         selectedSpace: this.selectedSpace,
         unitId: selectedDashboard.dashboardId,
         filePath: selectedDashboard.filePath,
-        unitSpace: selectedDashboard.space,
+        unitSpace: getEditSpace({ space: selectedDashboard.space }),
         extension: '.dashboard',
         spaces: this.struct.spaces
       });

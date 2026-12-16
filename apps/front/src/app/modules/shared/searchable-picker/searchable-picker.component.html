@@ -71,6 +71,7 @@
       class="rail-popup searchable-picker-popup"
       [class.searchable-picker-compact]="compact()"
       [style.--searchable-picker-width]="popupWidth()"
+      [style.min-width]="popupMinWidth()"
       role="dialog"
       [attr.aria-modal]="isTriggerToggleEnabled() ? null : 'true'"
       cdkTrapFocus
