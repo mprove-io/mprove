@@ -777,7 +777,7 @@ export class ReportAddFilterDialogComponent implements OnInit {
 
   searchFn(term: string, suggestField: SuggestField) {
     let haystack = [
-      `${suggestField.topLabel} - ${suggestField.partNodeLabel} ${suggestField.partFieldLabel} ${suggestField.connectionType}`
+      `${suggestField.topLabel} - ${suggestField.partNodeLabel} ${suggestField.partFieldLabel}`
     ];
 
     let opts = {};

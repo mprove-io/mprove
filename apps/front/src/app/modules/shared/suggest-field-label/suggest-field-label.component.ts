@@ -7,8 +7,5 @@ import type { SuggestField } from '#common/types/backend/parts/suggest-field';
   templateUrl: './suggest-field-label.component.html'
 })
 export class SuggestFieldLabelComponent {
-  @Input()
-  suggestField: SuggestField;
-
-  @Input() isShowConnectionType = true;
+  @Input() suggestField: SuggestField;
 }

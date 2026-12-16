@@ -99,9 +99,14 @@
         bindValue="dashboardId"
       >
         <ng-template #pickerLabel let-item="item">
-          <span mOverflowTooltip class="truncate">
+          <span mOverflowTooltip class="flex-1 truncate">
             {{ item.title || item.dashboardId }}
           </span>
+          @if (item.author) {
+            <span mOverflowTooltip class="ml-3 truncate font-semibold">
+              {{ item.author }}
+            </span>
+          }
         </ng-template>
 
         <ng-template #pickerOption let-item="item">

@@ -335,7 +335,7 @@
             fieldResultForm.get('fieldResult').value === 'string'
           "
           [formGroup]="suggestFieldForm"
-          class="min-w-0 max-w-[800px]"
+          class="min-w-0 max-w-full"
         >
           <m-form-picker
             data-cy="reportSuggestFieldSelect"
@@ -364,8 +364,6 @@
 
                 <m-suggest-field-label
                   [suggestField]="item"
-                  [isShowTop]="true"
-                  [isShowTime]="true"
                   class="flex min-w-0"
                   [class.ms-3]="!!item.modelFieldRef"
                 ></m-suggest-field-label>
