@@ -70,6 +70,7 @@
     <div
       class="rail-popup searchable-picker-popup"
       [class.searchable-picker-compact]="compact()"
+      [class.popup-ultra-compact]="ultraCompactPopup()"
       [style.--searchable-picker-width]="popupWidth()"
       [style.min-width]="popupMinWidth()"
       role="dialog"
@@ -85,6 +86,7 @@
 <ng-template #centeredContent>
   <div
     class="rail-popup searchable-picker-popup searchable-picker-compact flex flex-col overflow-hidden"
+    [class.popup-ultra-compact]="ultraCompactPopup()"
     style="--searchable-picker-width: 100%; max-height: inherit"
   >
     <ng-container *ngTemplateOutlet="pickerContent"></ng-container>
@@ -189,7 +191,7 @@
     <div
       #searchResults
       [class.searchable-picker-results]="isSearchEnabled()"
-      class="relative min-h-0 gap-y-[var(--picker-group-gap)]"
+      class="popup-option-list relative min-h-0 gap-y-[var(--picker-group-gap)]"
       style="
         --picker-option-row-height: calc(var(--rail-item-min-height) + 2px);
       "

@@ -39,7 +39,10 @@ export class FractionValueInputComponent {
   >();
   readonly label = input.required<string>();
   readonly testId = input.required<string>();
-  readonly inputClass = input.required<string>();
+  readonly inputClass = input('');
+  readonly popupWidth = input(288);
+  readonly isDisabled = input(false);
+  readonly trimOnSave = input(false);
   readonly inputMode = input<'numeric'>();
   readonly isSuggestionsEnabled = input(false);
   readonly isSuggestionsLoading = input(false);
@@ -49,8 +52,9 @@ export class FractionValueInputComponent {
   readonly suggestionsSearch = output<string>();
   readonly suggestionsClose = output();
 
-  readonly isDialogEnabled =
-    inject(PARAMETER_VALUE_DIALOG, { optional: true }) === true;
+  readonly isDialogEnabled = input(
+    inject(PARAMETER_VALUE_DIALOG, { optional: true }) === true
+  );
 
   readonly edit = signal<ValueEdit>(undefined);
 
@@ -75,7 +79,7 @@ export class FractionValueInputComponent {
     let originalControl: FormControl<string> | FormControl<string | number> =
       this.control();
 
-    if (originalControl.disabled) {
+    if (this.isDisabled() || originalControl.disabled) {
       return;
     }
 
@@ -128,6 +132,11 @@ export class FractionValueInputComponent {
     }
 
     let { control, originalControl, originalValue } = edit;
+
+    if (this.trimOnSave()) {
+      control.setValue(control.value.trim());
+    }
+
     control.markAsTouched();
 
     if (!control.valid) {
@@ -142,6 +151,7 @@ export class FractionValueInputComponent {
       value === String(originalValue ?? '') ||
       this.control() !== originalControl ||
       originalControl.value !== originalValue ||
+      this.isDisabled() ||
       originalControl.disabled
     ) {
       return;

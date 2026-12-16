@@ -1,4 +1,4 @@
-@if (isDialogEnabled) {
+@if (isDialogEnabled()) {
   <button
     mOverflowTooltip
     cdkOverlayOrigin
@@ -6,7 +6,7 @@
     type="button"
     class="fraction-value-trigger list-toolbar-action text-s500 max-w-[min(24rem,55vw)] truncate px-1.5 text-base enabled:cursor-pointer disabled:cursor-default"
     [attr.data-cy]="testId() + 'Trigger'"
-    [disabled]="control().disabled"
+    [disabled]="isDisabled() || control().disabled"
     aria-haspopup="dialog"
     [attr.aria-expanded]="!!edit()"
     (click)="open()"
@@ -31,14 +31,15 @@
   >
     @if (edit(); as currentEdit) {
       <form
-        class="bg-m0 border-s200 rounded-m-lg flex w-96 max-w-[calc(100vw-1rem)] flex-col border p-4 shadow-lg"
+        class="filter-editor-ultra-compact searchable-picker-compact bg-m0 border-s200 rounded-m-lg flex max-h-[calc(100dvh-1rem)] max-w-[calc(100vw-1rem)] flex-col overflow-y-auto border shadow-lg"
+        [style.width.px]="popupWidth()"
         role="dialog"
         aria-modal="true"
         cdkTrapFocus
         [cdkTrapFocusAutoCapture]="true"
         (ngSubmit)="save()"
       >
-        <div class="text-s2 mb-2 font-semibold">Edit {{ label() }}</div>
+        <div class="text-s1 mb-1 font-semibold">Edit {{ label() }}</div>
 
         <input
           #draftInput
@@ -57,12 +58,31 @@
         <m-validation [control]="currentEdit.control"></m-validation>
 
         @if (currentEdit.isSuggestionsEnabled) {
-          @if (isSuggestionsLoading()) {
-            <div class="text-s500 mt-2 text-sm" role="status"
-              >Loading suggestions…</div
+          <div class="text-s1 mb-1 font-semibold">Cached values</div>
+
+          @let firstSuggestion = suggestions()[0];
+          @if (
+            isSuggestionsLoading() ||
+            !firstSuggestion ||
+            firstSuggestion.disabled
+          ) {
+            <div
+              class="text-s500 flex h-[var(--popup-list-row-height)] items-center pl-[var(--popup-list-padding-inline)] text-base"
+              role="status"
+              [tp]="firstSuggestion?.errorMessage"
+              [tpIsEnabled]="
+                !isSuggestionsLoading() && !!firstSuggestion?.errorMessage
+              "
             >
-          } @else if (suggestions().length > 0) {
-            <div class="mt-2 max-h-48 overflow-auto" role="group">
+              @if (isSuggestionsLoading()) {
+                <span class="loading-spinner text-m600 size-5 border-2"></span>
+                <span class="sr-only">Loading cached values</span>
+              } @else {
+                {{ firstSuggestion?.name ?? 'no cached values' }}
+              }
+            </div>
+          } @else {
+            <div class="popup-option-list max-h-48 overflow-auto" role="group">
               @for (suggestion of suggestions(); track suggestion.id) {
                 <div
                   [tp]="suggestion.errorMessage"
@@ -85,14 +105,17 @@
           }
         }
 
-        <div class="mt-3 flex gap-2">
+        <div
+          class="filter-editor-actions"
+          [class.mt-5]="currentEdit.isSuggestionsEnabled"
+        >
           <button
-            class="bg-m600 text-m0 rounded-m-md w-28 py-2 text-base font-medium"
+            class="bg-m600 text-m0 rounded-m-md text-sm font-medium"
             type="submit"
             >Save</button
           >
           <button
-            class="border-m600 text-m600 rounded-m-md w-28 border py-2 text-base font-medium"
+            class="border-m600 text-m600 rounded-m-md border text-sm font-medium"
             type="button"
             (click)="close()"
             >Cancel</button

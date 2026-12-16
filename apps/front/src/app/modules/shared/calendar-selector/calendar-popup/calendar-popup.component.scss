@@ -22,7 +22,7 @@
 }
 
 .calendar-title {
-  @apply mt-4 px-2 py-1 font-semibold;
+  @apply mt-1 px-2 py-1 font-semibold;
 }
 
 button.calendar-set {
@@ -32,11 +32,11 @@ button.calendar-set {
 .calendar-columns {
   display: flex;
   gap: var(--calendar-column-gap);
-  height: clamp(10rem, calc(100dvh - 5rem), 18rem);
+  height: clamp(10rem, calc(100dvh - 5rem), 254px);
 }
 
 .calendar-columns-compact {
-  height: 11rem;
+  height: 144px;
 }
 
 .calendar-period-column {
@@ -66,7 +66,7 @@ button.calendar-set {
 
 .calendar-periods {
   @apply gap-0.5;
-  grid-auto-rows: 1.75rem;
+  grid-auto-rows: 24px;
 }
 
 .calendar-months {

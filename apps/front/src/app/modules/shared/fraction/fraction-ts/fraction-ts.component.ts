@@ -35,7 +35,10 @@ import type { TimeSpec } from '#common/types/shared/time/timespec';
 import { StructQuery } from '#front/app/queries/struct.query';
 import { TimeService } from '#front/app/services/time.service';
 import { ValidationService } from '#front/app/services/validation.service';
-import type { SearchablePickerOption } from '../../searchable-picker/searchable-picker.component';
+import {
+  type SearchablePickerOption,
+  ULTRA_COMPACT_POPUP
+} from '../../searchable-picker/searchable-picker.component';
 import {
   FractionTsLastCompleteOptionItem,
   FractionTsMixUnitItem,
@@ -369,6 +372,7 @@ type TimeValueDialogData = {
 @Component({
   standalone: false,
   selector: 'm-fraction-ts',
+  providers: [{ provide: ULTRA_COMPACT_POPUP, useValue: true }],
   templateUrl: 'fraction-ts.component.html',
   styleUrls: ['fraction-ts.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -1554,7 +1558,7 @@ export class FractionTsComponent implements OnInit, OnChanges {
       this.dialogService.open(this.timeValueDialog, {
         enableClose: { escape: true, backdrop: false },
         closeButton: false,
-        width: 'min(100%, 480px)',
+        width: 'min(100%, 288px)',
         data: data
       });
 
@@ -1593,7 +1597,7 @@ export class FractionTsComponent implements OnInit, OnChanges {
     }
   }
 
-  private commitTimeValue(item: { field: TimeValueField }): void {
+  commitTimeValue(item: { field: TimeValueField }): void {
     let { field } = item;
 
     switch (field) {

@@ -7,6 +7,7 @@
       #fractionStringTypeSelect
       data-cy="fractionStringTypeSelect"
       class="fraction-type-select"
+      resultListMaxHeight="min(26rem, 70dvh)"
       [items]="fractionStringTypesList"
       [clearable]="false"
       [searchable]="false"
@@ -106,17 +107,17 @@
 
         <m-fraction-value-input
           *ngIf="!isSuggestedValue || isValueDialogEnabled"
-          label="Text value"
+          label="text value"
           testId="fractionStringValueInput"
           inputClass="h-[36px] w-[250px]"
           [control]="fractionForm.controls.stringValue"
           [isSuggestionsEnabled]="isSuggestedValue"
           [isSuggestionsLoading]="loading"
           [suggestions]="items"
-          (suggestionsOpen)="searchInput$.next(''); onOpenSelect()"
-          (suggestionsSearch)="
-            stringValueSearch({ term: $event }); searchInput$.next($event)
+          (suggestionsOpen)="
+            loading = true; searchInput$.next(''); onOpenSelect()
           "
+          (suggestionsSearch)="searchInput$.next($event)"
           (suggestionsClose)="onCloseSelect()"
           (valueCommit)="stringValueBlur()"
         ></m-fraction-value-input>

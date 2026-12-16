@@ -12,6 +12,7 @@ import {
   DestroyRef,
   type ElementRef,
   effect,
+  InjectionToken,
   inject,
   input,
   output,
@@ -28,6 +29,10 @@ import { PopupDismissalService } from '#front/app/services/popup-dismissal.servi
 import { DeleteIconComponent } from '../icons/delete-icon/delete-icon.component';
 import { OverflowTooltipDirective } from '../overflow-tooltip.directive';
 import { PopupDismissalDirective } from '../popup-dismissal.directive';
+
+export const ULTRA_COMPACT_POPUP = new InjectionToken<boolean>(
+  'ULTRA_COMPACT_POPUP'
+);
 
 export type SearchablePickerOption = {
   value: string;
@@ -93,6 +98,10 @@ export class SearchablePickerComponent {
   readonly popupWidth = input<string>();
   readonly popupMinWidth = input<string>();
   readonly compact = input(false, { transform: booleanAttribute });
+  readonly ultraCompactPopup = input(
+    inject(ULTRA_COMPACT_POPUP, { optional: true }) === true,
+    { transform: booleanAttribute }
+  );
   readonly resultListHeight = input<string>();
   readonly resultListMaxHeight = input<string>();
   readonly isInline = input(false);

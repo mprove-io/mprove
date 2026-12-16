@@ -166,6 +166,45 @@ hr.border-s300,
   --popup-list-line-height: calc(1.25rem * 2 / 3);
 }
 
+.popup-ultra-compact,
+.filter-editor-ultra-compact {
+  --popup-list-row-height: 24px;
+  --popup-list-row-padding: 2px var(--popup-list-padding-inline);
+  --popup-list-line-height: 20px;
+
+  .popup-option-list > :first-child > button:first-child {
+    padding-block-start: 6px;
+  }
+
+  .popup-option-list > :last-child > button:last-child {
+    padding-block-end: 6px;
+  }
+}
+
+.filter-editor-ultra-compact {
+  padding: 8px;
+  line-height: 22px;
+
+  input.form-input {
+    height: 26px;
+    padding-inline: 6px;
+    line-height: 20px;
+  }
+
+  .filter-editor-actions {
+    display: flex;
+    gap: 4px;
+
+    > button {
+      min-width: 56px;
+      height: 26px;
+      padding-inline: 8px;
+      line-height: 20px;
+    }
+  }
+}
+
+.fraction-ts-controls:not(.fraction-ts-field-controls) .list-toolbar-action,
 .searchable-picker-trigger.list-toolbar-action,
 .rail-popup.searchable-picker-popup,
 .rail-popup.popup-panel,
@@ -1481,9 +1520,24 @@ ngneat-dialog .aligned-fields {
   }
 }
 
-.fraction-ts-field-controls
-  .list-toolbar-action:not(.searchable-picker-trigger) {
-  @apply text-base;
+.fraction-ts-controls {
+  :is(
+      m-searchable-picker,
+      m-fraction-value-input,
+      m-fraction-time-picker,
+      m-calendar-selector
+    ) {
+    @apply flex min-w-0 items-center;
+  }
+
+  .list-toolbar-action {
+    @apply flex items-center py-0;
+  }
+
+  &.fraction-ts-field-controls .list-toolbar-action,
+  &.fraction-ts-field-controls .fraction-ts-duration-connector {
+    @apply text-base;
+  }
 }
 
 .parameter-toolbar-fractions {

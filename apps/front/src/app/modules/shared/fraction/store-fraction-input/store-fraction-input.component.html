@@ -54,7 +54,7 @@
 
           <m-fraction-value-input
             *ngIf="!suggestModelDimension || isValueDialogEnabled"
-            [label]="fractionControl.label || 'Text value'"
+            [label]="fractionControl.label || 'text value'"
             testId="fractionInputValueInput"
             inputClass="h-[36px] w-[150px]"
             [control]="fractionForm.controls.inputValue"
@@ -66,10 +66,10 @@
             "
             [isSuggestionsLoading]="loading"
             [suggestions]="items"
-            (suggestionsOpen)="searchInput$.next(''); onOpenSelect()"
-            (suggestionsSearch)="
-              inputValueSearch({ term: $event }); searchInput$.next($event)
+            (suggestionsOpen)="
+              loading = true; searchInput$.next(''); onOpenSelect()
             "
+            (suggestionsSearch)="searchInput$.next($event)"
             (suggestionsClose)="onCloseSelect()"
             (valueCommit)="inputValueBlur()"
           ></m-fraction-value-input>

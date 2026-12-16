@@ -70,7 +70,7 @@ export class CalendarPopupComponent {
   readonly today: Date = new Date();
   readonly monthNames = monthNames;
   readonly quarters: number[] = [1, 2, 3, 4];
-  readonly yearHeight = 28;
+  readonly yearHeight = 24;
   readonly firstYear: number = this.today.getFullYear() - yearRadius;
   readonly years: number[] = Array.from(
     { length: 2 * yearRadius + 1 },

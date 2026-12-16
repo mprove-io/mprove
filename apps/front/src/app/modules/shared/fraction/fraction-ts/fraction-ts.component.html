@@ -35,6 +35,7 @@
 
 <ng-template
   #timeValueEdit
+  let-isPeriodLength="isPeriodLength"
   let-control="control"
   let-field="field"
   let-label="label"
@@ -45,35 +46,49 @@
     tp="Turn off formula to activate control"
     [tpIsEnabled]="isDisabled === true"
   >
-    <button
-      mOverflowTooltip
-      #valueTrigger
-      type="button"
-      class="fraction-value-trigger list-toolbar-action text-s500 max-w-full truncate px-1.5 text-lg enabled:cursor-pointer disabled:cursor-default"
-      [disabled]="isDisabled === true"
-      (click)="
-        editTimeValue({
-          control: control,
-          field: field,
-          label: label,
-          testId: testId,
-          trigger: valueTrigger
-        })
-      "
-      >{{
-        control.value === '' ? 'Set value' : (control.value ?? 'Set value')
-      }}</button
-    >
+    @if (isPeriodLength) {
+      <m-fraction-value-input
+        [popupWidth]="200"
+        [isDisabled]="isDisabled === true"
+        [isDialogEnabled]="true"
+        [trimOnSave]="true"
+        inputMode="numeric"
+        [control]="control"
+        [label]="label"
+        [testId]="testId"
+        (valueCommit)="commitTimeValue({ field: field })"
+      ></m-fraction-value-input>
+    } @else {
+      <button
+        mOverflowTooltip
+        #valueTrigger
+        type="button"
+        class="fraction-value-trigger list-toolbar-action text-s500 max-w-full truncate px-1.5 text-lg enabled:cursor-pointer disabled:cursor-default"
+        [disabled]="isDisabled === true"
+        (click)="
+          editTimeValue({
+            control: control,
+            field: field,
+            label: label,
+            testId: testId,
+            trigger: valueTrigger
+          })
+        "
+        >{{
+          control.value === '' ? 'Set value' : (control.value ?? 'Set value')
+        }}</button
+      >
+    }
   </div>
 </ng-template>
 
 <ng-template #timeValueDialog let-dialog>
   <div
-    class="bg-m0 flex flex-col p-9"
+    class="filter-editor-ultra-compact bg-m0 flex flex-col"
     cdkTrapFocus
     [cdkTrapFocusAutoCapture]="true"
   >
-    <h2 class="text-s2 mt-5 text-left text-2xl font-semibold">
+    <h2 class="text-s1 mb-1 text-left text-base font-semibold">
       Edit {{ dialog.data.label }}
     </h2>
 
@@ -84,7 +99,7 @@
         spellcheck="false"
         [attr.data-cy]="dialog.data.testId"
         [attr.inputmode]="dialog.data.isNumeric ? 'numeric' : null"
-        class="form-input border-s3 focus:border-m600 rounded-m-md mt-9"
+        class="form-input border-s3 focus:border-m600 rounded-m-md"
         [class.border-r600]="
           dialog.data.control.invalid && dialog.data.control.touched
         "
@@ -92,15 +107,15 @@
       />
       <m-validation [control]="dialog.data.control"></m-validation>
 
-      <div class="mt-6">
+      <div class="filter-editor-actions">
         <button
-          class="bg-m600 text-m0 rounded-m-md w-28 py-3 text-base font-medium"
+          class="bg-m600 text-m0 rounded-m-md text-sm font-medium"
           type="submit"
           >Save</button
         >
 
         <button
-          class="border-m600 text-m600 rounded-m-md ml-3 w-28 border py-3 text-base font-medium"
+          class="border-m600 text-m600 rounded-m-md border text-sm font-medium"
           type="button"
           (click)="dialog.close()"
           >Cancel</button
@@ -960,6 +975,7 @@
       [ngTemplateOutlet]="timeValueEdit"
       [ngTemplateOutletContext]="{
         control: tsLastValueForm.controls.tsLastValue,
+        isPeriodLength: true,
         field: 'tsLastValue',
         label: 'past period length',
         testId: 'fractionTsLastValueInput'
@@ -1006,6 +1022,7 @@
       [ngTemplateOutlet]="timeValueEdit"
       [ngTemplateOutletContext]="{
         control: tsNextValueForm.controls.tsNextValue,
+        isPeriodLength: true,
         field: 'tsNextValue',
         label: 'future period length',
         testId: 'fractionTsNextValueInput'

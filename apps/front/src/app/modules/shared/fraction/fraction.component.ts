@@ -14,6 +14,7 @@ import type { FractionType } from '#common/types/blockml/parts/fraction/fraction
 import type { FractionYesnoValue } from '#common/types/blockml/parts/fraction/fraction-yesno-value';
 import type { FileStore } from '#common/types/blockml/parts/internal/file-store';
 import type { EventFractionUpdate } from '#common/types/front/fraction/event-fraction-update';
+import { ULTRA_COMPACT_POPUP } from '../searchable-picker/searchable-picker.component';
 
 export class FractionTypeItem {
   label: string;
@@ -72,6 +73,7 @@ export class FractionNumberBetweenOptionItem {
 @Component({
   standalone: false,
   selector: 'm-fraction',
+  providers: [{ provide: ULTRA_COMPACT_POPUP, useValue: true }],
   templateUrl: './fraction.component.html'
 })
 export class FractionComponent {
