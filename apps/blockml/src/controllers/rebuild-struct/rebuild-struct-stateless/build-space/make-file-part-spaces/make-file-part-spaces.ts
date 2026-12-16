@@ -71,7 +71,7 @@ export function makeFilePartSpaces(item: {
     }
   });
 
-  let folderNamePattern: RegExp = /^[a-z][a-z0-9_]*$/;
+  let folderNamePattern: RegExp = /^[a-z][a-z0-9_-]*$/;
 
   let invalidFolderPathSet: Set<string> = new Set();
 
@@ -117,7 +117,7 @@ export function makeFilePartSpaces(item: {
     errors.push(
       new BmError({
         title: 'INVALID_SPACE_FOLDER_NAME',
-        message: `Folder "${path}" must use lowercase snake_case (a-z, 0-9, _) and start with a letter`,
+        message: `Folder "${path}" must start with a lowercase letter and contain only a-z, 0-9, _ or -`,
         lines: []
       })
     );

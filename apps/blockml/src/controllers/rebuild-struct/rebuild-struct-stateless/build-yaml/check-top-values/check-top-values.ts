@@ -73,12 +73,12 @@ export function checkTopValues(item: {
         if (
           ('space' satisfies FileParameter) === parameter &&
           file.ext !== ('.space' satisfies FileExtension) &&
-          !file[parameter].toString().match(/^[a-z][a-z0-9_.]*$/)
+          !file[parameter].toString().match(/^[a-z][a-z0-9_.-]*$/)
         ) {
           item.errors.push(
             new BmError({
               title: 'WRONG_CHARS_IN_PARAMETER_VALUE',
-              message: `parameter "${parameter}" contains wrong characters or whitespace (only "a...z0...9_." is allowed and must start with a letter)`,
+              message: `parameter "${parameter}" must start with a lowercase letter and contain only a-z, 0-9, _, . or -`,
               lines: [
                 {
                   line: file[parameter + LINE_NUM],
@@ -95,12 +95,12 @@ export function checkTopValues(item: {
         if (
           ('space' satisfies FileParameter) === parameter &&
           file.ext === ('.space' satisfies FileExtension) &&
-          !file[parameter].toString().match(/^[a-z][a-z0-9_]*$/)
+          !file[parameter].toString().match(/^[a-z][a-z0-9_-]*$/)
         ) {
           item.errors.push(
             new BmError({
               title: 'WRONG_CHARS_IN_PARAMETER_VALUE',
-              message: `parameter "${parameter}" contains wrong characters or whitespace (only "a...z0...9_" is allowed and must start with a letter)`,
+              message: `parameter "${parameter}" must start with a lowercase letter and contain only a-z, 0-9, _ or -`,
               lines: [
                 {
                   line: file[parameter + LINE_NUM],
