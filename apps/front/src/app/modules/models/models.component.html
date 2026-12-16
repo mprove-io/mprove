@@ -326,10 +326,9 @@
             <div
               #leftChartsContainer
               class="flex h-2 flex-grow flex-col overflow-y-auto"
-              [ngClass]="{
-                visible: isInitialScrollCompleted === true,
-                invisible: isInitialScrollCompleted === false
-              }"
+              [class.invisible]="
+                !isInitialScrollCompleted && filteredChartNodes.length > 0
+              "
             >
               <ng-scrollbar
                 [orientation]="'vertical'"
@@ -435,8 +434,8 @@
                   </button>
                 </div>
 
-                <div *ngIf="filteredChartNodes?.length > 0" class="ml-5">
-                  @let tree = { nodes: filteredChartNodes } | catalogTree;
+                @let tree = { nodes: filteredChartNodes } | catalogTree;
+                <div *ngIf="tree.nodes.length > 0" class="ml-5">
                   <tree-root
                     class="h-2 w-full"
                     #chartsTree
@@ -530,18 +529,24 @@
                   </tree-root>
                 </div>
 
-                <div
-                  *ngIf="filteredChartNodes?.length === 0"
-                  class="text-s1 text-ui-17 flex justify-center px-6 py-8"
-                >
-                  {{
-                    !!searchChartsWord
-                      ? 'Search results are empty'
-                      : favoritesOnly === true
-                        ? 'Favorites are empty'
-                        : 'Charts are empty'
-                  }}
-                </div>
+                @if (!tree.firstSpace && !searchChartsWord && !favoritesOnly) {
+                  <div class="catalog-section-heading text-s500 mb-2"
+                    >Spaces</div
+                  >
+                  <div
+                    class="text-s1 text-ui-17 flex justify-center px-6 py-8 text-center"
+                  >
+                    No spaces
+                  </div>
+                } @else if (tree.nodes.length === 0) {
+                  <div class="text-s1 text-ui-17 flex justify-center px-6 py-8">
+                    {{
+                      searchChartsWord
+                        ? 'Search results are empty'
+                        : 'Favorites are empty'
+                    }}
+                  </div>
+                }
 
                 <div class="mb-5"></div>
 

@@ -455,12 +455,9 @@
                         </button>
                       </div>
 
-                      <div
-                        *ngIf="filteredDashboardNodes?.length > 0"
-                        class="ml-5"
-                      >
-                        @let tree =
-                          { nodes: filteredDashboardNodes } | catalogTree;
+                      @let tree =
+                        { nodes: filteredDashboardNodes } | catalogTree;
+                      <div *ngIf="tree.nodes.length > 0" class="ml-5">
                         <tree-root
                           class="h-2 w-full"
                           #dashboardsTree
@@ -589,18 +586,26 @@
                         </tree-root>
                       </div>
 
-                      <div
-                        *ngIf="filteredDashboardNodes?.length === 0"
-                        class="text-s1 text-ui-17 flex justify-center px-6 py-8"
-                      >
-                        {{
-                          !!word
-                            ? 'Search results are empty'
-                            : favoritesOnly === true
-                              ? 'Favorites are empty'
-                              : 'Dashboards are empty'
-                        }}
-                      </div>
+                      @if (!tree.firstSpace && !word && !favoritesOnly) {
+                        <div class="catalog-section-heading text-s500 mb-2"
+                          >Spaces</div
+                        >
+                        <div
+                          class="text-s1 text-ui-17 flex justify-center px-6 py-8 text-center"
+                        >
+                          No spaces
+                        </div>
+                      } @else if (tree.nodes.length === 0) {
+                        <div
+                          class="text-s1 text-ui-17 flex justify-center px-6 py-8"
+                        >
+                          {{
+                            word
+                              ? 'Search results are empty'
+                              : 'Favorites are empty'
+                          }}
+                        </div>
+                      }
                     </ng-scrollbar>
                   </div>
                 </div>
