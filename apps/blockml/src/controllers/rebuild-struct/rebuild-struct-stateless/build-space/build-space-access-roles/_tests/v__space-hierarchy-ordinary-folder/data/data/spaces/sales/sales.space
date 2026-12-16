@@ -1,0 +1,3 @@
+space: sales
+title: Sales Team
+access_roles: [sales, team]
