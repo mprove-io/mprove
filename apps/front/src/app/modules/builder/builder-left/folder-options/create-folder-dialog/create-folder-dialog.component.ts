@@ -24,7 +24,6 @@ import { RepoQuery } from '#front/app/queries/repo.query';
 import { StructQuery } from '#front/app/queries/struct.query';
 import { ApiService } from '#front/app/services/api.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
-import { ValidationService } from '#front/app/services/validation.service';
 
 export type CreateFolderDialogData = {
   apiService: ApiService;
@@ -69,7 +68,6 @@ export class CreateFolderDialogComponent implements OnInit {
     this.createFolderForm = this.fb.group({
       folderName: this.fb.control<string>(folderName, [
         Validators.required,
-        ValidationService.lowerCaseValidator,
         Validators.maxLength(255)
       ])
     });
@@ -88,7 +86,7 @@ export class CreateFolderDialogComponent implements OnInit {
 
     this.ref.close();
 
-    let folderName = this.createFolderForm.value.folderName.toLowerCase();
+    let folderName: string = this.createFolderForm.value.folderName;
 
     let payload: ToBackendCreateFolderRequest['input'] = {
       projectId: this.ref.data.projectId,

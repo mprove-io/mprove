@@ -129,7 +129,7 @@ export class CreateFolderController {
               repoId: v.repoId,
               branch: v.branchId,
               parentNodeId: v.parentNodeId,
-              folderName: v.folderName.toLowerCase()
+              folderName: v.folderName
             }
           }
         })

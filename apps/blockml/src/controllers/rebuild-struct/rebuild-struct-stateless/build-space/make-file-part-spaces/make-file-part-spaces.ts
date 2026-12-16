@@ -71,56 +71,98 @@ export function makeFilePartSpaces(item: {
     }
   });
 
-  let folderNamePattern: RegExp = /^[a-z][a-z0-9_-]*$/;
-
   let invalidFolderPathSet: Set<string> = new Set();
 
-  let spaces: FilePartSpace[] = [];
+  let spacesById: Map<string, FilePartSpace[]> = new Map();
 
   byFolder.forEach((fileSpace, folderPath) => {
     let parts: string[] = folderPath.slice(spacesDir.length).split('/');
 
     let ancestorSpaces: string[] = [];
 
-    let isValid = true;
+    let segments: string[] = [];
 
+    // Resolve ancestry by the original path, never by a normalized prefix.
     parts.forEach((part, index) => {
-      let prefix: string[] = parts.slice(0, index + 1);
+      let path: string = spacesDir + parts.slice(0, index + 1).join('/');
 
-      let path: string = spacesDir + prefix.join('/');
+      let isDeclared: boolean = byFolder.has(path);
 
-      if (!folderNamePattern.test(part)) {
+      let segment: string = isDeclared
+        ? part
+        : part
+            .toLowerCase()
+            .replace(/[^a-z0-9_-]+/g, '-')
+            .replace(/^-+|-+$/g, '');
+
+      if (segment === '') {
         invalidFolderPathSet.add(path);
-
-        isValid = false;
       }
 
-      if (path !== folderPath && byFolder.has(path)) {
-        ancestorSpaces.push(prefix.join('.'));
+      segments.push(segment);
+
+      if (path !== folderPath && isDeclared) {
+        ancestorSpaces.push(segments.join('.'));
       }
     });
 
-    if (isValid) {
-      let name: string = parts.join('.');
-
-      spaces.push({
-        ...fileSpace,
-        name: name,
-        space: name,
-        ancestorSpaces: ancestorSpaces,
-        fileExt: '.space'
-      });
+    if (segments.includes('')) {
+      return;
     }
+
+    let name: string = segments.join('.');
+
+    let candidates: FilePartSpace[] = spacesById.get(name) ?? [];
+
+    candidates.push({
+      ...fileSpace,
+      name: name,
+      space: name,
+      ancestorSpaces: ancestorSpaces,
+      fileExt: '.space'
+    });
+
+    spacesById.set(name, candidates);
   });
 
   invalidFolderPathSet.forEach(path => {
     errors.push(
       new BmError({
         title: 'INVALID_SPACE_FOLDER_NAME',
-        message: `Folder "${path}" must start with a lowercase letter and contain only a-z, 0-9, _ or -`,
+        message: `Folder "${path}" produces an empty space ID segment. Include an ASCII letter, digit or underscore.`,
         lines: []
       })
     );
+  });
+
+  let spaces: FilePartSpace[] = [];
+
+  spacesById.forEach((candidates, id) => {
+    if (candidates.length > 1) {
+      errors.push(
+        new BmError({
+          title: 'DUPLICATE_SPACE_IDS',
+          message: `Multiple declarations produce space ID "${id}". Rename one of the folders.`,
+          lines: candidates.map(space => ({
+            line: space.space_line_num,
+            name: space.fileName,
+            path: space.filePath
+          }))
+        })
+      );
+
+      return;
+    }
+
+    let space: FilePartSpace = candidates[0];
+
+    if (
+      space.ancestorSpaces.every(
+        ancestor => spacesById.get(ancestor).length === 1
+      )
+    ) {
+      spaces.push(space);
+    }
   });
 
   spaces.sort((a, b) => a.space.localeCompare(b.space));

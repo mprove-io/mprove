@@ -68,5 +68,5 @@ test('1', async t => {
   t.is(errors.length, 1);
   t.is(spaces.length, 0);
   t.is(errors[0].title, 'INVALID_SPACE_FOLDER_NAME');
-  t.true(errors[0].message.includes('spaces/a.b'));
+  t.true(errors[0].message.includes('spaces/---'));
 });

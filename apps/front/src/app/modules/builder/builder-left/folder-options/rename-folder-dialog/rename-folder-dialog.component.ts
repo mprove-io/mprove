@@ -32,7 +32,6 @@ import { UiQuery } from '#front/app/queries/ui.query';
 import { ApiService } from '#front/app/services/api.service';
 import { NavigateService } from '#front/app/services/navigate.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
-import { ValidationService } from '#front/app/services/validation.service';
 
 export type RenameFolderDialogData = {
   apiService: ApiService;
@@ -79,7 +78,6 @@ export class RenameFolderDialogComponent implements OnInit {
     this.renameFolderForm = this.fb.group({
       folderName: this.fb.control<string>(this.ref.data.folderName, [
         Validators.required,
-        ValidationService.lowerCaseValidator,
         Validators.maxLength(255)
       ])
     });
@@ -98,7 +96,7 @@ export class RenameFolderDialogComponent implements OnInit {
 
     this.ref.close();
 
-    let newName = this.renameFolderForm.value.folderName.toLowerCase();
+    let newName: string = this.renameFolderForm.value.folderName;
 
     let selectedFileId = this.fileQuery.getValue().fileId;
 

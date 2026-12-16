@@ -117,7 +117,7 @@ export class RenameCatalogNodeController {
               repoId: v.repoId,
               branch: v.branchId,
               nodeId: v.nodeId,
-              newName: v.newName.toLowerCase()
+              newName: v.newName
             }
           }
         })
