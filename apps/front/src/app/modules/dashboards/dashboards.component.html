@@ -295,6 +295,7 @@
             class="panel-outline-action"
             (click)="addTile()"
             [disabled]="
+              isAddTileLoading() ||
               isExplorer === false ||
               dashboard.draft === true ||
               dashboard.canEditOrDeleteDashboard === false
@@ -302,6 +303,14 @@
             >Add Tile</button
           >
         </div>
+
+        @if (isAddTileLoading()) {
+          <span
+            class="loading-spinner ml-3 size-5 shrink-0 self-center border-2"
+            role="status"
+            aria-label="Loading models"
+          ></span>
+        }
       </ng-template>
 
       <ng-template #dashboardListeners>

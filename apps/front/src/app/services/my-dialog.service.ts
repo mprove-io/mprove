@@ -582,7 +582,7 @@ export class MyDialogService {
     this.dialogService.open(DashboardAddTileDialogComponent, {
       enableClose: false,
       data: item,
-      width: 640
+      width: 480
     });
   }
 

@@ -6,12 +6,14 @@ import {
   ElementRef,
   OnDestroy,
   OnInit,
-  ViewChild
+  signal,
+  ViewChild,
+  type WritableSignal
 } from '@angular/core';
 import { FormBuilder, type FormControl, type FormGroup } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
-import { from, interval, of, Subscription } from 'rxjs';
+import { finalize, from, interval, of, Subscription } from 'rxjs';
 import { concatMap, delay, filter, startWith, take, tap } from 'rxjs/operators';
 import { DASHBOARDS_PAGE_TITLE } from '#common/constants/page-titles';
 import {
@@ -32,6 +34,8 @@ import type { SpaceNode } from '#common/types/backend/parts/space-node';
 import type { SpaceNodeX } from '#common/types/backend/parts/space-node-x';
 import type { SpaceUnit } from '#common/types/backend/parts/space-unit';
 import type { ToBackendSetFavoriteRequest } from '#common/types/backend/routes/favorites/set-favorite/set-favorite-request';
+import type { ToBackendGetModelsOutput } from '#common/types/backend/routes/models/get-models/get-models-output';
+import type { ToBackendGetModelsRequest } from '#common/types/backend/routes/models/get-models/get-models-request';
 import type { ToBackendGetQueriesOutput } from '#common/types/backend/routes/queries/get-queries/get-queries-output';
 import type { ToBackendGetQueriesRequest } from '#common/types/backend/routes/queries/get-queries/get-queries-request';
 import type { ToBackendRunQueriesOutput } from '#common/types/backend/routes/queries/run-queries/run-queries-output';
@@ -76,6 +80,10 @@ export class DashboardsComponent implements OnInit, OnDestroy {
   pageTitle = DASHBOARDS_PAGE_TITLE;
 
   spinnerNameDashboardsRun: string = 'DashboardsRun';
+
+  readonly isAddTileLoading: WritableSignal<boolean> = signal(false);
+
+  private addTileSubscription?: Subscription;
 
   pathDashboardsList = PATH_DASHBOARDS_LIST;
   pathDashboards = PATH_DASHBOARDS;
@@ -767,11 +775,38 @@ export class DashboardsComponent implements OnInit, OnDestroy {
     });
   }
 
-  addTile() {
-    this.myDialogService.showDashboardAddTile({
-      apiService: this.apiService,
-      dashboard: this.dashboard
-    });
+  addTile(): void {
+    let nav: NavState = this.navQuery.getValue();
+
+    let payload: ToBackendGetModelsRequest['input'] = {
+      projectId: nav.projectId,
+      repoId: nav.repoId,
+      branchId: nav.branchId,
+      envId: nav.envId
+    };
+
+    this.isAddTileLoading.set(true);
+
+    this.addTileSubscription = this.apiService
+      .req({
+        route: 'api/ToBackendGetModels',
+        payload: payload
+      })
+      .pipe(
+        tap(resp => {
+          if (resp.type !== 'Success') {
+            return;
+          }
+
+          let output: ToBackendGetModelsOutput = resp.output;
+
+          this.myDialogService.showDashboardAddTile({
+            models: output.models.filter(model => model.hasAccess === true)
+          });
+        }),
+        finalize(() => this.isAddTileLoading.set(false))
+      )
+      .subscribe();
   }
 
   editListeners() {
@@ -1041,6 +1076,7 @@ export class DashboardsComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.addTileSubscription?.unsubscribe();
     this.refreshSubscription?.unsubscribe();
     this.runButtonTimerSubscription?.unsubscribe();
 
