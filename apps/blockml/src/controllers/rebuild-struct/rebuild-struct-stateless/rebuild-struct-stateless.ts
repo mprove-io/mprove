@@ -1,9 +1,11 @@
+import { posix } from 'node:path';
 import type { Logger } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
 import { Result } from '@praha/byethrow';
 import type { BmError } from '#blockml/classes/bm-error/bm-error';
 import type { BlockmlConfig } from '#blockml/config/blockml-config';
 import type { RebuildStructPrep } from '#blockml/types/rebuild-struct-prep';
+import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import type { Ev } from '#common/types/backend/parts/ev';
 import type { SelectedGiven } from '#common/types/backend/parts/given/selected-given';
@@ -73,19 +75,17 @@ export async function rebuildStructStateless(item: {
       })
     ),
     Result.bind('spaces', v => {
-      let directory: string = (v.projectConfig?.mprove_dir ?? './')
-        .split('/')
-        .filter(part => part !== '.' && part !== '')
-        .join('/');
-
-      // Local compilation already uses paths relative to mprove_dir.
-      let spacesRoot: string = v.isTest
-        ? 'spaces/'
-        : [v.projectId, directory, 'spaces'].filter(Boolean).join('/') + '/';
+      let spacesDir: string = isDefined(v.projectId)
+        ? posix.join(
+            v.projectId,
+            v.projectConfig?.mprove_dir ?? './',
+            'spaces/'
+          )
+        : 'spaces/';
 
       return buildSpace({
         spaces: v.yamlBuildItem.spaces,
-        spacesRoot: spacesRoot,
+        spacesDir: spacesDir,
         errors: v.errors,
         structId: v.structId,
         caller: 'BuildSpace',

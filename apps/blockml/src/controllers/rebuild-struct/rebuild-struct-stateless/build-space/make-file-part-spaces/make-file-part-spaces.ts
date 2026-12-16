@@ -15,7 +15,7 @@ let func: Func = 'extra/make-file-part-spaces';
 
 export function makeFilePartSpaces(item: {
   spaces: FileSpace[];
-  spacesRoot: string;
+  spacesDir: string;
   errors: BmError[];
   structId: string;
   caller: Caller;
@@ -23,7 +23,7 @@ export function makeFilePartSpaces(item: {
 }): Result.Result<FilePartSpace[], never> {
   let { cs, ...logItem } = item;
 
-  let { caller, structId, spacesRoot, errors } = item;
+  let { caller, structId, spacesDir, errors } = item;
 
   log(cs, caller, func, structId, 'input.log', logItem);
 
@@ -42,11 +42,11 @@ export function makeFilePartSpaces(item: {
 
     let isUserFolder: boolean = parts.includes(MPROVE_USERS_FOLDER);
 
-    if (!folderPath.startsWith(spacesRoot) || isUserFolder) {
+    if (!folderPath.startsWith(spacesDir) || isUserFolder) {
       errors.push(
         new BmError({
           title: 'WRONG_SPACE_PLACEMENT',
-          message: `.space files must be inside a space folder under "${spacesRoot}"`,
+          message: `.space files must be inside a space folder under "${spacesDir}"`,
           lines: [{ line: line, name: fileName, path: filePath }]
         })
       );
@@ -78,7 +78,7 @@ export function makeFilePartSpaces(item: {
   let spaces: FilePartSpace[] = [];
 
   byFolder.forEach((fileSpace, folderPath) => {
-    let parts: string[] = folderPath.slice(spacesRoot.length).split('/');
+    let parts: string[] = folderPath.slice(spacesDir.length).split('/');
 
     let ancestorSpaces: string[] = [];
 
@@ -87,7 +87,7 @@ export function makeFilePartSpaces(item: {
     parts.forEach((part, index) => {
       let prefix: string[] = parts.slice(0, index + 1);
 
-      let path: string = spacesRoot + prefix.join('/');
+      let path: string = spacesDir + prefix.join('/');
 
       if (!folderNamePattern.test(part)) {
         invalidFolderPathSet.add(path);

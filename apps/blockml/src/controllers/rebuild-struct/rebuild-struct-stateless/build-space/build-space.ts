@@ -11,7 +11,7 @@ import { makeFilePartSpaces } from './make-file-part-spaces/make-file-part-space
 
 export function buildSpace(item: {
   spaces: FileSpace[];
-  spacesRoot: string;
+  spacesDir: string;
   errors: BmError[];
   structId: string;
   caller: Caller;
@@ -22,7 +22,7 @@ export function buildSpace(item: {
     Result.bind('filePartSpaces', v =>
       makeFilePartSpaces({
         spaces: v.spaces,
-        spacesRoot: v.spacesRoot,
+        spacesDir: v.spacesDir,
         errors: v.errors,
         structId: v.structId,
         caller: v.caller,
