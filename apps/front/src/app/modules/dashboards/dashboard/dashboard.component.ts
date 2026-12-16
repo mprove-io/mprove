@@ -32,7 +32,9 @@ import {
   TILE_DEFAULT_PLATE_HEIGHT,
   TILE_DEFAULT_PLATE_WIDTH,
   TILE_DEFAULT_PLATE_X,
-  TILE_DEFAULT_PLATE_Y
+  TILE_DEFAULT_PLATE_Y,
+  TILE_MIN_PLATE_HEIGHT,
+  TILE_MIN_PLATE_WIDTH
 } from '#common/constants/top';
 
 import { encodeFilePath } from '#common/functions/encode-file-path/encode-file-path';
@@ -156,12 +158,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
         id: tile.title,
         x: isDefined(tile.plateX) ? tile.plateX : TILE_DEFAULT_PLATE_X,
         y: isDefined(tile.plateY) ? tile.plateY : TILE_DEFAULT_PLATE_Y,
-        w: isDefined(tile.plateWidth)
-          ? tile.plateWidth
-          : TILE_DEFAULT_PLATE_WIDTH,
-        h: isDefined(tile.plateHeight)
-          ? tile.plateHeight
-          : TILE_DEFAULT_PLATE_HEIGHT,
+        w: Math.max(
+          TILE_MIN_PLATE_WIDTH,
+          tile.plateWidth ?? TILE_DEFAULT_PLATE_WIDTH
+        ),
+        h: Math.max(
+          TILE_MIN_PLATE_HEIGHT,
+          tile.plateHeight ?? TILE_DEFAULT_PLATE_HEIGHT
+        ),
         tile: tile
       }));
 
@@ -197,18 +201,17 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
     let parameterHeight: number = this.tileParameterHeight();
 
-    if (parameterHeight === 0) {
-      return layout;
-    }
-
     // Use pixel-sized rows in the expanded view so every tile gets the same extra height.
+    let rowSize: number = parameterHeight > 0 ? this.rowHeight : 1;
+
     let gridLayout: KtdGridLayout = layout.map(tileLayout => ({
       id: tileLayout.id,
       x: tileLayout.x,
-      y: tileLayout.y * this.rowHeight,
+      y: tileLayout.y * rowSize,
       w: tileLayout.w,
-      h: tileLayout.h * this.rowHeight + parameterHeight,
-      minH: this.rowHeight + parameterHeight
+      h: tileLayout.h * rowSize + parameterHeight,
+      minW: TILE_MIN_PLATE_WIDTH,
+      minH: TILE_MIN_PLATE_HEIGHT * rowSize + parameterHeight
     }));
 
     return gridLayout;
@@ -361,7 +364,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
           y: Math.round(tileLayout.y / this.rowHeight),
           w: tileLayout.w,
           h: Math.max(
-            1,
+            TILE_MIN_PLATE_HEIGHT,
             Math.round((tileLayout.h - parameterHeight) / this.rowHeight)
           )
         })),
@@ -376,8 +379,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
       tiles: this.dashboard.tiles.map((tile, i: number) => {
         tile.plateX = layout[i].x;
         tile.plateY = layout[i].y;
-        tile.plateWidth = layout[i].w;
-        tile.plateHeight = layout[i].h;
+        tile.plateWidth = Math.max(TILE_MIN_PLATE_WIDTH, layout[i].w);
+        tile.plateHeight = Math.max(TILE_MIN_PLATE_HEIGHT, layout[i].h);
 
         return tile;
       })

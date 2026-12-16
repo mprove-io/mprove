@@ -4,6 +4,10 @@ import { BmError } from '#blockml/classes/bm-error/bm-error';
 import type { BlockmlConfig } from '#blockml/config/blockml-config';
 import { log } from '#blockml/functions/log/log';
 import { MyRegex } from '#common/classes/my-regex/my-regex';
+import {
+  TILE_MIN_PLATE_HEIGHT,
+  TILE_MIN_PLATE_WIDTH
+} from '#common/constants/top';
 import { LINE_NUM } from '#common/constants/top-blockml';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import type { Caller } from '#common/types/blockml/diagnostics/caller';
@@ -140,6 +144,40 @@ export function checkChartPlateParameters<T extends dcType>(item: {
               })
             );
             return;
+          }
+
+          if (
+            x.fileExt === '.dashboard' &&
+            (parameter === ('plate_width' satisfies FileParameter) ||
+              parameter === ('plate_height' satisfies FileParameter))
+          ) {
+            let isWidth = parameter === 'plate_width';
+
+            let minimum: number = isWidth
+              ? TILE_MIN_PLATE_WIDTH
+              : TILE_MIN_PLATE_HEIGHT;
+
+            let size: number = Number(tile.plate[parameter]);
+
+            if (size < minimum) {
+              item.errors.push(
+                new BmError({
+                  title: isWidth
+                    ? 'TILE_PLATE_WRONG_PLATE_WIDTH'
+                    : 'TILE_PLATE_WRONG_PLATE_HEIGHT',
+                  message: `${parameter} must be at least ${minimum}`,
+                  lines: [
+                    {
+                      line: isWidth
+                        ? tile.plate.plate_width_line_num
+                        : tile.plate.plate_height_line_num,
+                      name: x.fileName,
+                      path: x.filePath
+                    }
+                  ]
+                })
+              );
+            }
           }
         });
     });

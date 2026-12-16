@@ -50,6 +50,9 @@ export const REPORT_ROW_DEFAULT_SHOW_CHART = false;
 export const DASHBOARD_FIELD_DEFAULT_HIDDEN = false;
 export const REPORT_FIELD_DEFAULT_HIDDEN = false;
 
+export const TILE_MIN_PLATE_WIDTH = 4;
+export const TILE_MIN_PLATE_HEIGHT = 3;
+
 export const TILE_DEFAULT_PLATE_WIDTH = 12;
 export const TILE_DEFAULT_PLATE_HEIGHT = 10;
 export const TILE_DEFAULT_PLATE_X = 0;
