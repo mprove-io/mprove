@@ -28,10 +28,7 @@ export class SpacePickerComponent {
 
   readonly spaceSelect = viewChild.required<FormPickerComponent>('spaceSelect');
 
-  readonly emptySpace: SpaceExtra = {
-    ...EMPTY_SPACE,
-    label: 'None'
-  };
+  readonly emptySpace: SpaceExtra = EMPTY_SPACE;
 
   readonly spacesPlusEmpty = computed(() => {
     let spaceExtras: SpaceExtra[] = makeSpaceExtras({

@@ -168,7 +168,7 @@ export const EMPTY_SPACE: SpaceExtra = {
   filePath: '',
   accessRoles: [],
   accessRolesCombined: [],
-  label: 'Empty'
+  label: 'None'
 };
 
 export const REFRESH_LIST: RefreshItem[] = [
