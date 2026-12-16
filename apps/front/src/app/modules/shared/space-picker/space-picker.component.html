@@ -1,0 +1,33 @@
+<m-form-picker
+  #spaceSelect
+  [attr.data-cy]="pickerId()"
+  class="text-base"
+  label="Space"
+  [coverTrigger]="true"
+  popupWidth="24rem"
+  [ngClass]="{
+    'pointer-events-none': canChangeSpace() === false
+  }"
+  [items]="spacesPlusEmpty()"
+  [multiple]="false"
+  [searchable]="true"
+  [clearable]="false"
+  [disabled]="canChangeSpace() === false"
+  [(ngModel)]="selectedSpace"
+  (change)="spaceChange.emit()"
+  bindLabel="label"
+  bindValue="space"
+>
+  <ng-template #pickerLabel let-item="item">
+    <span
+      mOverflowTooltip
+      class="truncate"
+      [class.text-s400]="item.space === emptySpace.space"
+      >{{ item.label }}</span
+    >
+  </ng-template>
+
+  <ng-template #pickerOption let-item="item">
+    <div mOverflowTooltip class="ml-1 truncate">{{ item.label }}</div>
+  </ng-template>
+</m-form-picker>

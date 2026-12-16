@@ -5,15 +5,15 @@
 >
   <div
     data-cy="reportSaveAsDialogTitle"
-    class="text-s2 mt-5 flex-grow text-left text-base font-semibold"
-    >{{ report.draft === true ? 'Draft' : 'Report' }} {{ fromReportId }}</div
+    class="text-s2 mt-5 flex-grow text-left text-2xl font-semibold"
+    >Save As</div
   >
 
   <div
     data-cy="reportSaveAsDialogTitle"
-    class="text-s2 mb-9 mt-5 flex-grow text-left text-2xl font-semibold"
-    >Save As
-  </div>
+    class="text-s2 mb-9 mt-5 flex-grow text-left text-base font-normal"
+    >{{ report.draft === true ? 'Draft' : 'Report' }} {{ fromReportId }}</div
+  >
 
   <div
     data-cy="reportSaveAsDialogNewRepCheckbox"
@@ -166,40 +166,18 @@
       tp="Admin or Editor role required"
       [tpIsEnabled]="canSpecifyReportSpace === false"
     >
-      <m-form-picker
+      <m-space-picker
         #reportSaveAsDialogSpaceSelect
-        data-cy="reportSaveAsDialogSpaceSelect"
-        class="select-h-10"
-        [ngClass]="{
-          'pointer-events-none': canSpecifyReportSpace === false
-        }"
-        [class.report-space-select-disabled]="canSpecifyReportSpace === false"
-        [items]="spacesPlusEmpty"
-        [multiple]="false"
-        [searchable]="true"
-        [clearable]="false"
-        [disabled]="canSpecifyReportSpace === false"
-        [(ngModel)]="selectedSpace"
-        (change)="spaceChange()"
-        bindLabel="label"
-        bindValue="space"
-      >
-        <ng-template #pickerLabel let-item="item">
-          <div mOverflowTooltip class="ml-1 truncate text-base">{{
-            item.space === emptySpaceName ? '' : item.label
-          }}</div>
-        </ng-template>
-
-        <ng-template #pickerOption let-item="item">
-          <div mOverflowTooltip class="ml-1 truncate text-base">{{
-            item.label
-          }}</div>
-        </ng-template>
-      </m-form-picker>
+        pickerId="reportSaveAsDialogSpaceSelect"
+        [spaces]="struct.spaces"
+        [canChangeSpace]="canSpecifyReportSpace"
+        [(selectedSpace)]="selectedSpace"
+        (spaceChange)="spaceChange()"
+      ></m-space-picker>
     </div>
   </div>
 
-  <div class="aligned-field-row mt-8 min-h-[100px] items-start">
+  <div class="aligned-field-row mt-8 items-start">
     <div class="flex flex-col">
       <div
         class="text-s1 flex h-10 shrink-0 items-center whitespace-nowrap text-base"
@@ -208,53 +186,14 @@
     </div>
 
     <div class="flex min-w-0 flex-col items-start">
-      <div [tp]="templateAddAccessRole" [tpIsEnabled]="roles.length === 0">
-        <ng-template #templateAddAccessRole>
-          <div>Project has no roles</div>
-        </ng-template>
-
-        <m-form-picker
-          #reportSaveAsDialogRoleSelect
-          data-cy="reportSaveAsDialogRoleSelect"
-          class="select-h-10"
-          [items]="roles"
-          [multiple]="true"
-          [searchable]="true"
-          [clearable]="true"
-          [(ngModel)]="selectedAccessRoles"
-          (selectionChange)="accessRolesChange()"
-          bindLabel="roleId"
-          bindValue="roleId"
-        >
-          <ng-template #pickerLabel let-item="item">
-            <div
-              mOverflowTooltip
-              class="rounded-m-md truncate bg-green-200 px-2 text-base text-green-700"
-              >{{ item.roleId }}</div
-            >
-          </ng-template>
-
-          <ng-template #pickerOption let-item="item">
-            <div mOverflowTooltip class="ml-1 truncate text-base">{{
-              item.roleId
-            }}</div>
-          </ng-template>
-        </m-form-picker>
-
-        <div class="ml-[14px] mt-2 flex w-96 flex-wrap gap-2 text-base">
-          <span
-            mOverflowTooltip
-            *ngFor="let accessRole of combinedAccessRoles"
-            class="rounded-m-md truncate px-2"
-            [ngClass]="{
-              'bg-green-200 text-green-700': accessRole.isDirect,
-              'bg-slate-200 text-slate-700': !accessRole.isDirect
-            }"
-          >
-            {{ accessRole.role }}
-          </span>
-        </div>
-      </div>
+      <m-access-roles-picker
+        #reportSaveAsDialogRoleSelect
+        pickerId="reportSaveAsDialogRoleSelect"
+        [roles]="roles"
+        [combinedAccessRoles]="combinedAccessRoles"
+        [(selectedAccessRoles)]="selectedAccessRoles"
+        (selectionChange)="accessRolesChange()"
+      ></m-access-roles-picker>
     </div>
   </div>
 

@@ -29,13 +29,13 @@ import type { ToBackendSaveModifyDashboardRequest } from '#common/types/backend/
 import type { ToBackendGetRolesOutput } from '#common/types/backend/routes/roles/get-roles/get-roles-output';
 import type { ToBackendGetRolesRequest } from '#common/types/backend/routes/roles/get-roles/get-roles-request';
 import type { Dashboard } from '#common/types/blockml/parts/dashboard/dashboard';
-import type { Space } from '#common/types/blockml/parts/space';
-import type { SpaceExtra } from '#common/types/front/ui/space-extra';
 import type { AccessRoleCombined } from '#common/types/shared/access-role-combined';
 import { makeUnitDisplayPath } from '#front/app/functions/make-unit-display-path';
-import { makeSpaceExtras } from '#front/app/functions/space/make-space-extras';
+import { getEditSpace } from '#front/app/functions/space/get-edit-space';
+import type { AccessRolesPickerComponent } from '#front/app/modules/shared/access-roles-picker/access-roles-picker.component';
 import type { DashboardSaveAs } from '#front/app/modules/shared/dashboard-save-as-dialog/dashboard-save-as';
 import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
+import type { SpacePickerComponent } from '#front/app/modules/shared/space-picker/space-picker.component';
 import { DashboardUnitsQuery } from '#front/app/queries/dashboard-units.query';
 import { MemberQuery } from '#front/app/queries/member.query';
 import { NavQuery, NavState } from '#front/app/queries/nav.query';
@@ -62,10 +62,10 @@ export class DashboardSaveAsDialogComponent implements OnInit {
   dashboardSaveAsDialogExistingDashboardSelectElement: FormPickerComponent;
 
   @ViewChild('dashboardSaveAsDialogRoleSelect', { static: false })
-  dashboardSaveAsDialogRoleSelectElement: FormPickerComponent;
+  dashboardSaveAsDialogRoleSelectElement: AccessRolesPickerComponent;
 
   @ViewChild('dashboardSaveAsDialogSpaceSelect', { static: false })
-  dashboardSaveAsDialogSpaceSelectElement: FormPickerComponent;
+  dashboardSaveAsDialogSpaceSelectElement: SpacePickerComponent;
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {
@@ -73,8 +73,6 @@ export class DashboardSaveAsDialogComponent implements OnInit {
     this.dashboardSaveAsDialogRoleSelectElement?.close();
     this.dashboardSaveAsDialogSpaceSelectElement?.close();
   }
-
-  emptySpaceName = EMPTY_SPACE_NAME;
 
   spinnerNameDashboardSaveAs: string = 'DashboardSaveAs';
 
@@ -97,7 +95,6 @@ export class DashboardSaveAsDialogComponent implements OnInit {
   selectedAccessRoles: string[] = [];
   selectedSpace: string;
   combinedAccessRoles: AccessRoleCombined[] = [];
-  spacesPlusEmpty: SpaceExtra[] = [makeCopy(EMPTY_SPACE)];
   canSpecifyReportSpace = false;
 
   alias: string;
@@ -144,16 +141,6 @@ export class DashboardSaveAsDialogComponent implements OnInit {
     private cd: ChangeDetectorRef
   ) {}
 
-  makeSpaceExtrasPlusEmpty(item: { spaces: Space[] }): SpaceExtra[] {
-    let { spaces } = item;
-
-    let spaceExtras: SpaceExtra[] = makeSpaceExtras({
-      spaces: spaces ?? []
-    });
-
-    return [makeCopy(EMPTY_SPACE), ...spaceExtras];
-  }
-
   updateCombinedAccessRoles() {
     let selectedSpace = this.struct?.spaces?.find(
       x => x.space === this.selectedSpace
@@ -193,10 +180,6 @@ export class DashboardSaveAsDialogComponent implements OnInit {
 
     this.struct = this.structQuery.getValue();
 
-    this.spacesPlusEmpty = this.makeSpaceExtrasPlusEmpty({
-      spaces: this.struct.spaces
-    });
-
     let member = this.memberQuery.getValue();
 
     this.canSpecifyReportSpace =
@@ -212,7 +195,7 @@ export class DashboardSaveAsDialogComponent implements OnInit {
 
     this.selectedAccessRoles = [...(this.dashboard.accessRoles || [])];
     this.selectedSpace = this.canSpecifyReportSpace
-      ? (this.dashboard.space ?? EMPTY_SPACE.space)
+      ? getEditSpace({ space: this.dashboard.space })
       : EMPTY_SPACE.space;
     this.updateCombinedAccessRoles();
 
@@ -492,7 +475,7 @@ export class DashboardSaveAsDialogComponent implements OnInit {
     if (isDefined(selectedDashboard)) {
       this.titleForm.controls['title'].setValue(selectedDashboard.title);
       this.selectedAccessRoles = [...(selectedDashboard.accessRoles || [])];
-      this.selectedSpace = selectedDashboard.space ?? EMPTY_SPACE.space;
+      this.selectedSpace = getEditSpace({ space: selectedDashboard.space });
       this.updateCombinedAccessRoles();
       this.updatePaths();
       this.cd.detectChanges();

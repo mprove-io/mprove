@@ -19,6 +19,7 @@ import { FieldOptionsComponent } from '../models/model-tree/field-options/field-
 import { MiniChartRendererComponent } from '../reports/report/mini-chart-renderer/mini-chart-renderer.component';
 import { ReportAddRowDialogComponent } from '../reports/report-add-row-dialog/report-add-row-dialog.component';
 import { SpaceOptionsComponent } from '../reports/space-options/space-options.component';
+import { AccessRolesPickerComponent } from './access-roles-picker/access-roles-picker.component';
 import { AutoRunPickerComponent } from './auto-run-picker/auto-run-picker.component';
 import { AvatarComponent } from './avatar/avatar.component';
 import { BricksComponent } from './bricks/bricks.component';
@@ -179,6 +180,7 @@ import { DocumentRingComponent } from './rings/document-ring/document-ring.compo
 import { EmailRingComponent } from './rings/email-ring/email-ring.component';
 import { RowMetricLabelComponent } from './row-metric-label/row-metric-label.component';
 import { SearchablePickerComponent } from './searchable-picker/searchable-picker.component';
+import { SpacePickerComponent } from './space-picker/space-picker.component';
 import { StandardTableComponent } from './standard-table/standard-table.component';
 import { SuggestFieldLabelComponent } from './suggest-field-label/suggest-field-label.component';
 import { TimezonePickerComponent } from './timezone-picker/timezone-picker.component';
@@ -199,6 +201,7 @@ let pipesArray = [
 ];
 
 let sharedComponents = [
+  AccessRolesPickerComponent,
   LogoComponent,
   ValidationComponent,
   AvatarComponent,
@@ -341,6 +344,7 @@ let sharedComponents = [
   DashboardEditListenersDialogComponent,
   ReportEditListenersDialogComponent,
   SpaceOptionsComponent,
+  SpacePickerComponent,
   ChartEditorComponent,
   ChartEditorSeriesElementComponent,
   ChartEditorYAxisElementComponent,

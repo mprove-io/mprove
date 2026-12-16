@@ -1,0 +1,104 @@
+<div [tp]="templateAccessRoles" [tpIsEnabled]="roles().length === 0">
+  <ng-template #templateAccessRoles>
+    <div>Project has no roles</div>
+  </ng-template>
+
+  <m-form-picker
+    #roleSelect
+    [attr.data-cy]="pickerId()"
+    class="text-base"
+    label="Access Roles"
+    [coverTrigger]="true"
+    popupWidth="24rem"
+    [items]="roles()"
+    [multiple]="true"
+    [searchable]="true"
+    [(ngModel)]="selectedAccessRoles"
+    (open)="rolesAtOpen = combinedAccessRoles()"
+    (close)="rolesAtOpen = undefined"
+    (selectionChange)="selectionChange.emit()"
+    bindLabel="roleId"
+    bindValue="roleId"
+  >
+    <ng-template #pickerSelection>
+      <ng-container *ngTemplateOutlet="roleChips"></ng-container>
+    </ng-template>
+
+    <ng-template #pickerHeader>
+      @if (combinedAccessRoles().length > 0) {
+        <div class="mb-2 flex max-h-24 flex-wrap gap-1 overflow-y-auto">
+          <ng-container
+            *ngTemplateOutlet="roleChips; context: { isPopup: true }"
+          ></ng-container>
+        </div>
+      }
+    </ng-template>
+
+    <ng-template #roleChips let-isPopup="isPopup">
+      @let visibleRoles =
+        isPopup
+          ? combinedAccessRoles()
+          : (rolesAtOpen ?? combinedAccessRoles());
+      @for (accessRole of visibleRoles; track accessRole.role) {
+        @let isRemovable = isPopup && accessRole.isDirect;
+        <span
+          class="rounded-m-md inline-flex min-h-7 max-w-full shrink-0 items-center gap-1 pl-2"
+          [class.pr-2]="!isRemovable"
+          [ngClass]="{
+            'bg-green-200 text-green-700': accessRole.isDirect,
+            'bg-slate-200 text-slate-700': !accessRole.isDirect
+          }"
+        >
+          @let source = accessRole.isDirect ? 'Direct' : 'Inherited from space';
+          <span
+            class="truncate"
+            [tp]="accessRole.role + ' (' + source + ')'"
+            tpPlacement="top"
+            [tpAppendTo]="menuTooltip.appendTo"
+            >{{ accessRole.role }}</span
+          >
+          <span class="sr-only">{{ source }}</span>
+          @if (isRemovable) {
+            <button
+              type="button"
+              class="rounded-m-md flex size-7 shrink-0 items-center justify-center opacity-60 hover:bg-green-300 hover:opacity-100 focus-visible:opacity-100"
+              [attr.aria-label]="'Remove ' + accessRole.role"
+              (click)="
+                roleSelect.removeChip({
+                  index: selectedAccessRoles().indexOf(accessRole.role)
+                })
+              "
+            >
+              <svg
+                aria-hidden="true"
+                class="size-4"
+                viewBox="0 0 16 16"
+                stroke="currentColor"
+                stroke-width="1.25"
+                stroke-linecap="round"
+              >
+                <path d="M3 3l10 10M13 3L3 13" />
+              </svg>
+            </button>
+          }
+        </span>
+      } @empty {
+        <span class="form-picker-placeholder text-s400">None</span>
+      }
+    </ng-template>
+
+    <ng-template #pickerOption let-item="item">
+      @let isSelected = selectedAccessRoles().includes(item.roleId);
+      <span
+        class="standard-checkbox-box border-m600 text-m0"
+        aria-hidden="true"
+        [class.bg-m600]="isSelected"
+      >
+        @if (isSelected) {
+          <m-check-icon></m-check-icon>
+        }
+      </span>
+      <div mOverflowTooltip class="ml-1 truncate">{{ item.roleId }}</div>
+    </ng-template>
+  </m-form-picker>
+</div>

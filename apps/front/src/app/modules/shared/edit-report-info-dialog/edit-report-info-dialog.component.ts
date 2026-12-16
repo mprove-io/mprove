@@ -18,27 +18,23 @@ import {
 import { DialogRef } from '@ngneat/dialog';
 import { TippyDirective } from '@ngneat/helipopper';
 import { take, tap } from 'rxjs/operators';
-import { EMPTY_SPACE, EMPTY_SPACE_NAME } from '#common/constants/top-front';
+import { EMPTY_SPACE_NAME } from '#common/constants/top-front';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
-import { makeCopy } from '#common/functions/make-copy/make-copy';
 import type { ReportUnit } from '#common/types/backend/parts/report/report-unit';
 import type { Role } from '#common/types/backend/parts/role';
 import type { ToBackendSaveModifyReportOutput } from '#common/types/backend/routes/reports/save-modify-report/save-modify-report-output';
 import type { ToBackendSaveModifyReportRequest } from '#common/types/backend/routes/reports/save-modify-report/save-modify-report-request';
 import type { ToBackendGetRolesOutput } from '#common/types/backend/routes/roles/get-roles/get-roles-output';
 import type { ToBackendGetRolesRequest } from '#common/types/backend/routes/roles/get-roles/get-roles-request';
-import type { Space } from '#common/types/blockml/parts/space';
 import type { RepoType } from '#common/types/disk/parts/repo/repo-type';
-import type { SpaceExtra } from '#common/types/front/ui/space-extra';
 import type { AccessRoleCombined } from '#common/types/shared/access-role-combined';
 import { isUnitInfoUnchanged } from '#front/app/functions/is-unit-info-unchanged';
 import { makeUnitDisplayPath } from '#front/app/functions/make-unit-display-path';
 import { setValueAndMark } from '#front/app/functions/set-value-and-mark';
 import { getEditSpace } from '#front/app/functions/space/get-edit-space';
-import { makeSpaceExtras } from '#front/app/functions/space/make-space-extras';
-import { railMenuTooltip } from '#front/app/modules/navbar/rail-menu-tooltip';
-import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
+import type { AccessRolesPickerComponent } from '#front/app/modules/shared/access-roles-picker/access-roles-picker.component';
+import type { SpacePickerComponent } from '#front/app/modules/shared/space-picker/space-picker.component';
 import { MemberQuery } from '#front/app/queries/member.query';
 import { ReportQuery } from '#front/app/queries/report.query';
 import { ReportsQuery } from '#front/app/queries/reports.query';
@@ -74,10 +70,10 @@ export type EditReportInfoDialogData = {
 })
 export class EditReportInfoDialogComponent implements OnInit {
   @ViewChild('roleSelect', { static: false })
-  roleSelectElement: FormPickerComponent;
+  roleSelectElement: AccessRolesPickerComponent;
 
   @ViewChild('spaceSelect', { static: false })
-  spaceSelectElement: FormPickerComponent;
+  spaceSelectElement: SpacePickerComponent;
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {
@@ -87,12 +83,6 @@ export class EditReportInfoDialogComponent implements OnInit {
   }
 
   readonly unitLabel = 'Report';
-  readonly menuTooltip = railMenuTooltip;
-
-  readonly emptySpace: SpaceExtra = {
-    ...makeCopy(EMPTY_SPACE),
-    label: 'None'
-  };
 
   unitPath: string;
 
@@ -109,9 +99,7 @@ export class EditReportInfoDialogComponent implements OnInit {
   selectedAccessRoles: string[] = [];
   selectedSpace: string;
   combinedAccessRoles: AccessRoleCombined[] = [];
-  rolesAtOpen?: AccessRoleCombined[];
   canChangeSpace = false;
-  spacesPlusEmpty: SpaceExtra[] = [this.emptySpace];
 
   struct: StructState;
 
@@ -127,20 +115,6 @@ export class EditReportInfoDialogComponent implements OnInit {
     private uiQuery: UiQuery,
     private cd: ChangeDetectorRef
   ) {}
-
-  makeSpaceExtrasPlusEmpty(item: { spaces: Space[] }): SpaceExtra[] {
-    let { spaces } = item;
-
-    let spaceExtras: SpaceExtra[] = makeSpaceExtras({
-      spaces: (spaces ?? []).filter(
-        x => getEditSpace({ space: x.space }) !== EMPTY_SPACE_NAME
-      )
-    });
-
-    spaceExtras.unshift(this.emptySpace);
-
-    return spaceExtras;
-  }
 
   updateCombinedAccessRoles() {
     let selectedSpace = this.struct?.spaces?.find(
@@ -181,9 +155,6 @@ export class EditReportInfoDialogComponent implements OnInit {
 
     this.canChangeSpace = member.isAdmin === true || member.isEditor === true;
     this.struct = this.structQuery.getValue();
-    this.spacesPlusEmpty = this.makeSpaceExtrasPlusEmpty({
-      spaces: this.struct.spaces
-    });
 
     setValueAndMark({
       control: this.titleForm.controls['title'],

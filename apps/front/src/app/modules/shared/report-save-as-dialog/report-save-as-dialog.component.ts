@@ -17,7 +17,6 @@ import { take, tap } from 'rxjs/operators';
 import { EMPTY_SPACE, EMPTY_SPACE_NAME } from '#common/constants/top-front';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
-import { makeCopy } from '#common/functions/make-copy/make-copy';
 import { makeId } from '#common/functions/make-id/make-id';
 import type { ReportUnit } from '#common/types/backend/parts/report/report-unit';
 import type { ReportX } from '#common/types/backend/parts/report/report-x';
@@ -28,14 +27,14 @@ import type { ToBackendSaveModifyReportOutput } from '#common/types/backend/rout
 import type { ToBackendSaveModifyReportRequest } from '#common/types/backend/routes/reports/save-modify-report/save-modify-report-request';
 import type { ToBackendGetRolesOutput } from '#common/types/backend/routes/roles/get-roles/get-roles-output';
 import type { ToBackendGetRolesRequest } from '#common/types/backend/routes/roles/get-roles/get-roles-request';
-import type { Space } from '#common/types/blockml/parts/space';
-import type { SpaceExtra } from '#common/types/front/ui/space-extra';
 import type { AccessRoleCombined } from '#common/types/shared/access-role-combined';
 import { makeUnitDisplayPath } from '#front/app/functions/make-unit-display-path';
 import { setValueAndMark } from '#front/app/functions/set-value-and-mark';
-import { makeSpaceExtras } from '#front/app/functions/space/make-space-extras';
+import { getEditSpace } from '#front/app/functions/space/get-edit-space';
+import type { AccessRolesPickerComponent } from '#front/app/modules/shared/access-roles-picker/access-roles-picker.component';
 import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import type { ReportSaveAs } from '#front/app/modules/shared/report-save-as-dialog/report-save-as';
+import type { SpacePickerComponent } from '#front/app/modules/shared/space-picker/space-picker.component';
 import { MemberQuery } from '#front/app/queries/member.query';
 import { NavQuery } from '#front/app/queries/nav.query';
 import { ReportQuery } from '#front/app/queries/report.query';
@@ -63,10 +62,10 @@ export class ReportSaveAsDialogComponent implements OnInit {
   reportSaveAsDialogExistingReportSelectElement: FormPickerComponent;
 
   @ViewChild('reportSaveAsDialogRoleSelect', { static: false })
-  reportSaveAsDialogRoleSelectElement: FormPickerComponent;
+  reportSaveAsDialogRoleSelectElement: AccessRolesPickerComponent;
 
   @ViewChild('reportSaveAsDialogSpaceSelect', { static: false })
-  reportSaveAsDialogSpaceSelectElement: FormPickerComponent;
+  reportSaveAsDialogSpaceSelectElement: SpacePickerComponent;
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {
@@ -74,8 +73,6 @@ export class ReportSaveAsDialogComponent implements OnInit {
     this.reportSaveAsDialogRoleSelectElement?.close();
     this.reportSaveAsDialogSpaceSelectElement?.close();
   }
-
-  emptySpaceName = EMPTY_SPACE_NAME;
 
   spinnerNameReportSaveAs: string = 'ReportSaveAs';
 
@@ -106,7 +103,6 @@ export class ReportSaveAsDialogComponent implements OnInit {
   selectedAccessRoles: string[] = [];
   selectedSpace: string;
   combinedAccessRoles: AccessRoleCombined[] = [];
-  spacesPlusEmpty: SpaceExtra[] = [makeCopy(EMPTY_SPACE)];
   canSpecifyReportSpace = false;
 
   struct: StructState;
@@ -125,16 +121,6 @@ export class ReportSaveAsDialogComponent implements OnInit {
     private navigateService: NavigateService,
     private cd: ChangeDetectorRef
   ) {}
-
-  makeSpaceExtrasPlusEmpty(item: { spaces: Space[] }): SpaceExtra[] {
-    let { spaces } = item;
-
-    let spaceExtras: SpaceExtra[] = makeSpaceExtras({
-      spaces: spaces ?? []
-    });
-
-    return [makeCopy(EMPTY_SPACE), ...spaceExtras];
-  }
 
   updateCombinedAccessRoles() {
     let selectedSpace = this.struct?.spaces?.find(
@@ -180,10 +166,6 @@ export class ReportSaveAsDialogComponent implements OnInit {
 
     this.struct = this.structQuery.getValue();
 
-    this.spacesPlusEmpty = this.makeSpaceExtrasPlusEmpty({
-      spaces: this.struct.spaces
-    });
-
     this.fromReportId = this.ref.data.report.reportId;
     this.newReportId =
       this.report.draft === true ? this.fromReportId : makeId();
@@ -195,7 +177,7 @@ export class ReportSaveAsDialogComponent implements OnInit {
 
     this.selectedAccessRoles = [...(this.report.accessRoles || [])];
     this.selectedSpace = this.canSpecifyReportSpace
-      ? (this.report.space ?? EMPTY_SPACE.space)
+      ? getEditSpace({ space: this.report.space })
       : EMPTY_SPACE.space;
     this.updateCombinedAccessRoles();
 
@@ -423,7 +405,7 @@ export class ReportSaveAsDialogComponent implements OnInit {
       );
       this.titleForm.controls['title'].setValue(selectedReport.title);
       this.selectedAccessRoles = [...(selectedReport.accessRoles || [])];
-      this.selectedSpace = selectedReport.space ?? EMPTY_SPACE.space;
+      this.selectedSpace = getEditSpace({ space: selectedReport.space });
       this.updateCombinedAccessRoles();
       this.updatePaths();
       this.cd.detectChanges();

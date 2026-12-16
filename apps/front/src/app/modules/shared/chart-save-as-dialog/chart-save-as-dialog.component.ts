@@ -23,10 +23,9 @@ import {
   TILE_DEFAULT_PLATE_X,
   TILE_DEFAULT_PLATE_Y
 } from '#common/constants/top';
-import { EMPTY_SPACE, EMPTY_SPACE_NAME } from '#common/constants/top-front';
+import { EMPTY_SPACE_NAME } from '#common/constants/top-front';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
-import { makeCopy } from '#common/functions/make-copy/make-copy';
 import { makeId } from '#common/functions/make-id/make-id';
 import { makeSpaceUnits } from '#common/functions/make-space-units/make-space-units';
 import type { ChartX } from '#common/types/backend/parts/chart/chart-x';
@@ -45,16 +44,16 @@ import type { ToBackendGetRolesOutput } from '#common/types/backend/routes/roles
 import type { ToBackendGetRolesRequest } from '#common/types/backend/routes/roles/get-roles/get-roles-request';
 import type { Chart } from '#common/types/blockml/parts/chart/chart';
 import type { Model } from '#common/types/blockml/parts/model/model';
-import type { Space } from '#common/types/blockml/parts/space';
-import type { SpaceExtra } from '#common/types/front/ui/space-extra';
 import type { AccessRoleCombined } from '#common/types/shared/access-role-combined';
 import { makeUnitDisplayPath } from '#front/app/functions/make-unit-display-path';
 import { setValueAndMark } from '#front/app/functions/set-value-and-mark';
-import { makeSpaceExtras } from '#front/app/functions/space/make-space-extras';
+import { getEditSpace } from '#front/app/functions/space/get-edit-space';
 import { spaceUnitToDashboardUnit } from '#front/app/functions/space/space-unit-to-dashboard-unit';
+import type { AccessRolesPickerComponent } from '#front/app/modules/shared/access-roles-picker/access-roles-picker.component';
 import type { ChartSaveAs } from '#front/app/modules/shared/chart-save-as-dialog/chart-save-as';
 import type { TileSaveAs } from '#front/app/modules/shared/chart-save-as-dialog/tile-save-as';
 import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
+import type { SpacePickerComponent } from '#front/app/modules/shared/space-picker/space-picker.component';
 import { ChartsQuery } from '#front/app/queries/charts.query';
 import { MemberQuery } from '#front/app/queries/member.query';
 import { NavQuery } from '#front/app/queries/nav.query';
@@ -86,10 +85,10 @@ export class ChartSaveAsDialogComponent implements OnInit, OnDestroy {
   chartSaveAsDialogTileSelectElement: FormPickerComponent;
 
   @ViewChild('chartSaveAsDialogRoleSelect', { static: false })
-  chartSaveAsDialogRoleSelectElement: FormPickerComponent;
+  chartSaveAsDialogRoleSelectElement: AccessRolesPickerComponent;
 
   @ViewChild('chartSaveAsDialogSpaceSelect', { static: false })
-  chartSaveAsDialogSpaceSelectElement: FormPickerComponent;
+  chartSaveAsDialogSpaceSelectElement: SpacePickerComponent;
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {
@@ -98,8 +97,6 @@ export class ChartSaveAsDialogComponent implements OnInit, OnDestroy {
     this.chartSaveAsDialogRoleSelectElement?.close();
     this.chartSaveAsDialogSpaceSelectElement?.close();
   }
-
-  emptySpaceName = EMPTY_SPACE_NAME;
 
   spinnerNameChartSaveAsDashboard: string = 'ChartSaveAsDashboard';
 
@@ -142,7 +139,6 @@ export class ChartSaveAsDialogComponent implements OnInit, OnDestroy {
   selectedAccessRoles: string[] = [];
   selectedSpace: string;
   combinedAccessRoles: AccessRoleCombined[] = [];
-  spacesPlusEmpty: SpaceExtra[] = [makeCopy(EMPTY_SPACE)];
   canSpecifyChartSpace = false;
   struct: StructState;
 
@@ -159,16 +155,6 @@ export class ChartSaveAsDialogComponent implements OnInit, OnDestroy {
     private structQuery: StructQuery,
     private cd: ChangeDetectorRef
   ) {}
-
-  makeSpaceExtrasPlusEmpty(item: { spaces: Space[] }): SpaceExtra[] {
-    let { spaces } = item;
-
-    let spaceExtras: SpaceExtra[] = makeSpaceExtras({
-      spaces: spaces ?? []
-    });
-
-    return [makeCopy(EMPTY_SPACE), ...spaceExtras];
-  }
 
   updateCombinedAccessRoles() {
     let selectedSpace = this.struct?.spaces?.find(
@@ -214,12 +200,8 @@ export class ChartSaveAsDialogComponent implements OnInit, OnDestroy {
 
     this.struct = this.structQuery.getValue();
 
-    this.spacesPlusEmpty = this.makeSpaceExtrasPlusEmpty({
-      spaces: this.struct.spaces
-    });
-
     this.selectedAccessRoles = [...(this.chart.accessRoles || [])];
-    this.selectedSpace = this.chart.space ?? EMPTY_SPACE.space;
+    this.selectedSpace = getEditSpace({ space: this.chart.space });
     this.updateCombinedAccessRoles();
 
     setValueAndMark({

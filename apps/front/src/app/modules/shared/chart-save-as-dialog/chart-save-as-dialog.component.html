@@ -125,38 +125,14 @@
           tp="Admin or Editor role required"
           [tpIsEnabled]="canSpecifyChartSpace === false"
         >
-          <m-form-picker
+          <m-space-picker
             #chartSaveAsDialogSpaceSelect
-            data-cy="chartSaveAsDialogSpaceSelect"
-            class="select-h-10"
-            [ngClass]="{
-              'pointer-events-none': canSpecifyChartSpace === false
-            }"
-            [class.report-space-select-disabled]="
-              canSpecifyChartSpace === false
-            "
-            [items]="spacesPlusEmpty"
-            [multiple]="false"
-            [searchable]="true"
-            [clearable]="false"
-            [disabled]="canSpecifyChartSpace === false"
-            [(ngModel)]="selectedSpace"
-            (change)="spaceChange()"
-            bindLabel="label"
-            bindValue="space"
-          >
-            <ng-template #pickerLabel let-item="item">
-              <div mOverflowTooltip class="ml-1 truncate text-base">{{
-                item.space === emptySpaceName ? '' : item.label
-              }}</div>
-            </ng-template>
-
-            <ng-template #pickerOption let-item="item">
-              <div mOverflowTooltip class="ml-1 truncate text-base">{{
-                item.label
-              }}</div>
-            </ng-template>
-          </m-form-picker>
+            pickerId="chartSaveAsDialogSpaceSelect"
+            [spaces]="struct.spaces"
+            [canChangeSpace]="canSpecifyChartSpace"
+            [(selectedSpace)]="selectedSpace"
+            (spaceChange)="spaceChange()"
+          ></m-space-picker>
         </div>
       </div>
 
@@ -169,53 +145,14 @@
         </div>
 
         <div class="flex min-w-0 flex-col items-start">
-          <div [tp]="templateAddAccessRole" [tpIsEnabled]="roles.length === 0">
-            <ng-template #templateAddAccessRole>
-              <div>Project has no roles</div>
-            </ng-template>
-
-            <m-form-picker
-              #chartSaveAsDialogRoleSelect
-              data-cy="chartSaveAsDialogRoleSelect"
-              class="select-h-10"
-              [items]="roles"
-              [multiple]="true"
-              [searchable]="true"
-              [clearable]="true"
-              [(ngModel)]="selectedAccessRoles"
-              (selectionChange)="accessRolesChange()"
-              bindLabel="roleId"
-              bindValue="roleId"
-            >
-              <ng-template #pickerLabel let-item="item">
-                <div
-                  mOverflowTooltip
-                  class="rounded-m-md truncate bg-green-200 px-2 text-base text-green-700"
-                  >{{ item.roleId }}</div
-                >
-              </ng-template>
-
-              <ng-template #pickerOption let-item="item">
-                <div mOverflowTooltip class="ml-1 truncate text-base">{{
-                  item.roleId
-                }}</div>
-              </ng-template>
-            </m-form-picker>
-
-            <div class="ml-[14px] mt-2 flex w-96 flex-wrap gap-2 text-base">
-              <span
-                mOverflowTooltip
-                *ngFor="let accessRole of combinedAccessRoles"
-                class="rounded-m-md truncate px-2"
-                [ngClass]="{
-                  'bg-green-200 text-green-700': accessRole.isDirect,
-                  'bg-slate-200 text-slate-700': !accessRole.isDirect
-                }"
-              >
-                {{ accessRole.role }}
-              </span>
-            </div>
-          </div>
+          <m-access-roles-picker
+            #chartSaveAsDialogRoleSelect
+            pickerId="chartSaveAsDialogRoleSelect"
+            [roles]="roles"
+            [combinedAccessRoles]="combinedAccessRoles"
+            [(selectedAccessRoles)]="selectedAccessRoles"
+            (selectionChange)="accessRolesChange()"
+          ></m-access-roles-picker>
         </div>
       </div>
     </ng-container>
