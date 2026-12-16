@@ -1,8 +1,8 @@
 import type { MconfigField } from '#common/types/backend/parts/mconfig/mconfig-field';
 import type { FieldResult } from '#common/types/blockml/parts/field/field-result';
 import type { FileExtension } from '#common/types/blockml/parts/file/file-extension';
-import type { Space } from '#common/types/blockml/parts/space';
 import type { RefreshItem } from '#common/types/front/ui/refresh-item';
+import type { SpaceExtra } from '#common/types/front/ui/space-extra';
 import type { TimeSpec } from '#common/types/shared/time/timespec';
 
 export const SPECIAL_ERROR = 'SPECIAL_ERROR';
@@ -160,7 +160,7 @@ export const EMPTY_MCONFIG_FIELD: MconfigField = {
 
 export const EMPTY_SPACE_NAME = 'EMPTY_SPACE_NAME';
 
-export const EMPTY_SPACE: Space & { label: string } = {
+export const EMPTY_SPACE: SpaceExtra = {
   space: EMPTY_SPACE_NAME,
   ancestorSpaces: [],
   title: undefined,

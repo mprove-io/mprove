@@ -29,12 +29,13 @@ import type { ToBackendGetRolesOutput } from '#common/types/backend/routes/roles
 import type { ToBackendGetRolesRequest } from '#common/types/backend/routes/roles/get-roles/get-roles-request';
 import type { Space } from '#common/types/blockml/parts/space';
 import type { RepoType } from '#common/types/disk/parts/repo/repo-type';
+import type { SpaceExtra } from '#common/types/front/ui/space-extra';
 import type { AccessRoleCombined } from '#common/types/shared/access-role-combined';
 import { isUnitInfoUnchanged } from '#front/app/functions/is-unit-info-unchanged';
 import { makeUnitDisplayPath } from '#front/app/functions/make-unit-display-path';
 import { setValueAndMark } from '#front/app/functions/set-value-and-mark';
 import { getEditSpace } from '#front/app/functions/space/get-edit-space';
-import { makeSpaceOptions } from '#front/app/functions/space/make-space-options';
+import { makeSpaceExtras } from '#front/app/functions/space/make-space-extras';
 import { railMenuTooltip } from '#front/app/modules/navbar/rail-menu-tooltip';
 import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { DashboardQuery } from '#front/app/queries/dashboard.query';
@@ -56,8 +57,6 @@ export type EditDashboardInfoDialogData = {
   envId: string;
   dashboardUnit: DashboardUnit;
 };
-
-type SpaceOption = typeof EMPTY_SPACE;
 
 @Component({
   selector: 'm-edit-dashboard-info-dialog',
@@ -89,7 +88,7 @@ export class EditDashboardInfoDialogComponent implements OnInit {
   readonly unitLabel = 'Dashboard';
   readonly menuTooltip = railMenuTooltip;
 
-  readonly emptySpace: SpaceOption = {
+  readonly emptySpace: SpaceExtra = {
     ...makeCopy(EMPTY_SPACE),
     label: 'None'
   };
@@ -111,7 +110,7 @@ export class EditDashboardInfoDialogComponent implements OnInit {
   combinedAccessRoles: AccessRoleCombined[] = [];
   rolesAtOpen?: AccessRoleCombined[];
   canChangeSpace = false;
-  spacesPlusEmpty: SpaceOption[] = [this.emptySpace];
+  spacesPlusEmpty: SpaceExtra[] = [this.emptySpace];
   struct: StructState;
 
   constructor(
@@ -127,18 +126,18 @@ export class EditDashboardInfoDialogComponent implements OnInit {
     private cd: ChangeDetectorRef
   ) {}
 
-  makeSpacesPlusEmpty(item: { spaces: Space[] }): SpaceOption[] {
+  makeSpaceExtrasPlusEmpty(item: { spaces: Space[] }): SpaceExtra[] {
     let { spaces } = item;
 
-    let spaceOptions: SpaceOption[] = makeSpaceOptions({
+    let spaceExtras: SpaceExtra[] = makeSpaceExtras({
       spaces: (spaces ?? []).filter(
         x => getEditSpace({ space: x.space }) !== EMPTY_SPACE_NAME
       )
     });
 
-    let options: SpaceOption[] = [this.emptySpace, ...spaceOptions];
+    spaceExtras.unshift(this.emptySpace);
 
-    return options;
+    return spaceExtras;
   }
 
   updateCombinedAccessRoles() {
@@ -180,7 +179,7 @@ export class EditDashboardInfoDialogComponent implements OnInit {
 
     this.canChangeSpace = member.isAdmin === true || member.isEditor === true;
     this.struct = this.structQuery.getValue();
-    this.spacesPlusEmpty = this.makeSpacesPlusEmpty({
+    this.spacesPlusEmpty = this.makeSpaceExtrasPlusEmpty({
       spaces: this.struct.spaces
     });
 

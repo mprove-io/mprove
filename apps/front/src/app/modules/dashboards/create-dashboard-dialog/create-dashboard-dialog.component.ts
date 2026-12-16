@@ -30,8 +30,9 @@ import type { ToBackendSaveCreateDashboardRequest } from '#common/types/backend/
 import type { ToBackendGetRolesOutput } from '#common/types/backend/routes/roles/get-roles/get-roles-output';
 import type { ToBackendGetRolesRequest } from '#common/types/backend/routes/roles/get-roles/get-roles-request';
 import type { Space } from '#common/types/blockml/parts/space';
+import type { SpaceExtra } from '#common/types/front/ui/space-extra';
 import { makeUnitDisplayPath } from '#front/app/functions/make-unit-display-path';
-import { makeSpaceOptions } from '#front/app/functions/space/make-space-options';
+import { makeSpaceExtras } from '#front/app/functions/space/make-space-extras';
 import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { DashboardUnitsQuery } from '#front/app/queries/dashboard-units.query';
 import { MemberQuery } from '#front/app/queries/member.query';
@@ -47,8 +48,6 @@ import { SharedModule } from '../../shared/shared.module';
 export type CreateDashboardDialogData = {
   apiService: ApiService;
 };
-
-type SpaceOption = typeof EMPTY_SPACE;
 
 @Component({
   selector: 'm-create-dashboard-dialog',
@@ -95,7 +94,7 @@ export class CreateDashboardDialogComponent implements OnInit {
   selectedSpace: string;
   combinedAccessRoles: string[] = [];
   combinedAccessRolesText = '';
-  spacesPlusEmpty: SpaceOption[] = [makeCopy(EMPTY_SPACE)];
+  spacesPlusEmpty: SpaceExtra[] = [makeCopy(EMPTY_SPACE)];
   canSpecifyDashboardSpace = false;
 
   newDashboardId = makeId();
@@ -148,14 +147,14 @@ export class CreateDashboardDialogComponent implements OnInit {
     private cd: ChangeDetectorRef
   ) {}
 
-  makeSpacesPlusEmpty(item: { spaces: Space[] }): SpaceOption[] {
+  makeSpaceExtrasPlusEmpty(item: { spaces: Space[] }): SpaceExtra[] {
     let { spaces } = item;
 
-    let spaceOptions: SpaceOption[] = makeSpaceOptions({
+    let spaceExtras: SpaceExtra[] = makeSpaceExtras({
       spaces: spaces ?? []
     });
 
-    return [makeCopy(EMPTY_SPACE), ...spaceOptions];
+    return [makeCopy(EMPTY_SPACE), ...spaceExtras];
   }
 
   updateCombinedAccessRoles() {
@@ -203,7 +202,7 @@ export class CreateDashboardDialogComponent implements OnInit {
     this.nav = this.navQuery.getValue();
     this.struct = this.structQuery.getValue();
 
-    this.spacesPlusEmpty = this.makeSpacesPlusEmpty({
+    this.spacesPlusEmpty = this.makeSpaceExtrasPlusEmpty({
       spaces: this.struct.spaces
     });
 

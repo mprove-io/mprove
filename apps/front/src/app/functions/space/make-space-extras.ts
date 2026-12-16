@@ -1,9 +1,7 @@
-import type { EMPTY_SPACE } from '#common/constants/top-front';
 import type { Space } from '#common/types/blockml/parts/space';
+import type { SpaceExtra } from '#common/types/front/ui/space-extra';
 
-export function makeSpaceOptions(item: {
-  spaces: Space[];
-}): (typeof EMPTY_SPACE)[] {
+export function makeSpaceExtras(item: { spaces: Space[] }): SpaceExtra[] {
   let { spaces } = item;
 
   let titleCount: Map<string, number> = new Map();
@@ -12,7 +10,7 @@ export function makeSpaceOptions(item: {
     titleCount.set(space.fullTitle, (titleCount.get(space.fullTitle) ?? 0) + 1);
   });
 
-  let options: (typeof EMPTY_SPACE)[] = spaces.map(space => ({
+  let spaceExtras: SpaceExtra[] = spaces.map(space => ({
     ...space,
     label:
       titleCount.get(space.fullTitle) > 1
@@ -20,5 +18,5 @@ export function makeSpaceOptions(item: {
         : space.fullTitle
   }));
 
-  return options;
+  return spaceExtras;
 }

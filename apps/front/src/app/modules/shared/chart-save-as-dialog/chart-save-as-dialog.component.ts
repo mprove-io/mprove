@@ -46,10 +46,11 @@ import type { ToBackendGetRolesRequest } from '#common/types/backend/routes/role
 import type { Chart } from '#common/types/blockml/parts/chart/chart';
 import type { Model } from '#common/types/blockml/parts/model/model';
 import type { Space } from '#common/types/blockml/parts/space';
+import type { SpaceExtra } from '#common/types/front/ui/space-extra';
 import type { AccessRoleCombined } from '#common/types/shared/access-role-combined';
 import { makeUnitDisplayPath } from '#front/app/functions/make-unit-display-path';
 import { setValueAndMark } from '#front/app/functions/set-value-and-mark';
-import { makeSpaceOptions } from '#front/app/functions/space/make-space-options';
+import { makeSpaceExtras } from '#front/app/functions/space/make-space-extras';
 import { spaceUnitToDashboardUnit } from '#front/app/functions/space/space-unit-to-dashboard-unit';
 import type { ChartSaveAs } from '#front/app/modules/shared/chart-save-as-dialog/chart-save-as';
 import type { TileSaveAs } from '#front/app/modules/shared/chart-save-as-dialog/tile-save-as';
@@ -69,8 +70,6 @@ export type ChartSaveAsDialogData = {
   chart: Chart;
   model: Model;
 };
-
-type SpaceOption = typeof EMPTY_SPACE;
 
 @Component({
   standalone: false,
@@ -143,7 +142,7 @@ export class ChartSaveAsDialogComponent implements OnInit, OnDestroy {
   selectedAccessRoles: string[] = [];
   selectedSpace: string;
   combinedAccessRoles: AccessRoleCombined[] = [];
-  spacesPlusEmpty: SpaceOption[] = [makeCopy(EMPTY_SPACE)];
+  spacesPlusEmpty: SpaceExtra[] = [makeCopy(EMPTY_SPACE)];
   canSpecifyChartSpace = false;
   struct: StructState;
 
@@ -161,14 +160,14 @@ export class ChartSaveAsDialogComponent implements OnInit, OnDestroy {
     private cd: ChangeDetectorRef
   ) {}
 
-  makeSpacesPlusEmpty(item: { spaces: Space[] }): SpaceOption[] {
+  makeSpaceExtrasPlusEmpty(item: { spaces: Space[] }): SpaceExtra[] {
     let { spaces } = item;
 
-    let spaceOptions: SpaceOption[] = makeSpaceOptions({
+    let spaceExtras: SpaceExtra[] = makeSpaceExtras({
       spaces: spaces ?? []
     });
 
-    return [makeCopy(EMPTY_SPACE), ...spaceOptions];
+    return [makeCopy(EMPTY_SPACE), ...spaceExtras];
   }
 
   updateCombinedAccessRoles() {
@@ -215,7 +214,7 @@ export class ChartSaveAsDialogComponent implements OnInit, OnDestroy {
 
     this.struct = this.structQuery.getValue();
 
-    this.spacesPlusEmpty = this.makeSpacesPlusEmpty({
+    this.spacesPlusEmpty = this.makeSpaceExtrasPlusEmpty({
       spaces: this.struct.spaces
     });
 

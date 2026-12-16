@@ -29,10 +29,11 @@ import type { ToBackendSaveModifyReportRequest } from '#common/types/backend/rou
 import type { ToBackendGetRolesOutput } from '#common/types/backend/routes/roles/get-roles/get-roles-output';
 import type { ToBackendGetRolesRequest } from '#common/types/backend/routes/roles/get-roles/get-roles-request';
 import type { Space } from '#common/types/blockml/parts/space';
+import type { SpaceExtra } from '#common/types/front/ui/space-extra';
 import type { AccessRoleCombined } from '#common/types/shared/access-role-combined';
 import { makeUnitDisplayPath } from '#front/app/functions/make-unit-display-path';
 import { setValueAndMark } from '#front/app/functions/set-value-and-mark';
-import { makeSpaceOptions } from '#front/app/functions/space/make-space-options';
+import { makeSpaceExtras } from '#front/app/functions/space/make-space-extras';
 import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import type { ReportSaveAs } from '#front/app/modules/shared/report-save-as-dialog/report-save-as';
 import { MemberQuery } from '#front/app/queries/member.query';
@@ -51,8 +52,6 @@ export type ReportSaveAsDialogData = {
   reports: ReportUnit[];
   report: ReportX;
 };
-
-type SpaceOption = typeof EMPTY_SPACE;
 
 @Component({
   standalone: false,
@@ -107,7 +106,7 @@ export class ReportSaveAsDialogComponent implements OnInit {
   selectedAccessRoles: string[] = [];
   selectedSpace: string;
   combinedAccessRoles: AccessRoleCombined[] = [];
-  spacesPlusEmpty: SpaceOption[] = [makeCopy(EMPTY_SPACE)];
+  spacesPlusEmpty: SpaceExtra[] = [makeCopy(EMPTY_SPACE)];
   canSpecifyReportSpace = false;
 
   struct: StructState;
@@ -127,14 +126,14 @@ export class ReportSaveAsDialogComponent implements OnInit {
     private cd: ChangeDetectorRef
   ) {}
 
-  makeSpacesPlusEmpty(item: { spaces: Space[] }): SpaceOption[] {
+  makeSpaceExtrasPlusEmpty(item: { spaces: Space[] }): SpaceExtra[] {
     let { spaces } = item;
 
-    let spaceOptions: SpaceOption[] = makeSpaceOptions({
+    let spaceExtras: SpaceExtra[] = makeSpaceExtras({
       spaces: spaces ?? []
     });
 
-    return [makeCopy(EMPTY_SPACE), ...spaceOptions];
+    return [makeCopy(EMPTY_SPACE), ...spaceExtras];
   }
 
   updateCombinedAccessRoles() {
@@ -181,7 +180,7 @@ export class ReportSaveAsDialogComponent implements OnInit {
 
     this.struct = this.structQuery.getValue();
 
-    this.spacesPlusEmpty = this.makeSpacesPlusEmpty({
+    this.spacesPlusEmpty = this.makeSpaceExtrasPlusEmpty({
       spaces: this.struct.spaces
     });
 
