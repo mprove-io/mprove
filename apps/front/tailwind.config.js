@@ -96,7 +96,8 @@ module.exports = {
           )
         ),
         'ui-15': 'calc(0.9375rem * 2 / 3)',
-        'ui-17': 'calc(1.0625rem * 2 / 3)'
+        'ui-17': 'calc(1.0625rem * 2 / 3)',
+        'ui-19': 'calc(1.1875rem * 2 / 3)'
       },
       // colors: {
       //   green: colors.emerald,
