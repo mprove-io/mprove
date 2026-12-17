@@ -9,6 +9,7 @@ import {
 import { TippyDirective } from '@ngneat/helipopper';
 import { TIPPY_CONFIG, type TippyProps } from '@ngneat/helipopper/config';
 import tippy, { type Instance } from 'tippy.js';
+import { getTooltipContainer } from '#front/app/functions/get-tooltip-container';
 
 @Directive({
   selector: '[mOverflowTooltip]',
@@ -69,9 +70,7 @@ export class OverflowTooltipDirective implements OnDestroy {
       ...this.tooltip,
       trigger: 'manual',
       getReferenceClientRect: () => host.getBoundingClientRect(),
-      appendTo:
-        host.ownerDocument.querySelector('dialog[open]') ??
-        host.ownerDocument.body,
+      appendTo: getTooltipContainer({ reference: host }),
       content: text,
       allowHTML: false
     });

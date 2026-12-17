@@ -16,9 +16,13 @@
   [showLoadingIndicator]="false"
   [items]="branchesList"
   [clearable]="false"
-  [searchable]="false"
+  [searchable]="true"
+  searchPlaceholder="Search branch / repo"
+  notFoundText="No branches found"
   label="Repository and branch"
   popupWidth="max-content"
+  popupPaddingInline="8px"
+  popupMinWidth="min(18rem, calc(100vw - 1rem))"
   [sidePlacement]="isSideMenu"
   [disabled]="selectedProjectId === undefined || needSave === true"
   [(ngModel)]="selectedBranchExtraId"
@@ -36,37 +40,49 @@
     <ng-container *ngTemplateOutlet="branchSelection"></ng-container>
   </ng-template>
 
+  @if (isEditor === true && repo?.repoId && !branchesListLoading) {
+    <ng-template #pickerSearchAction>
+      <button
+        type="button"
+        data-cy="branchSelectCreateBranchButton"
+        class="branch-picker-create-trigger standard-table-icon-action text-s1 !size-[var(--popup-list-row-height)]"
+        aria-label="Create Branch"
+        tp="Create Branch"
+        (click)="createNewBranch({ branchSelect: branchSelect, event: $event })"
+      >
+        <m-add-icon aria-hidden="true"></m-add-icon>
+      </button>
+    </ng-template>
+  }
+
   <ng-template #pickerOption let-item="item">
-    @let separator = ' - ';
-    @let separatorIndex = item.extraName.indexOf(separator);
-    @let isSession = item.repoType === sessionRepoType;
+    <span mOverflowTooltip class="branch-picker-detail min-w-0 truncate">{{
+      item.branchId
+    }}</span>
     <ng-container
       *ngTemplateOutlet="
-        branchLabel;
-        context: {
-          branch: item,
-          name: isSession
-            ? item.branchId
-            : item.extraName.slice(0, separatorIndex),
-          detail: isSession
-            ? item.repoType
-            : item.extraName.slice(separatorIndex + separator.length)
-        }
+        repoBadge;
+        context: { $implicit: item.repositoryLabel }
       "
     ></ng-container>
   </ng-template>
 
   @if (showBranchActions) {
     <ng-template #pickerOptionActions let-item="item">
-      <button
-        type="button"
-        class="branch-picker-actions-trigger text-s500 rounded-m-md flex size-[var(--popup-list-row-height)] shrink-0 cursor-pointer items-center justify-center"
-        data-cy="branchSelectOptionsMenuButton"
-        [cdkMenuTriggerFor]="branchActionsMenu"
-        mPopupDismissal
+      <div
+        class="branch-picker-actions grid size-[var(--popup-list-row-height)] place-items-center"
       >
-        <m-dots-vertical-icon aria-hidden="true"></m-dots-vertical-icon>
-      </button>
+        <button
+          type="button"
+          class="catalog-row-action text-s500 rounded-m-md focus-visible:bg-m-basic-hover-extra flex size-8 items-center justify-center"
+          data-cy="branchSelectOptionsMenuButton"
+          aria-label="Branch actions"
+          [cdkMenuTriggerFor]="branchActionsMenu"
+          mPopupDismissal
+        >
+          <m-dots-vertical-icon aria-hidden="true"></m-dots-vertical-icon>
+        </button>
+      </div>
 
       <ng-template #branchActionsMenu>
         <div class="rail-popup" cdkMenu>
@@ -92,7 +108,6 @@
               "
               [tpIsEnabled]="isMergeDisabled"
               [tpPlacement]="isSideMenu ? 'right' : 'top'"
-              [tpAppendTo]="menuTooltip.appendTo"
             >
               <button
                 type="button"
@@ -123,7 +138,6 @@
             "
             [tpIsEnabled]="isDeleteDisabled"
             [tpPlacement]="isSideMenu ? 'right' : 'top'"
-            [tpAppendTo]="menuTooltip.appendTo"
           >
             <button
               type="button"
@@ -158,22 +172,6 @@
       branches
     </div>
 
-    @if (isEditor === true && repo?.repoId && !branchesListLoading) {
-      <div
-        class="mb-3 mt-1 flex min-h-[var(--popup-list-row-height)] items-center ps-[var(--popup-menu-padding-start)]"
-      >
-        <button
-          type="button"
-          data-cy="branchSelectCreateBranchButton"
-          class="panel-outline-action panel-outline-action-compact"
-          (click)="
-            createNewBranch({ branchSelect: branchSelect, event: $event })
-          "
-          >New Branch</button
-        >
-      </div>
-    }
-
     <!-- <div
       class="cursor-default p-3 text-s400"
       *ngIf="
@@ -189,8 +187,16 @@
   </ng-template>
 </m-form-picker>
 
+<ng-template #repoBadge let-label>
+  <span
+    mOverflowTooltip
+    class="branch-picker-badge h-[14px] shrink-0 self-center truncate px-1 text-[11px] font-semibold leading-[14px] text-[color:var(--rail-muted)]"
+    >{{ label }}</span
+  >
+</ng-template>
+
 <ng-template #branchSelection let-branch="branch">
-  <div class="rail-picker-selection">
+  <div class="rail-picker-selection min-w-0 max-w-full">
     <span class="rail-picker-heading">
       <span class="rail-label">Branch</span>
       <span class="rail-picker-spinner">
@@ -199,47 +205,26 @@
         }
       </span>
     </span>
-    <div class="rail-picker-value">
+    <div
+      class="rail-picker-value"
+      [class.session-branch-value]="branch?.repoType === sessionRepoType"
+    >
       @if (branch) {
-        <ng-container
-          *ngTemplateOutlet="
-            branchLabel;
-            context: { branch: branch, name: branch.branchId }
-          "
-        ></ng-container>
+        <span mOverflowTooltip class="min-w-0 truncate">{{
+          branch.branchId
+        }}</span>
+        @if (branch.repoType !== productionRepoType) {
+          <ng-container
+            *ngTemplateOutlet="
+              repoBadge;
+              context: { $implicit: branch.repoType }
+            "
+          ></ng-container>
+        }
       } @else {
         Select
       }
     </div>
-  </div>
-</ng-template>
-
-<ng-template
-  #branchLabel
-  let-branch="branch"
-  let-name="name"
-  let-detail="detail"
->
-  <div class="flex min-w-0 items-center gap-2">
-    <span mOverflowTooltip class="truncate">{{ name }}</span>
-    @let branchTypeClass = branchTypeClassMap.get(branch.repoType);
-    @if (
-      branchTypeClass && (detail || branch.repoType !== productionRepoType)
-    ) {
-      <span
-        class="size-2 shrink-0 rounded-full"
-        [ngClass]="branchTypeClass"
-        role="img"
-        [attr.title]="branch.repoType"
-      ></span>
-    }
-    @if (detail) {
-      <span
-        mOverflowTooltip
-        class="branch-picker-detail truncate text-[color:var(--rail-muted)]"
-        >{{ detail }}</span
-      >
-    }
   </div>
 </ng-template>
 

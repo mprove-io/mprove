@@ -79,6 +79,7 @@ export class SearchablePickerComponent {
       }>
     >();
   readonly headerTemplate = input<TemplateRef<unknown>>();
+  readonly searchActionTemplate = input<TemplateRef<unknown>>();
   readonly optionActionTemplate =
     input<TemplateRef<{ $implicit: SearchablePickerOption }>>();
   readonly footerTemplate = input<TemplateRef<unknown>>();

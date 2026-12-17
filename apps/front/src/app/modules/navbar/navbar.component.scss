@@ -388,6 +388,34 @@
     padding-inline: 0;
   }
 
+  .rail-branch-slot .rail-picker-value {
+    @apply flex items-baseline gap-x-3;
+
+    .branch-picker-badge {
+      align-self: baseline;
+    }
+  }
+
+  &.side-menu .rail-branch-slot {
+    .form-picker-trigger {
+      height: auto;
+      min-height: var(--rail-picker-height);
+    }
+
+    .rail-picker-value {
+      @apply flex-wrap;
+    }
+
+    .session-branch-value > span:first-child {
+      flex-basis: 100%;
+    }
+
+    .branch-picker-badge {
+      margin-bottom: 6px;
+      padding-inline: 0;
+    }
+  }
+
   .rail-picker m-env-select .form-picker-trigger {
     font-size: inherit;
   }
@@ -504,7 +532,11 @@
     .top-nav:is(.top-nav-measuring, :not(.top-nav-branch-collapsed)) {
       .rail-branch-slot {
         width: max-content;
-        max-width: calc(9rem + var(--rail-picker-spinner-space));
+        max-width: calc(14rem + var(--rail-picker-spinner-space));
+
+        &:has(.session-branch-value) {
+          max-width: calc(17.5rem + var(--rail-picker-spinner-space));
+        }
       }
     }
 
@@ -639,7 +671,7 @@
     :where(span, div, m-field-label):not(
       :where(
           m-field-result *,
-          .branch-picker-detail,
+          .branch-picker-badge,
           [aria-hidden='true'],
           [aria-hidden='true'] *
         )
@@ -767,22 +799,32 @@
   }
 }
 
-.searchable-picker-popup
-  .rail-item[aria-current='true']:has(.branch-picker-detail) {
-  font-weight: 700;
+.searchable-picker-popup:has(
+    .branch-picker-detail,
+    .branch-picker-create-trigger
+  ) {
+  --popup-list-row-height: 26px;
+  --popup-list-padding-inline: 8px;
+  --popup-list-row-padding: 2px var(--popup-list-padding-inline);
 
-  .branch-picker-detail {
-    color: inherit;
+  .branch-picker-badge {
+    max-width: 50%;
+    margin-inline-start: auto;
+    padding-inline: 6px 0;
+    text-align: end;
   }
-}
 
-.branch-picker-actions-trigger {
-  > m-dots-vertical-icon {
-    @apply rounded-m-md grid size-[24px] place-items-center;
-  }
+  .popup-option-list > :last-child {
+    > .rail-item:last-child,
+    > .searchable-picker-action-row:last-child > .rail-item {
+      min-height: calc(var(--popup-list-row-height) + 4px);
+      padding-block-end: 6px;
+    }
 
-  &:is(:hover, :focus-visible, [aria-expanded='true']) > m-dots-vertical-icon {
-    @apply bg-m-basic-hover-extra;
+    > .searchable-picker-action-row:last-child .branch-picker-actions {
+      height: calc(var(--popup-list-row-height) + 4px);
+      padding-block-end: 4px;
+    }
   }
 }
 

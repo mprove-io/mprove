@@ -31,6 +31,7 @@ import { UiSwitchModule } from 'ngx-ui-switch';
 import tippy from 'tippy.js';
 import { AppComponent } from './app/app.component';
 import { appRoutes } from './app/app-routes';
+import { getTooltipContainer } from './app/functions/get-tooltip-container';
 import { AuthModule } from './app/modules/auth/auth.module';
 import { BuilderModule } from './app/modules/builder/builder.module';
 import { ChatModule } from './app/modules/chat/chat.module';
@@ -99,6 +100,8 @@ bootstrapApplication(AppComponent, {
         defaultVariation: 'tooltip',
         variations: {
           tooltip: {
+            appendTo: reference =>
+              getTooltipContainer({ reference: reference }),
             delay: 500,
             theme: undefined,
             arrow: false,

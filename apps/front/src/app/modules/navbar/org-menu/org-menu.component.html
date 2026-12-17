@@ -38,7 +38,6 @@
       <div
         tp="Only organization owner can access"
         [tpPlacement]="isSideMenu ? 'right' : 'top'"
-        [tpAppendTo]="menuTooltip.appendTo"
         [tpIsEnabled]="isOrgSelected && user?.userId !== nav?.orgOwnerId"
       >
         <button
@@ -120,7 +119,6 @@
             class="mt-3 flex min-h-[var(--popup-list-row-height)] items-center ps-[var(--popup-list-padding-inline)]"
             tp="Sign in with your own account to create an organization"
             [tpPlacement]="isSideMenu ? 'right' : 'top'"
-            [tpAppendTo]="menuTooltip.appendTo"
             [tpIsEnabled]="user?.alias === restrictedUserAlias"
           >
             <button

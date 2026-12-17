@@ -45,7 +45,8 @@ import { FileService } from '#front/app/services/file.service';
 import { MyDialogService } from '#front/app/services/my-dialog.service';
 import { NavigateService } from '#front/app/services/navigate.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
-import { railMenuTooltip } from '../rail-menu-tooltip';
+
+type BranchPickerItem = BranchItem & { repositoryLabel: string };
 
 @Component({
   standalone: false,
@@ -53,12 +54,10 @@ import { railMenuTooltip } from '../rail-menu-tooltip';
   templateUrl: './branch-select.component.html'
 })
 export class BranchSelectComponent {
-  readonly menuTooltip = railMenuTooltip;
-
   readonly isSideMenu$ = this.uiQuery.isSideMenu$;
 
   @ViewChild('branchSelect', { static: false })
-  branchSelectElement: FormPickerComponent;
+  branchSelectElement: FormPickerComponent<BranchPickerItem>;
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {
@@ -72,12 +71,6 @@ export class BranchSelectComponent {
 
   readonly productionRepoType: RepoType = 'production';
   readonly sessionRepoType: RepoType = 'session';
-
-  readonly branchTypeClassMap = new Map<RepoType, string>([
-    ['production', 'bg-s400'],
-    ['dev', 'bg-g500'],
-    ['session', 'bg-p500']
-  ]);
 
   repo: RepoState;
   repo$ = this.repoQuery.select().pipe(
@@ -95,14 +88,14 @@ export class BranchSelectComponent {
     })
   );
 
-  branchesList: BranchItem[] = [];
+  branchesList: BranchPickerItem[] = [];
   branchesListLoading = false;
   branchesListLength = 0;
   sessionsList: SessionApi[] = [];
 
   selectedOrgId: string;
   selectedProjectId: string;
-  selectedBranchItem: BranchItem;
+  selectedBranchItem: BranchPickerItem;
   selectedBranchExtraId: string;
 
   nav: NavState;
@@ -227,7 +220,9 @@ export class BranchSelectComponent {
           let output: ToBackendGetBranchesListOutput = resp.output;
 
           this.memberQuery.update(output.userMember);
-          this.sessionsList = output.sessionsList;
+          this.sessionsList = output.sessionsList.filter(
+            session => session.type === 'Editor'
+          );
 
           this.branchesList = output.branchesList.map(y =>
             this.makeBranchItem({
@@ -287,7 +282,7 @@ export class BranchSelectComponent {
   }
 
   createNewBranch(item: {
-    branchSelect: FormPickerComponent<BranchItem>;
+    branchSelect: FormPickerComponent<BranchPickerItem>;
     event: MouseEvent;
   }): void {
     let { branchSelect, event } = item;
@@ -329,7 +324,7 @@ export class BranchSelectComponent {
   }
 
   mergeBranch(item: {
-    branchSelect: FormPickerComponent<BranchItem>;
+    branchSelect: FormPickerComponent<BranchPickerItem>;
     branch: BranchItem;
   }): void {
     let { branchSelect, branch } = item;
@@ -351,7 +346,7 @@ export class BranchSelectComponent {
   }
 
   deleteBranch(item: {
-    branchSelect: FormPickerComponent<BranchItem>;
+    branchSelect: FormPickerComponent<BranchPickerItem>;
     branch: BranchItem;
   }): void {
     let { branchSelect, branch } = item;
@@ -495,7 +490,7 @@ export class BranchSelectComponent {
     repoType: RepoType;
     alias: string;
     userId: string;
-  }) {
+  }): BranchPickerItem {
     let extraId = makeBranchExtraId({
       branchId: item.branchId,
       repoType: item.repoType,
@@ -508,7 +503,9 @@ export class BranchSelectComponent {
       alias: item.alias
     });
 
-    let branchItem: BranchItem = {
+    let branchItem: BranchPickerItem = {
+      repositoryLabel:
+        item.repoType === 'dev' ? `dev-${item.alias}` : item.repoType,
       branchId: item.branchId,
       repoId: item.repoId,
       repoType: item.repoType,

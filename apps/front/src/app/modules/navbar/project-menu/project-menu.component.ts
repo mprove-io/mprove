@@ -47,7 +47,6 @@ import { ApiService } from '#front/app/services/api.service';
 import { MyDialogService } from '#front/app/services/my-dialog.service';
 import { NavigateService } from '#front/app/services/navigate.service';
 import type { ApiResponseForRoute } from '#front/app/types/api-response-for-route';
-import { railMenuTooltip } from '../rail-menu-tooltip';
 
 @Component({
   standalone: false,
@@ -57,8 +56,6 @@ import { railMenuTooltip } from '../rail-menu-tooltip';
 export class ProjectMenuComponent implements OnInit {
   @Input({ required: true })
   popupPositions: ConnectedPosition[];
-
-  readonly menuTooltip = railMenuTooltip;
 
   readonly isSideMenu$ = this.uiQuery.isSideMenu$;
 

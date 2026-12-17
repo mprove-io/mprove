@@ -58,6 +58,7 @@ export class FormPickerComponent<T = unknown> implements ControlValueAccessor {
   readonly showPopupTitle = input(false, { transform: booleanAttribute });
   readonly placeholder = input('');
   readonly selectionPlaceholder = input('Select');
+  readonly searchPlaceholder = input('Search');
   readonly disabled = input(false);
   readonly loading = input(false);
   readonly waitForLoad = input(false);
@@ -72,6 +73,7 @@ export class FormPickerComponent<T = unknown> implements ControlValueAccessor {
   readonly isCentered = input(false);
   readonly popupWidth = input<string>();
   readonly popupMinWidth = input<string>();
+  readonly popupPaddingInline = input<string>();
   readonly compact = input(false, { transform: booleanAttribute });
   readonly resultListHeight = input<string>();
   readonly resultListMaxHeight = input<string>();
@@ -93,6 +95,8 @@ export class FormPickerComponent<T = unknown> implements ControlValueAccessor {
   readonly selectionTemplate =
     contentChild<TemplateRef<unknown>>('pickerSelection');
   readonly headerTemplate = contentChild<TemplateRef<unknown>>('pickerHeader');
+  readonly searchActionTemplate =
+    contentChild<TemplateRef<unknown>>('pickerSearchAction');
   readonly groupTemplate =
     contentChild<TemplateRef<{ group: string }>>('pickerGroup');
   readonly placeholderTemplate =

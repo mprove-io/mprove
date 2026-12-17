@@ -1,7 +1,6 @@
 import { Component, input, model, output, viewChild } from '@angular/core';
 import type { Role } from '#common/types/backend/parts/role';
 import type { AccessRoleCombined } from '#common/types/shared/access-role-combined';
-import { railMenuTooltip } from '#front/app/modules/navbar/rail-menu-tooltip';
 import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 
 @Component({
@@ -20,7 +19,6 @@ export class AccessRolesPickerComponent {
 
   readonly roleSelect = viewChild.required<FormPickerComponent>('roleSelect');
 
-  readonly menuTooltip = railMenuTooltip;
   rolesAtOpen?: AccessRoleCombined[];
 
   close() {

@@ -39,7 +39,6 @@
       <div
         tp="Switch from the Demo organization to view project users"
         [tpPlacement]="isSideMenu ? 'right' : 'top'"
-        [tpAppendTo]="menuTooltip.appendTo"
         [tpIsEnabled]="
           isProjectSelected && nav?.orgName === demoOrgName && isAdmin === false
         "
@@ -65,7 +64,6 @@
       <div
         tp="Admin or Editor role required"
         [tpPlacement]="isSideMenu ? 'right' : 'top'"
-        [tpAppendTo]="menuTooltip.appendTo"
         [tpIsEnabled]="isProjectSelected && isProjectRoleRestricted"
       >
         <button
@@ -89,7 +87,6 @@
       <div
         tp="Admin or Editor role required"
         [tpPlacement]="isSideMenu ? 'right' : 'top'"
-        [tpAppendTo]="menuTooltip.appendTo"
         [tpIsEnabled]="isProjectSelected && isProjectRoleRestricted"
       >
         <button
@@ -113,7 +110,6 @@
       <div
         tp="Admin or Editor role required"
         [tpPlacement]="isSideMenu ? 'right' : 'top'"
-        [tpAppendTo]="menuTooltip.appendTo"
         [tpIsEnabled]="isProjectSelected && isProjectRoleRestricted"
       >
         <button
@@ -137,7 +133,6 @@
       <div
         tp="Admin or Editor role required"
         [tpPlacement]="isSideMenu ? 'right' : 'top'"
-        [tpAppendTo]="menuTooltip.appendTo"
         [tpIsEnabled]="isProjectSelected && isProjectRoleRestricted"
       >
         <button
@@ -161,7 +156,6 @@
       <div
         tp="Admin or Editor role required"
         [tpPlacement]="isSideMenu ? 'right' : 'top'"
-        [tpAppendTo]="menuTooltip.appendTo"
         [tpIsEnabled]="isProjectSelected && isProjectRoleRestricted"
       >
         <button
@@ -263,7 +257,6 @@
             class="mt-3 flex min-h-[var(--popup-list-row-height)] items-center ps-[var(--popup-list-padding-inline)]"
             [tp]="templateNewProject"
             [tpPlacement]="isSideMenu ? 'right' : 'left'"
-            [tpAppendTo]="menuTooltip.appendTo"
             [tpIsEnabled]="
               user.userId !== nav.orgOwnerId || nav.orgName === demoOrgName
             "

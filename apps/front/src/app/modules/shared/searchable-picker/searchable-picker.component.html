@@ -158,8 +158,10 @@
     }
 
     @if (isSearchEnabled()) {
-      <div class="searchable-picker-header shrink-0">
-        <div class="relative mb-2">
+      <div
+        class="searchable-picker-header mb-2 flex shrink-0 items-center gap-2"
+      >
+        <div class="relative min-w-0 flex-1">
           <input
             #searchInput
             type="search"
@@ -185,6 +187,7 @@
             </button>
           }
         </div>
+        <ng-container *ngTemplateOutlet="searchActionTemplate()"></ng-container>
       </div>
     }
 
