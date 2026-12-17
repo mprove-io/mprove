@@ -1,4 +1,4 @@
-import { Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
+import { Injectable, type OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Result } from '@praha/byethrow';
 import { Queue } from 'groupmq';
@@ -8,7 +8,6 @@ import type { ZodSafeParseResult } from 'zod';
 import type { BackendConfig } from '#backend/config/backend-config';
 import { calculateDiskShard } from '#backend/services/rpc/calculate-disk-shard/calculate-disk-shard';
 import { ServerError } from '#common/classes/server-error/server-error';
-import { PROD_REPO_ID } from '#common/constants/top';
 import { CHANNEL_RPC_REPLY } from '#common/constants/top-backend';
 import {
   type BackendErrorResponseFromBlockmlError,
@@ -22,14 +21,12 @@ import type { CalculateDiskShardError } from '#common/types/backend/function-err
 import type { RequestError } from '#common/types/backend/function-errors/request-error';
 import type { SendToBlockmlError } from '#common/types/backend/function-errors/send-to-blockml-error';
 import type { SendToDiskError } from '#common/types/backend/function-errors/send-to-disk-error';
-import type { BaseProject } from '#common/types/backend/parts/project/base-project';
 import { zToBlockmlOperationRegistry } from '#common/types/blockml/request/to-blockml-operation-registry';
 import type { ToBlockmlRequest } from '#common/types/blockml/request/to-blockml-request';
 import type { ToBlockmlResponseForOperation } from '#common/types/blockml/response/to-blockml-response-for-operation';
 import { zToDiskOperationRegistry } from '#common/types/disk/request/to-disk-operation-registry';
 import type { ToDiskRequest } from '#common/types/disk/request/to-disk-request';
 import type { ToDiskResponseForOperation } from '#common/types/disk/response/to-disk-response-for-operation';
-import type { ToDiskPushRepoOutput } from '#common/types/disk/routes/repos/push-repo/push-repo-output';
 import type { RpcNamespace } from '#common/types/node-common/rpc/rpc-namespace';
 import type { RpcRequestData } from '#common/types/node-common/rpc-request-data';
 
@@ -50,8 +47,6 @@ type DiskSuccessOutput<TRequest extends ToDiskRequest> = Extract<
 
 @Injectable()
 export class RpcService implements OnModuleDestroy {
-  private readonly logger: Logger = new Logger(RpcService.name);
-
   totalDiskShards: number;
   rpcDiskTimeoutMs: number;
   rpcBlockmlTimeoutMs: number;
@@ -399,51 +394,6 @@ export class RpcService implements OnModuleDestroy {
     }
 
     return Result.succeed(response.output);
-  }
-
-  async pushProductionChanges(item: {
-    repoId: string;
-    baseProject: BaseProject;
-    branch: string;
-    traceId: string;
-    userAlias: string;
-  }): Promise<void> {
-    let { repoId, baseProject, branch, traceId, userAlias } = item;
-
-    if (repoId !== PROD_REPO_ID) {
-      return;
-    }
-
-    let context: string = `Production push for ${baseProject.projectId}/${branch} (trace ${traceId})`;
-
-    try {
-      let pushResult: Result.Result<ToDiskPushRepoOutput, SendToDiskError> =
-        await this.sendToDisk({
-          request: {
-            operation: 'pushRepo',
-            traceId: traceId,
-            input: {
-              baseProject: baseProject,
-              repoId: repoId,
-              branch: branch,
-              userAlias: userAlias
-            }
-          }
-        });
-
-      if (Result.isFailure(pushResult)) {
-        let { error } = pushResult;
-
-        let reason: string =
-          error.code === 'BACKEND_ERROR_RESPONSE_FROM_DISK'
-            ? (error.originalError?.code ?? error.code)
-            : error.code;
-
-        this.logger.warn(`${context} failed: ${reason}`);
-      }
-    } catch (error) {
-      this.logger.error(`${context} failed`, error);
-    }
   }
 
   async onModuleDestroy(): Promise<void> {

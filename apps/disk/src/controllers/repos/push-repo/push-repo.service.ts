@@ -16,16 +16,17 @@ import { isLocalBranchExist } from '#disk/functions/git/is-local-branch-exist/is
 import { merge } from '#disk/functions/git/merge/merge';
 import { pushToRemote } from '#disk/functions/git/push-to-remote/push-to-remote';
 import { checkRestoreOrgProjectRepoBranch } from '#disk/functions/restore/check-restore-org-project-repo-branch/check-restore-org-project-repo-branch';
+import { logToConsoleDisk } from '#disk/functions/top/log-to-console-disk/log-to-console-disk';
 import { DiskTabService } from '#disk/services/disk-tab/disk-tab.service';
 import type { DiskResultForOperation } from '#disk/types/disk-result-for-operation';
+import { wrapError } from '#node-common/functions/wrap-error/wrap-error';
 
 @Injectable()
 export class PushRepoService {
-  private readonly logger: Logger = new Logger(PushRepoService.name);
-
   constructor(
     private diskTabService: DiskTabService,
-    private cs: ConfigService<DiskConfig>
+    private cs: ConfigService<DiskConfig>,
+    private logger: Logger
   ) {}
 
   async process(item: {
@@ -150,7 +151,25 @@ export class PushRepoService {
             })
           );
 
-          if (!isProdBranchExist) {
+          if (isProdBranchExist) {
+            // A production-only commit means the branch is ahead or diverged.
+            let localCommit: string = await prodGit.raw([
+              'rev-list',
+              '-1',
+              `${remote.trim()}..refs/heads/${v.branch}`
+            ]);
+
+            if (localCommit.trim() !== '') {
+              logToConsoleDisk({
+                log: `Skipping fast-forward for production ${v.projectId}/${v.branch}: local commits are not on the remote`,
+                logLevel: 'Info',
+                logger: this.logger,
+                cs: this.cs
+              });
+
+              return Result.succeed(undefined);
+            }
+          } else {
             await Result.unwrap(
               createBranch({
                 repoDir: v.prodRepoDir,
@@ -190,7 +209,6 @@ export class PushRepoService {
             );
           }
 
-          // Git also reports success if production is ahead of the remote.
           let head: string = await prodGit.revparse(['HEAD']);
 
           if (head.trim() !== pushed.trim()) {
@@ -209,10 +227,15 @@ export class PushRepoService {
 
           return Result.succeed(catalog);
         } catch (error) {
-          this.logger.warn(
-            `Could not update production ${v.projectId}/${v.branch}`,
-            error
-          );
+          logToConsoleDisk({
+            log: {
+              message: `Could not update production ${v.projectId}/${v.branch}`,
+              error: error instanceof Error ? wrapError(error) : error
+            },
+            logLevel: 'Error',
+            logger: this.logger,
+            cs: this.cs
+          });
 
           return Result.succeed(undefined);
         }

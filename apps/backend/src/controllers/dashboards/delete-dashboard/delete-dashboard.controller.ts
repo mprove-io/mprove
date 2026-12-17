@@ -28,6 +28,7 @@ import { projectTabToBaseProject } from '#backend/functions/db/projects/project-
 import { getStructCheckExists } from '#backend/functions/db/structs/get-struct-check-exists/get-struct-check-exists';
 import { checkUserIsNotRestricted } from '#backend/functions/db/users/check-user-is-not-restricted/check-user-is-not-restricted';
 import { dbErrorToResult } from '#backend/functions/db-error-to-result/db-error-to-result';
+import { pushProductionChanges } from '#backend/functions/push-production-changes/push-production-changes';
 import { getRetryOption } from '#backend/functions/top/get-retry-option/get-retry-option';
 import { ThrottlerUserIdGuard } from '#backend/guards/throttler-user-id/throttler-user-id.guard';
 import { DbService } from '#backend/services/db/db.service';
@@ -210,7 +211,10 @@ export class DeleteDashboardController {
         })
       ),
       Result.andThrough(v => {
-        void this.rpcService.pushProductionChanges({
+        void pushProductionChanges({
+          rpcService: this.rpcService,
+          cs: this.cs,
+          logger: this.logger,
           repoId: v.repoId,
           baseProject: v.baseProject,
           branch: v.branchId,

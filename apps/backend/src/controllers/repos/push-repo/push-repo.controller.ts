@@ -31,6 +31,7 @@ import { checkProjectIsNotRestricted } from '#backend/functions/db/projects/chec
 import { projectTabToBaseProject } from '#backend/functions/db/projects/project-tab-to-base-project/project-tab-to-base-project';
 import { getStructCheckExists } from '#backend/functions/db/structs/get-struct-check-exists/get-struct-check-exists';
 import { structTabToApi } from '#backend/functions/db/structs/struct-tab-to-api/struct-tab-to-api';
+import { logToConsoleBackend } from '#backend/functions/top/log-to-console-backend/log-to-console-backend';
 import { ThrottlerUserIdGuard } from '#backend/guards/throttler-user-id/throttler-user-id.guard';
 import { DbService } from '#backend/services/db/db.service';
 import { RpcService } from '#backend/services/rpc/rpc.service';
@@ -48,6 +49,7 @@ import { makeId } from '#common/functions/make-id/make-id';
 import type { RebuildBlockmlStructError } from '#common/types/backend/function-errors/rebuild-blockml-struct-error';
 import type { ToBackendRoute } from '#common/types/backend/request/to-backend-route';
 import type { ToBackendPushRepoOutput } from '#common/types/backend/routes/repos/push-repo/push-repo-output';
+import { wrapError } from '#node-common/functions/wrap-error/wrap-error';
 
 @ApiTags('Repos')
 @UseGuards(ThrottlerUserIdGuard)
@@ -274,10 +276,15 @@ export class PushRepoController {
       } catch (error) {
         let { projectId, branchId, traceId } = pushResult.value;
 
-        this.logger.error(
-          `Could not publish production ${projectId}/${branchId} (trace ${traceId})`,
-          error
-        );
+        logToConsoleBackend({
+          log: {
+            message: `Could not publish production ${projectId}/${branchId} (trace ${traceId})`,
+            error: error instanceof Error ? wrapError(error) : error
+          },
+          logLevel: 'Error',
+          logger: this.logger,
+          cs: this.cs
+        });
       }
     }
 

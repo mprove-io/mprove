@@ -27,6 +27,7 @@ import { getReportCheckExistsAndAccess } from '#backend/functions/db/reports/get
 import { getReportsCatalog } from '#backend/functions/db/reports/get-reports-catalog/get-reports-catalog';
 import { getStructCheckExists } from '#backend/functions/db/structs/get-struct-check-exists/get-struct-check-exists';
 import { dbErrorToResult } from '#backend/functions/db-error-to-result/db-error-to-result';
+import { pushProductionChanges } from '#backend/functions/push-production-changes/push-production-changes';
 import { getRetryOption } from '#backend/functions/top/get-retry-option/get-retry-option';
 import { ThrottlerUserIdGuard } from '#backend/guards/throttler-user-id/throttler-user-id.guard';
 import { DbService } from '#backend/services/db/db.service';
@@ -205,7 +206,10 @@ export class DeleteReportController {
         })
       ),
       Result.andThrough(v => {
-        void this.rpcService.pushProductionChanges({
+        void pushProductionChanges({
+          rpcService: this.rpcService,
+          cs: this.cs,
+          logger: this.logger,
           repoId: v.repoId,
           baseProject: v.baseProject,
           branch: v.branchId,

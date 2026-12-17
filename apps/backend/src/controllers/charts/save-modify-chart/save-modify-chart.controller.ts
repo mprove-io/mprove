@@ -55,6 +55,7 @@ import { getStructCheckExists } from '#backend/functions/db/structs/get-struct-c
 import { checkUserIsNotRestricted } from '#backend/functions/db/users/check-user-is-not-restricted/check-user-is-not-restricted';
 import { dbErrorToResult } from '#backend/functions/db-error-to-result/db-error-to-result';
 import { getTargetParentNodeId } from '#backend/functions/get-target-parent-node-id/get-target-parent-node-id';
+import { pushProductionChanges } from '#backend/functions/push-production-changes/push-production-changes';
 import { getAncestorSpaceFiles } from '#backend/functions/space/get-ancestor-space-files/get-ancestor-space-files';
 import { getRetryOption } from '#backend/functions/top/get-retry-option/get-retry-option';
 import { ThrottlerUserIdGuard } from '#backend/guards/throttler-user-id/throttler-user-id.guard';
@@ -704,7 +705,10 @@ export class SaveModifyChartController {
           return persistenceResult;
         }
 
-        void this.rpcService.pushProductionChanges({
+        void pushProductionChanges({
+          rpcService: this.rpcService,
+          cs: this.cs,
+          logger: this.logger,
           repoId: v.repoId,
           baseProject: v.prepareChartFilePayload.baseProject,
           branch: v.branchId,
