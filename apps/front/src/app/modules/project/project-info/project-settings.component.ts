@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { take, tap } from 'rxjs/operators';
+import { finalize, take, tap } from 'rxjs/operators';
 import { PROJECT_SETTINGS_PAGE_TITLE } from '#common/constants/page-titles';
 
 import type { Project } from '#common/types/backend/parts/project/project';
@@ -39,6 +39,7 @@ export class ProjectSettingsComponent implements OnInit {
 
   isGitUrlVisible = false;
   isPublicKeyVisible = false;
+  isPendingAutoPullEnabled?: boolean;
 
   constructor(
     private projectQuery: ProjectQuery,
@@ -61,6 +62,38 @@ export class ProjectSettingsComponent implements OnInit {
 
   toggleShowPublicKey() {
     this.isPublicKeyVisible = !this.isPublicKeyVisible;
+  }
+
+  setAutoPull(item: { isEnabled: boolean }): void {
+    let { isEnabled } = item;
+
+    this.isPendingAutoPullEnabled = isEnabled;
+
+    this.apiService
+      .req({
+        route: 'api/ToBackendSetProjectInfo',
+        payload: {
+          projectId: this.project.projectId,
+          isAutoPullEnabled: isEnabled
+        }
+      })
+      .pipe(
+        take(1),
+        finalize(() => {
+          this.isPendingAutoPullEnabled = undefined;
+
+          this.cd.markForCheck();
+        }),
+        this.spinnerService.appTrack()
+      )
+      .subscribe(resp => {
+        if (
+          resp.type === 'Success' &&
+          resp.output.project.projectId === this.project.projectId
+        ) {
+          this.projectQuery.update(resp.output.project);
+        }
+      });
   }
 
   deleteProject() {

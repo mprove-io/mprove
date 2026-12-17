@@ -15,6 +15,7 @@ export function tabToApiProject(item: {
     remoteType: project.remoteType,
     name: project.name,
     defaultBranch: project.defaultBranch,
+    isAutoPullEnabled: project.isAutoPullEnabled ?? true,
     gitUrl: isAddGitUrl === true ? project.gitUrl : undefined,
     publicKey: isAddPublicKey === true ? project.publicKey : undefined,
     isE2bApiKeySet: isDefinedAndNotEmpty(project.e2bApiKey),

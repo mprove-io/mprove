@@ -112,7 +112,10 @@ export class PushRepoService {
         })
       ),
       Result.bind('productionItemCatalog', async v => {
-        if (v.repoId === PROD_REPO_ID) {
+        if (
+          v.repoId === PROD_REPO_ID ||
+          v.projectLt.isAutoPullEnabled === false
+        ) {
           return Result.succeed(undefined);
         }
 

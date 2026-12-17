@@ -17,6 +17,7 @@ export function projectTabToBaseProject(item: {
 
   let projectLt: ProjectLt = {
     defaultBranch: project.defaultBranch,
+    isAutoPullEnabled: project.isAutoPullEnabled,
     gitUrl: project.gitUrl,
     publicKey: project.publicKey,
     privateKey: project.privateKey,

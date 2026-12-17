@@ -12,6 +12,7 @@ export type Project = {
   name: string;
   gitUrl?: string;
   defaultBranch?: string;
+  isAutoPullEnabled?: boolean;
   publicKey?: string;
   isE2bApiKeySet?: boolean;
   serverTs?: number;
@@ -25,6 +26,7 @@ export let zProject = z
     name: z.string(),
     gitUrl: z.string().nullish(),
     defaultBranch: z.string().nullish(),
+    isAutoPullEnabled: z.boolean().nullish(),
     publicKey: z.string().nullish(),
     isE2bApiKeySet: z.boolean().nullish(),
     serverTs: z.number().int().nullish()

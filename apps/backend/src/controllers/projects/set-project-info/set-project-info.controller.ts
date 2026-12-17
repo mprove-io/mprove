@@ -43,6 +43,7 @@ export class SetProjectInfoController {
       Result.succeed({
         projectId: body.input.projectId,
         name: body.input.name,
+        isAutoPullEnabled: body.input.isAutoPullEnabled,
         userId: user.userId
       }),
       Result.bind('project', v =>
@@ -61,6 +62,11 @@ export class SetProjectInfoController {
         if (isDefined(v.name)) {
           v.project.name = v.name;
         }
+
+        if (isDefined(v.isAutoPullEnabled)) {
+          v.project.isAutoPullEnabled = v.isAutoPullEnabled;
+        }
+
         return v;
       }),
       Result.andThrough(v =>

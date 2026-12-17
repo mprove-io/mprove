@@ -4,6 +4,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { TippyDirective } from '@ngneat/helipopper';
 import { NgScrollbarModule } from 'ngx-scrollbar';
+import { UiSwitchModule } from 'ngx-ui-switch';
 import { PaginationComponent } from '../shared/pagination/pagination.component';
 import { SearchablePickerComponent } from '../shared/searchable-picker/searchable-picker.component';
 import { SharedModule } from '../shared/shared.module';
@@ -33,6 +34,7 @@ import { ProjectUsersComponent } from './project-users/project-users.component';
     PaginationComponent,
     SearchablePickerComponent,
     TippyDirective,
+    UiSwitchModule,
     NgScrollbarModule
   ]
 })

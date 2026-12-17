@@ -8,6 +8,7 @@ export type ToBackendSetProjectInfoRequest = {
   input: {
     projectId: string;
     name?: string;
+    isAutoPullEnabled?: boolean;
   };
 };
 
@@ -19,7 +20,8 @@ export let zToBackendSetProjectInfoRequest = z
     input: z
       .object({
         projectId: z.string(),
-        name: z.string().nullish()
+        name: z.string().nullish(),
+        isAutoPullEnabled: z.boolean().nullish()
       })
       .meta({ id: 'ToBackendSetProjectInfoInput' })
   })

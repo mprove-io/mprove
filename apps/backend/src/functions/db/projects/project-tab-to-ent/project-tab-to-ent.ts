@@ -26,6 +26,7 @@ export function projectTabToEnt(item: {
 
   let projectLt: ProjectLt = {
     defaultBranch: tab.defaultBranch,
+    isAutoPullEnabled: tab.isAutoPullEnabled,
     gitUrl: tab.gitUrl,
     publicKey: tab.publicKey,
     privateKey: tab.privateKey,

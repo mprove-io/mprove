@@ -38,6 +38,12 @@
                 >Remote Repo Deploy Public Key</div
               >
               <div class="flex h-16 items-center justify-end font-semibold"
+                >Auto Push from Production to Remote</div
+              >
+              <div class="flex h-16 items-center justify-end font-semibold"
+                >Auto Pull from Remote to Production</div
+              >
+              <div class="flex h-16 items-center justify-end font-semibold"
                 >Sandbox Provider (E2B)</div
               >
             </div>
@@ -134,6 +140,49 @@
                 >
                   {{ project?.publicKey }}
                 </div>
+              </div>
+
+              <div class="flex min-h-16 items-center gap-4 pr-6">
+                <div class="flex" tp="Auto push is always enabled">
+                  <ui-switch
+                    class="[&_.switch.disabled]:!cursor-default"
+                    ariaLabel="Auto Push from Production to Remote"
+                    [checked]="true"
+                    [disabled]="true"
+                    color="#64BD63"
+                  ></ui-switch>
+                </div>
+                <span
+                  >Runs when a user changes a chart, report, or dashboard in
+                  Production</span
+                >
+              </div>
+
+              <div class="flex min-h-16 items-center gap-4 pr-6">
+                <div
+                  class="flex"
+                  tp="Admin role required"
+                  [tpIsEnabled]="!isAdmin"
+                >
+                  <ui-switch
+                    class="[&_.switch.disabled]:!cursor-default"
+                    ariaLabel="Auto Pull from Remote to Production"
+                    [checked]="
+                      isPendingAutoPullEnabled ??
+                      project?.isAutoPullEnabled ??
+                      true
+                    "
+                    [disabled]="
+                      !isAdmin || isPendingAutoPullEnabled !== undefined
+                    "
+                    (change)="setAutoPull({ isEnabled: $event })"
+                    color="#64BD63"
+                  ></ui-switch>
+                </div>
+                <span
+                  >Runs after a developer successfully pushes changes to
+                  Remote</span
+                >
               </div>
 
               <div class="flex h-16 items-center">
