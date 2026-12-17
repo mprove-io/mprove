@@ -1,6 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Result } from '@praha/byethrow';
+import type { SimpleGit, StatusResult } from 'simple-git';
 import { PROD_REPO_ID } from '#common/constants/top';
 import type { BaseProject } from '#common/types/backend/parts/project/base-project';
 import type { ToDiskPushRepoOutput } from '#common/types/disk/routes/repos/push-repo/push-repo-output';
@@ -20,6 +21,8 @@ import type { DiskResultForOperation } from '#disk/types/disk-result-for-operati
 
 @Injectable()
 export class PushRepoService {
+  private readonly logger: Logger = new Logger(PushRepoService.name);
+
   constructor(
     private diskTabService: DiskTabService,
     private cs: ConfigService<DiskConfig>
@@ -107,50 +110,113 @@ export class PushRepoService {
           isFetch: false
         })
       ),
-      Result.bind('prodGit', v =>
-        createGit({
-          repoDir: v.prodRepoDir,
-          remoteType: v.remoteType,
-          keyDir: v.keyDir,
-          gitUrl: v.gitUrl,
-          privateKeyEncrypted: v.privateKeyEncrypted,
-          publicKey: v.publicKey,
-          passPhrase: v.passPhrase
-        })
-      ),
-      Result.andThrough(async v => {
-        await v.prodGit.fetch('origin', ['--prune']);
-        return Result.succeed();
-      }),
-      Result.bind('isProdBranchExist', v =>
-        isLocalBranchExist({
-          repoDir: v.prodRepoDir,
-          localBranch: v.branch
-        })
-      ),
-      Result.andThrough(v =>
-        v.isProdBranchExist === false
-          ? createBranch({
+      Result.bind('productionItemCatalog', async v => {
+        if (v.repoId === PROD_REPO_ID) {
+          return Result.succeed(undefined);
+        }
+
+        // The push succeeded. Only publish a clean fast-forward to that commit.
+        try {
+          let prodGit: SimpleGit = await Result.unwrap(
+            createGit({
               repoDir: v.prodRepoDir,
-              fromBranch: `origin/${v.branch}`,
-              newBranch: v.branch,
-              git: v.prodGit
+              remoteType: v.remoteType,
+              keyDir: v.keyDir,
+              gitUrl: v.gitUrl,
+              privateKeyEncrypted: v.privateKeyEncrypted,
+              publicKey: v.publicKey,
+              passPhrase: v.passPhrase
             })
-          : Result.succeed()
-      ),
-      Result.andThrough(v =>
-        merge({
-          projectId: v.projectId,
-          projectDir: v.projectDir,
-          repoId: PROD_REPO_ID,
-          repoDir: v.prodRepoDir,
-          userAlias: v.userAlias,
-          branch: v.branch,
-          theirBranch: `origin/${v.branch}`,
-          isTheirBranchRemote: true,
-          git: v.prodGit
-        })
-      ),
+          );
+
+          await prodGit.fetch('origin', ['--prune']);
+
+          let status: StatusResult = await prodGit.status();
+
+          let pushed: string = await v.git.revparse([`refs/heads/${v.branch}`]);
+
+          let remote: string = await prodGit.revparse([
+            `refs/remotes/origin/${v.branch}`
+          ]);
+
+          if (!status.isClean() || remote.trim() !== pushed.trim()) {
+            return Result.succeed(undefined);
+          }
+
+          let isProdBranchExist: boolean = await Result.unwrap(
+            isLocalBranchExist({
+              repoDir: v.prodRepoDir,
+              localBranch: v.branch
+            })
+          );
+
+          if (!isProdBranchExist) {
+            await Result.unwrap(
+              createBranch({
+                repoDir: v.prodRepoDir,
+                fromBranch: `origin/${v.branch}`,
+                newBranch: v.branch,
+                git: prodGit
+              })
+            );
+          }
+
+          await Result.unwrap(
+            checkoutBranch({
+              projectId: v.projectId,
+              projectDir: v.projectDir,
+              repoId: PROD_REPO_ID,
+              repoDir: v.prodRepoDir,
+              branchName: v.branch,
+              git: prodGit,
+              isFetch: false
+            })
+          );
+
+          if (isProdBranchExist) {
+            await Result.unwrap(
+              merge({
+                projectId: v.projectId,
+                projectDir: v.projectDir,
+                repoId: PROD_REPO_ID,
+                repoDir: v.prodRepoDir,
+                userAlias: v.userAlias,
+                branch: v.branch,
+                theirBranch: `origin/${v.branch}`,
+                isTheirBranchRemote: true,
+                isFastForwardOnly: true,
+                git: prodGit
+              })
+            );
+          }
+
+          // Git also reports success if production is ahead of the remote.
+          let head: string = await prodGit.revparse(['HEAD']);
+
+          if (head.trim() !== pushed.trim()) {
+            return Result.succeed(undefined);
+          }
+
+          let catalog = await Result.unwrap(
+            getNodesAndFiles({
+              projectId: v.projectId,
+              projectDir: v.projectDir,
+              repoId: PROD_REPO_ID,
+              readFiles: true,
+              isRootMproveDir: false
+            })
+          );
+
+          return Result.succeed(catalog);
+        } catch (error) {
+          this.logger.warn(
+            `Could not update production ${v.projectId}/${v.branch}`,
+            error
+          );
+
+          return Result.succeed(undefined);
+        }
+      }),
       Result.bind('repoStatus', v =>
         getRepoStatus({
           projectId: v.projectId,
@@ -171,26 +237,6 @@ export class PushRepoService {
           isRootMproveDir: false
         })
       ),
-      Result.andThrough(v =>
-        checkoutBranch({
-          projectId: v.projectId,
-          projectDir: v.projectDir,
-          repoId: PROD_REPO_ID,
-          repoDir: v.prodRepoDir,
-          branchName: v.branch,
-          git: v.prodGit,
-          isFetch: false
-        })
-      ),
-      Result.bind('productionItemCatalog', v =>
-        getNodesAndFiles({
-          projectId: v.projectId,
-          projectDir: v.projectDir,
-          repoId: PROD_REPO_ID,
-          readFiles: true,
-          isRootMproveDir: false
-        })
-      ),
       Result.map(
         (v): ToDiskPushRepoOutput => ({
           repo: {
@@ -205,8 +251,8 @@ export class PushRepoService {
             changesToCommit: v.repoStatus.changesToCommit,
             changesToPush: v.repoStatus.changesToPush
           },
-          productionFiles: v.productionItemCatalog.files,
-          productionMproveDir: v.productionItemCatalog.mproveDir
+          productionFiles: v.productionItemCatalog?.files,
+          productionMproveDir: v.productionItemCatalog?.mproveDir
         })
       )
     );

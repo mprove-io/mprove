@@ -704,6 +704,14 @@ export class SaveModifyChartController {
           return persistenceResult;
         }
 
+        void this.rpcService.pushProductionChanges({
+          repoId: v.repoId,
+          baseProject: v.prepareChartFilePayload.baseProject,
+          branch: v.branchId,
+          traceId: v.traceId,
+          userAlias: v.user.alias
+        });
+
         return Result.succeed(saveChartPayload);
       }),
       Result.bind('query', v =>

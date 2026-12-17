@@ -152,16 +152,21 @@ export class DeleteDashboardController {
           user: v.user
         })
       ),
+      Result.bind('baseProject', v =>
+        Result.succeed(
+          projectTabToBaseProject({
+            tabService: this.tabService,
+            project: v.project
+          })
+        )
+      ),
       Result.andThrough(v =>
         this.rpcService.sendToDisk({
           request: {
             operation: 'deleteFile',
             traceId: v.traceId,
             input: {
-              baseProject: projectTabToBaseProject({
-                tabService: this.tabService,
-                project: v.project
-              }),
+              baseProject: v.baseProject,
               repoId: v.repoId,
               branch: v.branchId,
               fileNodeId: v.existingDashboard.filePath,
@@ -204,6 +209,16 @@ export class DeleteDashboardController {
           }
         })
       ),
+      Result.andThrough(v => {
+        void this.rpcService.pushProductionChanges({
+          repoId: v.repoId,
+          baseProject: v.baseProject,
+          branch: v.branchId,
+          traceId: v.traceId,
+          userAlias: v.user.alias
+        });
+        return Result.succeed();
+      }),
       Result.bind('apiUserMember', v =>
         Result.succeed(
           memberTabToApi({

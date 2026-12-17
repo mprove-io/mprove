@@ -42,6 +42,7 @@ import {
   PROJECT_ENV_PROD
 } from '#common/constants/top';
 import { THROTTLE_CUSTOM } from '#common/constants/top-backend';
+import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import { makeId } from '#common/functions/make-id/make-id';
 import type { RebuildBlockmlStructError } from '#common/types/backend/function-errors/rebuild-blockml-struct-error';
@@ -73,7 +74,7 @@ export class PushRepoController {
     @AttachUser() user: UserTab,
     @Body() body: ToBackendPushRepoRequestDto
   ): Promise<BackendResultForOperation<'pushRepo'>> {
-    return Result.pipe(
+    let pushResult = await Result.pipe(
       Result.succeed({
         projectId: body.input.projectId,
         repoId: body.input.repoId,
@@ -153,104 +154,135 @@ export class PushRepoController {
             eq(bridgesTable.branchId, v.branch.branchId)
           )
         })
-      ),
-      Result.bind('prodBranch', v =>
-        this.db.branches.findFirst({
-          where: and(
-            eq(branchesTable.projectId, v.projectId),
-            eq(branchesTable.repoId, PROD_REPO_ID),
-            eq(branchesTable.branchId, v.branchId)
-          )
-        })
-      ),
-      Result.bind('prodBranchBridges', v =>
-        this.db.bridges.findMany({
-          where: and(
-            eq(bridgesTable.projectId, v.branch.projectId),
-            eq(bridgesTable.repoId, PROD_REPO_ID),
-            eq(bridgesTable.branchId, v.branch.branchId)
-          )
-        })
-      ),
-      Result.bind('productionBranch', v => {
-        let productionBranch: BranchTab = v.prodBranch;
+      )
+    );
 
-        if (isUndefined(productionBranch)) {
-          productionBranch = makeBranch({
-            projectId: v.projectId,
-            repoId: PROD_REPO_ID,
-            branchId: v.branchId
-          });
+    if (Result.isFailure(pushResult)) {
+      return pushResult;
+    }
 
-          v.branchBridges.forEach(bridge => {
-            let prodBranchBridge: BridgeTab = makeBridge({
-              projectId: v.branch.projectId,
+    let { productionFiles, productionMproveDir } =
+      pushResult.value.diskPushRepoOutput;
+
+    if (isDefined(productionFiles) && isDefined(productionMproveDir)) {
+      let publication = Result.pipe(
+        Result.succeed(pushResult.value),
+        Result.bind('prodBranch', v =>
+          this.db.branches.findFirst({
+            where: and(
+              eq(branchesTable.projectId, v.projectId),
+              eq(branchesTable.repoId, PROD_REPO_ID),
+              eq(branchesTable.branchId, v.branchId)
+            )
+          })
+        ),
+        Result.bind('prodBranchBridges', v =>
+          this.db.bridges.findMany({
+            where: and(
+              eq(bridgesTable.projectId, v.branch.projectId),
+              eq(bridgesTable.repoId, PROD_REPO_ID),
+              eq(bridgesTable.branchId, v.branch.branchId)
+            )
+          })
+        ),
+        Result.bind('productionBranch', v => {
+          let productionBranch: BranchTab = v.prodBranch;
+
+          if (isUndefined(productionBranch)) {
+            productionBranch = makeBranch({
+              projectId: v.projectId,
               repoId: PROD_REPO_ID,
-              branchId: v.branch.branchId,
-              envId: bridge.envId,
-              structId: EMPTY_STRUCT_ID,
-              needValidate: true
+              branchId: v.branchId
             });
 
-            v.prodBranchBridges.push(prodBranchBridge);
-          });
-        }
-
-        return Result.succeed(productionBranch);
-      }),
-      Result.andThrough(v =>
-        Result.sequence(
-          v.prodBranchBridges,
-          async (
-            bridge
-          ): Result.ResultAsync<void, RebuildBlockmlStructError> => {
-            if (bridge.envId === PROJECT_ENV_PROD || bridge.envId === v.envId) {
-              let structId: string = makeId();
-
-              let result: Result.Result<
-                RebuildBlockmlStructOutput,
-                RebuildBlockmlStructError
-              > = await rebuildBlockmlStruct({
-                traceId: v.traceId,
-                orgId: v.project.orgId,
-                projectId: v.projectId,
-                repoId: v.repoId,
-                structId: structId,
-                diskFiles: v.diskPushRepoOutput.productionFiles,
-                mproveDir: v.diskPushRepoOutput.productionMproveDir,
+            v.branchBridges.forEach(bridge => {
+              let prodBranchBridge: BridgeTab = makeBridge({
+                projectId: v.branch.projectId,
+                repoId: PROD_REPO_ID,
+                branchId: v.branch.branchId,
                 envId: bridge.envId,
-                selectedGivens: [],
-                overrideTimezone: undefined,
-                db: this.db,
-                tabService: this.tabService,
-                rpcService: this.rpcService,
-                cs: this.cs,
-                logger: this.logger
+                structId: EMPTY_STRUCT_ID,
+                needValidate: true
               });
 
-              if (Result.isFailure(result)) {
-                return result;
+              v.prodBranchBridges.push(prodBranchBridge);
+            });
+          }
+
+          return Result.succeed(productionBranch);
+        }),
+        Result.andThrough(v =>
+          Result.sequence(
+            v.prodBranchBridges,
+            async (
+              bridge: BridgeTab
+            ): Result.ResultAsync<void, RebuildBlockmlStructError> => {
+              if (
+                bridge.envId === PROJECT_ENV_PROD ||
+                bridge.envId === v.envId
+              ) {
+                let structId: string = makeId();
+
+                let result: Result.Result<
+                  RebuildBlockmlStructOutput,
+                  RebuildBlockmlStructError
+                > = await rebuildBlockmlStruct({
+                  traceId: v.traceId,
+                  orgId: v.project.orgId,
+                  projectId: v.projectId,
+                  repoId: PROD_REPO_ID,
+                  structId: structId,
+                  diskFiles: v.diskPushRepoOutput.productionFiles,
+                  mproveDir: v.diskPushRepoOutput.productionMproveDir,
+                  envId: bridge.envId,
+                  selectedGivens: [],
+                  overrideTimezone: undefined,
+                  db: this.db,
+                  tabService: this.tabService,
+                  rpcService: this.rpcService,
+                  cs: this.cs,
+                  logger: this.logger
+                });
+
+                if (Result.isFailure(result)) {
+                  return result;
+                }
+
+                bridge.structId = structId;
+                bridge.needValidate = false;
+              } else {
+                bridge.structId = EMPTY_STRUCT_ID;
+                bridge.needValidate = true;
               }
 
-              bridge.structId = structId;
-              bridge.needValidate = false;
-            } else {
-              bridge.structId = EMPTY_STRUCT_ID;
-              bridge.needValidate = true;
+              return Result.succeed();
             }
-
-            return Result.succeed();
-          }
+          )
+        ),
+        Result.andThen(v =>
+          this.db.write({
+            insertOrUpdate: {
+              branches: [v.productionBranch],
+              bridges: [...v.prodBranchBridges]
+            }
+          })
         )
-      ),
-      Result.andThrough(v =>
-        this.db.write({
-          insertOrUpdate: {
-            branches: [v.productionBranch],
-            bridges: [...v.prodBranchBridges]
-          }
-        })
-      ),
+      );
+
+      try {
+        await Result.unwrap(publication);
+      } catch (error) {
+        let { projectId, branchId, traceId } = pushResult.value;
+
+        this.logger.error(
+          `Could not publish production ${projectId}/${branchId} (trace ${traceId})`,
+          error
+        );
+      }
+    }
+
+    return Result.pipe(
+      Result.succeed(pushResult.value),
       Result.bind('currentBridge', v =>
         Result.succeed(v.branchBridges.find(bridge => bridge.envId === v.envId))
       ),

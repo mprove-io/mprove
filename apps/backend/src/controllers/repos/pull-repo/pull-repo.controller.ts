@@ -29,6 +29,7 @@ import { DbService } from '#backend/services/db/db.service';
 import { RpcService } from '#backend/services/rpc/rpc.service';
 import { TabService } from '#backend/services/tab/tab.service';
 import type { BackendResultForOperation } from '#backend/types/backend-result-for-operation';
+import { PROD_REPO_ID } from '#common/constants/top';
 import { THROTTLE_CUSTOM } from '#common/constants/top-backend';
 import type { ToBackendRoute } from '#common/types/backend/request/to-backend-route';
 import type { ToBackendPullRepoOutput } from '#common/types/backend/routes/repos/pull-repo/pull-repo-output';
@@ -139,29 +140,39 @@ export class PullRepoController {
           )
         })
       ),
-      Result.andThrough(v =>
-        rebuildBlockmlBranchBridges({
-          branchBridges: v.branchBridges,
-          envId: v.envId,
-          traceId: v.traceId,
-          orgId: v.project.orgId,
-          projectId: v.projectId,
-          repoId: v.repoId,
-          diskFiles: v.diskPullRepoOutput.files,
-          mproveDir: v.diskPullRepoOutput.mproveDir,
-          db: this.db,
-          tabService: this.tabService,
-          rpcService: this.rpcService,
-          cs: this.cs,
-          logger: this.logger
-        })
+      Result.bind('isProductionConflict', v =>
+        Result.succeed(
+          v.repoId === PROD_REPO_ID &&
+            v.diskPullRepoOutput.repo.conflicts.length > 0
+        )
       ),
-      Result.andThrough(v =>
-        this.db.write({
-          insertOrUpdate: {
-            bridges: [...v.branchBridges]
-          }
-        })
+      Result.andThrough(async v =>
+        v.isProductionConflict
+          ? Result.succeed()
+          : rebuildBlockmlBranchBridges({
+              branchBridges: v.branchBridges,
+              envId: v.envId,
+              traceId: v.traceId,
+              orgId: v.project.orgId,
+              projectId: v.projectId,
+              repoId: v.repoId,
+              diskFiles: v.diskPullRepoOutput.files,
+              mproveDir: v.diskPullRepoOutput.mproveDir,
+              db: this.db,
+              tabService: this.tabService,
+              rpcService: this.rpcService,
+              cs: this.cs,
+              logger: this.logger
+            })
+      ),
+      Result.andThrough(async v =>
+        v.isProductionConflict
+          ? Result.succeed()
+          : this.db.write({
+              insertOrUpdate: {
+                bridges: [...v.branchBridges]
+              }
+            })
       ),
       Result.bind('currentBridge', v =>
         Result.succeed(v.branchBridges.find(bridge => bridge.envId === v.envId))

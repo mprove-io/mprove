@@ -14,7 +14,6 @@ import { checkoutBranch } from '#disk/functions/git/checkout-branch/checkout-bra
 import { commit } from '#disk/functions/git/commit/commit';
 import { createGit } from '#disk/functions/git/create-git/create-git';
 import { getRepoStatus } from '#disk/functions/git/get-repo-status/get-repo-status';
-import { pushToRemote } from '#disk/functions/git/push-to-remote/push-to-remote';
 import { checkRestoreOrgProjectRepoBranch } from '#disk/functions/restore/check-restore-org-project-repo-branch/check-restore-org-project-repo-branch';
 import { DiskTabService } from '#disk/services/disk-tab/disk-tab.service';
 import type { DiskResultForOperation } from '#disk/types/disk-result-for-operation';
@@ -120,19 +119,6 @@ export class DeleteFileService {
             })
           : Result.succeed()
       ),
-      Result.andThrough(v =>
-        v.repoId === PROD_REPO_ID
-          ? pushToRemote({
-              projectId: v.projectId,
-              projectDir: v.projectDir,
-              repoId: v.repoId,
-              repoDir: v.repoDir,
-              branch: v.branch,
-              git: v.git,
-              isFetch: true
-            })
-          : Result.succeed()
-      ),
       Result.bind('repoStatus', v =>
         getRepoStatus({
           projectId: v.projectId,
@@ -140,7 +126,7 @@ export class DeleteFileService {
           repoId: v.repoId,
           repoDir: v.repoDir,
           git: v.git,
-          isFetch: true,
+          isFetch: false,
           isCheckConflicts: true
         })
       ),

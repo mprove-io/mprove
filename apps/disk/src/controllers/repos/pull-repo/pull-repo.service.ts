@@ -1,6 +1,9 @@
+import { basename } from 'node:path';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Result } from '@praha/byethrow';
+import { PROD_REPO_ID } from '#common/constants/top';
+import { encodeFilePath } from '#common/functions/encode-file-path/encode-file-path';
 import type { BaseProject } from '#common/types/backend/parts/project/base-project';
 import type { ToDiskPullRepoOutput } from '#common/types/disk/routes/repos/pull-repo/pull-repo-output';
 import type { ProjectLt } from '#common/types/shared/st-lt/projects/project-lt';
@@ -96,7 +99,7 @@ export class PullRepoService {
           isFetch: true
         })
       ),
-      Result.andThrough(v =>
+      Result.bind('conflictedPaths', v =>
         merge({
           projectId: v.projectId,
           projectDir: v.projectDir,
@@ -120,6 +123,26 @@ export class PullRepoService {
           isCheckConflicts: true
         })
       ),
+      Result.map(v => {
+        // A modify/delete conflict can leave no markers after the auto-commit.
+        if (v.repoId === PROD_REPO_ID) {
+          v.conflictedPaths.forEach(filePath => {
+            let fileId: string = encodeFilePath({ filePath: filePath });
+
+            if (
+              v.repoStatus.conflicts.findIndex(x => x.fileId === fileId) < 0
+            ) {
+              v.repoStatus.conflicts.push({
+                fileId: fileId,
+                fileName: basename(filePath),
+                lineNumber: 0
+              });
+            }
+          });
+        }
+
+        return v;
+      }),
       Result.bind('itemCatalog', v =>
         getNodesAndFiles({
           projectId: v.projectId,

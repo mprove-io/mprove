@@ -513,6 +513,14 @@ export class SaveCreateReportController {
           return persistenceResult;
         }
 
+        void this.rpcService.pushProductionChanges({
+          repoId: v.repoId,
+          baseProject: v.prepareReportFilePayload.baseProject,
+          branch: v.branchId,
+          traceId: v.traceId,
+          userAlias: v.user.alias
+        });
+
         return Result.succeed(saveReportPayload);
       }),
       Result.bind('apiUserMember', v =>

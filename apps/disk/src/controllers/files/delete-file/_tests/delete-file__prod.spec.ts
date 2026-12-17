@@ -102,5 +102,5 @@ test('1', async t => {
     return;
   }
 
-  t.is(resp.output.repo.repoStatus, 'Ok');
+  t.is(resp.output.repo.repoStatus, 'NeedPush');
 });

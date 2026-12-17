@@ -21,10 +21,6 @@ import {
   zDiskGetRepoStatusError
 } from '#common/types/disk/function-errors/disk-get-repo-status-error';
 import {
-  type DiskPushToRemoteError,
-  zDiskPushToRemoteError
-} from '#common/types/disk/function-errors/disk-push-to-remote-error';
-import {
   type ValidatePathUnderDirError,
   zValidatePathUnderDirError
 } from '#common/types/node-common/function-errors/validate-path-under-dir-error';
@@ -34,7 +30,6 @@ export type ToDiskDeleteFileError =
   | ValidatePathUnderDirError
   | DiskCheckRestoreOrgProjectRepoBranchError
   | DiskCheckoutBranchError
-  | DiskPushToRemoteError
   | DiskGetRepoStatusError
   | DiskGetNodesAndFilesError;
 
@@ -43,7 +38,6 @@ export let zToDiskDeleteFileError = z.union([
   zValidatePathUnderDirError,
   zDiskCheckRestoreOrgProjectRepoBranchError,
   zDiskCheckoutBranchError,
-  zDiskPushToRemoteError,
   zDiskGetRepoStatusError,
   zDiskGetNodesAndFilesError
 ]);

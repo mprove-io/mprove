@@ -8,15 +8,15 @@ import { type Repo, zRepo } from '#common/types/disk/parts/repo/repo';
 
 export type ToDiskPushRepoOutput = {
   repo: Repo;
-  productionFiles: DiskCatalogFile[];
-  productionMproveDir: string;
+  productionFiles?: DiskCatalogFile[];
+  productionMproveDir?: string;
 };
 
 export let zToDiskPushRepoOutput = z
   .object({
     repo: zRepo,
-    productionFiles: z.array(zDiskCatalogFile),
-    productionMproveDir: z.string()
+    productionFiles: z.array(zDiskCatalogFile).nullish(),
+    productionMproveDir: z.string().nullish()
   })
   .meta({ id: 'ToDiskPushRepoOutput' });
 

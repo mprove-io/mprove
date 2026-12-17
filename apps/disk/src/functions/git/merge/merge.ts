@@ -11,8 +11,9 @@ export async function merge(item: {
   branch: string;
   theirBranch: string;
   isTheirBranchRemote: boolean;
+  isFastForwardOnly?: boolean;
   git: SimpleGit;
-}): Result.ResultAsync<void, never> {
+}): Result.ResultAsync<string[], never> {
   return addTraceSpan({
     spanName: 'disk.git.merge',
     fn: async () => {
@@ -29,15 +30,17 @@ export async function merge(item: {
       theirCommitId = theirCommitId.trim();
 
       if (ourCommitId === theirCommitId) {
-        return Result.succeed();
+        return Result.succeed<string[]>([]);
       }
 
       try {
         await item.git.merge([item.theirBranch, '--ff-only']);
 
-        return Result.succeed();
-      } catch {
-        // Fast-forward not possible, continue with regular merge
+        return Result.succeed<string[]>([]);
+      } catch (error) {
+        if (item.isFastForwardOnly) {
+          throw error;
+        }
       }
 
       // Force merge with commit
@@ -63,12 +66,14 @@ export async function merge(item: {
 
           // Reset to clean state
           await item.git.reset(['--hard', 'HEAD']);
+
+          return Result.succeed(statusResult.conflicted);
         } else {
           throw e;
         }
       }
 
-      return Result.succeed();
+      return Result.succeed<string[]>([]);
     }
   });
 }

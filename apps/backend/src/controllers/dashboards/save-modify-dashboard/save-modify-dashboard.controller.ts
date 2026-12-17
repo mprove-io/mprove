@@ -707,6 +707,14 @@ export class SaveModifyDashboardController {
           return persistenceResult;
         }
 
+        void this.rpcService.pushProductionChanges({
+          repoId: v.repoId,
+          baseProject: v.baseProject,
+          branch: v.branchId,
+          traceId: v.traceId,
+          userAlias: v.user.alias
+        });
+
         return Result.succeed(processedDashboard);
       }),
       Result.bind('apiFinalDashboardX', v =>

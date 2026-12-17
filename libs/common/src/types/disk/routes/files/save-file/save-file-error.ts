@@ -21,10 +21,6 @@ import {
   zDiskGetRepoStatusError
 } from '#common/types/disk/function-errors/disk-get-repo-status-error';
 import {
-  type DiskPushToRemoteError,
-  zDiskPushToRemoteError
-} from '#common/types/disk/function-errors/disk-push-to-remote-error';
-import {
   type DiskWriteToFileError,
   zDiskWriteToFileError
 } from '#common/types/disk/function-errors/disk-write-to-file-error';
@@ -39,7 +35,6 @@ export type ToDiskSaveFileError =
   | DiskCheckRestoreOrgProjectRepoBranchError
   | DiskCheckoutBranchError
   | DiskWriteToFileError
-  | DiskPushToRemoteError
   | DiskGetRepoStatusError
   | DiskGetNodesAndFilesError;
 
@@ -49,7 +44,6 @@ export let zToDiskSaveFileError = z.union([
   zDiskCheckRestoreOrgProjectRepoBranchError,
   zDiskCheckoutBranchError,
   zDiskWriteToFileError,
-  zDiskPushToRemoteError,
   zDiskGetRepoStatusError,
   zDiskGetNodesAndFilesError
 ]);
