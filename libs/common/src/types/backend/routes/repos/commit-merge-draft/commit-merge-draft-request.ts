@@ -23,7 +23,7 @@ export let zToBackendCommitMergeDraftRequest = z
     traceId: z.string(),
     idempotencyKey: z.string(),
     input: z
-      .strictObject({
+      .object({
         isPull: z.boolean(),
         revision: z.string().min(1),
         projectId: z.string(),

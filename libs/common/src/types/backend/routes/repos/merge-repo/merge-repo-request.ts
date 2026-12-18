@@ -21,7 +21,7 @@ export let zToBackendMergeRepoRequest = z
     traceId: z.string(),
     idempotencyKey: z.string(),
     input: z
-      .strictObject({
+      .object({
         projectId: z.string(),
         repoId: z.string(),
         branchId: z.string(),

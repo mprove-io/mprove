@@ -32,7 +32,7 @@ export let zToDiskCommitMergeRequest = z
     operation: z.literal('commitMerge'),
     traceId: z.string(),
     input: z
-      .strictObject({
+      .object({
         draftSources: z.array(z.string().regex(/^[a-f0-9]{40,64}$/)),
         baseProject: zBaseProject,
         repoId: z.string(),

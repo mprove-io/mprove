@@ -22,7 +22,7 @@ export let zToDiskPullRepoRequest = z
     operation: z.literal('pullRepo'),
     traceId: z.string(),
     input: z
-      .strictObject({
+      .object({
         draftSources: z.array(z.string().regex(/^[a-f0-9]{40,64}$/)).nullish(),
         baseProject: zBaseProject,
         repoId: z.string(),

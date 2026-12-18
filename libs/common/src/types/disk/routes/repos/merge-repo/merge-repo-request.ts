@@ -24,7 +24,7 @@ export let zToDiskMergeRepoRequest = z
     operation: z.literal('mergeRepo'),
     traceId: z.string(),
     input: z
-      .strictObject({
+      .object({
         draftSources: z.array(z.string().regex(/^[a-f0-9]{40,64}$/)).nullish(),
         baseProject: zBaseProject,
         repoId: z.string(),
