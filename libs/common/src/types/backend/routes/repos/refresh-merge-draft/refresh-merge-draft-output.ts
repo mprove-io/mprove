@@ -1,18 +1,18 @@
 import { z } from 'zod';
 import { assertTypesEqual } from '#common/functions/assert-types-equal/assert-types-equal';
 import {
-  type MergeDraftData,
-  zMergeDraftData
-} from '#common/types/disk/parts/repo/merge-draft-data';
+  type MergeDraft,
+  zMergeDraft
+} from '#common/types/backend/parts/merge-draft/merge-draft';
 
 export type ToBackendRefreshMergeDraftOutput =
   | { isIntegrated: true }
-  | { isIntegrated: false; mergeDraft: MergeDraftData };
+  | { isIntegrated: false; mergeDraft: MergeDraft };
 
 export const zToBackendRefreshMergeDraftOutput = z
   .discriminatedUnion('isIntegrated', [
     z.object({ isIntegrated: z.literal(true) }),
-    z.object({ isIntegrated: z.literal(false), mergeDraft: zMergeDraftData })
+    z.object({ isIntegrated: z.literal(false), mergeDraft: zMergeDraft })
   ])
   .meta({ id: 'ToBackendRefreshMergeDraftOutput' });
 

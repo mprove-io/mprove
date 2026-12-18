@@ -1,3 +1,3 @@
-import type { WithLockedMergeDraftError } from '#backend/types/function-errors/with-locked-merge-draft-error';
+import type { GetMergeDraftCheckExistsError } from '#backend/types/function-errors/get-merge-draft-check-exists-error';
 
-export type DiscardMergeDraftError = WithLockedMergeDraftError;
+export type DiscardMergeDraftError = GetMergeDraftCheckExistsError;

@@ -24,6 +24,7 @@ export const mergeDraftsTable = pgTable(
     isSourceRemote: boolean('is_source_remote').notNull(),
     userId: varchar('user_id', { length: 32 }).notNull(),
     sourceCommit: varchar('source_commit', { length: 64 }).notNull(),
+    revision: varchar('revision', { length: 32 }).notNull(),
     data: jsonb('data').$type<MergeDraftData>().notNull(),
     serverTs: bigint('server_ts', { mode: 'number' }).notNull()
   },

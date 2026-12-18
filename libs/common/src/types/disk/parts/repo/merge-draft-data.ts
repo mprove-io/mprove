@@ -28,7 +28,6 @@ export type MergeDraftData = {
   isPull: boolean;
   files: MergeFile[];
   edits: MergeEdit[];
-  revision: string;
   message: string;
   isStale: boolean;
   notice?: string;
@@ -59,7 +58,6 @@ export const zMergeDraftData = z.object({
     })
   ),
   edits: z.array(zMergeEdit),
-  revision: z.string(),
   message: z.string(),
   isStale: z.boolean(),
   notice: z.string().nullish(),

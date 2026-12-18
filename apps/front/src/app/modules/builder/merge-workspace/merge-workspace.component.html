@@ -3,7 +3,7 @@
   aria-labelledby="merge-title"
   (cancel)="$event.preventDefault(); action({ action: 'close' })"
 >
-  @if (draft) {
+  @if (draft?.data; as data) {
     @let unresolvedCount = unresolved.length;
     <div class="workspace text-s1 flex h-full flex-col text-lg">
       <header class="flex items-center gap-6 border-b px-6 py-4">
@@ -12,7 +12,7 @@
         >
         <span
           >{{ nav.repoType }} / {{ nav.branchId }} ←
-          {{ draft.isRemote ? 'origin/' : '' }}{{ draft.branch }}</span
+          {{ data.isRemote ? 'origin/' : '' }}{{ data.branch }}</span
         >
         <button
           class="ml-auto"
@@ -21,13 +21,13 @@
           >Refresh merge</button
         >
       </header>
-      @if (draft.isStale || draft.notice || error) {
+      @if (data.isStale || data.notice || error) {
         <div class="border-b px-6 py-3" role="status">
           {{
             error ||
-              (draft.isStale
+              (data.isStale
                 ? 'The repository changed. Refresh the merge to review the latest changes.'
-                : draft.notice)
+                : data.notice)
           }}
         </div>
       }
@@ -140,9 +140,7 @@
                   (click)="change({ choice: 'source' })"
                   >{{
                     selected.source
-                      ? 'Use ' +
-                        (draft.isRemote ? 'origin/' : '') +
-                        draft.branch
+                      ? 'Use ' + (data.isRemote ? 'origin/' : '') + data.branch
                       : 'Delete (incoming)'
                   }}</button
                 >
@@ -247,7 +245,7 @@
             class="relative overflow-auto border-l"
             [attr.aria-busy]="isValidating"
           >
-            @if (draft.errors) {
+            @if (data.errors) {
               <m-blockml-errors
                 [isDraft]="true"
                 [isProduction]="true"
@@ -280,9 +278,9 @@
               {{
                 isValidating
                   ? 'Validating…'
-                  : draft.errors
-                    ? draft.errors.length +
-                      (draft.errors.length === 1
+                  : data.errors
+                    ? data.errors.length +
+                      (data.errors.length === 1
                         ? ' BlockML error'
                         : ' BlockML errors')
                     : 'Not validated'
@@ -294,7 +292,7 @@
             aria-label="Commit message"
             maxlength="4096"
             [disabled]="isBusy || isValidating"
-            [(ngModel)]="draft.message"
+            [(ngModel)]="data.message"
             (ngModelChange)="dirty({ isFileChange: false })"
           />
         </div>

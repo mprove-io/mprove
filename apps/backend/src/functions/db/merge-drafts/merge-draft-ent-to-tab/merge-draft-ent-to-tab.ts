@@ -18,6 +18,7 @@ export function mergeDraftEntToTab(item: {
     isSourceRemote: ent.isSourceRemote,
     userId: ent.userId,
     sourceCommit: ent.sourceCommit,
+    revision: ent.revision,
     data: ent.data,
     serverTs: ent.serverTs
   };

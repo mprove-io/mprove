@@ -1,0 +1,1 @@
+ALTER TABLE "merge_drafts" ADD COLUMN "revision" varchar(32) NOT NULL;

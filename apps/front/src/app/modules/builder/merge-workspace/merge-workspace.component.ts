@@ -19,12 +19,10 @@ import {
   type MergeFileStateOutput,
   mergeFileState
 } from '#common/functions/merge-file-state/merge-file-state';
+import type { MergeDraft } from '#common/types/backend/parts/merge-draft/merge-draft';
 import type { ToBackendGetMergeDraftRequest } from '#common/types/backend/routes/repos/get-merge-draft/get-merge-draft-request';
 import type { DiskFileLine } from '#common/types/disk/parts/file/disk-file-line';
-import type {
-  MergeDraftData,
-  MergeFile
-} from '#common/types/disk/parts/repo/merge-draft-data';
+import type { MergeFile } from '#common/types/disk/parts/repo/merge-draft-data';
 import type {
   MergeChoice,
   MergeEdit
@@ -82,7 +80,7 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
     EditorView.editable.of(false)
   ];
   tab: DraftTab = 'Changes';
-  draft: MergeDraftData;
+  draft: MergeDraft;
   selected: MergeFile;
   source: DraftSource;
   nodes: DraftNode[] = [];
@@ -147,20 +145,20 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
     }
   }
 
-  open(item: { draft: MergeDraftData }) {
+  open(item: { draft: MergeDraft }) {
     let { draft } = item;
 
     this.error = '';
     this.draft = structuredClone(draft);
     this.source = {
-      branch: draft.branch,
-      isRemote: draft.isRemote,
-      isPull: draft.isPull
+      branch: draft.data.branch,
+      isRemote: draft.data.isRemote,
+      isPull: draft.data.isPull
     };
     this.tab = 'Changes';
     this.isValidating = false;
     this.isValidationNeeded =
-      draft.edits.length > 0 && !Array.isArray(draft.errors);
+      draft.data.edits.length > 0 && !Array.isArray(draft.data.errors);
     this.isDirty = false;
     this.isSuperseded = false;
     this.version++;
@@ -170,7 +168,7 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
 
     let levels: DraftNode[][] = [this.nodes];
 
-    this.draft.files.forEach(file => {
+    this.draft.data.files.forEach(file => {
       let parts: string[] = file.path.split('/');
 
       let name: string = parts.pop();
@@ -202,8 +200,8 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
     });
 
     this.selected =
-      this.unresolved[0] ?? this.changed[0] ?? this.draft.files[0];
-    this.preview.updatePart({ errors: this.draft.errors ?? [] });
+      this.unresolved[0] ?? this.changed[0] ?? this.draft.data.files[0];
+    this.preview.updatePart({ errors: this.draft.data.errors ?? [] });
     this.modal.nativeElement.showModal();
     this.cd.markForCheck();
   }
@@ -213,14 +211,14 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
 
     let state: MergeFileStateOutput = mergeFileState({
       file: file,
-      edit: this.draft.edits.find(x => x.path === file.path)
+      edit: this.draft.data.edits.find(x => x.path === file.path)
     });
 
     return state;
   }
 
   get unresolved(): MergeFile[] {
-    let files: MergeFile[] = this.draft.files.filter(
+    let files: MergeFile[] = this.draft.data.files.filter(
       file => this.state({ file: file }).isUnresolved
     );
 
@@ -228,7 +226,7 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
   }
 
   get changed(): MergeFile[] {
-    let files: MergeFile[] = this.draft.files.filter(file => {
+    let files: MergeFile[] = this.draft.data.files.filter(file => {
       let state: MergeFileStateOutput = this.state({ file: file });
 
       return (
@@ -243,15 +241,15 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
   }
 
   get mine(): MergeFile[] {
-    let files: MergeFile[] = this.draft.files.filter(file =>
-      this.draft.edits.some(edit => edit.path === file.path)
+    let files: MergeFile[] = this.draft.data.files.filter(file =>
+      this.draft.data.edits.some(edit => edit.path === file.path)
     );
 
     return files;
   }
 
   get edit(): MergeEdit {
-    let edit: MergeEdit = this.draft.edits.find(
+    let edit: MergeEdit = this.draft.data.edits.find(
       x => x.path === this.selected?.path
     );
 
@@ -303,7 +301,7 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
 
     let path: string = this.selected.path;
 
-    this.draft.edits = this.draft.edits.filter(x => x.path !== path);
+    this.draft.data.edits = this.draft.data.edits.filter(x => x.path !== path);
 
     if (
       choice &&
@@ -313,7 +311,11 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
         content === this.selected.initial?.content
       )
     ) {
-      this.draft.edits.push({ path: path, choice: choice, content: content });
+      this.draft.data.edits.push({
+        path: path,
+        choice: choice,
+        content: content
+      });
     }
 
     this.dirty({ isFileChange: true });
@@ -325,13 +327,13 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
         'Reset all edits and resolutions to the initial merge preview?'
       )
     ) {
-      let isFileChange: boolean = this.draft.edits.length > 0;
+      let isFileChange: boolean = this.draft.data.edits.length > 0;
 
-      this.draft.edits = [];
-      this.draft.message = `Merged branch ${this.draft.isRemote ? 'origin/' : ''}${this.draft.branch} to ${this.nav.branchId}`;
+      this.draft.data.edits = [];
+      this.draft.data.message = `Merged branch ${this.draft.data.isRemote ? 'origin/' : ''}${this.draft.data.branch} to ${this.nav.branchId}`;
       this.tab = 'Changes';
       this.selected =
-        this.unresolved[0] ?? this.changed[0] ?? this.draft.files[0];
+        this.unresolved[0] ?? this.changed[0] ?? this.draft.data.files[0];
       this.dirty({ isFileChange: isFileChange });
     }
   }
@@ -339,7 +341,7 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
   goTo(item: DiskFileLine) {
     let { fileId, fileName, lineNumber } = item;
 
-    let file: MergeFile = this.draft.files.find(
+    let file: MergeFile = this.draft.data.files.find(
       x =>
         `${this.nav.projectId}/${x.path}` === fileId ||
         (!fileId && x.path.split('/').pop() === fileName)
@@ -373,7 +375,7 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
 
     if (isFileChange) {
       this.isValidationNeeded = true;
-      this.draft.errors = undefined;
+      this.draft.data.errors = undefined;
       this.preview.updatePart({ errors: [] });
     }
 
@@ -394,7 +396,7 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
       !this.isSaving &&
       !this.isValidating &&
       !this.isSuperseded &&
-      !this.draft.isStale &&
+      !this.draft.data.isStale &&
       !this.isValidationNeeded &&
       this.unresolved.length === 0;
 
@@ -480,8 +482,8 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
               payload: {
                 ...this.identity,
                 revision: this.draft.revision,
-                edits: structuredClone(this.draft.edits),
-                message: this.draft.message
+                edits: structuredClone(this.draft.data.edits),
+                message: this.draft.data.message
               }
             })
           );
@@ -659,8 +661,8 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
         this.failed({ code: response.error.code });
       } else if (response.output.revision === this.draft.revision) {
         this.isValidationNeeded = false;
-        this.draft.errors = response.output.errors;
-        this.preview.updatePart({ errors: this.draft.errors });
+        this.draft.data.errors = response.output.errors;
+        this.preview.updatePart({ errors: this.draft.data.errors });
       }
     } catch {
       if (version === this.version) {

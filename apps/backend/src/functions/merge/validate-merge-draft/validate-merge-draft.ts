@@ -5,18 +5,18 @@ import { and, eq, sql } from 'drizzle-orm';
 import type { BackendConfig } from '#backend/config/backend-config';
 import { mergeDraftsTable as drafts } from '#backend/drizzle/postgres/tables/merge-drafts';
 import type { MergeContext } from '#backend/functions/merge/authorize-merge/authorize-merge';
+import { getMergeDraftCheckExists } from '#backend/functions/merge/get-merge-draft-check-exists/get-merge-draft-check-exists';
 import { compileMergeDraft } from '#backend/functions/merge/validate-merge-draft/compile-merge-draft/compile-merge-draft';
-import { withLockedMergeDraft } from '#backend/functions/merge/with-locked-merge-draft/with-locked-merge-draft';
 import { makeTsNumber } from '#backend/functions/ts/make-ts-number/make-ts-number';
 import type { DbService } from '#backend/services/db/db.service';
 import type { RpcService } from '#backend/services/rpc/rpc.service';
 import type { TabService } from '#backend/services/tab/tab.service';
 import type { CompileMergeDraftError } from '#backend/types/function-errors/compile-merge-draft-error';
+import type { GetMergeDraftCheckExistsError } from '#backend/types/function-errors/get-merge-draft-check-exists-error';
 import type { ValidateMergeDraftError } from '#backend/types/function-errors/validate-merge-draft-error';
-import type { WithLockedMergeDraftError } from '#backend/types/function-errors/with-locked-merge-draft-error';
+import type { MergeDraft } from '#common/types/backend/parts/merge-draft/merge-draft';
 import type { ToBackendValidateMergeDraftOutput } from '#common/types/backend/routes/repos/validate-merge-draft/validate-merge-draft-output';
 import type { BmlError } from '#common/types/blockml/diagnostics/bml-error';
-import type { MergeDraftData } from '#common/types/disk/parts/repo/merge-draft-data';
 
 export async function validateMergeDraft(item: {
   db: DbService;
@@ -32,22 +32,21 @@ export async function validateMergeDraft(item: {
 > {
   let { db, cs, tabService, rpcService, logger, context, revision } = item;
 
-  let snapshot: Result.Result<MergeDraftData, WithLockedMergeDraftError> =
-    await withLockedMergeDraft<MergeDraftData>({
+  let draftResult: Result.Result<MergeDraft, GetMergeDraftCheckExistsError> =
+    await getMergeDraftCheckExists({
       db: db,
       context: context,
       revision: revision,
-      requireResolved: true,
-      run: async draft => Result.succeed(draft)
+      requireResolved: true
     });
 
-  if (Result.isFailure(snapshot)) {
-    return snapshot;
+  if (Result.isFailure(draftResult)) {
+    return draftResult;
   }
 
   let compiled: Result.Result<BmlError[], CompileMergeDraftError> =
     await compileMergeDraft({
-      draft: snapshot.value,
+      draft: draftResult.value.data,
       projectId: context.branch.projectId,
       orgId: context.project.orgId,
       repoId: context.branch.repoId,
@@ -73,7 +72,7 @@ export async function validateMergeDraft(item: {
     .where(
       and(
         eq(drafts.mergeDraftFullId, context.mergeDraftFullId),
-        sql`${drafts.data} ->> 'revision' = ${revision}`
+        eq(drafts.revision, revision)
       )
     )
     .returning({ mergeDraftFullId: drafts.mergeDraftFullId });

@@ -1,13 +1,13 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
+import type { MergeDraft } from '#common/types/backend/parts/merge-draft/merge-draft';
 import type { ToBackendMergeRepoOutput } from '#common/types/backend/routes/repos/merge-repo/merge-repo-output';
-import type { MergeDraftData } from '#common/types/disk/parts/repo/merge-draft-data';
 import { NavQuery } from '#front/app/queries/nav.query';
 import { RepoQuery } from '#front/app/queries/repo.query';
 import { StructQuery } from '#front/app/queries/struct.query';
 import { UserQuery } from '#front/app/queries/user.query';
 
-export type PendingMerge = { key: string; draft: MergeDraftData };
+export type PendingMerge = { key: string; draft: MergeDraft };
 
 @Injectable({ providedIn: 'root' })
 export class MergeDraftService {
@@ -32,7 +32,7 @@ export class MergeDraftService {
     let { key, output } = item;
 
     if (output.isPreview === true) {
-      let { branch, isRemote, isPull } = output.mergeDraft;
+      let { branch, isRemote, isPull } = output.mergeDraft.data;
 
       sessionStorage.setItem(
         key,
