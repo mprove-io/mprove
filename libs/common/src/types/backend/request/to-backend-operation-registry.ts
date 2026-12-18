@@ -937,6 +937,14 @@ import {
   zToBackendSaveModifyReportResponse
 } from '#common/types/backend/routes/reports/save-modify-report/save-modify-report-response';
 import {
+  type ToBackendCommitMergeDraftRequest,
+  zToBackendCommitMergeDraftRequest
+} from '#common/types/backend/routes/repos/commit-merge-draft/commit-merge-draft-request';
+import {
+  type ToBackendCommitMergeDraftResponse,
+  zToBackendCommitMergeDraftResponse
+} from '#common/types/backend/routes/repos/commit-merge-draft/commit-merge-draft-response';
+import {
   type ToBackendCommitRepoRequest,
   zToBackendCommitRepoRequest
 } from '#common/types/backend/routes/repos/commit-repo/commit-repo-request';
@@ -945,6 +953,14 @@ import {
   zToBackendCommitRepoResponse
 } from '#common/types/backend/routes/repos/commit-repo/commit-repo-response';
 import {
+  type ToBackendDiscardMergeDraftRequest,
+  zToBackendDiscardMergeDraftRequest
+} from '#common/types/backend/routes/repos/discard-merge-draft/discard-merge-draft-request';
+import {
+  type ToBackendDiscardMergeDraftResponse,
+  zToBackendDiscardMergeDraftResponse
+} from '#common/types/backend/routes/repos/discard-merge-draft/discard-merge-draft-response';
+import {
   type ToBackendGetDevRepoStatusRequest,
   zToBackendGetDevRepoStatusRequest
 } from '#common/types/backend/routes/repos/get-dev-repo-status/get-dev-repo-status-request';
@@ -952,6 +968,14 @@ import {
   type ToBackendGetDevRepoStatusResponse,
   zToBackendGetDevRepoStatusResponse
 } from '#common/types/backend/routes/repos/get-dev-repo-status/get-dev-repo-status-response';
+import {
+  type ToBackendGetMergeDraftRequest,
+  zToBackendGetMergeDraftRequest
+} from '#common/types/backend/routes/repos/get-merge-draft/get-merge-draft-request';
+import {
+  type ToBackendGetMergeDraftResponse,
+  zToBackendGetMergeDraftResponse
+} from '#common/types/backend/routes/repos/get-merge-draft/get-merge-draft-response';
 import {
   type ToBackendGetRepoRequest,
   zToBackendGetRepoRequest
@@ -985,6 +1009,14 @@ import {
   zToBackendPushRepoResponse
 } from '#common/types/backend/routes/repos/push-repo/push-repo-response';
 import {
+  type ToBackendRefreshMergeDraftRequest,
+  zToBackendRefreshMergeDraftRequest
+} from '#common/types/backend/routes/repos/refresh-merge-draft/refresh-merge-draft-request';
+import {
+  type ToBackendRefreshMergeDraftResponse,
+  zToBackendRefreshMergeDraftResponse
+} from '#common/types/backend/routes/repos/refresh-merge-draft/refresh-merge-draft-response';
+import {
   type ToBackendRevertRepoToLastCommitRequest,
   zToBackendRevertRepoToLastCommitRequest
 } from '#common/types/backend/routes/repos/revert-repo-to-last-commit/revert-repo-to-last-commit-request';
@@ -1001,6 +1033,14 @@ import {
   zToBackendRevertRepoToRemoteResponse
 } from '#common/types/backend/routes/repos/revert-repo-to-remote/revert-repo-to-remote-response';
 import {
+  type ToBackendSaveMergeDraftRequest,
+  zToBackendSaveMergeDraftRequest
+} from '#common/types/backend/routes/repos/save-merge-draft/save-merge-draft-request';
+import {
+  type ToBackendSaveMergeDraftResponse,
+  zToBackendSaveMergeDraftResponse
+} from '#common/types/backend/routes/repos/save-merge-draft/save-merge-draft-response';
+import {
   type ToBackendSyncRepoRequest,
   zToBackendSyncRepoRequest
 } from '#common/types/backend/routes/repos/sync-repo/sync-repo-request';
@@ -1008,6 +1048,14 @@ import {
   type ToBackendSyncRepoResponse,
   zToBackendSyncRepoResponse
 } from '#common/types/backend/routes/repos/sync-repo/sync-repo-response';
+import {
+  type ToBackendValidateMergeDraftRequest,
+  zToBackendValidateMergeDraftRequest
+} from '#common/types/backend/routes/repos/validate-merge-draft/validate-merge-draft-request';
+import {
+  type ToBackendValidateMergeDraftResponse,
+  zToBackendValidateMergeDraftResponse
+} from '#common/types/backend/routes/repos/validate-merge-draft/validate-merge-draft-response';
 import {
   type ToBackendCreateRoleRequest,
   zToBackendCreateRoleRequest
@@ -1882,6 +1930,30 @@ export type ToBackendOperationRegistry = ValidateOperationRegistry<{
     request: ToBackendGetRepoRequest;
     response: ToBackendGetRepoResponse;
   };
+  getMergeDraft: {
+    request: ToBackendGetMergeDraftRequest;
+    response: ToBackendGetMergeDraftResponse;
+  };
+  saveMergeDraft: {
+    request: ToBackendSaveMergeDraftRequest;
+    response: ToBackendSaveMergeDraftResponse;
+  };
+  discardMergeDraft: {
+    request: ToBackendDiscardMergeDraftRequest;
+    response: ToBackendDiscardMergeDraftResponse;
+  };
+  validateMergeDraft: {
+    request: ToBackendValidateMergeDraftRequest;
+    response: ToBackendValidateMergeDraftResponse;
+  };
+  refreshMergeDraft: {
+    request: ToBackendRefreshMergeDraftRequest;
+    response: ToBackendRefreshMergeDraftResponse;
+  };
+  commitMergeDraft: {
+    request: ToBackendCommitMergeDraftRequest;
+    response: ToBackendCommitMergeDraftResponse;
+  };
   mergeRepo: {
     request: ToBackendMergeRepoRequest;
     response: ToBackendMergeRepoResponse;
@@ -2573,6 +2645,30 @@ export const zToBackendOperationRegistry = {
   getRepo: {
     request: zToBackendGetRepoRequest,
     response: zToBackendGetRepoResponse
+  },
+  getMergeDraft: {
+    request: zToBackendGetMergeDraftRequest,
+    response: zToBackendGetMergeDraftResponse
+  },
+  saveMergeDraft: {
+    request: zToBackendSaveMergeDraftRequest,
+    response: zToBackendSaveMergeDraftResponse
+  },
+  discardMergeDraft: {
+    request: zToBackendDiscardMergeDraftRequest,
+    response: zToBackendDiscardMergeDraftResponse
+  },
+  validateMergeDraft: {
+    request: zToBackendValidateMergeDraftRequest,
+    response: zToBackendValidateMergeDraftResponse
+  },
+  refreshMergeDraft: {
+    request: zToBackendRefreshMergeDraftRequest,
+    response: zToBackendRefreshMergeDraftResponse
+  },
+  commitMergeDraft: {
+    request: zToBackendCommitMergeDraftRequest,
+    response: zToBackendCommitMergeDraftResponse
   },
   mergeRepo: {
     request: zToBackendMergeRepoRequest,

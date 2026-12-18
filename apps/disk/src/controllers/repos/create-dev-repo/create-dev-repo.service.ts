@@ -107,22 +107,15 @@ export class CreateDevRepoService {
         getInitialCommitHash({
           initialBranch: v.initialBranch,
           sessionBranch: v.sessionBranch,
-          projectId: v.projectId,
-          projectDir: v.projectDir,
-          devRepoId: v.devRepoId,
           devRepoDir: v.devRepoDir,
           devGit: v.devGit
         })
       ),
       Result.bind('devItemStatus', v =>
         getRepoStatus({
-          projectId: v.projectId,
-          projectDir: v.projectDir,
-          repoId: v.devRepoId,
           repoDir: v.devRepoDir,
           git: v.devGit,
-          isFetch: false, // or !sessionBranch
-          isCheckConflicts: true
+          isFetch: false
         })
       ),
       // The session branch does not exist remotely, so use NeedPush without fetching.
@@ -149,7 +142,6 @@ export class CreateDevRepoService {
             repoStatus: v.repoStatus,
             repoError: v.devItemStatus.repoError,
             currentBranchId: v.devItemStatus.currentBranch,
-            conflicts: v.devItemStatus.conflicts,
             nodes: v.itemCatalog.nodes,
             changesToCommit: v.devItemStatus.changesToCommit,
             changesToPush: v.devItemStatus.changesToPush

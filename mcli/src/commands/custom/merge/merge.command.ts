@@ -109,6 +109,20 @@ export class MergeCommand extends CustomCommand {
 
     let mergeRepoOutput: ToBackendMergeRepoOutput = mergeRepoOutputResult.value;
 
+    if (mergeRepoOutput.isPreview === true) {
+      logToConsoleMcli({
+        log: {
+          isPreview: true,
+          message: 'Open the merge in Builder to resolve conflicts'
+        },
+        logLevel: 'Info',
+        context: this.context,
+        isJson: this.json
+      });
+
+      return Result.succeed();
+    }
+
     let builderUrl = getBuilderUrl({
       host: this.context.config.mproveCliHost,
       orgId: mergeRepoOutput.repo.orgId,

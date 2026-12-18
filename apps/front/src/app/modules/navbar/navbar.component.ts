@@ -32,7 +32,6 @@ import type { ToBackendGetUserGivensRequest } from '#common/types/backend/routes
 import type { BuilderRight } from '#common/types/front/builder/builder-right';
 import { MemberQuery } from '#front/app/queries/member.query';
 import { NavQuery, NavState } from '#front/app/queries/nav.query';
-import { RepoQuery, RepoState } from '#front/app/queries/repo.query';
 import { SessionQuery } from '#front/app/queries/session.query';
 import { SessionBundleQuery } from '#front/app/queries/session-bundle.query';
 import { SessionEventsQuery } from '#front/app/queries/session-events.query';
@@ -190,14 +189,6 @@ export class NavbarComponent implements OnInit {
     })
   );
 
-  repo: RepoState;
-  repo$ = this.repoQuery.select().pipe(
-    tap(x => {
-      this.repo = x;
-      this.cd.detectChanges();
-    })
-  );
-
   struct: StructState;
   struct$ = this.structQuery.select().pipe(
     tap(x => {
@@ -210,7 +201,6 @@ export class NavbarComponent implements OnInit {
     private spinnerService: SpinnerService,
     private router: Router,
     private navQuery: NavQuery,
-    private repoQuery: RepoQuery,
     private sessionQuery: SessionQuery,
     private sessionBundleQuery: SessionBundleQuery,
     private sessionEventsQuery: SessionEventsQuery,

@@ -15,8 +15,7 @@ import {
   PATH_PROJECT,
   PATH_REPO,
   PATH_REPORTS,
-  PATH_SELECT_FILE,
-  PROD_REPO_ID
+  PATH_SELECT_FILE
 } from '#common/constants/top';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import type { SessionApi } from '#common/types/backend/parts/session/session-api';
@@ -65,7 +64,6 @@ export class BranchSelectComponent {
   }
 
   defaultBranch: string;
-  prodRepoID = PROD_REPO_ID;
 
   repoStatusNeedCommit: RepoStatus = 'NeedCommit';
 

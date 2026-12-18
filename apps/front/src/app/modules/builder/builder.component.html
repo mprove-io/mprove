@@ -1,3 +1,10 @@
+<m-merge-workspace
+  [pending]="mergeDraftService.pending | async"
+  (completed)="refreshMergedFiles()"
+  [repo]="repo"
+  [nav]="nav"
+></m-merge-workspace>
+
 <div class="flex h-full cursor-default flex-col bg-[var(--rail-background)]">
   <div class="-ms-2 flex h-2 flex-1 flex-row overflow-y-hidden ps-2">
     <div
@@ -122,13 +129,6 @@
           <ng-template #templateCommit>
             <div *ngIf="needSave === true">Need to Save changes</div>
 
-            <!-- <div
-              *ngIf="
-                needSave === false && repo.conflicts.length > 0
-              "
-              >Need to Resolve conflicts</div
-            > -->
-
             <div *ngIf="needSave === false && repo.repoStatus === 'NeedPull'"
               >Need to Pull changes from Remote</div
             >
@@ -191,13 +191,6 @@
             <div *ngIf="needSave === false && repo.repoStatus === 'NeedCommit'"
               >Need to Commit changes</div
             >
-
-            <!-- <div
-              *ngIf="
-                needSave === false && repo.conflicts.length > 0
-              "
-              >Need to Resolve conflicts</div
-            > -->
 
             <div *ngIf="needSave === false && repo.repoStatus === 'NeedPull'"
               >Need to Pull changes from Remote</div

@@ -81,9 +81,9 @@ export function checkProjectConfig(item: {
         })
       );
     } else {
-      let mdir = conf['mprove_dir' satisfies FileParameter].toString();
+      let mdir: string = conf.mprove_dir?.toString() ?? '';
 
-      if (mdir.length <= 2 && mdir !== MPROVE_CONFIG_DIR_DOT_SLASH) {
+      if (!mdir.startsWith(MPROVE_CONFIG_DIR_DOT_SLASH)) {
         item.errors.push(
           new BmError({
             title: 'MPROVE_DIR_MUST_START_WITH_DOT_SLASH',
@@ -97,10 +97,7 @@ export function checkProjectConfig(item: {
             ]
           })
         );
-      } else if (
-        mdir.length > 2 &&
-        mdir.substring(0, 2) === MPROVE_CONFIG_DIR_DOT_SLASH
-      ) {
+      } else if (mdir.length > 2) {
         mdir = mdir.substring(2);
 
         if (mdir.match(MyRegex.CONTAINS_DOT())) {
@@ -264,25 +261,22 @@ export function checkProjectConfig(item: {
     });
 
     projectConfig = Object.assign(projectConfig, conf);
-  } else if (
-    item.confs.length === 0 &&
-    item.errors
-      .map(e => e.lines)
-      .reduce((a, b) => a.concat(b), [])
-      .findIndex(line => line.name === MPROVE_CONFIG_FILENAME) < 0
-  ) {
-    item.errors.push(
-      new BmError({
-        title: 'MPROVE_CONFIG_NOT_FOUND',
-        message: `project must have ./${MPROVE_CONFIG_FILENAME} file`,
-        lines: []
-      })
+  } else {
+    let isConfigErrorReported: boolean = item.errors.some(error =>
+      error.lines.some(line => line.name === MPROVE_CONFIG_FILENAME)
     );
 
+    if (item.confs.length === 0 && !isConfigErrorReported) {
+      item.errors.push(
+        new BmError({
+          title: 'MPROVE_CONFIG_NOT_FOUND',
+          message: `project must have ./${MPROVE_CONFIG_FILENAME} file`,
+          lines: []
+        })
+      );
+    }
+
     return Result.succeed(undefined);
-  } else {
-    // item.confs.length > 1
-    // already checked by "duplicate file names" and "wrong extension"
   }
 
   log(cs, caller, func, structId, 'out_errors.log', item.errors);

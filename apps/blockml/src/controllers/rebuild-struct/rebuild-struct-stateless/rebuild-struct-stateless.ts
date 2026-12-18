@@ -5,6 +5,7 @@ import { Result } from '@praha/byethrow';
 import type { BmError } from '#blockml/classes/bm-error/bm-error';
 import type { BlockmlConfig } from '#blockml/config/blockml-config';
 import type { RebuildStructPrep } from '#blockml/types/rebuild-struct-prep';
+import { MPROVE_CONFIG_FILENAME } from '#common/constants/top';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import type { Ev } from '#common/types/backend/parts/ev';
@@ -42,6 +43,29 @@ export async function rebuildStructStateless(item: {
   cs: ConfigService<BlockmlConfig>;
   logger: Logger;
 }): Result.ResultAsync<RebuildStructPrep, RebuildStructStatelessError> {
+  let { isUseCache, files, projectConnections, mproveDir, structId, cs } = item;
+
+  if (!isUseCache) {
+    let configErrors: BmError[] = [];
+
+    let configBuild = Result.unwrap(
+      buildYaml({
+        files: files.filter(file => file.name === MPROVE_CONFIG_FILENAME),
+        connections: projectConnections,
+        mproveDir: mproveDir,
+        structId: structId,
+        errors: configErrors,
+        isUseCache: false,
+        caller: 'BuildYaml',
+        cs: cs
+      })
+    );
+
+    if (configErrors.length > 0 || isUndefined(configBuild.projectConfig)) {
+      return makeEmptyRebuildStructPrep({ errors: configErrors });
+    }
+  }
+
   return Result.pipe(
     Result.succeed(item),
     Result.bind('errors', v => Result.succeed<BmError[]>([])),

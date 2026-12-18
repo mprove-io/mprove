@@ -1,24 +1,15 @@
 import { z } from 'zod';
 import { assertTypesEqual } from '#common/functions/assert-types-equal/assert-types-equal';
 import {
-  type StructX,
-  zStructX
-} from '#common/types/backend/parts/struct/struct-x';
-import { type Repo, zRepo } from '#common/types/disk/parts/repo/repo';
+  type ToBackendMergeRepoOutput,
+  zToBackendMergeRepoOutput
+} from '../merge-repo/merge-repo-output';
 
-export type ToBackendPullRepoOutput = {
-  repo: Repo;
-  struct: StructX;
-  needValidate: boolean;
-};
+export type ToBackendPullRepoOutput = ToBackendMergeRepoOutput;
 
-export let zToBackendPullRepoOutput = z
-  .object({
-    repo: zRepo,
-    struct: zStructX,
-    needValidate: z.boolean()
-  })
-  .meta({ id: 'ToBackendPullRepoOutput' });
+export const zToBackendPullRepoOutput = zToBackendMergeRepoOutput.meta({
+  id: 'ToBackendPullRepoOutput'
+});
 
 assertTypesEqual<
   ToBackendPullRepoOutput,

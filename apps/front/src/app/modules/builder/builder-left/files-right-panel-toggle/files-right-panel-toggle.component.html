@@ -1,18 +1,11 @@
 <div
-  [tp]="templateRightPanel"
-  [tpIsEnabled]="isDisabled === true"
-  class="rounded-m-md flex h-8 w-8 flex-shrink-0 items-center justify-center"
+  class="rounded-m-md flex h-8 w-8 flex-shrink-0 cursor-pointer items-center justify-center"
   [ngClass]="{
-    'invisible group-hover:visible': secondFileNodeId !== fileNodeId,
-    'cursor-pointer': isDisabled === false,
-    'cursor-default': isDisabled === true
+    'invisible group-hover:visible': secondFileNodeId !== fileNodeId
   }"
 >
   <button
-    class="rounded-m-md flex h-8 w-8 flex-shrink-0 items-center justify-center"
-    [ngClass]="{
-      'catalog-row-action': isDisabled === false
-    }"
+    class="catalog-row-action rounded-m-md flex h-8 w-8 flex-shrink-0 items-center justify-center"
     (click)="rightOnClick($event, fileNodeId)"
   >
     <m-right-panel-icon
@@ -21,22 +14,3 @@
     ></m-right-panel-icon>
   </button>
 </div>
-
-<ng-template #templateRightPanel>
-  <!-- <div *ngIf="needValidate === true"
-    >Need to validate files to enable right panel</div
-  > -->
-
-  <!-- <div *ngIf="needValidate === false && repoConflictsIsEmpty === false"
-    >Need to resolve conflicts to enable right panel</div
-  > -->
-
-  <!-- <div
-    *ngIf="
-      needValidate === false &&
-      repoConflictsIsEmpty === true &&
-      structErrorsIsEmpty === false
-    "
-    >Need to resolve errors to enable right panel</div
-  > -->
-</ng-template>

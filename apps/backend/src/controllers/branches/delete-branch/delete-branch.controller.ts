@@ -4,7 +4,7 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Result } from '@praha/byethrow';
 import retry from 'async-retry';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, or } from 'drizzle-orm';
 import type { BackendConfig } from '#backend/config/backend-config';
 import {
   type ToBackendDeleteBranchRequestDto,
@@ -13,6 +13,7 @@ import {
 import { AttachUser } from '#backend/decorators/attach-user/attach-user.decorator';
 import { branchesTable } from '#backend/drizzle/postgres/tables/branches';
 import { bridgesTable } from '#backend/drizzle/postgres/tables/bridges';
+import { mergeDraftsTable } from '#backend/drizzle/postgres/tables/merge-drafts';
 import { projectsTable } from '#backend/drizzle/postgres/tables/projects';
 import type { UserTab } from '#backend/drizzle/postgres/tables/users';
 import { checkRepoId } from '#backend/functions/check-repo-id/check-repo-id';
@@ -134,6 +135,24 @@ export class DeleteBranchController {
                     eq(branchesTable.projectId, v.projectId),
                     eq(branchesTable.repoId, v.repoId),
                     eq(branchesTable.branchId, v.branchId)
+                  )
+                );
+
+              await tx
+                .delete(mergeDraftsTable)
+                .where(
+                  and(
+                    eq(mergeDraftsTable.projectId, v.projectId),
+                    or(
+                      and(
+                        eq(mergeDraftsTable.targetRepoId, v.repoId),
+                        eq(mergeDraftsTable.targetBranchId, v.branchId)
+                      ),
+                      and(
+                        eq(mergeDraftsTable.sourceRepoId, v.repoId),
+                        eq(mergeDraftsTable.sourceBranchId, v.branchId)
+                      )
+                    )
                   )
                 );
 

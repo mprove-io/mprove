@@ -4,7 +4,7 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Result } from '@praha/byethrow';
 import retry from 'async-retry';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, or } from 'drizzle-orm';
 import type { BackendConfig } from '#backend/config/backend-config';
 import {
   type ToBackendDeleteUserRequestDto,
@@ -14,6 +14,7 @@ import { AttachUser } from '#backend/decorators/attach-user/attach-user.decorato
 import { branchesTable } from '#backend/drizzle/postgres/tables/branches';
 import type { MemberTab } from '#backend/drizzle/postgres/tables/members';
 import { membersTable } from '#backend/drizzle/postgres/tables/members';
+import { mergeDraftsTable } from '#backend/drizzle/postgres/tables/merge-drafts';
 import { orgsTable } from '#backend/drizzle/postgres/tables/orgs';
 import type { ProjectTab } from '#backend/drizzle/postgres/tables/projects';
 import { projectsTable } from '#backend/drizzle/postgres/tables/projects';
@@ -163,6 +164,16 @@ export class DeleteUserController {
               await tx
                 .delete(usersTable)
                 .where(eq(usersTable.userId, v.user.userId));
+
+              await tx
+                .delete(mergeDraftsTable)
+                .where(
+                  or(
+                    eq(mergeDraftsTable.userId, v.user.userId),
+                    eq(mergeDraftsTable.targetRepoId, v.user.userId),
+                    eq(mergeDraftsTable.sourceRepoId, v.user.userId)
+                  )
+                );
 
               await tx
                 .delete(membersTable)

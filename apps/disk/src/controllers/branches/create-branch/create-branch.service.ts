@@ -120,9 +120,6 @@ export class CreateBranchService {
       ),
       Result.andThrough(v =>
         checkoutBranch({
-          projectId: v.projectId,
-          projectDir: v.projectDir,
-          repoId: v.repoId,
           repoDir: v.repoDir,
           branchName: v.fromBranch,
           git: v.git,
@@ -140,13 +137,9 @@ export class CreateBranchService {
       ),
       Result.bind('repoStatus', v =>
         getRepoStatus({
-          projectId: v.projectId,
-          projectDir: v.projectDir,
-          repoId: v.repoId,
           repoDir: v.repoDir,
           git: v.git,
-          isFetch: v.isFromRemote === true ? false : true,
-          isCheckConflicts: true
+          isFetch: v.isFromRemote === true ? false : true
         })
       ),
       Result.bind('itemCatalog', v =>
@@ -167,7 +160,6 @@ export class CreateBranchService {
             repoStatus: v.repoStatus.repoStatus,
             repoError: v.repoStatus.repoError,
             currentBranchId: v.repoStatus.currentBranch,
-            conflicts: v.repoStatus.conflicts,
             nodes: v.itemCatalog.nodes,
             changesToCommit: v.repoStatus.changesToCommit,
             changesToPush: v.repoStatus.changesToPush

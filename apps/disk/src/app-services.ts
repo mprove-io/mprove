@@ -17,10 +17,12 @@ import { IsOrgExistService } from './controllers/orgs/is-org-exist/is-org-exist.
 import { CreateProjectService } from './controllers/projects/create-project/create-project.service';
 import { DeleteProjectService } from './controllers/projects/delete-project/delete-project.service';
 import { IsProjectExistService } from './controllers/projects/is-project-exist/is-project-exist.service';
+import { CommitMergeService } from './controllers/repos/commit-merge/commit-merge.service';
 import { CommitRepoService } from './controllers/repos/commit-repo/commit-repo.service';
 import { CreateDevRepoService } from './controllers/repos/create-dev-repo/create-dev-repo.service';
 import { DeleteDevRepoService } from './controllers/repos/delete-dev-repo/delete-dev-repo.service';
 import { MergeRepoService } from './controllers/repos/merge-repo/merge-repo.service';
+import { PreviewMergeService } from './controllers/repos/preview-merge/preview-merge.service';
 import { PullRepoService } from './controllers/repos/pull-repo/pull-repo.service';
 import { PushRepoService } from './controllers/repos/push-repo/push-repo.service';
 import { RevertRepoToLastCommitService } from './controllers/repos/revert-repo-to-last-commit/revert-repo-to-last-commit.service';
@@ -47,6 +49,8 @@ export const appServices = [
   CommitRepoService,
   CreateDevRepoService,
   DeleteDevRepoService,
+  PreviewMergeService,
+  CommitMergeService,
   MergeRepoService,
   PullRepoService,
   PushRepoService,

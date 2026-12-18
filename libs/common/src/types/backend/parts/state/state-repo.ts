@@ -1,10 +1,6 @@
 import { z } from 'zod';
 import { assertTypesEqual } from '#common/functions/assert-types-equal/assert-types-equal';
 import {
-  type ValidateFilesRepoConflict,
-  zValidateFilesRepoConflict
-} from '#common/types/backend/parts/state/validate-files-repo-conflict';
-import {
   type DiskCatalogNode,
   zDiskCatalogNode
 } from '#common/types/disk/parts/catalog/disk-catalog-node';
@@ -24,7 +20,6 @@ export type StateRepo = {
   currentBranchId: string;
   repoStatus: RepoStatus;
   repoError?: RepoError;
-  conflicts: ValidateFilesRepoConflict[];
   nodes: DiskCatalogNode[];
 };
 
@@ -36,7 +31,6 @@ export let zStateRepo = z
     currentBranchId: z.string(),
     repoStatus: zRepoStatus,
     repoError: zRepoError.nullish(),
-    conflicts: z.array(zValidateFilesRepoConflict),
     nodes: z.array(zDiskCatalogNode)
   })
   .meta({ id: 'StateRepo' });

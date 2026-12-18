@@ -111,9 +111,6 @@ export class CreateFileService {
       ),
       Result.andThrough(v =>
         checkoutBranch({
-          projectId: v.projectId,
-          projectDir: v.projectDir,
-          repoId: v.repoId,
           repoDir: v.repoDir,
           branchName: v.branch,
           git: v.git,
@@ -142,13 +139,9 @@ export class CreateFileService {
       ),
       Result.bind('repoStatus', v =>
         getRepoStatus({
-          projectId: v.projectId,
-          projectDir: v.projectDir,
-          repoId: v.repoId,
           repoDir: v.repoDir,
           git: v.git,
-          isFetch: false,
-          isCheckConflicts: true
+          isFetch: false
         })
       ),
       Result.bind('itemCatalog', v =>
@@ -169,7 +162,6 @@ export class CreateFileService {
             repoStatus: v.repoStatus.repoStatus,
             repoError: v.repoStatus.repoError,
             currentBranchId: v.repoStatus.currentBranch,
-            conflicts: v.repoStatus.conflicts,
             nodes: v.itemCatalog.nodes,
             changesToCommit: v.repoStatus.changesToCommit,
             changesToPush: v.repoStatus.changesToPush

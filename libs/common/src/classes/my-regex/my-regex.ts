@@ -42,10 +42,6 @@ export class MyRegex {
     return cloneRegexp(/([^@]*)@/);
   }
 
-  static CONTAINS_CONFLICT_START(): RegExp {
-    return cloneRegexp(/^<<<<<<</);
-  }
-
   static CAPTURE_MPROVE_MODELS(): RegExp {
     return cloneRegexp(
       /(?<=^|\n)#\(mprove\)\s+.*\bmodel\b.*\n(?:.*\n)*?\s*source:\s+(\w+)\s+is/g

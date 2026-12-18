@@ -5,9 +5,6 @@ import { getRepoStatus } from '#disk/functions/git/get-repo-status/get-repo-stat
 import { addTraceSpan } from '#node-common/functions/add-trace-span/add-trace-span';
 
 export async function pushToRemote(item: {
-  projectId: string;
-  projectDir: string;
-  repoId: string;
   repoDir: string;
   branch: string;
   git: SimpleGit;
@@ -20,13 +17,9 @@ export async function pushToRemote(item: {
         Result.succeed(item),
         Result.bind('diskItemStatus', v =>
           getRepoStatus({
-            projectId: v.projectId,
-            projectDir: v.projectDir,
-            repoId: v.repoId,
             repoDir: v.repoDir,
             git: v.git,
-            isFetch: v.isFetch,
-            isCheckConflicts: false
+            isFetch: v.isFetch
           })
         ),
         Result.andThen(async v => {

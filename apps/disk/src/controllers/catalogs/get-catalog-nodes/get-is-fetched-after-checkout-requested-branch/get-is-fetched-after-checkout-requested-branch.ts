@@ -6,9 +6,6 @@ import { isLocalBranchExist } from '#disk/functions/git/is-local-branch-exist/is
 
 export async function getIsFetchedAfterCheckoutRequestedBranch(item: {
   branch: string;
-  projectId: string;
-  projectDir: string;
-  repoId: string;
   repoDir: string;
   git: SimpleGit;
   isFetch: boolean;
@@ -32,9 +29,6 @@ export async function getIsFetchedAfterCheckoutRequestedBranch(item: {
     }),
     Result.andThrough(v =>
       checkoutBranch({
-        projectId: v.projectId,
-        projectDir: v.projectDir,
-        repoId: v.repoId,
         repoDir: v.repoDir,
         branchName: v.branch,
         git: v.git,

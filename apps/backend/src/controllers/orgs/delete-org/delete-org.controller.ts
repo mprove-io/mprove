@@ -18,6 +18,7 @@ import { cachedPartsTable } from '#backend/drizzle/postgres/tables/cached-parts'
 import { connectionsTable } from '#backend/drizzle/postgres/tables/connections';
 import { envsTable } from '#backend/drizzle/postgres/tables/envs';
 import { membersTable } from '#backend/drizzle/postgres/tables/members';
+import { mergeDraftsTable } from '#backend/drizzle/postgres/tables/merge-drafts';
 import { orgsTable } from '#backend/drizzle/postgres/tables/orgs';
 import { projectsTable } from '#backend/drizzle/postgres/tables/projects';
 import type { UserTab } from '#backend/drizzle/postgres/tables/users';
@@ -115,6 +116,10 @@ export class DeleteOrgController {
                 await tx
                   .delete(branchesTable)
                   .where(inArray(branchesTable.projectId, v.projectIds));
+
+                await tx
+                  .delete(mergeDraftsTable)
+                  .where(inArray(mergeDraftsTable.projectId, v.projectIds));
 
                 await tx
                   .delete(bridgesTable)

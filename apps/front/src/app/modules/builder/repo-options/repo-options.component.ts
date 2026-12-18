@@ -1,6 +1,6 @@
 import { TreeNode } from '@ali-hm/angular-tree-component';
 import { ChangeDetectorRef, Component, Input } from '@angular/core';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { map, switchMap, take, tap } from 'rxjs/operators';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import type { ToBackendValidateFilesOutput } from '#common/types/backend/routes/files/validate-files/validate-files-output';
@@ -22,6 +22,7 @@ import { StructQuery } from '#front/app/queries/struct.query';
 import { UiQuery } from '#front/app/queries/ui.query';
 import { ApiService } from '#front/app/services/api.service';
 import { FileService } from '#front/app/services/file.service';
+import { MergeDraftService } from '#front/app/services/merge-draft.service';
 import { NavigateService } from '#front/app/services/navigate.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
 
@@ -71,6 +72,7 @@ export class RepoOptionsComponent {
   constructor(
     private uiQuery: UiQuery,
     private fileQuery: FileQuery,
+    private mergeDraftService: MergeDraftService,
     private repoQuery: RepoQuery,
     private navQuery: NavQuery,
     private structQuery: StructQuery,
@@ -246,28 +248,27 @@ export class RepoOptionsComponent {
           if (resp.type === 'Success') {
             let output: ToBackendPullRepoOutput = resp.output;
 
-            this.repoQuery.update(output.repo);
-            this.structQuery.update(output.struct);
-            this.navQuery.updatePart({
-              needValidate: output.needValidate
+            this.mergeDraftService.apply({
+              key: this.mergeDraftService.key(payload),
+              output: output
             });
 
-            return true;
-          } else {
-            return false;
+            return !output.isPreview;
           }
+
+          return false;
         }),
-        switchMap(x =>
-          x === true && isDefined(this.file.fileId)
-            ? this.fileService.getFile({
-                fileId: this.file.fileId,
-                builderLeft: this.builderLeft
-              })
-            : of([])
+        switchMap(isCompleted =>
+          !isCompleted
+            ? EMPTY
+            : isDefined(this.file.fileId)
+              ? this.fileService.getFile({
+                  fileId: this.file.fileId,
+                  builderLeft: this.builderLeft
+                })
+              : of([])
         ),
-        tap(x => {
-          this.fileService.refreshSecondFile();
-        }),
+        tap(() => this.fileService.refreshSecondFile()),
         take(1),
         this.spinnerService.appTrack()
       )

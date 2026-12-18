@@ -261,6 +261,8 @@ export class RpcService implements OnModuleDestroy {
       case 'createDevRepo':
       case 'deleteDevRepo':
       case 'commitRepo':
+      case 'previewMerge':
+      case 'commitMerge':
       case 'mergeRepo':
       case 'pullRepo':
       case 'pushRepo':

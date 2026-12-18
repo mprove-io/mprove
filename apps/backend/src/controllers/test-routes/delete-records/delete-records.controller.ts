@@ -4,7 +4,7 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 import { Result } from '@praha/byethrow';
 import retry from 'async-retry';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, or } from 'drizzle-orm';
 import type { BackendConfig } from '#backend/config/backend-config';
 import {
   type ToBackendDeleteRecordsRequestDto,
@@ -24,6 +24,7 @@ import { givensTable } from '#backend/drizzle/postgres/tables/givens';
 import { kitsTable } from '#backend/drizzle/postgres/tables/kits';
 import { mconfigsTable } from '#backend/drizzle/postgres/tables/mconfigs';
 import { membersTable } from '#backend/drizzle/postgres/tables/members';
+import { mergeDraftsTable } from '#backend/drizzle/postgres/tables/merge-drafts';
 import { modelFieldLeafsTable } from '#backend/drizzle/postgres/tables/model-field-leafs';
 import { modelsTable } from '#backend/drizzle/postgres/tables/models';
 import { orgsTable } from '#backend/drizzle/postgres/tables/orgs';
@@ -210,6 +211,16 @@ export class DeleteRecordsController {
                   .where(inArray(usersTable.userId, v.userIds));
 
                 await tx
+                  .delete(mergeDraftsTable)
+                  .where(
+                    or(
+                      inArray(mergeDraftsTable.userId, v.userIds),
+                      inArray(mergeDraftsTable.targetRepoId, v.userIds),
+                      inArray(mergeDraftsTable.sourceRepoId, v.userIds)
+                    )
+                  );
+
+                await tx
                   .delete(avatarsTable)
                   .where(inArray(avatarsTable.userId, v.userIds));
 
@@ -240,6 +251,10 @@ export class DeleteRecordsController {
                 await tx
                   .delete(branchesTable)
                   .where(inArray(branchesTable.projectId, v.projectIds));
+
+                await tx
+                  .delete(mergeDraftsTable)
+                  .where(inArray(mergeDraftsTable.projectId, v.projectIds));
 
                 await tx
                   .delete(bridgesTable)

@@ -99,8 +99,7 @@ export class GetDevRepoStatusController {
       Result.map(
         (v): ToBackendGetDevRepoStatusOutput => ({
           repoStatus: v.devRepo?.repoStatus,
-          changesToCommitCount: v.devRepo?.changesToCommit.length,
-          conflictCount: v.devRepo?.conflicts.length
+          changesToCommitCount: v.devRepo?.changesToCommit.length
         })
       )
     );

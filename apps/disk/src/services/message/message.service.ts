@@ -30,10 +30,12 @@ import { IsOrgExistService } from '#disk/controllers/orgs/is-org-exist/is-org-ex
 import { CreateProjectService } from '#disk/controllers/projects/create-project/create-project.service';
 import { DeleteProjectService } from '#disk/controllers/projects/delete-project/delete-project.service';
 import { IsProjectExistService } from '#disk/controllers/projects/is-project-exist/is-project-exist.service';
+import { CommitMergeService } from '#disk/controllers/repos/commit-merge/commit-merge.service';
 import { CommitRepoService } from '#disk/controllers/repos/commit-repo/commit-repo.service';
 import { CreateDevRepoService } from '#disk/controllers/repos/create-dev-repo/create-dev-repo.service';
 import { DeleteDevRepoService } from '#disk/controllers/repos/delete-dev-repo/delete-dev-repo.service';
 import { MergeRepoService } from '#disk/controllers/repos/merge-repo/merge-repo.service';
+import { PreviewMergeService } from '#disk/controllers/repos/preview-merge/preview-merge.service';
 import { PullRepoService } from '#disk/controllers/repos/pull-repo/pull-repo.service';
 import { PushRepoService } from '#disk/controllers/repos/push-repo/push-repo.service';
 import { RevertRepoToLastCommitService } from '#disk/controllers/repos/revert-repo-to-last-commit/revert-repo-to-last-commit.service';
@@ -58,6 +60,8 @@ export class MessageService {
     private commitRepoService: CommitRepoService,
     private createDevRepoService: CreateDevRepoService,
     private deleteDevRepoService: DeleteDevRepoService,
+    private previewMergeService: PreviewMergeService,
+    private commitMergeService: CommitMergeService,
     private mergeRepoService: MergeRepoService,
     private pullRepoService: PullRepoService,
     private pushRepoService: PushRepoService,
@@ -274,6 +278,30 @@ export class MessageService {
             request: request,
             method: METHOD_RPC,
             process: input => this.deleteDevRepoService.process(input),
+            logger: this.logger
+          });
+
+        return response;
+      }
+      case 'previewMerge': {
+        let response: ToDiskResponseForOperation<'previewMerge'> =
+          await processValidatedRequest({
+            operation: request.operation,
+            request: request,
+            method: METHOD_RPC,
+            process: input => this.previewMergeService.process(input),
+            logger: this.logger
+          });
+
+        return response;
+      }
+      case 'commitMerge': {
+        let response: ToDiskResponseForOperation<'commitMerge'> =
+          await processValidatedRequest({
+            operation: request.operation,
+            request: request,
+            method: METHOD_RPC,
+            process: input => this.commitMergeService.process(input),
             logger: this.logger
           });
 

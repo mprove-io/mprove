@@ -107,8 +107,7 @@
                 ></m-exclamation-icon>
                 <m-exclamation-icon
                   *ngIf="
-                    nav.needValidate === false &&
-                    (struct?.errors.length > 0 || repo?.conflicts.length > 0)
+                    nav.needValidate === false && struct?.errors.length > 0
                   "
                   class="text-r1 shrink-0 [&>svg]:size-6"
                   role="img"
@@ -252,7 +251,6 @@
 </ng-template>
 
 <div *ngIf="nav$ | async"></div>
-<div *ngIf="repo$ | async"></div>
 <div *ngIf="struct$ | async"></div>
 <div *ngIf="member$ | async"></div>
 <div *ngIf="needSave$ | async"></div>

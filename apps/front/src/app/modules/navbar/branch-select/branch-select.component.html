@@ -1,6 +1,4 @@
 @let isSideMenu = isSideMenu$ | async;
-@let showBranchActions =
-  isEditor === true && (!repo?.repoId || repo.conflicts.length === 0);
 @let isCommitRequired =
   !!repo?.repoId &&
   (repo.repoStatus === repoStatusNeedCommit || repo.changesToCommit.length > 0);
@@ -67,7 +65,7 @@
     ></ng-container>
   </ng-template>
 
-  @if (showBranchActions) {
+  @if (isEditor === true) {
     <ng-template #pickerOptionActions let-item="item">
       <div
         class="branch-picker-actions grid size-[var(--popup-list-row-height)] place-items-center"
@@ -163,27 +161,6 @@
       FileEditor role is required to switch to Dev repo branches (Development
       mode)
     </div>
-
-    <div
-      class="rail-picker-note"
-      *ngIf="isEditor === true && !!repo?.repoId && repo.conflicts.length > 0"
-    >
-      Resolve conflicts to be able to switch, merge, delete or create Dev repo
-      branches
-    </div>
-
-    <!-- <div
-      class="cursor-default p-3 text-s400"
-      *ngIf="
-        isEditor === true &&
-        (!repo.repoId ||
-          (repo.conflicts.length === 0 &&
-            repo.repoStatus !== repoStatusNeedCommit &&
-            repo.repoId === prodRepoID))
-      "
-    >
-      Switch to the Dev repo to be able to merge dev branches
-    </div> -->
   </ng-template>
 </m-form-picker>
 

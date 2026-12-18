@@ -87,6 +87,12 @@ import { EditMemberController } from './controllers/members/edit-member/edit-mem
 import { GetMemberGivensController } from './controllers/members/get-member-givens/get-member-givens.controller';
 import { GetMembersController } from './controllers/members/get-members/get-members.controller';
 import { GetMembersListController } from './controllers/members/get-members-list/get-members-list.controller';
+import { CommitMergeDraftController } from './controllers/merge-drafts/commit-merge-draft/commit-merge-draft.controller';
+import { DiscardMergeDraftController } from './controllers/merge-drafts/discard-merge-draft/discard-merge-draft.controller';
+import { GetMergeDraftController } from './controllers/merge-drafts/get-merge-draft/get-merge-draft.controller';
+import { RefreshMergeDraftController } from './controllers/merge-drafts/refresh-merge-draft/refresh-merge-draft.controller';
+import { SaveMergeDraftController } from './controllers/merge-drafts/save-merge-draft/save-merge-draft.controller';
+import { ValidateMergeDraftController } from './controllers/merge-drafts/validate-merge-draft/validate-merge-draft.controller';
 import { GetModelController } from './controllers/models/get-model/get-model.controller';
 import { GetModelsController } from './controllers/models/get-models/get-models.controller';
 import { CheckLastNavController } from './controllers/nav/check-last-nav/check-last-nav.controller';
@@ -333,6 +339,13 @@ export const appControllers = [
   DeleteRecordsController,
   GetRebuildStructController,
   SeedRecordsController,
+
+  CommitMergeDraftController,
+  DiscardMergeDraftController,
+  GetMergeDraftController,
+  RefreshMergeDraftController,
+  SaveMergeDraftController,
+  ValidateMergeDraftController,
 
   CommitRepoController,
   GetDevRepoStatusController,

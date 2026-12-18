@@ -14,12 +14,14 @@ import {
 } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { take, tap } from 'rxjs/operators';
+import { MPROVE_CONFIG_FILENAME } from '#common/constants/top';
 import { decodeFilePath } from '#common/functions/decode-file-path/decode-file-path';
 import { encodeFilePath } from '#common/functions/encode-file-path/encode-file-path';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isDefinedAndNotEmpty } from '#common/functions/is-defined-and-not-empty/is-defined-and-not-empty';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import { makeId } from '#common/functions/make-id/make-id';
+import type { ErTitle } from '#common/types/blockml/diagnostics/er-title';
 import type { FileExtension } from '#common/types/blockml/parts/file/file-extension';
 import type { DiskFileLine } from '#common/types/disk/parts/file/disk-file-line';
 import type { FileItem } from '#common/types/front/builder/file-item';
@@ -71,6 +73,8 @@ export class BlockmlErrorsComponent implements OnDestroy {
   @Input() isProduction: boolean;
 
   @Output() validateClick = new EventEmitter<void>();
+  @Input() isDraft = false;
+  @Output() draftLine = new EventEmitter<DiskFileLine>();
 
   nodes: BmlErrorsNode[];
 
@@ -146,7 +150,10 @@ export class BlockmlErrorsComponent implements OnDestroy {
 
           let newNode: BmlErrorsNode = {
             id: undefined,
-            name: 'No file',
+            name:
+              error.title === ('MPROVE_CONFIG_NOT_FOUND' satisfies ErTitle)
+                ? MPROVE_CONFIG_FILENAME
+                : 'No file',
             title: undefined,
             descriptions: [],
             children: [newErrorNode],
@@ -267,6 +274,12 @@ export class BlockmlErrorsComponent implements OnDestroy {
   openReporter(item: { name: string }): void {
     let { name } = item;
 
+    if (this.isDraft) {
+      this.draftLine.emit({ fileName: name, fileId: '', lineNumber: 1 });
+
+      return;
+    }
+
     let files: FileItem[] = getFileItems({
       nodes: this.repoQuery.getValue().nodes
     });
@@ -290,6 +303,8 @@ export class BlockmlErrorsComponent implements OnDestroy {
   groupErrorFiles(item: { files: BmlErrorsNode[] }): BmlErrorsNode[] {
     let { files } = item;
 
+    let configGroup: ErrorFileGroup = { label: 'Config', files: [] };
+
     let groups: ErrorFileGroup[] = [
       { label: 'Spaces', extension: '.space', files: [] },
       { label: 'Schemas', extension: '.schema', files: [] },
@@ -302,6 +317,12 @@ export class BlockmlErrorsComponent implements OnDestroy {
     ];
 
     files.forEach(file => {
+      if (file.name === MPROVE_CONFIG_FILENAME) {
+        configGroup.files.push(file);
+
+        return;
+      }
+
       let group: ErrorFileGroup = groups.find(
         entry =>
           isUndefined(entry.extension) || file.id?.endsWith(entry.extension)
@@ -312,7 +333,7 @@ export class BlockmlErrorsComponent implements OnDestroy {
 
     let nodes: BmlErrorsNode[] = [];
 
-    groups.forEach(group => {
+    [configGroup, ...groups].forEach(group => {
       if (group.files.length > 0) {
         nodes.push({
           id: `header:${group.label}`,
@@ -331,6 +352,12 @@ export class BlockmlErrorsComponent implements OnDestroy {
   }
 
   goToFileLine(line: DiskFileLine) {
+    if (this.isDraft) {
+      this.draftLine.emit(line);
+
+      return;
+    }
+
     if (isDefinedAndNotEmpty(line.fileId)) {
       let lineFileIdAr = line.fileId.split('/');
       lineFileIdAr.shift();

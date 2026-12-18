@@ -31,6 +31,8 @@ import { mconfigEntToTab } from '#backend/functions/db/mconfigs/mconfig-ent-to-t
 import { mconfigTabToEnt } from '#backend/functions/db/mconfigs/mconfig-tab-to-ent/mconfig-tab-to-ent';
 import { memberEntToTab } from '#backend/functions/db/members/member-ent-to-tab/member-ent-to-tab';
 import { memberTabToEnt } from '#backend/functions/db/members/member-tab-to-ent/member-tab-to-ent';
+import { mergeDraftEntToTab } from '#backend/functions/db/merge-drafts/merge-draft-ent-to-tab/merge-draft-ent-to-tab';
+import { mergeDraftTabToEnt } from '#backend/functions/db/merge-drafts/merge-draft-tab-to-ent/merge-draft-tab-to-ent';
 import { modelFieldLeafEntToTab } from '#backend/functions/db/model-field-leafs/model-field-leaf-ent-to-tab/model-field-leaf-ent-to-tab';
 import { modelFieldLeafTabToEnt } from '#backend/functions/db/model-field-leafs/model-field-leaf-tab-to-ent/model-field-leaf-tab-to-ent';
 import { modelEntToTab } from '#backend/functions/db/models/model-ent-to-tab/model-ent-to-tab';
@@ -82,6 +84,7 @@ import type { BackendGivenDoesNotExistError } from '#common/types/backend/errors
 import type { BackendKitDoesNotExistError } from '#common/types/backend/errors/backend-kit-does-not-exist-error';
 import type { BackendMconfigDoesNotExistError } from '#common/types/backend/errors/backend-mconfig-does-not-exist-error';
 import type { BackendMemberDoesNotExistError } from '#common/types/backend/errors/backend-member-does-not-exist-error';
+import type { BackendMergeDraftDoesNotExistError } from '#common/types/backend/errors/backend-merge-draft-does-not-exist-error';
 import type { BackendModelDoesNotExistError } from '#common/types/backend/errors/backend-model-does-not-exist-error';
 import type { BackendModelFieldLeafDoesNotExistError } from '#common/types/backend/errors/backend-model-field-leaf-does-not-exist-error';
 import type { BackendNoteDoesNotExistError } from '#common/types/backend/errors/backend-note-does-not-exist-error';
@@ -339,6 +342,17 @@ export const dbEntityRegistry = {
     } satisfies BackendMemberDoesNotExistError,
     entToTab: memberEntToTab,
     tabToEnt: memberTabToEnt
+  },
+  mergeDrafts: {
+    encryptionPolicy: 'none' as const satisfies DbEncryptionPolicy,
+    table: schemaPostgres.mergeDraftsTable,
+    identityKey:
+      'mergeDraftFullId' as const satisfies keyof typeof schemaPostgres.mergeDraftsTable.$inferSelect,
+    notFoundError: {
+      code: 'BACKEND_MERGE_DRAFT_DOES_NOT_EXIST'
+    } satisfies BackendMergeDraftDoesNotExistError,
+    entToTab: mergeDraftEntToTab,
+    tabToEnt: mergeDraftTabToEnt
   },
   models: {
     encryptionPolicy: 'metadata' as const satisfies DbEncryptionPolicy,

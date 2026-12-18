@@ -8,14 +8,12 @@ import {
 export type ToBackendGetDevRepoStatusOutput = {
   repoStatus?: RepoStatus;
   changesToCommitCount?: number;
-  conflictCount?: number;
 };
 
 export const zToBackendGetDevRepoStatusOutput = z
   .object({
     repoStatus: zRepoStatus.nullish(),
-    changesToCommitCount: z.number().int().nonnegative().nullish(),
-    conflictCount: z.number().int().nonnegative().nullish()
+    changesToCommitCount: z.number().int().nonnegative().nullish()
   })
   .meta({ id: 'ToBackendGetDevRepoStatusOutput' });
 

@@ -61,7 +61,6 @@ export async function prepareRemoteAndProd(item: {
           v.remoteType === 'Managed'
             ? initializeAndPushManagedProd({
                 projectId: v.projectId,
-                projectDir: v.projectDir,
                 prodDir: v.prodDir,
                 seedProjectId: v.seedProjectId,
                 userAlias: v.userAlias,

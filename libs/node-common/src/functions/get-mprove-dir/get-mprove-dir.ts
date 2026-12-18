@@ -49,7 +49,10 @@ export async function getMproveDir(item: {
         return Result.succeed(undefined);
       }
 
-      if (isUndefined(parsedYaml.mprove_dir)) {
+      if (
+        typeof parsedYaml.mprove_dir !== 'string' ||
+        !parsedYaml.mprove_dir.startsWith(MPROVE_CONFIG_DIR_DOT_SLASH)
+      ) {
         return Result.succeed(undefined);
       }
 
@@ -57,14 +60,7 @@ export async function getMproveDir(item: {
         return Result.succeed(item.dir);
       }
 
-      let mdir: string = parsedYaml.mprove_dir;
-
-      if (
-        mdir.length > 2 &&
-        mdir.substring(0, 2) === MPROVE_CONFIG_DIR_DOT_SLASH
-      ) {
-        mdir = mdir.substring(2);
-      }
+      let mdir: string = parsedYaml.mprove_dir.substring(2);
 
       if (mdir.match(MyRegex.CONTAINS_DOT())) {
         return Result.succeed(undefined);

@@ -61,7 +61,7 @@ import type { BuilderLeft } from '#common/types/front/builder/builder-left';
 import { FileQuery, FileState } from '#front/app/queries/file.query';
 import { MemberQuery } from '#front/app/queries/member.query';
 import { NavQuery, NavState } from '#front/app/queries/nav.query';
-import { RepoQuery, RepoState } from '#front/app/queries/repo.query';
+import { RepoQuery } from '#front/app/queries/repo.query';
 import { StructQuery, StructState } from '#front/app/queries/struct.query';
 import { UiQuery } from '#front/app/queries/ui.query';
 import { ApiService } from '#front/app/services/api.service';
@@ -530,16 +530,6 @@ export class FileEditorComponent implements OnInit, OnDestroy, AfterViewInit {
     })
   );
 
-  repo: RepoState;
-  repo$ = this.repoQuery.select().pipe(
-    tap(x => {
-      this.repo = x;
-
-      this.refreshMarkers();
-      this.cd.detectChanges();
-    })
-  );
-
   struct: StructState;
   struct$ = this.structQuery.select().pipe(
     tap(x => {
@@ -695,7 +685,7 @@ export class FileEditorComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   checkSelectedFile() {
-    let errorFileIds = this.structQuery
+    let errorFileIds: string[] = this.structQuery
       .getValue()
       .errors.map(e =>
         e.lines
@@ -867,13 +857,6 @@ export class FileEditorComponent implements OnInit, OnDestroy, AfterViewInit {
       return;
     }
 
-    this.repoQuery
-      .select()
-      .pipe(take(1))
-      .subscribe(x => {
-        this.repo = x;
-      });
-
     this.structQuery
       .select()
       .pipe(take(1))
@@ -890,56 +873,34 @@ export class FileEditorComponent implements OnInit, OnDestroy, AfterViewInit {
 
     let tempDoc = this.getEditorDocument();
 
-    if (this.repo.conflicts.length > 0) {
-      let conflictMarkers: Diagnostic[] = [];
+    let errorMarkers: Diagnostic[] = [];
 
-      this.repo.conflicts
-        .filter(x => x.fileId === this.file.fileId)
-        .map(x => x.lineNumber)
-        .forEach(cLineNumber => {
-          if (cLineNumber !== 0 && cLineNumber <= tempDoc.lines) {
-            let line = tempDoc.line(cLineNumber);
+    this.struct.errors.forEach(error =>
+      error.lines
+        .filter(x => {
+          let lineFileIdAr = x.fileId.split('/');
+          lineFileIdAr.shift();
 
-            conflictMarkers.push({
+          let filePath = lineFileIdAr.join('/');
+
+          let fileId = encodeFilePath({ filePath: filePath });
+          return fileId === this.file.fileId;
+        })
+        .map(eLine => {
+          if (eLine.lineNumber !== 0 && eLine.lineNumber <= tempDoc.lines) {
+            let line = tempDoc.line(eLine.lineNumber);
+
+            errorMarkers.push({
               from: line.from,
               to: line.to,
-              message: `conflict`,
+              message: `${error.title}: ${error.message}`,
               severity: 'error'
             });
           }
-        });
+        })
+    );
 
-      this.diagnostics = conflictMarkers;
-    } else {
-      let errorMarkers: Diagnostic[] = [];
-
-      this.struct.errors.forEach(error =>
-        error.lines
-          .filter(x => {
-            let lineFileIdAr = x.fileId.split('/');
-            lineFileIdAr.shift();
-
-            let filePath = lineFileIdAr.join('/');
-
-            let fileId = encodeFilePath({ filePath: filePath });
-            return fileId === this.file.fileId;
-          })
-          .map(eLine => {
-            if (eLine.lineNumber !== 0 && eLine.lineNumber <= tempDoc.lines) {
-              let line = tempDoc.line(eLine.lineNumber);
-
-              errorMarkers.push({
-                from: line.from,
-                to: line.to,
-                message: `${error.title}: ${error.message}`,
-                severity: 'error'
-              });
-            }
-          })
-      );
-
-      this.diagnostics = errorMarkers;
-    }
+    this.diagnostics = errorMarkers;
 
     this.createLinter();
   }

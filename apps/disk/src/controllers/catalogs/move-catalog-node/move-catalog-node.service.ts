@@ -110,9 +110,6 @@ export class MoveCatalogNodeService {
       ),
       Result.andThrough(v =>
         checkoutBranch({
-          projectId: v.projectId,
-          projectDir: v.projectDir,
-          repoId: v.repoId,
           repoDir: v.repoDir,
           branchName: v.branch,
           git: v.git,
@@ -141,13 +138,9 @@ export class MoveCatalogNodeService {
       Result.andThrough(v => addChangesToStage({ repoDir: v.repoDir })),
       Result.bind('itemStatus', v =>
         getRepoStatus({
-          projectId: v.projectId,
-          projectDir: v.projectDir,
-          repoId: v.repoId,
           repoDir: v.repoDir,
           git: v.git,
-          isFetch: true,
-          isCheckConflicts: true
+          isFetch: true
         })
       ),
       Result.bind('itemCatalog', v =>
@@ -168,7 +161,6 @@ export class MoveCatalogNodeService {
             repoStatus: v.itemStatus.repoStatus,
             repoError: v.itemStatus.repoError,
             currentBranchId: v.itemStatus.currentBranch,
-            conflicts: v.itemStatus.conflicts,
             nodes: v.itemCatalog.nodes,
             changesToCommit: v.itemStatus.changesToCommit,
             changesToPush: v.itemStatus.changesToPush

@@ -7,18 +7,6 @@ import { UiQuery } from '#front/app/queries/ui.query';
   templateUrl: 'files-right-panel-toggle.component.html'
 })
 export class FilesRightPanelToggleComponent {
-  // @Input()
-  isDisabled: boolean = false;
-
-  @Input()
-  needValidate: boolean;
-
-  @Input()
-  repoConflictsIsEmpty: boolean;
-
-  @Input()
-  structErrorsIsEmpty: boolean;
-
   @Input()
   fileNodeId: string;
 

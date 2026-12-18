@@ -1,6 +1,32 @@
 import { Result } from '@praha/byethrow';
-import type { SimpleGit } from 'simple-git';
+import type { SimpleGit, StatusResult } from 'simple-git';
+import { PROD_REPO_ID } from '#common/constants/top';
+import type { DiskMergeError } from '#common/types/disk/function-errors/disk-merge-error';
+import type { MergeEdit } from '#common/types/disk/parts/repo/merge-edit';
+import type { ToDiskPreviewMergeOutput } from '#common/types/disk/routes/repos/preview-merge/preview-merge-output';
+import { checkoutBranch } from '#disk/functions/git/checkout-branch/checkout-branch';
 import { addTraceSpan } from '#node-common/functions/add-trace-span/add-trace-span';
+import {
+  type ReadMergeRefsOutput,
+  readMergeRefs
+} from './read-merge-refs/read-merge-refs';
+import {
+  type ReadMergeTreeOutput,
+  readMergeTree
+} from './read-merge-tree/read-merge-tree';
+
+export type MergeReview = {
+  target: string;
+  source: string;
+  edits: MergeEdit[];
+  message: string;
+};
+
+type MergeOutput = {
+  integratedSources: string[];
+  draft?: ToDiskPreviewMergeOutput['mergeDraft'];
+  notice?: string;
+};
 
 export async function merge(item: {
   projectId: string;
@@ -12,68 +38,156 @@ export async function merge(item: {
   theirBranch: string;
   isTheirBranchRemote: boolean;
   isFastForwardOnly?: boolean;
+  review?: MergeReview;
+  draftSources?: string[];
   git: SimpleGit;
-}): Result.ResultAsync<string[], never> {
+}): Result.ResultAsync<MergeOutput, DiskMergeError> {
+  let {
+    git,
+    repoDir,
+    repoId,
+    branch,
+    theirBranch,
+    isTheirBranchRemote,
+    isFastForwardOnly,
+    userAlias,
+    review,
+    draftSources = []
+  } = item;
+
   return addTraceSpan({
     spanName: 'disk.git.merge',
     fn: async () => {
-      let ourCommitId = await item.git.revparse([`refs/heads/${item.branch}`]);
+      let output: MergeOutput = { integratedSources: [] };
 
-      ourCommitId = ourCommitId.trim();
+      let refs: ReadMergeRefsOutput = await readMergeRefs({
+        git: git,
+        repoDir: repoDir,
+        branch: branch,
+        theirBranch: theirBranch,
+        isTheirBranchRemote: isTheirBranchRemote,
+        draftSources: draftSources
+      });
 
-      let theirRef =
-        item.isTheirBranchRemote === true
-          ? `refs/remotes/${item.theirBranch}`
-          : `refs/heads/${item.theirBranch}`;
+      let { targetRef, sourceRef, target, source, plumbing, integrated } = refs;
 
-      let theirCommitId = await item.git.revparse([theirRef]);
-      theirCommitId = theirCommitId.trim();
+      let base: string = (await git.raw(['merge-base', target, source])).trim();
 
-      if (ourCommitId === theirCommitId) {
-        return Result.succeed<string[]>([]);
-      }
+      let outputSources: string[] = await plumbing.integrated({
+        commits: draftSources.filter(x => integrated.indexOf(x) < 0),
+        target: source
+      });
 
-      try {
-        await item.git.merge([item.theirBranch, '--ff-only']);
+      output.integratedSources = integrated;
 
-        return Result.succeed<string[]>([]);
-      } catch (error) {
-        if (item.isFastForwardOnly) {
-          throw error;
-        }
-      }
+      let isIntegrated: boolean = review
+        ? integrated.includes(review.source)
+        : base === source;
 
-      // Force merge with commit
-      let message = `Merged branch ${item.theirBranch} to ${item.branch}`;
-
-      await item.git.addConfig('user.email', `${item.userAlias}@`);
-      await item.git.addConfig('user.name', item.userAlias);
-
-      try {
-        await item.git.merge([item.theirBranch, '-m', message]);
-      } catch (e: any) {
-        // If merge fails due to conflicts, stage all and commit
-        let statusResult = await item.git.status();
-
-        if (statusResult.conflicted.length > 0) {
-          // Stage all files including conflicted ones
-          await item.git.add('.');
-
-          // Create merge commit with conflicts
-          await item.git.commit(message, {
-            '--author': `${item.userAlias} <${item.userAlias}@>`
+      if (isIntegrated || isFastForwardOnly || (!review && base === target)) {
+        let checkout: Result.Result<void, DiskMergeError> =
+          await checkoutBranch({
+            repoDir: repoDir,
+            branchName: branch,
+            git: git,
+            isFetch: false
           });
 
-          // Reset to clean state
-          await item.git.reset(['--hard', 'HEAD']);
-
-          return Result.succeed(statusResult.conflicted);
-        } else {
-          throw e;
+        if (Result.isFailure(checkout)) {
+          return checkout;
         }
       }
 
-      return Result.succeed<string[]>([]);
+      if (isIntegrated) {
+        if (review) {
+          output.notice = 'These changes have already been merged.';
+        }
+
+        return Result.succeed(output);
+      }
+
+      if (isFastForwardOnly || (!review && base === target)) {
+        await git.merge([source, '--ff-only']);
+
+        output.integratedSources.push(...outputSources);
+
+        return Result.succeed(output);
+      }
+
+      let preview: ReadMergeTreeOutput = await readMergeTree({
+        refs: refs,
+        branch: branch,
+        theirBranch: theirBranch,
+        includeClean: !!review
+      });
+
+      let { tree, message, draft } = preview;
+
+      if (draft) {
+        if (!review || review.target !== target || review.source !== source) {
+          output.draft = draft;
+
+          return Result.succeed(output);
+        }
+
+        tree = await plumbing.resolve({
+          tree: tree,
+          files: draft.files,
+          edits: review.edits
+        });
+        message = review.message.trim() || message;
+      }
+
+      let checkout: Result.Result<void, DiskMergeError> = await checkoutBranch({
+        repoDir: repoDir,
+        branchName: branch,
+        git: git,
+        isFetch: false
+      });
+
+      if (Result.isFailure(checkout)) {
+        return checkout;
+      }
+
+      await git.addConfig('user.email', `${userAlias}@`);
+      await git.addConfig('user.name', userAlias);
+
+      let commit: string = (
+        await plumbing.run({
+          args: ['commit-tree', tree, '-p', target, '-p', source],
+          input: message
+        })
+      )
+        .toString()
+        .trim();
+
+      let status: StatusResult = await git.status();
+
+      if (
+        !status.isClean() ||
+        status.current !== branch ||
+        (await git.revparse([targetRef])).trim() !== target ||
+        (await git.revparse([sourceRef])).trim() !== source
+      ) {
+        throw new Error(
+          'Repository changed while preparing merge. Refresh before merging.'
+        );
+      }
+
+      await git.merge([commit, '--ff-only']);
+
+      output.integratedSources.push(...outputSources);
+
+      if (review && repoId === PROD_REPO_ID) {
+        try {
+          await git.push('origin', `${commit}:${targetRef}`);
+        } catch {
+          output.notice =
+            'Merge committed locally. Push failed. Retry push or pull the latest remote changes.';
+        }
+      }
+
+      return Result.succeed(output);
     }
   });
 }

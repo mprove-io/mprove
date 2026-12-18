@@ -22,8 +22,7 @@ export function processValidateFilesPayload(item: {
       projectId: payload.repo.projectId,
       repoId: payload.repo.repoId,
       currentBranchId: payload.repo.currentBranchId,
-      repoStatus: payload.repo.repoStatus,
-      conflicts: payload.repo.conflicts
+      repoStatus: payload.repo.repoStatus
     },
     url: getBuilderUrl({
       host: host,

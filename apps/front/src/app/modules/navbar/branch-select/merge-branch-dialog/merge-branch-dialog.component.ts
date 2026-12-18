@@ -21,11 +21,9 @@ import type { ToBackendMergeRepoRequest } from '#common/types/backend/routes/rep
 import type { BranchItem } from '#common/types/front/repo/branch-item';
 import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { SharedModule } from '#front/app/modules/shared/shared.module';
-import { NavQuery } from '#front/app/queries/nav.query';
-import { RepoQuery } from '#front/app/queries/repo.query';
-import { StructQuery } from '#front/app/queries/struct.query';
 import { ApiService } from '#front/app/services/api.service';
 import { FileService } from '#front/app/services/file.service';
+import { MergeDraftService } from '#front/app/services/merge-draft.service';
 import { NavigateService } from '#front/app/services/navigate.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
 
@@ -72,10 +70,8 @@ export class MergeBranchDialogComponent implements OnInit {
     private spinnerService: SpinnerService,
     public ref: DialogRef<MergeBranchDialogData>,
     private fb: FormBuilder,
-    private repoQuery: RepoQuery,
+    private mergeDraftService: MergeDraftService,
     private navigateService: NavigateService,
-    private navQuery: NavQuery,
-    private structQuery: StructQuery,
     private cd: ChangeDetectorRef
   ) {}
 
@@ -120,7 +116,6 @@ export class MergeBranchDialogComponent implements OnInit {
     };
 
     let apiService: ApiService = this.ref.data.apiService;
-    let fileService: FileService = this.ref.data.fileService;
 
     apiService
       .req({
@@ -135,10 +130,9 @@ export class MergeBranchDialogComponent implements OnInit {
 
           let output: ToBackendMergeRepoOutput = resp.output;
 
-          this.repoQuery.update(output.repo);
-          this.structQuery.update(output.struct);
-          this.navQuery.updatePart({
-            needValidate: output.needValidate
+          this.mergeDraftService.apply({
+            key: this.mergeDraftService.key(payload),
+            output: output
           });
 
           this.navigateService.navigateToBuilder();

@@ -37,6 +37,18 @@ import {
   zBackendMemberIsNotEditorError
 } from '#common/types/backend/errors/backend-member-is-not-editor-error';
 import {
+  type BackendMergeDraftDoesNotExistError,
+  zBackendMergeDraftDoesNotExistError
+} from '#common/types/backend/errors/backend-merge-draft-does-not-exist-error';
+import {
+  type BackendMergeDraftSupersededError,
+  zBackendMergeDraftSupersededError
+} from '#common/types/backend/errors/backend-merge-draft-superseded-error';
+import {
+  type BackendMergeDraftUnresolvedError,
+  zBackendMergeDraftUnresolvedError
+} from '#common/types/backend/errors/backend-merge-draft-unresolved-error';
+import {
   type BackendProductionRepoNotAllowedError,
   zBackendProductionRepoNotAllowedError
 } from '#common/types/backend/errors/backend-production-repo-not-allowed-error';
@@ -44,6 +56,10 @@ import {
   type BackendProjectDoesNotExistError,
   zBackendProjectDoesNotExistError
 } from '#common/types/backend/errors/backend-project-does-not-exist-error';
+import {
+  type BackendRestrictedProjectError,
+  zBackendRestrictedProjectError
+} from '#common/types/backend/errors/backend-restricted-project-error';
 import {
   type BackendRpcInvalidResponseFormatError,
   zBackendRpcInvalidResponseFormatError
@@ -70,6 +86,10 @@ import {
 } from '#common/types/backend/errors/backend-wrong-total-disk-shards-error';
 
 export type ToBackendMergeRepoError =
+  | BackendMergeDraftDoesNotExistError
+  | BackendMergeDraftSupersededError
+  | BackendMergeDraftUnresolvedError
+  | BackendRestrictedProjectError
   | BackendBranchDoesNotExistError
   | BackendEnvDoesNotExistError
   | BackendErrorResponseFromBlockmlError
@@ -89,6 +109,10 @@ export type ToBackendMergeRepoError =
   | BackendWrongTotalDiskShardsError;
 
 export let zToBackendMergeRepoError = z.discriminatedUnion('code', [
+  zBackendMergeDraftDoesNotExistError,
+  zBackendMergeDraftSupersededError,
+  zBackendMergeDraftUnresolvedError,
+  zBackendRestrictedProjectError,
   zBackendBranchDoesNotExistError,
   zBackendEnvDoesNotExistError,
   zBackendErrorResponseFromBlockmlError,

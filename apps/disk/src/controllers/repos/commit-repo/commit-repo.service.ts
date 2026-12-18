@@ -90,9 +90,6 @@ export class CommitRepoService {
       ),
       Result.andThrough(v =>
         checkoutBranch({
-          projectId: v.projectId,
-          projectDir: v.projectDir,
-          repoId: v.repoId,
           repoDir: v.repoDir,
           branchName: v.branch,
           git: v.git,
@@ -108,13 +105,9 @@ export class CommitRepoService {
       ),
       Result.bind('itemStatus', v =>
         getRepoStatus({
-          projectId: v.projectId,
-          projectDir: v.projectDir,
-          repoId: v.repoId,
           repoDir: v.repoDir,
           git: v.git,
-          isFetch: true,
-          isCheckConflicts: true
+          isFetch: true
         })
       ),
       Result.bind('itemCatalog', v =>
@@ -135,7 +128,6 @@ export class CommitRepoService {
             repoStatus: v.itemStatus.repoStatus,
             repoError: v.itemStatus.repoError,
             currentBranchId: v.itemStatus.currentBranch,
-            conflicts: v.itemStatus.conflicts,
             nodes: v.itemCatalog.nodes,
             changesToCommit: v.itemStatus.changesToCommit,
             changesToPush: v.itemStatus.changesToPush

@@ -6,9 +6,6 @@ import { checkoutBranch } from '#disk/functions/git/checkout-branch/checkout-bra
 export async function getInitialCommitHash(item: {
   initialBranch?: string;
   sessionBranch?: string;
-  projectId: string;
-  projectDir: string;
-  devRepoId: string;
   devRepoDir: string;
   devGit: SimpleGit;
 }): Result.ResultAsync<string | undefined, DiskGetInitialCommitHashError> {
@@ -20,9 +17,6 @@ export async function getInitialCommitHash(item: {
     Result.succeed(item),
     Result.andThrough(v =>
       checkoutBranch({
-        projectId: v.projectId,
-        projectDir: v.projectDir,
-        repoId: v.devRepoId,
         repoDir: v.devRepoDir,
         branchName: v.initialBranch,
         git: v.devGit,

@@ -18,7 +18,6 @@ export async function checkRestoreOrgProjectRepoBranch(item: {
   return Result.pipe(
     Result.succeed({
       ...item,
-      projectDir: `${item.orgPath}/${item.orgId}/${item.projectId}`,
       repoDir: `${item.orgPath}/${item.orgId}/${item.projectId}/${item.repoId}`
     }),
     Result.bind('keyDir', v =>
@@ -36,10 +35,7 @@ export async function checkRestoreOrgProjectRepoBranch(item: {
         ? Result.succeed(v.keyDir)
         : restoreProjectGitCloneRepoBranch({
             remoteType: v.remoteType,
-            projectId: v.projectId,
-            projectDir: v.projectDir,
             projectLt: v.projectLt,
-            repoId: v.repoId,
             repoDir: v.repoDir,
             branchId: v.branchId,
             keyDir: v.keyDir

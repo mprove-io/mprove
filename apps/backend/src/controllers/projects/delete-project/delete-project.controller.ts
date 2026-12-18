@@ -18,6 +18,7 @@ import { cachedPartsTable } from '#backend/drizzle/postgres/tables/cached-parts'
 import { connectionsTable } from '#backend/drizzle/postgres/tables/connections';
 import { envsTable } from '#backend/drizzle/postgres/tables/envs';
 import { membersTable } from '#backend/drizzle/postgres/tables/members';
+import { mergeDraftsTable } from '#backend/drizzle/postgres/tables/merge-drafts';
 import { projectsTable } from '#backend/drizzle/postgres/tables/projects';
 import type { UserTab } from '#backend/drizzle/postgres/tables/users';
 import { getMemberCheckIsAdmin } from '#backend/functions/db/members/get-member-check-is-admin/get-member-check-is-admin';
@@ -107,6 +108,10 @@ export class DeleteProjectController {
               await tx
                 .delete(branchesTable)
                 .where(eq(branchesTable.projectId, v.projectId));
+
+              await tx
+                .delete(mergeDraftsTable)
+                .where(eq(mergeDraftsTable.projectId, v.projectId));
 
               await tx
                 .delete(bridgesTable)

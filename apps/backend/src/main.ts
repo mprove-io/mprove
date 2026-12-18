@@ -70,6 +70,7 @@ async function bootstrap() {
       .addTag('Givens')
       .addTag('Mconfigs')
       .addTag('Members')
+      .addTag('MergeDrafts')
       .addTag('Models')
       .addTag('Nav')
       .addTag('Orgs')

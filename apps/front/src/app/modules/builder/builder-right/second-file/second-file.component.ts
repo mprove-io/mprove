@@ -338,7 +338,7 @@ export class SecondFileComponent implements OnInit, OnDestroy {
   }
 
   checkSecondFile() {
-    let errorFileIds = this.structQuery
+    let errorFileIds: string[] = this.structQuery
       .getValue()
       .errors.map(e =>
         e.lines
@@ -408,7 +408,6 @@ export class SecondFileComponent implements OnInit, OnDestroy {
               let repoState = this.repoQuery.getValue();
               // biome-ignore format: theme breaks
               let newRepoState: RepoState = Object.assign(output.repo, <RepoState>{
-                conflicts: repoState.conflicts, // getFile does not check for conflicts
                 repoStatus: repoState.repoStatus // getFile does not use git fetch
               });
               this.repoQuery.update(newRepoState);

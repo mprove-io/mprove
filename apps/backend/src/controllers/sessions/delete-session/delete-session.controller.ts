@@ -4,7 +4,7 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Result } from '@praha/byethrow';
 import retry from 'async-retry';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, or } from 'drizzle-orm';
 import type { BackendConfig } from '#backend/config/backend-config';
 import {
   ToBackendDeleteSessionRequestDto,
@@ -15,6 +15,7 @@ import { branchesTable } from '#backend/drizzle/postgres/tables/branches';
 import { bridgesTable } from '#backend/drizzle/postgres/tables/bridges';
 import { chartsTable } from '#backend/drizzle/postgres/tables/charts';
 import { mconfigsTable } from '#backend/drizzle/postgres/tables/mconfigs';
+import { mergeDraftsTable } from '#backend/drizzle/postgres/tables/merge-drafts';
 import { ocEventsTable } from '#backend/drizzle/postgres/tables/oc-events';
 import { ocMessagesTable } from '#backend/drizzle/postgres/tables/oc-messages';
 import { ocPartsTable } from '#backend/drizzle/postgres/tables/oc-parts';
@@ -273,6 +274,21 @@ export class DeleteSessionController {
                               v.freshSession.projectId
                             ),
                             eq(branchesTable.repoId, v.sessionId)
+                          )
+                        );
+
+                      await tx
+                        .delete(mergeDraftsTable)
+                        .where(
+                          and(
+                            eq(
+                              mergeDraftsTable.projectId,
+                              v.freshSession.projectId
+                            ),
+                            or(
+                              eq(mergeDraftsTable.targetRepoId, v.sessionId),
+                              eq(mergeDraftsTable.sourceRepoId, v.sessionId)
+                            )
                           )
                         );
 

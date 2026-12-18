@@ -86,9 +86,6 @@ export class GetCatalogFilesService {
       ),
       Result.andThrough(v =>
         checkoutBranch({
-          projectId: v.projectId,
-          projectDir: v.projectDir,
-          repoId: v.repoId,
           repoDir: v.repoDir,
           branchName: v.branch,
           git: v.git,
@@ -106,13 +103,9 @@ export class GetCatalogFilesService {
       ),
       Result.bind('itemStatus', v =>
         getRepoStatus({
-          projectId: v.projectId,
-          projectDir: v.projectDir,
-          repoId: v.repoId,
           repoDir: v.repoDir,
           git: v.git,
-          isFetch: false,
-          isCheckConflicts: true
+          isFetch: false
         })
       ),
       Result.map(
@@ -124,7 +117,6 @@ export class GetCatalogFilesService {
             repoStatus: v.itemStatus.repoStatus,
             repoError: v.itemStatus.repoError,
             currentBranchId: v.itemStatus.currentBranch,
-            conflicts: v.itemStatus.conflicts,
             nodes: v.itemCatalog.nodes,
             changesToCommit: v.itemStatus.changesToCommit,
             changesToPush: v.itemStatus.changesToPush

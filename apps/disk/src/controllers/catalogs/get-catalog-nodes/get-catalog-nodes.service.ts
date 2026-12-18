@@ -99,9 +99,6 @@ export class GetCatalogNodesService {
           ? Result.succeed(false)
           : getIsFetchedAfterCheckoutRequestedBranch({
               branch: v.branch,
-              projectId: v.projectId,
-              projectDir: v.projectDir,
-              repoId: v.repoId,
               repoDir: v.repoDir,
               git: v.git,
               isFetch: v.effectiveIsFetch
@@ -118,13 +115,9 @@ export class GetCatalogNodesService {
       ),
       Result.bind('itemStatus', v =>
         getRepoStatus({
-          projectId: v.projectId,
-          projectDir: v.projectDir,
-          repoId: v.repoId,
           repoDir: v.repoDir,
           git: v.git,
-          isFetch: v.isFetched === true ? false : v.effectiveIsFetch,
-          isCheckConflicts: true
+          isFetch: v.isFetched === true ? false : v.effectiveIsFetch
         })
       ),
       Result.map(
@@ -136,7 +129,6 @@ export class GetCatalogNodesService {
             repoStatus: v.itemStatus.repoStatus,
             repoError: v.itemStatus.repoError,
             currentBranchId: v.itemStatus.currentBranch,
-            conflicts: v.itemStatus.conflicts,
             nodes: v.itemCatalog.nodes,
             changesToCommit: v.itemStatus.changesToCommit,
             changesToPush: v.itemStatus.changesToPush

@@ -180,6 +180,10 @@ test('1', async t => {
     return;
   }
 
-  t.is(resp.output.repo.repoStatus, 'NeedPush');
-  t.is(resp.output.repo.conflicts.length > 0, true);
+  t.is(resp.output.kind, 'preview');
+  t.is(
+    resp.output.kind === 'preview' &&
+      resp.output.mergeDraft.files.some(file => file.isConflict),
+    true
+  );
 });

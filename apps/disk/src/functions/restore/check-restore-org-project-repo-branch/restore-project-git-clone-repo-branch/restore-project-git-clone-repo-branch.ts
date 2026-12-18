@@ -10,10 +10,7 @@ import { isRemoteBranchExist } from '#disk/functions/git/is-remote-branch-exist/
 
 export async function restoreProjectGitCloneRepoBranch(item: {
   remoteType: 'GitClone';
-  projectId: string;
-  projectDir: string;
   projectLt: ProjectLt;
-  repoId: string;
   repoDir: string;
   branchId: string;
   keyDir: string;
@@ -43,9 +40,6 @@ export async function restoreProjectGitCloneRepoBranch(item: {
       isUndefined(v.repoGit)
         ? Result.succeed()
         : checkoutBranch({
-            projectId: v.projectId,
-            projectDir: v.projectDir,
-            repoId: v.repoId,
             repoDir: v.repoDir,
             branchName: v.projectLt.defaultBranch,
             git: v.repoGit,

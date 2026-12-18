@@ -5,10 +5,6 @@ import {
   zDiskCatalogNode
 } from '#common/types/disk/parts/catalog/disk-catalog-node';
 import {
-  type DiskFileLine,
-  zDiskFileLine
-} from '#common/types/disk/parts/file/disk-file-line';
-import {
   type RepoError,
   zRepoError
 } from '#common/types/disk/parts/repo/repo-error';
@@ -24,7 +20,6 @@ export type SyncRepo = {
   currentBranchId: string;
   repoStatus: RepoStatus;
   repoError?: RepoError;
-  conflicts: DiskFileLine[];
   nodes?: DiskCatalogNode[];
 };
 
@@ -36,7 +31,6 @@ export let zSyncRepo = z
     currentBranchId: z.string(),
     repoStatus: zRepoStatus,
     repoError: zRepoError.nullish(),
-    conflicts: z.array(zDiskFileLine),
     nodes: z.array(zDiskCatalogNode).nullish()
   })
   .meta({ id: 'SyncRepo' });

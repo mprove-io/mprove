@@ -11,7 +11,6 @@ let repoState: RepoState = {
   repoId: undefined,
   currentBranchId: undefined,
   repoStatus: undefined,
-  conflicts: [],
   nodes: [],
   changesToCommit: [],
   changesToPush: []

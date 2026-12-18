@@ -80,8 +80,7 @@ export class CreateBranchDialogComponent implements OnInit {
 
   readonly isDevRepoDirty =
     this.ref.data.devRepo?.repoStatus === 'NeedCommit' ||
-    this.ref.data.devRepo?.changesToCommitCount > 0 ||
-    this.ref.data.devRepo?.conflictCount > 0;
+    this.ref.data.devRepo?.changesToCommitCount > 0;
 
   readonly isDevRepoDisabled =
     isUndefined(this.ref.data.devRepo?.repoStatus) || this.isDevRepoDirty;

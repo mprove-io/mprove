@@ -121,9 +121,6 @@
                   class="ml-5"
                   [fileNodeId]="fileItem.fileNodeId"
                   [secondFileNodeId]="secondFileNodeId"
-                  [needValidate]="nav?.needValidate === true"
-                  [repoConflictsIsEmpty]="repo?.conflicts?.length === 0"
-                  [structErrorsIsEmpty]="struct?.errors?.length === 0"
                 ></m-files-right-panel-toggle>
               </div>
             </div>
@@ -214,9 +211,6 @@
                         class="ml-3"
                         [fileNodeId]="node.data.id"
                         [secondFileNodeId]="secondFileNodeId"
-                        [needValidate]="nav?.needValidate === true"
-                        [repoConflictsIsEmpty]="repo?.conflicts?.length === 0"
-                        [structErrorsIsEmpty]="struct?.errors?.length === 0"
                       ></m-files-right-panel-toggle>
 
                       <div

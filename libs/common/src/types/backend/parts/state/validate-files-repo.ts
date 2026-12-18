@@ -1,10 +1,6 @@
 import { z } from 'zod';
 import { assertTypesEqual } from '#common/functions/assert-types-equal/assert-types-equal';
 import {
-  type ValidateFilesRepoConflict,
-  zValidateFilesRepoConflict
-} from '#common/types/backend/parts/state/validate-files-repo-conflict';
-import {
   type RepoStatus,
   zRepoStatus
 } from '#common/types/disk/parts/repo/repo-status';
@@ -15,7 +11,6 @@ export type ValidateFilesRepo = {
   repoId: string;
   currentBranchId: string;
   repoStatus: RepoStatus;
-  conflicts: ValidateFilesRepoConflict[];
 };
 
 export let zValidateFilesRepo = z
@@ -24,8 +19,7 @@ export let zValidateFilesRepo = z
     projectId: z.string(),
     repoId: z.string(),
     currentBranchId: z.string(),
-    repoStatus: zRepoStatus,
-    conflicts: z.array(zValidateFilesRepoConflict)
+    repoStatus: zRepoStatus
   })
   .meta({ id: 'ValidateFilesRepo' });
 

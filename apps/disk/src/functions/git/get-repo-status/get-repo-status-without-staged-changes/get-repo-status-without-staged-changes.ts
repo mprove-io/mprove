@@ -2,7 +2,6 @@ import { Result } from '@praha/byethrow';
 import type { DiffResult, SimpleGit } from 'simple-git';
 import { encodeFilePath } from '#common/functions/encode-file-path/encode-file-path';
 import type { DiskFileChange } from '#common/types/disk/parts/file/disk-file-change';
-import type { DiskFileLine } from '#common/types/disk/parts/file/disk-file-line';
 import type { FileStatus } from '#common/types/disk/parts/file/file-status';
 import type { DiskItemStatus } from '#common/types/disk/parts/repo/disk-item-status';
 import type { RepoError } from '#common/types/disk/parts/repo/repo-error';
@@ -12,7 +11,6 @@ import { isRemoteBranchExist } from '#disk/functions/git/is-remote-branch-exist/
 export async function getRepoStatusWithoutStagedChanges(item: {
   currentBranchName: string;
   changesToCommit: DiskFileChange[];
-  conflicts: DiskFileLine[];
   repoDir: string;
   git: SimpleGit;
   isFetch: boolean;
@@ -32,7 +30,6 @@ export async function getRepoStatusWithoutStagedChanges(item: {
       if (v.isBranchExistRemote === false) {
         let diskItemStatus: DiskItemStatus = {
           repoStatus: 'NeedPush',
-          conflicts: v.conflicts,
           currentBranch: v.currentBranchName,
           changesToCommit: v.changesToCommit,
           changesToPush: []
@@ -57,7 +54,6 @@ export async function getRepoStatusWithoutStagedChanges(item: {
       if (localCommitId === remoteOriginCommitId) {
         let diskItemStatus: DiskItemStatus = {
           repoStatus: 'Ok',
-          conflicts: v.conflicts,
           currentBranch: v.currentBranchName,
           changesToCommit: v.changesToCommit,
           changesToPush: []
@@ -79,7 +75,6 @@ export async function getRepoStatusWithoutStagedChanges(item: {
         let diskItemStatus: DiskItemStatus = {
           repoStatus: 'NeedPull',
           repoError: 'NoCommonAncestor',
-          conflicts: v.conflicts,
           currentBranch: v.currentBranchName,
           changesToCommit: v.changesToCommit,
           changesToPush: []
@@ -152,7 +147,6 @@ export async function getRepoStatusWithoutStagedChanges(item: {
       let diskItemStatus: DiskItemStatus = {
         repoStatus: repoStatus,
         repoError: repoError,
-        conflicts: v.conflicts,
         currentBranch: v.currentBranchName,
         changesToCommit: v.changesToCommit,
         changesToPush: changesToPush

@@ -4,6 +4,7 @@ import type { BackendDbServerTsIsInFutureError } from '#common/types/backend/err
 import type { BackendDconfigDoesNotExistError } from '#common/types/backend/errors/backend-dconfig-does-not-exist-error';
 import type { BackendFavoriteDoesNotExistError } from '#common/types/backend/errors/backend-favorite-does-not-exist-error';
 import type { BackendKitDoesNotExistError } from '#common/types/backend/errors/backend-kit-does-not-exist-error';
+import type { BackendMergeDraftDoesNotExistError } from '#common/types/backend/errors/backend-merge-draft-does-not-exist-error';
 import type { BackendModelFieldLeafDoesNotExistError } from '#common/types/backend/errors/backend-model-field-leaf-does-not-exist-error';
 import type { BackendOcEventDoesNotExistError } from '#common/types/backend/errors/backend-oc-event-does-not-exist-error';
 import type { BackendOcMessageDoesNotExistError } from '#common/types/backend/errors/backend-oc-message-does-not-exist-error';
@@ -24,6 +25,7 @@ type ServerErrorMessage =
   | BackendDconfigDoesNotExistError['code']
   | BackendKitDoesNotExistError['code']
   | BackendFavoriteDoesNotExistError['code']
+  | BackendMergeDraftDoesNotExistError['code']
   | BackendModelFieldLeafDoesNotExistError['code']
   | BackendOcEventDoesNotExistError['code']
   | BackendOcMessageDoesNotExistError['code']

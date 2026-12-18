@@ -17,10 +17,12 @@ import { IsOrgExistController } from './controllers/orgs/is-org-exist/is-org-exi
 import { CreateProjectController } from './controllers/projects/create-project/create-project.controller';
 import { DeleteProjectController } from './controllers/projects/delete-project/delete-project.controller';
 import { IsProjectExistController } from './controllers/projects/is-project-exist/is-project-exist.controller';
+import { CommitMergeController } from './controllers/repos/commit-merge/commit-merge.controller';
 import { CommitRepoController } from './controllers/repos/commit-repo/commit-repo.controller';
 import { CreateDevRepoController } from './controllers/repos/create-dev-repo/create-dev-repo.controller';
 import { DeleteDevRepoController } from './controllers/repos/delete-dev-repo/delete-dev-repo.controller';
 import { MergeRepoController } from './controllers/repos/merge-repo/merge-repo.controller';
+import { PreviewMergeController } from './controllers/repos/preview-merge/preview-merge.controller';
 import { PullRepoController } from './controllers/repos/pull-repo/pull-repo.controller';
 import { PushRepoController } from './controllers/repos/push-repo/push-repo.controller';
 import { RevertRepoToLastCommitController } from './controllers/repos/revert-repo-to-last-commit/revert-repo-to-last-commit.controller';
@@ -40,6 +42,8 @@ export const appControllers = [
   CommitRepoController,
   CreateDevRepoController,
   DeleteDevRepoController,
+  PreviewMergeController,
+  CommitMergeController,
   MergeRepoController,
   PullRepoController,
   PushRepoController,

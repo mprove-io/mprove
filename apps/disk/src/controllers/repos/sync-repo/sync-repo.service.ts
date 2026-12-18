@@ -121,9 +121,6 @@ export class SyncRepoService {
       ),
       Result.andThrough(v =>
         checkoutBranch({
-          projectId: v.projectId,
-          projectDir: v.projectDir,
-          repoId: v.repoId,
           repoDir: v.repoDir,
           branchName: v.branch,
           git: v.git,
@@ -162,13 +159,9 @@ export class SyncRepoService {
       ),
       Result.bind('repoStatus', v =>
         getRepoStatus({
-          projectId: v.projectId,
-          projectDir: v.projectDir,
-          repoId: v.repoId,
           repoDir: v.repoDir,
           git: v.git,
           isFetch: true,
-          isCheckConflicts: v.getRepo === true,
           addContent: true,
           expandRenamed: true
         })
@@ -196,7 +189,6 @@ export class SyncRepoService {
                   repoStatus: v.repoStatus.repoStatus,
                   repoError: v.repoStatus.repoError,
                   currentBranchId: v.repoStatus.currentBranch,
-                  conflicts: v.repoStatus.conflicts,
                   nodes:
                     v.getRepoNodes === true ? v.itemCatalog.nodes : undefined
                 }

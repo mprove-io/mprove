@@ -134,13 +134,9 @@ export class SeedProjectService {
       ),
       Result.bind('devItemStatus', v =>
         getRepoStatus({
-          projectId: v.projectId,
-          projectDir: v.projectDir,
-          repoId: v.devRepoId,
           repoDir: v.devRepoDir,
           git: v.devGit,
-          isFetch: true,
-          isCheckConflicts: true
+          isFetch: true
         })
       ),
       Result.map(
@@ -152,7 +148,6 @@ export class SeedProjectService {
             repoStatus: v.devItemStatus.repoStatus,
             repoError: v.devItemStatus.repoError,
             currentBranchId: v.devItemStatus.currentBranch,
-            conflicts: v.devItemStatus.conflicts,
             nodes: v.itemCatalog.nodes,
             changesToCommit: v.devItemStatus.changesToCommit,
             changesToPush: v.devItemStatus.changesToPush

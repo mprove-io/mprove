@@ -69,6 +69,10 @@ export class DbTableAccess implements DbTableRegistry {
     return this.tableRegistry.members;
   }
 
+  get mergeDrafts(): DbTableRegistry['mergeDrafts'] {
+    return this.tableRegistry.mergeDrafts;
+  }
+
   get modelFieldLeafs(): DbTableRegistry['modelFieldLeafs'] {
     return this.tableRegistry.modelFieldLeafs;
   }

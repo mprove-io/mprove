@@ -194,5 +194,8 @@ test('1', async t => {
     return;
   }
 
-  t.is(resp.output.repo.repoStatus, 'NeedPush');
+  t.is(
+    resp.output.kind === 'completed' && resp.output.repo.repoStatus,
+    'NeedPush'
+  );
 });

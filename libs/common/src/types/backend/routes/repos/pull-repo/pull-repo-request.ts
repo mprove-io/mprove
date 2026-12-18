@@ -19,7 +19,7 @@ export let zToBackendPullRepoRequest = z
     traceId: z.string(),
     idempotencyKey: z.string(),
     input: z
-      .object({
+      .strictObject({
         projectId: z.string(),
         repoId: z.string(),
         branchId: z.string(),

@@ -78,6 +78,10 @@ import type { ToDiskIsProjectExistRequest } from '#common/types/disk/routes/proj
 import { zToDiskIsProjectExistRequest } from '#common/types/disk/routes/projects/is-project-exist/is-project-exist-request';
 import type { ToDiskIsProjectExistResponse } from '#common/types/disk/routes/projects/is-project-exist/is-project-exist-response';
 import { zToDiskIsProjectExistResponse } from '#common/types/disk/routes/projects/is-project-exist/is-project-exist-response';
+import type { ToDiskCommitMergeRequest } from '#common/types/disk/routes/repos/commit-merge/commit-merge-request';
+import { zToDiskCommitMergeRequest } from '#common/types/disk/routes/repos/commit-merge/commit-merge-request';
+import type { ToDiskCommitMergeResponse } from '#common/types/disk/routes/repos/commit-merge/commit-merge-response';
+import { zToDiskCommitMergeResponse } from '#common/types/disk/routes/repos/commit-merge/commit-merge-response';
 import type { ToDiskCommitRepoRequest } from '#common/types/disk/routes/repos/commit-repo/commit-repo-request';
 import { zToDiskCommitRepoRequest } from '#common/types/disk/routes/repos/commit-repo/commit-repo-request';
 import type { ToDiskCommitRepoResponse } from '#common/types/disk/routes/repos/commit-repo/commit-repo-response';
@@ -94,6 +98,10 @@ import type { ToDiskMergeRepoRequest } from '#common/types/disk/routes/repos/mer
 import { zToDiskMergeRepoRequest } from '#common/types/disk/routes/repos/merge-repo/merge-repo-request';
 import type { ToDiskMergeRepoResponse } from '#common/types/disk/routes/repos/merge-repo/merge-repo-response';
 import { zToDiskMergeRepoResponse } from '#common/types/disk/routes/repos/merge-repo/merge-repo-response';
+import type { ToDiskPreviewMergeRequest } from '#common/types/disk/routes/repos/preview-merge/preview-merge-request';
+import { zToDiskPreviewMergeRequest } from '#common/types/disk/routes/repos/preview-merge/preview-merge-request';
+import type { ToDiskPreviewMergeResponse } from '#common/types/disk/routes/repos/preview-merge/preview-merge-response';
+import { zToDiskPreviewMergeResponse } from '#common/types/disk/routes/repos/preview-merge/preview-merge-response';
 import type { ToDiskPullRepoRequest } from '#common/types/disk/routes/repos/pull-repo/pull-repo-request';
 import { zToDiskPullRepoRequest } from '#common/types/disk/routes/repos/pull-repo/pull-repo-request';
 import type { ToDiskPullRepoResponse } from '#common/types/disk/routes/repos/pull-repo/pull-repo-response';
@@ -168,6 +176,14 @@ export type ToDiskOperationRegistry = ValidateOperationRegistry<{
   deleteDevRepo: {
     request: ToDiskDeleteDevRepoRequest;
     response: ToDiskDeleteDevRepoResponse;
+  };
+  previewMerge: {
+    request: ToDiskPreviewMergeRequest;
+    response: ToDiskPreviewMergeResponse;
+  };
+  commitMerge: {
+    request: ToDiskCommitMergeRequest;
+    response: ToDiskCommitMergeResponse;
   };
   mergeRepo: {
     request: ToDiskMergeRepoRequest;
@@ -288,6 +304,14 @@ export const zToDiskOperationRegistry = {
   deleteDevRepo: {
     request: zToDiskDeleteDevRepoRequest,
     response: zToDiskDeleteDevRepoResponse
+  },
+  previewMerge: {
+    request: zToDiskPreviewMergeRequest,
+    response: zToDiskPreviewMergeResponse
+  },
+  commitMerge: {
+    request: zToDiskCommitMergeRequest,
+    response: zToDiskCommitMergeResponse
   },
   mergeRepo: {
     request: zToDiskMergeRepoRequest,

@@ -9,10 +9,6 @@ import {
   zDiskFileChange
 } from '#common/types/disk/parts/file/disk-file-change';
 import {
-  type DiskFileLine,
-  zDiskFileLine
-} from '#common/types/disk/parts/file/disk-file-line';
-import {
   type RepoError,
   zRepoError
 } from '#common/types/disk/parts/repo/repo-error';
@@ -22,13 +18,13 @@ import {
 } from '#common/types/disk/parts/repo/repo-status';
 
 export type Repo = {
+  mergeNotice?: string;
   orgId: string;
   projectId: string;
   repoId: string;
   currentBranchId: string;
   repoStatus: RepoStatus;
   repoError?: RepoError;
-  conflicts: DiskFileLine[];
   nodes: DiskCatalogNode[];
   changesToCommit: DiskFileChange[];
   changesToPush: DiskFileChange[];
@@ -36,13 +32,13 @@ export type Repo = {
 
 export let zRepo = z
   .object({
+    mergeNotice: z.string().nullish(),
     orgId: z.string(),
     projectId: z.string(),
     repoId: z.string(),
     currentBranchId: z.string(),
     repoStatus: zRepoStatus,
     repoError: zRepoError.nullish(),
-    conflicts: z.array(zDiskFileLine),
     nodes: z.array(zDiskCatalogNode),
     changesToCommit: z.array(zDiskFileChange),
     changesToPush: z.array(zDiskFileChange)

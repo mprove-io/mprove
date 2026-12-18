@@ -2,7 +2,7 @@ import { Location } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { NavigationEnd, Router, type UrlTree } from '@angular/router';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { filter, map, switchMap, take, tap } from 'rxjs/operators';
 import { BUILDER_PAGE_TITLE } from '#common/constants/page-titles';
 import {
@@ -38,6 +38,7 @@ import { UiQuery, type UiState } from '#front/app/queries/ui.query';
 import { UserQuery, UserState } from '#front/app/queries/user.query';
 import { ApiService } from '#front/app/services/api.service';
 import { FileService } from '#front/app/services/file.service';
+import { MergeDraftService } from '#front/app/services/merge-draft.service';
 import { MyDialogService } from '#front/app/services/my-dialog.service';
 import { NavigateService } from '#front/app/services/navigate.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
@@ -186,6 +187,7 @@ export class BuilderComponent implements OnInit {
     private uiQuery: UiQuery,
     private fileQuery: FileQuery,
     private spinnerService: SpinnerService,
+    public mergeDraftService: MergeDraftService,
     private repoQuery: RepoQuery,
     private apiService: ApiService,
     private myDialogService: MyDialogService,
@@ -488,6 +490,20 @@ export class BuilderComponent implements OnInit {
       .subscribe();
   }
 
+  refreshMergedFiles() {
+    if (isDefined(this.file.fileId)) {
+      this.fileService
+        .getFile({
+          fileId: this.file.fileId,
+          builderLeft: this.builderLeft
+        })
+        .pipe(take(1))
+        .subscribe(() => this.fileService.refreshSecondFile());
+    } else {
+      this.fileService.refreshSecondFile();
+    }
+  }
+
   pull() {
     let payload: ToBackendPullRepoRequest['input'] = {
       projectId: this.nav.projectId,
@@ -506,28 +522,27 @@ export class BuilderComponent implements OnInit {
           if (resp.type === 'Success') {
             let output: ToBackendPullRepoOutput = resp.output;
 
-            this.repoQuery.update(output.repo);
-            this.structQuery.update(output.struct);
-            this.navQuery.updatePart({
-              needValidate: output.needValidate
+            this.mergeDraftService.apply({
+              key: this.mergeDraftService.key(payload),
+              output: output
             });
 
-            return true;
-          } else {
-            return false;
+            return !output.isPreview;
           }
+
+          return false;
         }),
-        switchMap(x =>
-          x === true && isDefined(this.file.fileId)
-            ? this.fileService.getFile({
-                fileId: this.file.fileId,
-                builderLeft: this.builderLeft
-              })
-            : of([])
+        switchMap(isCompleted =>
+          !isCompleted
+            ? EMPTY
+            : isDefined(this.file.fileId)
+              ? this.fileService.getFile({
+                  fileId: this.file.fileId,
+                  builderLeft: this.builderLeft
+                })
+              : of([])
         ),
-        tap(x => {
-          this.fileService.refreshSecondFile();
-        }),
+        tap(() => this.fileService.refreshSecondFile()),
         take(1),
         this.spinnerService.appTrack()
       )

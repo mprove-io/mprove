@@ -104,7 +104,6 @@ export class FileService {
           let repoState: RepoState = this.repoQuery.getValue();
 
           let newRepoState: RepoState = Object.assign(output.repo, <RepoState>{
-            conflicts: repoState.conflicts, // getFile does not check for conflicts
             repoStatus: repoState.repoStatus // getFile does not use git fetch
           });
 

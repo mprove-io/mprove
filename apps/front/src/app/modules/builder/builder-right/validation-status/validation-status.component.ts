@@ -4,7 +4,7 @@ import type { ToBackendValidateFilesOutput } from '#common/types/backend/routes/
 import type { ToBackendValidateFilesRequest } from '#common/types/backend/routes/files/validate-files/validate-files-request';
 import { MemberQuery } from '#front/app/queries/member.query';
 import { NavQuery, NavState } from '#front/app/queries/nav.query';
-import { RepoQuery, RepoState } from '#front/app/queries/repo.query';
+import { RepoQuery } from '#front/app/queries/repo.query';
 import { StructQuery, StructState } from '#front/app/queries/struct.query';
 import { UiQuery } from '#front/app/queries/ui.query';
 import { ApiService } from '#front/app/services/api.service';
@@ -16,14 +16,6 @@ import { SpinnerService } from '#front/app/services/spinner.service';
   templateUrl: './validation-status.component.html'
 })
 export class ValidationStatusComponent {
-  repo: RepoState;
-  repo$ = this.repoQuery.select().pipe(
-    tap(x => {
-      this.repo = x;
-      this.cd.detectChanges();
-    })
-  );
-
   struct: StructState;
   struct$ = this.structQuery.select().pipe(
     tap(x => {

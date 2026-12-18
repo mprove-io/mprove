@@ -130,13 +130,9 @@ export class CreateProjectService {
       ),
       Result.bind('prodItemStatus', v =>
         getRepoStatus({
-          projectId: v.projectId,
-          projectDir: v.projectDir,
-          repoId: PROD_REPO_ID,
           repoDir: v.prodRepoDir,
           git: v.prodGit,
-          isFetch: true,
-          isCheckConflicts: true
+          isFetch: true
         })
       ),
       Result.map(

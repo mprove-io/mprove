@@ -9,6 +9,7 @@ export type ToDiskMergeRepoRequest = {
   operation: 'mergeRepo';
   traceId: string;
   input: {
+    draftSources?: string[];
     baseProject: BaseProject;
     repoId: string;
     branch: string;
@@ -23,7 +24,8 @@ export let zToDiskMergeRepoRequest = z
     operation: z.literal('mergeRepo'),
     traceId: z.string(),
     input: z
-      .object({
+      .strictObject({
+        draftSources: z.array(z.string().regex(/^[a-f0-9]{40,64}$/)).nullish(),
         baseProject: zBaseProject,
         repoId: z.string(),
         branch: z.string(),

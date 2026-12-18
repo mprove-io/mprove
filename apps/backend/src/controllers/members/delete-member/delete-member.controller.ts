@@ -4,7 +4,7 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Result } from '@praha/byethrow';
 import retry from 'async-retry';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, or } from 'drizzle-orm';
 import type { BackendConfig } from '#backend/config/backend-config';
 import {
   type ToBackendDeleteMemberRequestDto,
@@ -14,6 +14,7 @@ import { AttachUser } from '#backend/decorators/attach-user/attach-user.decorato
 import { branchesTable } from '#backend/drizzle/postgres/tables/branches';
 import { bridgesTable } from '#backend/drizzle/postgres/tables/bridges';
 import { membersTable } from '#backend/drizzle/postgres/tables/members';
+import { mergeDraftsTable } from '#backend/drizzle/postgres/tables/merge-drafts';
 import { projectsTable } from '#backend/drizzle/postgres/tables/projects';
 import type { UserTab } from '#backend/drizzle/postgres/tables/users';
 import { getMemberCheckIsAdmin } from '#backend/functions/db/members/get-member-check-is-admin/get-member-check-is-admin';
@@ -119,6 +120,19 @@ export class DeleteMemberController {
                   and(
                     eq(branchesTable.projectId, v.projectId),
                     eq(branchesTable.repoId, v.member.memberId)
+                  )
+                );
+
+              await tx
+                .delete(mergeDraftsTable)
+                .where(
+                  and(
+                    eq(mergeDraftsTable.projectId, v.projectId),
+                    or(
+                      eq(mergeDraftsTable.userId, v.member.memberId),
+                      eq(mergeDraftsTable.targetRepoId, v.member.memberId),
+                      eq(mergeDraftsTable.sourceRepoId, v.member.memberId)
+                    )
                   )
                 );
 
