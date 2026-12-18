@@ -1,10 +1,8 @@
 import { Result } from '@praha/byethrow';
 import fse from 'fs-extra';
-import { load } from 'js-yaml';
-import { MyRegex } from '#common/classes/my-regex/my-regex';
-import { MPROVE_CONFIG_DIR_DOT_SLASH } from '#common/constants/top';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import type { GetMproveDirError } from '#common/types/node-common/function-errors/get-mprove-dir-error';
+import { extractMproveDir } from '#node-common/functions/extract-mprove-dir/extract-mprove-dir';
 import { readFileCheckSize } from '#node-common/functions/read-file-check-size/read-file-check-size';
 
 export async function getMproveDir(item: {
@@ -32,41 +30,14 @@ export async function getMproveDir(item: {
       })
     ),
     Result.andThen(async v => {
-      let parsedYaml: any;
-      let breakOnYamlParsing: boolean;
+      let mproveDir: string = extractMproveDir({
+        dir: v.dir,
+        content: v.configFile.content
+      });
 
-      try {
-        parsedYaml = load(v.configFile.content);
-      } catch (e) {
-        breakOnYamlParsing = true;
+      if (isUndefined(mproveDir) || mproveDir === v.dir) {
+        return Result.succeed(mproveDir);
       }
-
-      if (
-        breakOnYamlParsing === true ||
-        isUndefined(parsedYaml) ||
-        parsedYaml.constructor !== Object
-      ) {
-        return Result.succeed(undefined);
-      }
-
-      if (
-        typeof parsedYaml.mprove_dir !== 'string' ||
-        !parsedYaml.mprove_dir.startsWith(MPROVE_CONFIG_DIR_DOT_SLASH)
-      ) {
-        return Result.succeed(undefined);
-      }
-
-      if (parsedYaml.mprove_dir === MPROVE_CONFIG_DIR_DOT_SLASH) {
-        return Result.succeed(item.dir);
-      }
-
-      let mdir: string = parsedYaml.mprove_dir.substring(2);
-
-      if (mdir.match(MyRegex.CONTAINS_DOT())) {
-        return Result.succeed(undefined);
-      }
-
-      let mproveDir: string = item.dir + '/' + mdir;
 
       let isDirPathExist: boolean = await fse.pathExists(mproveDir);
 

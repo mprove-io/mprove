@@ -1,7 +1,6 @@
 import type { Logger } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
 import { Result } from '@praha/byethrow';
-import { load } from 'js-yaml';
 import type { BackendConfig } from '#backend/config/backend-config';
 import {
   type RebuildBlockmlStructOutput,
@@ -11,17 +10,16 @@ import type { DbService } from '#backend/services/db/db.service';
 import type { RpcService } from '#backend/services/rpc/rpc.service';
 import type { TabService } from '#backend/services/tab/tab.service';
 import type { CompileMergeDraftError } from '#backend/types/function-errors/compile-merge-draft-error';
-import {
-  MPROVE_CONFIG_DIR_DOT_SLASH,
-  MPROVE_CONFIG_FILENAME
-} from '#common/constants/top';
+import { MPROVE_CONFIG_FILENAME } from '#common/constants/top';
 import { encodeFilePath } from '#common/functions/encode-file-path/encode-file-path';
+import { isDefined } from '#common/functions/is-defined/is-defined';
 import { makeId } from '#common/functions/make-id/make-id';
 import { mergeFileState } from '#common/functions/merge-file-state/merge-file-state';
 import type { RebuildBlockmlStructError } from '#common/types/backend/function-errors/rebuild-blockml-struct-error';
 import type { BmlError } from '#common/types/blockml/diagnostics/bml-error';
 import type { DiskCatalogFile } from '#common/types/disk/parts/catalog/disk-catalog-file';
 import type { MergeDraftData } from '#common/types/disk/parts/repo/merge-draft-data';
+import { extractMproveDir } from '#node-common/functions/extract-mprove-dir/extract-mprove-dir';
 
 export async function compileMergeDraft(item: {
   draft: MergeDraftData;
@@ -74,33 +72,18 @@ export async function compileMergeDraft(item: {
   });
 
   let config: DiskCatalogFile = files.find(
-    x => x.fileNodeId === `${projectId}/${MPROVE_CONFIG_FILENAME}`
+    file => file.fileNodeId === `${projectId}/${MPROVE_CONFIG_FILENAME}`
   );
 
-  let dir: string;
+  let mproveDir: string = isDefined(config)
+    ? extractMproveDir({ dir: projectId, content: config.content })
+    : undefined;
 
-  try {
-    let yaml: unknown = load(config?.content ?? '');
-
-    if (
-      yaml &&
-      typeof yaml === 'object' &&
-      'mprove_dir' in yaml &&
-      typeof yaml.mprove_dir === 'string' &&
-      yaml.mprove_dir.startsWith(MPROVE_CONFIG_DIR_DOT_SLASH)
-    ) {
-      dir = yaml.mprove_dir.substring(2).replace(/\/$/, '');
-    }
-  } catch {
-    // Let BlockML diagnose the malformed project configuration.
-  }
-
-  let prefix = dir ? `${projectId}/${dir}/` : `${projectId}/`;
+  let prefix = `${mproveDir}/`;
 
   let isDirectoryPresent: boolean =
-    dir != null &&
-    !dir.includes('.') &&
-    files.some(x => x.fileNodeId.startsWith(prefix));
+    isDefined(mproveDir) &&
+    files.some(file => file.fileNodeId.startsWith(prefix));
 
   let result: Result.Result<
     RebuildBlockmlStructOutput,
@@ -113,10 +96,11 @@ export async function compileMergeDraft(item: {
     envId: envId,
     structId: makeId(),
     diskFiles: files.filter(
-      x =>
-        x === config || (isDirectoryPresent && x.fileNodeId.startsWith(prefix))
+      file =>
+        file === config ||
+        (isDirectoryPresent && file.fileNodeId.startsWith(prefix))
     ),
-    mproveDir: isDirectoryPresent ? prefix.slice(0, -1) : undefined,
+    mproveDir: isDirectoryPresent ? mproveDir : undefined,
     skipDb: true,
     selectedGivens: [],
     overrideTimezone: undefined,
