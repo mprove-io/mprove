@@ -45,13 +45,18 @@
               tp="Need to Save changes"
               [tpIsEnabled]="needSave === true"
             >
+              @let isChangesActive =
+                builderLeft === 'ChangesToCommit' ||
+                builderLeft === 'ChangesToPush';
+              @let isPushPending = repo?.changesToPush?.length > 0;
+              @let changeCount =
+                isPushPending
+                  ? repo?.changesToPush?.length
+                  : repo?.changesToCommit?.length;
               <button
                 type="button"
                 class="list-toolbar-action text-s500 aria-pressed:text-m500 flex flex-shrink-0 items-center gap-2 whitespace-nowrap text-lg enabled:cursor-pointer aria-pressed:font-semibold"
-                [attr.aria-pressed]="
-                  builderLeft === 'ChangesToCommit' ||
-                  builderLeft === 'ChangesToPush'
-                "
+                [attr.aria-pressed]="isChangesActive"
                 (click)="changesOnClick()"
                 [disabled]="needSave === true"
               >
@@ -64,30 +69,12 @@
                 <div
                   class="text-m0 rounded-m-md flex h-7 min-w-7 flex-shrink-0 items-center justify-center px-2 py-[1px] text-base font-normal"
                   [ngClass]="{
-                    'bg-m500':
-                      builderLeft === 'ChangesToCommit' ||
-                      builderLeft === 'ChangesToPush',
-                    'bg-g1':
-                      builderLeft !== 'ChangesToCommit' &&
-                      builderLeft !== 'ChangesToPush' &&
-                      repo?.changesToPush?.length > 0,
-                    'bg-m600':
-                      builderLeft !== 'ChangesToCommit' &&
-                      builderLeft !== 'ChangesToPush' &&
-                      !(repo?.changesToPush?.length > 0) &&
-                      repo?.changesToCommit?.length > 0,
-                    'bg-s400':
-                      builderLeft !== 'ChangesToCommit' &&
-                      builderLeft !== 'ChangesToPush' &&
-                      !(repo?.changesToPush?.length > 0) &&
-                      !(repo?.changesToCommit?.length > 0)
+                    'bg-m500': isChangesActive,
+                    'bg-m600': !isChangesActive && changeCount > 0,
+                    'bg-s400': !isChangesActive && !changeCount
                   }"
                 >
-                  {{
-                    repo?.changesToPush?.length > 0
-                      ? repo?.changesToPush?.length
-                      : repo?.changesToCommit?.length
-                  }}
+                  {{ changeCount }}
                 </div>
               </button>
             </div>

@@ -799,28 +799,6 @@
   }
 }
 
-.searchable-picker-popup:has(
-    .branch-picker-detail,
-    .branch-picker-create-trigger
-  ) {
-  --popup-list-row-height: 26px;
-  --popup-list-padding-inline: 8px;
-  --popup-list-row-padding: 2px var(--popup-list-padding-inline);
-
-  .popup-option-list > :last-child {
-    > .rail-item:last-child,
-    > .searchable-picker-action-row:last-child > .rail-item {
-      min-height: calc(var(--popup-list-row-height) + 4px);
-      padding-block-end: 6px;
-    }
-
-    > .searchable-picker-action-row:last-child .branch-picker-actions {
-      height: calc(var(--popup-list-row-height) + 4px);
-      padding-block-end: 4px;
-    }
-  }
-}
-
 .rail-popup[role='menu']:focus {
   outline: none;
 }

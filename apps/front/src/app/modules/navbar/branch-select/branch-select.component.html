@@ -20,6 +20,7 @@
   label="Repository and branch"
   popupWidth="max-content"
   popupPaddingInline="8px"
+  resultListMaxHeight="min(28rem, 65dvh)"
   popupMinWidth="min(18rem, calc(100vw - 1rem))"
   [sidePlacement]="isSideMenu"
   [disabled]="selectedProjectId === undefined || needSave === true"
@@ -43,7 +44,7 @@
       <button
         type="button"
         data-cy="branchSelectCreateBranchButton"
-        class="branch-picker-create-trigger standard-table-icon-action text-s1 !size-[var(--popup-list-row-height)]"
+        class="standard-table-icon-action text-s1 !size-[var(--popup-list-row-height)]"
         aria-label="Create Branch"
         tp="Create Branch"
         (click)="createNewBranch({ branchSelect: branchSelect, event: $event })"
@@ -54,16 +55,14 @@
   }
 
   <ng-template #pickerOption let-item="item">
-    <span mOverflowTooltip class="branch-picker-detail min-w-0 truncate">{{
+    <span mOverflowTooltip class="min-w-0 truncate">{{
       item.pickerLabel
     }}</span>
   </ng-template>
 
   @if (isEditor === true) {
     <ng-template #pickerOptionActions let-item="item">
-      <div
-        class="branch-picker-actions grid size-[var(--popup-list-row-height)] place-items-center"
-      >
+      <div class="grid size-[var(--popup-list-row-height)] place-items-center">
         <button
           type="button"
           class="catalog-row-action text-s500 rounded-m-md focus-visible:bg-m-basic-hover-extra flex size-8 items-center justify-center"

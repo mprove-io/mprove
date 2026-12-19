@@ -62,7 +62,13 @@ type ResolveMergeAction = (typeof actionValues)[number];
 
 type DraftNode = { name: string; children?: DraftNode[]; file?: MergeFile };
 
-const tabValues = ['Files', 'Changes', 'Resolved changes'] as const;
+type DraftFileState = MergeFileStateOutput & { isEdited: boolean };
+
+const draftStatusValues = ['Unresolved', 'Resolved', 'Edited'] as const;
+
+type DraftFileStatus = FileStatus | (typeof draftStatusValues)[number];
+
+const tabValues = ['Files', 'Changes'] as const;
 
 type DraftTab = (typeof tabValues)[number];
 
@@ -242,7 +248,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     let { tab } = item;
 
     this.tab = tab;
-    this.comparisonBase = tab === 'Resolved changes' ? 'initial' : 'target';
+    this.comparisonBase = 'target';
 
     if (this.tabFiles.indexOf(this.selected) < 0) {
       this.selected = undefined;
@@ -251,22 +257,20 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
 
   get tabFiles(): MergeFile[] {
     let files: MergeFile[] =
-      this.tab === 'Files'
-        ? this.draft.data.files
-        : this.tab === 'Changes'
-          ? this.changed
-          : this.mine;
+      this.tab === 'Files' ? this.draft.data.files : this.changed;
 
     return files;
   }
 
-  state(item: { file: MergeFile }): MergeFileStateOutput {
+  state(item: { file: MergeFile }): DraftFileState {
     let { file } = item;
 
-    let state: MergeFileStateOutput = mergeFileState({
-      file: file,
-      edit: this.draft.data.edits.find(x => x.path === file.path)
-    });
+    let edit: MergeEdit = this.draft.data.edits.find(x => x.path === file.path);
+
+    let state: DraftFileState = {
+      ...mergeFileState({ file: file, edit: edit }),
+      isEdited: !!edit
+    };
 
     return state;
   }
@@ -281,23 +285,16 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
 
   get changed(): MergeFile[] {
     let files: MergeFile[] = this.draft.data.files.filter(file => {
-      let state: MergeFileStateOutput = this.state({ file: file });
+      let state: DraftFileState = this.state({ file: file });
 
       return (
         file.isConflict ||
+        state.isEdited ||
         state.version?.oid !== file.target?.oid ||
         state.version?.mode !== file.target?.mode ||
         state.isUnresolved
       );
     });
-
-    return files;
-  }
-
-  get mine(): MergeFile[] {
-    let files: MergeFile[] = this.draft.data.files.filter(file =>
-      this.draft.data.edits.some(edit => edit.path === file.path)
-    );
 
     return files;
   }
@@ -375,18 +372,21 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     this.dirty({ isFileChange: true });
   }
 
-  fileStatus(item: { file: MergeFile }): FileStatus | 'Unresolved' {
-    let { file } = item;
+  fileStatus(item: {
+    file: MergeFile;
+    state: DraftFileState;
+  }): DraftFileStatus {
+    let { file, state } = item;
 
-    let state: MergeFileStateOutput = this.state({ file: file });
+    let status: DraftFileStatus;
 
-    let status: FileStatus | 'Unresolved' = state.isUnresolved
-      ? 'Unresolved'
-      : !state.version
-        ? 'Deleted'
-        : !file.target
-          ? 'New'
-          : 'Modified';
+    if (state.isUnresolved) {
+      status = 'Unresolved';
+    } else if (state.isEdited) {
+      status = file.isConflict ? 'Resolved' : 'Edited';
+    } else {
+      status = !state.version ? 'Deleted' : !file.target ? 'New' : 'Modified';
+    }
 
     return status;
   }
@@ -579,6 +579,8 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     try {
       while (this.isDirty && action !== 'discard') {
         this.isSaving = true;
+
+        this.cd.markForCheck();
 
         let version: number = this.version;
 

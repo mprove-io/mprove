@@ -1,6 +1,7 @@
 <dialog
   #modal
   aria-labelledby="merge-title"
+  (click)="$event.target === modal && action({ action: 'close' })"
   (cancel)="$event.preventDefault(); action({ action: 'close' })"
 >
   @if (draft?.data; as data) {
@@ -47,9 +48,8 @@
           >
         </div>
         <div class="flex flex-wrap items-center justify-end gap-3">
-          <span role="status" class="flex items-center gap-2">
-            <span class="size-5" [class.loading-spinner]="isSaving"></span>
-            <span class="save-state">{{
+          <span role="status" class="flex items-center gap-2 text-base">
+            <span class="save-state text-right">{{
               isSaving || isDirty ? 'Unsaved' : 'Saved'
             }}</span>
             · {{ unresolvedCount }} unresolved
@@ -121,11 +121,15 @@
               </div>
             </form>
           </dialog>
-          <button [disabled]="isBusy || isSaving" (click)="reset()"
+          <button
+            [style.opacity]="isSaving && !isBusy ? 1 : null"
+            [disabled]="isBusy || isSaving"
+            (click)="reset()"
             >Reset draft</button
           >
           <button
             class="text-r1"
+            [style.opacity]="isSaving && !isBusy ? 1 : null"
             [disabled]="isBusy || isSaving"
             (click)="action({ action: 'discard' })"
             >Discard draft</button
@@ -207,7 +211,8 @@
           } @else {
             @for (file of tabFiles; track file.path) {
               @let parts = file.path.split('/');
-              @let status = fileStatus({ file: file });
+              @let fileState = state({ file: file });
+              @let status = fileStatus({ file: file, state: fileState });
               <button
                 class="change-row rounded-m-md aria-pressed:bg-selected-row aria-[pressed=false]:hover:bg-m-basic-hover ml-6 mr-5 flex shrink-0 cursor-pointer items-center gap-3 py-2 pl-3 pr-6 text-left text-base first:mt-4"
                 [attr.aria-pressed]="selected === file"
@@ -222,7 +227,20 @@
                   }}</span>
                 </span>
                 <span
-                  [class]="status === 'Unresolved' ? 'text-r1' : 'text-s400'"
+                  [class]="
+                    fileState.isUnresolved
+                      ? 'text-r1'
+                      : fileState.isEdited
+                        ? 'text-g700'
+                        : 'text-s400'
+                  "
+                  [title]="
+                    fileState.isUnresolved
+                      ? 'Needs resolution'
+                      : fileState.isEdited
+                        ? 'Edited or resolved in this merge draft'
+                        : 'Automatic merge change'
+                  "
                   >{{ status }}</span
                 >
               </button>
@@ -295,8 +313,8 @@
               </div>
               @if (edit?.choice === 'review') {
                 <div class="flex items-center gap-3 px-4 py-2">
-                  Both versions changed. Compare with the refreshed preview in
-                  Resolved changes.
+                  Both versions changed. In Changes, select “Initial merge
+                  preview” under “Compare with” to review the refreshed preview.
                   @if (
                     edit.content != null && selected.initial?.content != null
                   ) {
