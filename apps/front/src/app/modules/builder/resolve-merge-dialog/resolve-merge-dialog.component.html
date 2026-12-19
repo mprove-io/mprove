@@ -7,53 +7,16 @@
   @if (draft?.data; as data) {
     @let unresolvedCount = unresolved.length;
     <div class="text-s1 flex h-full flex-col text-lg">
-      <header class="flex items-center gap-3 px-6 py-4 max-lg:flex-wrap">
-        <h2 id="merge-title" class="text-2xl font-semibold"
-          >Resolve merge conflicts</h2
-        >
-        <span *ngIf="error" mOverflowTooltip role="alert">{{ error }}</span>
-        @if (data.isStale && !isSuperseded) {
-          <span mOverflowTooltip role="status"
-            >Refresh to review the latest changes</span
-          >
-          <button
-            (click)="action({ action: 'refresh' })"
-            [disabled]="isBusy || isSaving"
-          >
-            @if (isRefreshing) {
-              <span class="loading-spinner size-5 border-2"></span>
-            }
-            Refresh</button
-          >
-        }
-        <div class="mx-auto flex min-w-0 select-none items-center gap-1">
-          <span class="text-s500 mr-1 text-lg">Target</span>
-          <span class="text-s500 truncate text-lg" [title]="nav.branchId"
-            >{{ targetRepoLabel }} / {{ nav.branchId }}</span
-          >
-          <button
-            class="commit-hash text-s500 text-lg"
-            [title]="'Copy target commit: ' + data.target"
-            (click)="copyCommit({ commit: data.target })"
-            >{{ data.target.slice(0, 7) }}</button
-          >
-          <m-arrow-left-icon class="text-s500 mx-2"></m-arrow-left-icon>
-          <span class="text-s500 mr-1 text-lg">Source</span>
-          <span class="text-s500 truncate text-lg" [title]="data.branch"
-            >{{ sourceRepoLabel }} / {{ data.branch }}</span
-          >
-          <button
-            class="commit-hash text-s500 text-lg"
-            [title]="'Copy source commit: ' + data.source"
-            (click)="copyCommit({ commit: data.source })"
-            >{{ data.source.slice(0, 7) }}</button
-          >
-        </div>
-      </header>
       <main
-        class="grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-6 px-6 pb-6"
+        class="grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-x-6 px-6"
       >
-        <nav class="flex min-w-0 items-center gap-1 overflow-x-auto">
+        <nav
+          aria-labelledby="merge-title"
+          class="flex items-center gap-1 whitespace-nowrap py-4"
+        >
+          <h2 id="merge-title" class="mr-3 shrink-0 text-2xl font-semibold"
+            >Resolve merge conflicts</h2
+          >
           @for (name of tabs; track name) {
             <button
               type="button"
@@ -64,96 +27,125 @@
               >{{ name }}</button
             >
           }
-          <button
-            class="list-toolbar-action text-s500 ml-auto whitespace-nowrap text-lg enabled:cursor-pointer disabled:opacity-50"
-            [style.opacity]="isSaving && !isBusy ? 1 : null"
-            [disabled]="isBusy || isSaving"
-            (click)="reset()"
-            >Reset draft</button
-          >
-          <button
-            class="list-toolbar-action text-s500 whitespace-nowrap text-lg enabled:cursor-pointer disabled:opacity-50"
-            [style.opacity]="isSaving && !isBusy ? 1 : null"
-            [disabled]="isBusy || isSaving"
-            (click)="action({ action: 'discard' })"
-            >Discard draft</button
-          >
         </nav>
-        <div class="flex flex-wrap items-center justify-end gap-3">
-          <span role="status" class="flex items-center gap-2 text-base">
-            <span class="save-state text-right">{{
-              isSaving || isDirty ? 'Unsaved' : 'Saved'
-            }}</span>
-            · {{ unresolvedCount }} unresolved
-            @if (unresolvedCount === 0) {
-              @if (isValidating) {
-                · Validating…
-              } @else if (data.errors) {
-                · {{ data.errors.length }} BlockML
-                {{ data.errors.length === 1 ? 'error' : 'errors' }}
-              } @else {
-                · Not validated
-              }
-            }
-          </span>
-          @let commitLabel =
-            nav.repoType === 'production'
-              ? 'Commit merge and push'
-              : 'Commit merge';
-          <button
-            class="bg-m600 text-m0"
-            [disabled]="!canCommit"
-            (click)="message.value = data.message; commitDialog.showModal()"
-            >{{ commitLabel }}</button
-          >
-          <dialog
-            #commitDialog
-            class="commit-dialog"
-            aria-labelledby="commit-title"
-          >
-            <form
-              class="bg-m0 flex flex-col p-9"
-              ngNoForm
-              (submit)="
-                $event.preventDefault();
-                commitDialog.close();
-                commit({ message: message.value })
-              "
-            >
-              <h2
-                id="commit-title"
-                class="text-s2 mt-5 flex-grow text-left text-2xl font-semibold"
-                >Write a Commit Message</h2
+        <header
+          class="flex min-w-0 items-center gap-3 overflow-x-auto whitespace-nowrap py-4"
+        >
+          @if (data.isStale && !isSuperseded) {
+            <div class="title-group flex min-w-0 items-center gap-3">
+              <span mOverflowTooltip role="status"
+                >Refresh to review the latest changes</span
               >
-              <input
-                spellcheck="false"
-                autocomplete="off"
-                #message
-                class="form-input border-s3 focus:border-m600 rounded-m-md mt-9"
-                aria-label="Commit message"
-                placeholder="Commit message"
-                autofocus
-                required
-                pattern=".*\S.*"
-                maxlength="4096"
-              />
-              <div class="mt-6">
-                <button
-                  class="bg-m600 text-m0 rounded-m-md px-5 py-3 font-medium"
-                  type="submit"
-                  [disabled]="!canCommit"
-                  >{{ commitLabel }}</button
+              <button
+                type="button"
+                (click)="action({ action: 'refresh' })"
+                [disabled]="isBusy || isSaving"
+              >
+                @if (isRefreshing) {
+                  <span class="loading-spinner size-5 border-2"></span>
+                }
+                Refresh</button
+              >
+            </div>
+          }
+          <span *ngIf="error" mOverflowTooltip role="alert">{{ error }}</span>
+          <div class="ml-auto flex shrink-0 items-center gap-1">
+            <span role="status" class="flex items-center gap-2 text-base">
+              <span class="save-state text-right">{{
+                isSaving || isDirty ? 'Unsaved' : 'Saved'
+              }}</span>
+              · {{ unresolvedCount }} unresolved
+              @if (unresolvedCount === 0) {
+                @if (isValidating) {
+                  · Validating…
+                } @else if (data.errors) {
+                  · {{ data.errors.length }} BlockML
+                  {{ data.errors.length === 1 ? 'error' : 'errors' }}
+                } @else {
+                  · Not validated
+                }
+              }
+            </span>
+            @let commitLabel =
+              nav.repoType === 'production'
+                ? 'Commit merge and push'
+                : 'Commit merge';
+            <div class="flex-shrink-0">
+              <button
+                type="button"
+                class="bg-m600 text-m0 rounded-m-md ml-3 h-11 px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
+                [disabled]="!canCommit"
+                (click)="message.value = data.message; commitDialog.showModal()"
+                >{{ commitLabel }}</button
+              >
+            </div>
+            <div class="ml-2 flex items-center gap-1">
+              <button
+                title="Reset draft"
+                class="list-toolbar-action text-s500 whitespace-nowrap text-lg enabled:cursor-pointer disabled:opacity-50"
+                [style.opacity]="isSaving && !isBusy ? 1 : null"
+                [disabled]="isBusy || isSaving"
+                (click)="reset()"
+                >Reset</button
+              >
+              <button
+                title="Discard draft"
+                class="list-toolbar-action text-s500 whitespace-nowrap text-lg enabled:cursor-pointer disabled:opacity-50"
+                [style.opacity]="isSaving && !isBusy ? 1 : null"
+                [disabled]="isBusy || isSaving"
+                (click)="action({ action: 'discard' })"
+                >Discard</button
+              >
+            </div>
+            <dialog
+              #commitDialog
+              class="commit-dialog"
+              aria-labelledby="commit-title"
+            >
+              <form
+                class="bg-m0 flex flex-col p-9"
+                ngNoForm
+                (submit)="
+                  $event.preventDefault();
+                  commitDialog.close();
+                  commit({ message: message.value })
+                "
+              >
+                <h2
+                  id="commit-title"
+                  class="text-s2 mt-5 flex-grow text-left text-2xl font-semibold"
+                  >Write a Commit Message</h2
                 >
-                <button
-                  class="border-m600 text-m600 rounded-m-md ml-3 w-28 border py-3 font-medium"
-                  type="button"
-                  (click)="commitDialog.close()"
-                  >Cancel</button
-                >
-              </div>
-            </form>
-          </dialog>
-        </div>
+                <input
+                  spellcheck="false"
+                  autocomplete="off"
+                  #message
+                  class="form-input border-s3 focus:border-m600 rounded-m-md mt-9"
+                  aria-label="Commit message"
+                  placeholder="Commit message"
+                  autofocus
+                  required
+                  pattern=".*\S.*"
+                  maxlength="4096"
+                />
+                <div class="mt-6">
+                  <button
+                    class="bg-m600 text-m0 rounded-m-md px-5 py-3 font-medium"
+                    type="submit"
+                    [disabled]="!canCommit"
+                    >{{ commitLabel }}</button
+                  >
+                  <button
+                    class="border-m600 text-m600 rounded-m-md ml-3 w-28 border py-3 font-medium"
+                    type="button"
+                    (click)="commitDialog.close()"
+                    >Cancel</button
+                  >
+                </div>
+              </form>
+            </dialog>
+          </div>
+        </header>
         <aside class="bg-m0 rounded-m-lg flex flex-col overflow-auto shadow">
           @if (tab === 'Files') {
             <tree-root
@@ -261,54 +253,100 @@
             class="bg-m0 rounded-m-lg flex min-w-0 flex-1 flex-col overflow-hidden px-6 shadow"
           >
             @if (selected) {
+              @let version = state({ file: selected }).version;
+              @let hasText =
+                version?.content != null ||
+                edit?.content != null ||
+                (!version &&
+                  (selected.target?.content != null ||
+                    selected.source?.content != null ||
+                    selected.initial?.content != null) &&
+                  tab !== 'Files');
               <div
-                class="panel-toolbar-height border-s300 flex shrink-0 items-center gap-3 overflow-x-auto border-b text-base"
+                class="panel-toolbar-height border-s300 text-s500 flex shrink-0 items-center overflow-x-auto whitespace-nowrap border-b text-base"
               >
-                <span
-                  class="text-s1 ml-[calc(36px-1.5rem)] mr-auto min-w-32 truncate text-lg"
-                  [title]="selected.path"
-                  >{{ selected.path.split('/').pop() }}</span
+                <div
+                  class="flex min-w-20 flex-1 items-center gap-2 pr-2"
+                  [class.comparison]="tab === 'Changes' && hasText"
                 >
-                @if (conflictCount) {
-                  <span class="text-s500 whitespace-nowrap">
-                    @if (conflictIndex >= 0) {
-                      Conflict {{ conflictIndex + 1 }} of {{ conflictCount }}
-                    } @else {
-                      {{ conflictCount }}
-                      {{ conflictCount === 1 ? 'conflict' : 'conflicts' }}
+                  <span
+                    class="text-s1 mr-auto min-w-0 truncate text-lg"
+                    [title]="selected.path"
+                    >{{ selected.path.split('/').pop() }}</span
+                  >
+                  @if (tab === 'Changes' && hasText) {
+                    <span class="shrink-0 font-semibold">Compare with</span>
+                    <m-form-picker
+                      class="min-w-0 max-w-[45%] shrink-0 text-base"
+                      label="Compare with"
+                      [items]="comparisonOptions"
+                      [searchable]="false"
+                      bindLabel="label"
+                      bindValue="value"
+                      [(ngModel)]="comparisonBase"
+                    ></m-form-picker>
+                  }
+                </div>
+                <div
+                  class="merge-controls flex shrink-0 items-center justify-end gap-1"
+                >
+                  @if (tab === 'Changes' && hasText) {
+                    <span class="mr-auto px-2 font-semibold"
+                      >Merge result{{ !version ? ' (deleted)' : '' }}</span
+                    >
+                  }
+                  @if (conflictCount) {
+                    <span class="mx-1" title="Conflict position">
+                      @if (conflictIndex >= 0) {
+                        {{ conflictIndex + 1 }} / {{ conflictCount }}
+                      } @else {
+                        {{ conflictCount }}
+                        {{ conflictCount === 1 ? 'conflict' : 'conflicts' }}
+                      }
+                    </span>
+                    <button
+                      class="panel-outline-action panel-outline-action-compact"
+                      title="Previous conflict"
+                      (click)="navigateConflict({ isNext: false })"
+                      >Previous</button
+                    >
+                    <button
+                      class="panel-outline-action panel-outline-action-compact ml-2"
+                      title="Next conflict"
+                      (click)="navigateConflict({ isNext: true })"
+                      >Next</button
+                    >
+                  }
+                  @if (selected.isConflict || edit) {
+                    <span class="mx-1">Entire file:</span>
+                    @if (selected.isConflict || edit?.choice === 'review') {
+                      <button
+                        class="panel-outline-action panel-outline-action-compact"
+                        [disabled]="isBusy"
+                        (click)="change({ choice: 'target' })"
+                        >{{
+                          selected.target ? 'Use Target' : 'Delete (Target)'
+                        }}</button
+                      >
+                      <button
+                        class="panel-outline-action panel-outline-action-compact ml-2"
+                        [disabled]="isBusy"
+                        (click)="change({ choice: 'source' })"
+                        >{{
+                          selected.source ? 'Use Source' : 'Delete (Source)'
+                        }}</button
+                      >
                     }
-                  </span>
-                  <button (click)="navigateConflict({ isNext: false })"
-                    >Previous conflict</button
-                  >
-                  <button (click)="navigateConflict({ isNext: true })"
-                    >Next conflict</button
-                  >
-                }
-                @if (selected.isConflict || edit) {
-                  <span class="text-s500 whitespace-nowrap">Entire file:</span>
-                  @if (selected.isConflict || edit?.choice === 'review') {
-                    <button
-                      [disabled]="isBusy"
-                      (click)="change({ choice: 'target' })"
-                      >{{
-                        selected.target ? 'Use Target' : 'Delete (Target)'
-                      }}</button
-                    >
-                    <button
-                      [disabled]="isBusy"
-                      (click)="change({ choice: 'source' })"
-                      >{{
-                        selected.source ? 'Use Source' : 'Delete (Source)'
-                      }}</button
-                    >
+                    @if (edit) {
+                      <button
+                        class="panel-outline-action panel-outline-action-compact"
+                        [disabled]="isBusy"
+                        (click)="change({})"
+                        >Revert file</button
+                      >
+                    }
                   }
-                  @if (edit) {
-                    <button [disabled]="isBusy" (click)="change({})"
-                      >Revert file</button
-                    >
-                  }
-                }
+                </div>
               </div>
               @if (edit?.choice === 'review') {
                 <div class="flex items-center gap-3 px-4 py-2">
@@ -318,6 +356,7 @@
                     edit.content != null && selected.initial?.content != null
                   ) {
                     <button
+                      class="panel-outline-action panel-outline-action-compact"
                       (click)="
                         change({
                           choice: 'manual',
@@ -330,15 +369,7 @@
                   }
                 </div>
               }
-              @if (
-                state({ file: selected }).version?.content != null ||
-                edit?.content != null ||
-                (!state({ file: selected }).version &&
-                  (selected.target?.content != null ||
-                    selected.source?.content != null ||
-                    selected.initial?.content != null) &&
-                  tab !== 'Files')
-              ) {
+              @if (hasText) {
                 @for (file of [selected]; track file.path) {
                   @if (tab === 'Files') {
                     <code-editor
@@ -357,27 +388,6 @@
                       "
                     ></code-editor>
                   } @else {
-                    <div
-                      class="text-s500 grid grid-cols-2 items-center py-2 text-left text-base"
-                    >
-                      <div class="flex items-center gap-2 px-2">
-                        <span class="shrink-0 font-semibold">Compare with</span>
-                        <m-form-picker
-                          class="min-w-0 text-base"
-                          label="Compare with"
-                          [items]="comparisonOptions"
-                          [searchable]="false"
-                          bindLabel="label"
-                          bindValue="value"
-                          [(ngModel)]="comparisonBase"
-                        ></m-form-picker>
-                      </div>
-                      <span class="px-2 font-semibold"
-                        >Merge result{{
-                          !state({ file: file }).version ? ' (deleted)' : ''
-                        }}</span
-                      >
-                    </div>
                     <diff-editor
                       class="min-h-0 w-full flex-1 outline-none"
                       setup="minimal"
@@ -458,6 +468,40 @@
           }
         </div>
       </main>
+      <footer class="flex shrink-0 justify-end px-6 py-2">
+        <div
+          class="branches flex select-none items-center gap-1 whitespace-nowrap"
+          [class.same-repo]="targetRepoLabel === sourceRepoLabel"
+        >
+          <span class="text-s500 mr-1 text-lg">Target</span>
+          <span
+            class="text-s500 truncate text-lg font-semibold"
+            [title]="targetRepoLabel + ' / ' + nav.branchId"
+            ><span class="repo-label">{{ targetRepoLabel }} / </span
+            >{{ nav.branchId }}</span
+          >
+          <button
+            class="commit-hash text-s500 text-lg"
+            [title]="'Copy target commit: ' + data.target"
+            (click)="copyCommit({ commit: data.target })"
+            >{{ data.target.slice(0, 7) }}</button
+          >
+          <m-arrow-left-icon class="text-s500 mx-2"></m-arrow-left-icon>
+          <span class="text-s500 mr-1 text-lg">Source</span>
+          <span
+            class="text-s500 truncate text-lg font-semibold"
+            [title]="sourceRepoLabel + ' / ' + data.branch"
+            ><span class="repo-label">{{ sourceRepoLabel }} / </span
+            >{{ data.branch }}</span
+          >
+          <button
+            class="commit-hash text-s500 text-lg"
+            [title]="'Copy source commit: ' + data.source"
+            (click)="copyCommit({ commit: data.source })"
+            >{{ data.source.slice(0, 7) }}</button
+          >
+        </div>
+      </footer>
     </div>
   }
 </dialog>

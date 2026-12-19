@@ -38,6 +38,7 @@ class ConflictActions extends WidgetType {
       let button: HTMLButtonElement = document.createElement('button');
 
       button.type = 'button';
+      button.className = 'panel-outline-action panel-outline-action-compact';
       button.textContent = label;
       button.onclick = () => {
         if (

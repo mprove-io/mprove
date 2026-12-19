@@ -23,7 +23,6 @@ aside {
   width: 24%;
   min-width: 15rem;
   max-width: 40%;
-  resize: horizontal;
 }
 
 main > aside {
@@ -32,7 +31,16 @@ main > aside {
   max-width: 40vw;
 }
 
-button:not(.list-toolbar-action, .change-row, .file-row) {
+main > div > aside {
+  resize: horizontal;
+}
+
+button:not(
+    .list-toolbar-action,
+    .panel-outline-action,
+    .change-row,
+    .file-row
+  ) {
   white-space: nowrap;
   font-weight: 500;
   &.commit-hash {
@@ -41,7 +49,7 @@ button:not(.list-toolbar-action, .change-row, .file-row) {
   &:enabled {
     cursor: pointer;
   }
-  &:disabled {
+  &:disabled:not(.bg-m600) {
     opacity: 0.5;
   }
   :is(aside, .commit-dialog) & {
@@ -59,9 +67,28 @@ diff-editor {
   overflow: hidden;
 }
 
-header > span {
+footer {
+  container-type: inline-size;
+}
+
+.branches {
+  min-width: 18rem;
+}
+
+@container (max-width: 46rem) {
+  .same-repo .repo-label {
+    display: none;
+  }
+}
+
+@container (max-width: 50rem) {
+  .branches .commit-hash {
+    @apply px-1;
+  }
+}
+
+:is(header, .title-group) > span {
   @apply text-r1;
-  margin-left: 1.5rem;
   min-width: 6rem;
   flex-shrink: 6;
   overflow: hidden;
@@ -69,11 +96,7 @@ header > span {
   text-overflow: ellipsis;
 }
 
-header > h2 {
-  flex-shrink: 0;
-}
-
-header > button {
+.title-group > button {
   @apply flex items-center gap-2;
 }
 
@@ -88,22 +111,22 @@ header > button {
   @apply border-2;
 }
 
-header > button,
-header > div > button,
-main > div > button {
+.title-group > button,
+footer .commit-hash {
   @apply rounded-m-md h-10 px-2.5 py-0;
 
-  &.bg-m600 {
-    @apply px-4 text-base;
-  }
-
-  &:not(.bg-m600):enabled:hover {
+  &:enabled:hover {
     @apply bg-s200;
   }
 }
 
-section button {
-  @apply text-m600 border-m600 rounded-m-md enabled:hover:bg-m-basic-hover h-11 shrink-0 border px-3 text-base;
+.comparison {
+  flex: 0 1 50%;
+  min-width: 14rem;
+
+  + .merge-controls {
+    flex-grow: 1;
+  }
 }
 
 :host ::ng-deep diff-editor .cm-mergeView {
@@ -112,13 +135,9 @@ section button {
 
 :host ::ng-deep .cm-editor {
   .merge-actions {
-    @apply flex items-center gap-3 text-base;
-    font-family: var(--font-sans, sans-serif);
+    @apply flex items-center gap-3 whitespace-nowrap pl-3;
+    font-family: theme('fontFamily.ms');
     height: 2.5rem;
-
-    button {
-      @apply text-m600 cursor-pointer whitespace-nowrap hover:underline;
-    }
   }
 
   .cm-line.merge-current {
