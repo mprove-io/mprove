@@ -254,185 +254,64 @@
   </div>
 </div>
 
-<div *ngIf="builderLeft !== 'Tree'" class="flex h-full w-full flex-grow">
-  <div class="text-s1 flex w-full flex-col text-base">
-    <div class="flex flex-1 flex-col">
-      <div
-        class="panel-toolbar-height flex shrink-0 items-center gap-1 pl-6 pr-6"
-      >
-        <button
-          mOverflowTooltip
-          type="button"
-          class="list-toolbar-action text-s500 aria-pressed:text-m500 cursor-pointer whitespace-nowrap text-lg aria-pressed:font-semibold"
-          [attr.aria-pressed]="builderLeft === 'ChangesToCommit'"
-          (click)="subNavToCommitOnClick()"
+<div
+  *ngIf="builderLeft !== 'Tree'"
+  class="flex h-full w-full flex-col text-base"
+>
+  @let isCommit = repo?.changesToCommit?.length > 0;
+  @let changes = isCommit ? repo?.changesToCommit : repo?.changesToPush;
+  @if (changes?.length || repo?.repoStatus === repoStatusNeedPush) {
+    <ng-scrollbar
+      [orientation]="'vertical'"
+      [visibility]="'hover'"
+      [appearance]="'compact'"
+    >
+      <section class="py-4 pl-6 pr-5">
+        <h3
+          class="text-s500 flex h-11 items-center pl-3 font-semibold uppercase"
         >
-          To commit ({{ repo?.changesToCommit?.length }})
-        </button>
+          {{ isCommit ? 'Changes to commit' : 'Changes to push' }}
+        </h3>
 
-        <div
-          class="flex items-center"
-          [tp]="templateToPush"
-          [tpIsEnabled]="
-            needSave === true ||
-            repo?.changesToCommit?.length > 0 ||
-            (repo?.changesToPush?.length === 0 &&
-              repo.repoStatus === repoStatusNeedPush)
-          "
-        >
+        @for (change of changes; track change.fileId) {
           <button
             type="button"
-            class="list-toolbar-action text-s500 aria-pressed:text-m500 whitespace-nowrap text-lg enabled:cursor-pointer aria-pressed:font-semibold"
-            [attr.aria-pressed]="builderLeft === 'ChangesToPush'"
-            [disabled]="repo?.changesToCommit?.length > 0"
-            (click)="subNavToPushOnClick()"
+            class="rounded-m-md flex w-full cursor-pointer items-center py-2 pl-3 pr-6 text-left"
+            [ngClass]="{
+              'bg-selected-row': rowFileId === change.fileId,
+              'hover:bg-m-basic-hover': rowFileId !== change.fileId
+            }"
+            (click)="
+              isCommit
+                ? changeToCommitOnClick(change.fileId)
+                : changeToPushOnClick(change.fileId)
+            "
           >
-            To push<ng-container *ngIf="!(repo?.changesToCommit?.length > 0)">
-              ({{ repo?.changesToPush?.length }})</ng-container
-            >
+            <span class="flex min-w-0 flex-1 flex-col">
+              <span mOverflowTooltip class="text-s1 truncate text-base">
+                {{ change.fileName }}
+              </span>
+
+              <span mOverflowTooltip class="text-s400 truncate text-base">
+                {{ change.parentPath }}
+              </span>
+            </span>
+
+            <span class="text-s400 ml-3 flex-shrink-0 text-base">
+              {{ change.status }}
+            </span>
           </button>
-        </div>
-      </div>
-
-      <div class="divide-s300 ml-6 mr-9 flex flex-col divide-y">
-        <div class="flex flex-row"></div>
-        <div class="flex flex-row"></div>
-      </div>
-
-      <div class="flex h-2 w-full flex-grow flex-col overflow-y-auto">
-        <ng-scrollbar
-          [orientation]="'vertical'"
-          [visibility]="'hover'"
-          [appearance]="'compact'"
-        >
-          <div
-            class="mt-4 h-full w-full"
-            *ngIf="
-              builderLeft === 'ChangesToCommit' &&
-              repo?.changesToCommit?.length > 0
-            "
-          >
-            <div
-              *ngFor="let change of repo.changesToCommit"
-              class="rounded-m-md ml-6 mr-5 flex flex-row items-center py-2 pl-3 pr-6 hover:cursor-pointer"
-              [ngClass]="{
-                'bg-selected-row': rowFileId === change.fileId,
-                'hover:bg-m-basic-hover': rowFileId !== change.fileId
-              }"
-              (click)="changeToCommitOnClick(change.fileId)"
-            >
-              <div class="flex flex-col">
-                <div mOverflowTooltip class="text-s1 truncate text-base">
-                  {{ change.fileName }}
-                </div>
-
-                <div mOverflowTooltip class="text-s400 truncate text-base">
-                  {{ change.parentPath }}
-                </div>
-              </div>
-
-              <div class="flex-grow"></div>
-
-              <div class="text-s400 ml-3 flex-shrink-0 text-base">
-                {{ change.status }}
-              </div>
-            </div>
-          </div>
-        </ng-scrollbar>
-
-        <ng-scrollbar
-          [orientation]="'vertical'"
-          [visibility]="'hover'"
-          [appearance]="'compact'"
-        >
-          <div
-            class="mt-4 h-full w-full"
-            *ngIf="
-              builderLeft === 'ChangesToPush' && repo?.changesToPush?.length > 0
-            "
-          >
-            <div
-              *ngFor="let change of repo.changesToPush"
-              class="rounded-m-md ml-6 mr-5 flex flex-row items-center py-2 pl-3 pr-6 hover:cursor-pointer"
-              [ngClass]="{
-                'bg-selected-row': rowFileId === change.fileId,
-                'hover:bg-m-basic-hover': rowFileId !== change.fileId
-              }"
-              (click)="changeToPushOnClick(change.fileId)"
-            >
-              <div class="flex w-full flex-col">
-                <div mOverflowTooltip class="text-s1 truncate text-base">
-                  {{ change.fileName }}
-                </div>
-
-                <div mOverflowTooltip class="text-s400 truncate text-base">
-                  {{ change.parentPath }}
-                </div>
-              </div>
-
-              <div class="flex-grow"></div>
-
-              <div class="text-s400 ml-3 flex-shrink-0 text-base">
-                {{ change.status }}
-              </div>
-            </div>
-          </div>
-        </ng-scrollbar>
-
-        <div
-          *ngIf="
-            builderLeft === 'ChangesToCommit' &&
-            repo?.changesToCommit?.length === 0
-          "
-          class="flex h-full w-full flex-col items-center justify-center"
-        >
-          <m-completed-ring></m-completed-ring>
-          <div class="text-s500 mt-4 text-xl"> No changes to Commit</div>
-        </div>
-
-        <div
-          *ngIf="
-            builderLeft === 'ChangesToPush' &&
-            repo?.changesToPush?.length === 0 &&
-            repo.repoStatus !== repoStatusNeedPush &&
-            repo?.changesToCommit?.length > 0
-          "
-          class="flex h-full w-full flex-col items-center justify-center"
-        >
-          <div class="text-s500 text-xl">Commit to see Changes to Push</div>
-        </div>
-
-        <div
-          *ngIf="
-            builderLeft === 'ChangesToPush' &&
-            repo?.changesToPush?.length === 0 &&
-            repo.repoStatus !== repoStatusNeedPush &&
-            !(repo?.changesToCommit?.length > 0)
-          "
-          class="flex h-full w-full flex-col items-center justify-center"
-        >
-          <m-completed-ring></m-completed-ring>
-          <div class="text-s500 mt-4 text-xl">
-            No committed changes to Push</div
-          >
-        </div>
-
-        <div
-          *ngIf="
-            builderLeft === 'ChangesToPush' &&
-            repo?.changesToPush?.length === 0 &&
-            repo.repoStatus === repoStatusNeedPush
-          "
-          class="flex h-full w-full flex-col items-center justify-center"
-        >
-          <div class="text-a500">
-            <m-alert-ring></m-alert-ring>
-          </div>
-          <div class="text-s500 mt-4 text-xl"> Push branch to Remote</div>
-        </div>
-      </div>
+        } @empty {
+          <div class="text-s500 py-2 pl-3">Push branch to remote</div>
+        }
+      </section>
+    </ng-scrollbar>
+  } @else {
+    <div class="flex h-full w-full flex-col items-center justify-center">
+      <m-completed-ring></m-completed-ring>
+      <div class="text-s500 mt-4 text-xl">No changes</div>
     </div>
-  </div>
+  }
 </div>
 
 <div *ngIf="struct$ | async"></div>
@@ -441,23 +320,6 @@
 <div *ngIf="needSave$ | async"></div>
 <div *ngIf="secondFileNodeId$ | async"></div>
 <div *ngIf="file$ | async"></div>
-
-<ng-template #templateToPush>
-  <div *ngIf="needSave === true">Need to Save changes</div>
-  <div *ngIf="needSave === false && repo?.changesToCommit?.length > 0">
-    Commit to see Changes to Push
-  </div>
-  <div
-    *ngIf="
-      needSave === false &&
-      repo?.changesToCommit?.length === 0 &&
-      repo?.changesToPush?.length === 0 &&
-      repo.repoStatus === repoStatusNeedPush
-    "
-  >
-    Push branch to Remote
-  </div>
-</ng-template>
 
 <ng-template #productionTreeOptions>
   <div class="text-s500 w-56 max-w-full px-3 py-2">
