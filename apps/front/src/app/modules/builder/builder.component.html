@@ -1,9 +1,9 @@
-<m-merge-workspace
+<m-resolve-merge-dialog
   [pending]="mergeDraftService.pending | async"
   (completed)="refreshMergedFiles()"
   [repo]="repo"
   [nav]="nav"
-></m-merge-workspace>
+></m-resolve-merge-dialog>
 
 <div class="flex h-full cursor-default flex-col bg-[var(--rail-background)]">
   <div class="-ms-2 flex h-2 flex-1 flex-row overflow-y-hidden ps-2">

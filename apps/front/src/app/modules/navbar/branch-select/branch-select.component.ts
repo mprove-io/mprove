@@ -45,7 +45,7 @@ import { MyDialogService } from '#front/app/services/my-dialog.service';
 import { NavigateService } from '#front/app/services/navigate.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
 
-type BranchPickerItem = BranchItem & { repositoryLabel: string };
+export type BranchPickerItem = BranchItem & { pickerLabel: string };
 
 @Component({
   standalone: false,
@@ -336,8 +336,7 @@ export class BranchSelectComponent {
       repoId: this.nav.repoId,
       fileId: this.file.fileId,
       envId: this.nav.envId,
-      currentBranchId: this.selectedBranchItem.branchId,
-      currentBranchExtraName: this.selectedBranchItem.extraName,
+      currentBranch: this.selectedBranchItem,
       sourceBranchExtraId: branch.extraId,
       branchesList: this.branchesList
     });
@@ -501,9 +500,11 @@ export class BranchSelectComponent {
       alias: item.alias
     });
 
+    let repositoryLabel: string =
+      item.repoType === 'dev' ? `dev-${item.alias}` : item.repoType;
+
     let branchItem: BranchPickerItem = {
-      repositoryLabel:
-        item.repoType === 'dev' ? `dev-${item.alias}` : item.repoType,
+      pickerLabel: `${repositoryLabel} / ${item.branchId}`,
       branchId: item.branchId,
       repoId: item.repoId,
       repoType: item.repoType,

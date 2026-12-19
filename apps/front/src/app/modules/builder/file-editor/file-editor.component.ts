@@ -94,8 +94,6 @@ export class FileEditorComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('diffEditor', { static: false })
   diffEditorRef: DiffEditor;
 
-  syncScrollCleanups: (() => void)[] = [];
-
   indentWithTab = true;
   indentUnit = '  ';
 
@@ -440,10 +438,6 @@ export class FileEditorComponent implements OnInit, OnDestroy, AfterViewInit {
     tap(x => {
       this.builderLeft = x;
       this.cd.detectChanges();
-
-      if (this.builderLeft === 'Tree') {
-        this.cleanupSyncScroll();
-      }
     })
   );
 
@@ -495,16 +489,6 @@ export class FileEditorComponent implements OnInit, OnDestroy, AfterViewInit {
         original: this.originalContent,
         modified: this.content
       };
-
-      if (
-        (this.builderLeft === 'ChangesToCommit' ||
-          this.builderLeft === 'ChangesToPush') &&
-        isDefined(this.file.fileId)
-      ) {
-        this.setupDiffEditorSyncScroll();
-      } else {
-        this.cleanupSyncScroll();
-      }
 
       this.cd.detectChanges();
 
@@ -634,54 +618,6 @@ export class FileEditorComponent implements OnInit, OnDestroy, AfterViewInit {
 
   ngAfterViewInit() {
     this.moveMainEditorToLine();
-  }
-
-  setupDiffEditorSyncScroll() {
-    setTimeout(() => {
-      if (
-        this.diffEditorRef?.mergeView?.a &&
-        this.diffEditorRef?.mergeView?.b
-      ) {
-        let editorA = this.diffEditorRef.mergeView.a;
-        let editorB = this.diffEditorRef.mergeView.b;
-
-        this.cleanupSyncScroll();
-
-        let isSyncing = false;
-
-        let syncScrollHandler = (source: EditorView, target: EditorView) => {
-          return () => {
-            if (isSyncing === true) {
-              return;
-            }
-            isSyncing = true;
-            target.scrollDOM.scrollTop = source.scrollDOM.scrollTop;
-            requestAnimationFrame(() => (isSyncing = false));
-          };
-        };
-
-        let aToB = syncScrollHandler(editorA, editorB);
-        let bToA = syncScrollHandler(editorB, editorA);
-
-        editorA.scrollDOM.addEventListener('scroll', aToB);
-        editorB.scrollDOM.addEventListener('scroll', bToA);
-
-        this.syncScrollCleanups.push(
-          () => editorA.scrollDOM.removeEventListener('scroll', aToB),
-          () => editorB.scrollDOM.removeEventListener('scroll', bToA)
-        );
-
-        // Initial sync
-        editorB.scrollDOM.scrollTop = editorA.scrollDOM.scrollTop;
-      } else {
-        console.warn('Diff editor is not defined');
-      }
-    });
-  }
-
-  cleanupSyncScroll() {
-    this.syncScrollCleanups.forEach(cleanup => cleanup());
-    this.syncScrollCleanups = [];
   }
 
   checkSelectedFile() {
@@ -1303,6 +1239,5 @@ export class FileEditorComponent implements OnInit, OnDestroy, AfterViewInit {
     this.workerTaskCompletedSubscription?.unsubscribe();
 
     this.fileQuery.reset();
-    this.cleanupSyncScroll();
   }
 }

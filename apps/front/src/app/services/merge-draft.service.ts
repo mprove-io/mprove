@@ -32,19 +32,10 @@ export class MergeDraftService {
     let { key, output } = item;
 
     if (output.isPreview === true) {
-      let { branch, isRemote, isPull } = output.mergeDraft.data;
-
-      sessionStorage.setItem(
-        key,
-        JSON.stringify({ branch: branch, isRemote: isRemote, isPull: isPull })
-      );
-
       this.pending.next({ key: key, draft: output.mergeDraft });
 
       return;
     }
-
-    sessionStorage.removeItem(key);
 
     if (this.pending.value?.key === key) {
       this.pending.next(undefined);

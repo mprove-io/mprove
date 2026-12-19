@@ -2,7 +2,7 @@
   <div
     data-cy="mergeDialogTitle"
     class="text-s2 mb-9 text-left text-2xl font-semibold"
-    >Merge</div
+    >Merge Branch</div
   >
 
   <form
@@ -11,7 +11,7 @@
     (ngSubmit)="merge()"
   >
     <div class="aligned-field-row items-center">
-      <div>Branch</div>
+      <div>Source branch</div>
 
       <div class="flex min-w-0 items-center gap-2">
         <m-form-picker
@@ -23,30 +23,30 @@
           [searchable]="false"
           (change)="branchChange($event)"
           formControlName="branch"
-          label="Branch"
+          label="Source branch"
           placeholder="Select"
-          bindLabel="extraName"
+          bindLabel="pickerLabel"
           bindValue="extraId"
         >
           <ng-template #pickerLabel let-item="item">
-            <div mOverflowTooltip class="truncate">{{ item.extraName }}</div>
+            <div mOverflowTooltip class="truncate">{{ item.pickerLabel }}</div>
           </ng-template>
 
           <ng-template #pickerOption let-item="item">
             <div mOverflowTooltip class="ml-1 truncate">{{
-              item.extraName
+              item.pickerLabel
             }}</div>
           </ng-template>
         </m-form-picker>
 
         <span
           class="text-s1 shrink-0 text-[11px]/7 font-semibold max-sm:max-w-[35%]"
-          >to the current branch</span
+          >into the current branch</span
         >
         <span
           mOverflowTooltip
           class="ms-[var(--popup-list-padding-inline)] truncate text-[length:var(--popup-list-font-size)] font-normal"
-          >{{ ref.data.currentBranchExtraName }}</span
+          >{{ ref.data.currentBranch.pickerLabel }}</span
         >
       </div>
     </div>

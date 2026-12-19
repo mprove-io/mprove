@@ -15,7 +15,7 @@
   [items]="branchesList"
   [clearable]="false"
   [searchable]="true"
-  searchPlaceholder="Search branch / repo"
+  searchPlaceholder="Search repo / branch"
   notFoundText="No branches found"
   label="Repository and branch"
   popupWidth="max-content"
@@ -25,7 +25,7 @@
   [disabled]="selectedProjectId === undefined || needSave === true"
   [(ngModel)]="selectedBranchExtraId"
   (change)="branchChange()"
-  bindLabel="extraName"
+  bindLabel="pickerLabel"
   bindValue="extraId"
 >
   <ng-template #pickerLabel let-item="item">
@@ -55,14 +55,8 @@
 
   <ng-template #pickerOption let-item="item">
     <span mOverflowTooltip class="branch-picker-detail min-w-0 truncate">{{
-      item.branchId
+      item.pickerLabel
     }}</span>
-    <ng-container
-      *ngTemplateOutlet="
-        repoBadge;
-        context: { $implicit: item.repositoryLabel }
-      "
-    ></ng-container>
   </ng-template>
 
   @if (isEditor === true) {

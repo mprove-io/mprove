@@ -1,0 +1,447 @@
+<dialog
+  #modal
+  aria-labelledby="merge-title"
+  (cancel)="$event.preventDefault(); action({ action: 'close' })"
+>
+  @if (draft?.data; as data) {
+    @let unresolvedCount = unresolved.length;
+    <div class="text-s1 flex h-full flex-col text-lg">
+      <header class="flex items-center gap-3 px-6 py-4 max-lg:flex-wrap">
+        <h2 id="merge-title" class="text-2xl font-semibold"
+          >Resolve merge conflicts</h2
+        >
+        <span *ngIf="error" mOverflowTooltip role="alert">{{ error }}</span>
+        @if (data.isStale && !isSuperseded) {
+          <span mOverflowTooltip role="status"
+            >Refresh to review the latest changes</span
+          >
+          <button
+            (click)="action({ action: 'refresh' })"
+            [disabled]="isBusy || isSaving"
+          >
+            @if (isRefreshing) {
+              <span class="loading-spinner size-5 border-2"></span>
+            }
+            Refresh</button
+          >
+        }
+        <div class="mx-auto flex min-w-0 items-center gap-1">
+          <span class="truncate" [title]="nav.branchId"
+            >{{ targetRepoLabel }} / {{ nav.branchId }}</span
+          >
+          <button
+            class="text-s500 font-mono text-base"
+            [title]="'Copy target commit: ' + data.target"
+            (click)="copyCommit({ commit: data.target })"
+            >{{ data.target.slice(0, 7) }}</button
+          >
+          <m-arrow-left-icon class="mx-2"></m-arrow-left-icon>
+          <span class="truncate" [title]="data.branch"
+            >{{ sourceRepoLabel }} / {{ data.branch }}</span
+          >
+          <button
+            class="text-s500 font-mono text-base"
+            [title]="'Copy source commit: ' + data.source"
+            (click)="copyCommit({ commit: data.source })"
+            >{{ data.source.slice(0, 7) }}</button
+          >
+        </div>
+        <div class="flex flex-wrap items-center justify-end gap-3">
+          <span role="status" class="flex items-center gap-2">
+            <span class="size-5" [class.loading-spinner]="isSaving"></span>
+            <span class="save-state">{{
+              isSaving || isDirty ? 'Unsaved' : 'Saved'
+            }}</span>
+            · {{ unresolvedCount }} unresolved
+            @if (unresolvedCount === 0) {
+              @if (isValidating) {
+                · Validating…
+              } @else if (data.errors) {
+                · {{ data.errors.length }} BlockML
+                {{ data.errors.length === 1 ? 'error' : 'errors' }}
+              } @else {
+                · Not validated
+              }
+            }
+          </span>
+          @let commitLabel =
+            nav.repoType === 'production'
+              ? 'Commit merge and push'
+              : 'Commit merge';
+          <button
+            class="bg-m600 text-m0"
+            [disabled]="!canCommit"
+            (click)="message.value = data.message; commitDialog.showModal()"
+            >{{ commitLabel }}</button
+          >
+          <dialog
+            #commitDialog
+            class="commit-dialog"
+            aria-labelledby="commit-title"
+          >
+            <form
+              class="bg-m0 flex flex-col p-9"
+              ngNoForm
+              (submit)="
+                $event.preventDefault();
+                commitDialog.close();
+                commit({ message: message.value })
+              "
+            >
+              <h2
+                id="commit-title"
+                class="text-s2 mt-5 flex-grow text-left text-2xl font-semibold"
+                >Write a Commit Message</h2
+              >
+              <input
+                spellcheck="false"
+                autocomplete="off"
+                #message
+                class="form-input border-s3 focus:border-m600 rounded-m-md mt-9"
+                aria-label="Commit message"
+                placeholder="Commit message"
+                autofocus
+                required
+                pattern=".*\S.*"
+                maxlength="4096"
+              />
+              <div class="mt-6">
+                <button
+                  class="bg-m600 text-m0 rounded-m-md px-5 py-3 font-medium"
+                  type="submit"
+                  [disabled]="!canCommit"
+                  >{{ commitLabel }}</button
+                >
+                <button
+                  class="border-m600 text-m600 rounded-m-md ml-3 w-28 border py-3 font-medium"
+                  type="button"
+                  (click)="commitDialog.close()"
+                  >Cancel</button
+                >
+              </div>
+            </form>
+          </dialog>
+          <button [disabled]="isBusy || isSaving" (click)="reset()"
+            >Reset draft</button
+          >
+          <button
+            class="text-r1"
+            [disabled]="isBusy || isSaving"
+            (click)="action({ action: 'discard' })"
+            >Discard draft</button
+          >
+        </div>
+      </header>
+      <main
+        class="grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-6 px-6 pb-6"
+      >
+        <nav class="col-span-2 flex items-center gap-1">
+          @for (name of tabs; track name) {
+            <button
+              type="button"
+              class="list-toolbar-action text-s500 aria-pressed:text-m500 whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] enabled:cursor-pointer aria-pressed:font-semibold"
+              [attr.data-label]="name"
+              [attr.aria-pressed]="tab === name"
+              (click)="tab !== name && selectTab({ tab: name })"
+              >{{ name }}</button
+            >
+          }
+        </nav>
+        <aside class="bg-m0 rounded-m-lg flex flex-col overflow-auto shadow">
+          @if (tab === 'Files') {
+            <tree-root
+              class="ml-6 mr-5 mt-2 block"
+              [nodes]="nodes"
+              [options]="treeOptions"
+            >
+              <ng-template #treeNodeTemplate let-node="node">
+                <button
+                  class="file-row rounded-m-md flex h-11 w-full cursor-pointer items-center py-1 pr-2 text-left text-base"
+                  [ngClass]="
+                    node.data.file && selected === node.data.file
+                      ? 'bg-selected-row'
+                      : 'hover:bg-m-basic-hover'
+                  "
+                  [style.padding-left.px]="(node.level - 1) * 12"
+                  [attr.aria-expanded]="
+                    node.hasChildren ? !!node.isExpanded : null
+                  "
+                  [attr.aria-pressed]="
+                    node.data.file ? selected === node.data.file : null
+                  "
+                  [attr.aria-label]="node.data.file?.path ?? node.data.name"
+                  (click)="
+                    node.data.file
+                      ? (selected = node.data.file)
+                      : node.toggleExpanded()
+                  "
+                >
+                  <span class="text-s500 ml-3 mr-1 h-6 w-6 shrink-0">
+                    @if (node.hasChildren && node.isExpanded) {
+                      <m-chevron-down-icon></m-chevron-down-icon>
+                    } @else if (node.hasChildren) {
+                      <m-chevron-right-icon></m-chevron-right-icon>
+                    }
+                  </span>
+                  <span class="text-s500 h-6 w-6 shrink-0">
+                    @if (node.data.file) {
+                      <m-document-icon></m-document-icon>
+                    } @else if (node.isExpanded) {
+                      <m-folder-open-icon></m-folder-open-icon>
+                    } @else {
+                      <m-folder-closed-icon></m-folder-closed-icon>
+                    }
+                  </span>
+                  <span mOverflowTooltip class="ml-2 min-w-[2px] truncate">{{
+                    node.data.name
+                  }}</span>
+                  @if (
+                    node.data.file &&
+                    state({ file: node.data.file }).isUnresolved
+                  ) {
+                    <span class="text-r1 ml-2" title="Needs resolution">!</span>
+                  }
+                </button>
+              </ng-template>
+            </tree-root>
+          } @else {
+            @for (file of tabFiles; track file.path) {
+              @let parts = file.path.split('/');
+              @let status = fileStatus({ file: file });
+              <button
+                class="change-row rounded-m-md aria-pressed:bg-selected-row aria-[pressed=false]:hover:bg-m-basic-hover ml-6 mr-5 flex shrink-0 cursor-pointer items-center gap-3 py-2 pl-3 pr-6 text-left text-base first:mt-4"
+                [attr.aria-pressed]="selected === file"
+                (click)="selected = file"
+              >
+                <span class="flex min-w-0 flex-1 flex-col">
+                  <span mOverflowTooltip class="text-s1 truncate">{{
+                    parts.at(-1)
+                  }}</span>
+                  <span mOverflowTooltip class="text-s400 truncate">{{
+                    parts.slice(0, -1).join('/')
+                  }}</span>
+                </span>
+                <span
+                  [class]="status === 'Unresolved' ? 'text-r1' : 'text-s400'"
+                  >{{ status }}</span
+                >
+              </button>
+            } @empty {
+              <div
+                class="text-s500 flex h-full w-full items-center justify-center text-xl"
+              >
+                No changes
+              </div>
+            }
+          }
+        </aside>
+        <div class="flex min-w-0 gap-6">
+          <section
+            class="bg-m0 rounded-m-lg flex min-w-0 flex-1 flex-col overflow-hidden px-6 shadow"
+          >
+            @if (selected) {
+              <div
+                class="panel-toolbar-height border-s300 flex shrink-0 items-center gap-3 overflow-x-auto border-b text-base"
+              >
+                <span
+                  class="text-s1 ml-[calc(36px-1.5rem)] mr-auto min-w-32 truncate text-lg"
+                  [title]="selected.path"
+                  >{{ selected.path.split('/').pop() }}</span
+                >
+                @if (hunk) {
+                  <span class="text-s500 whitespace-nowrap"
+                    >Next conflict:</span
+                  >
+                  <button (click)="resolve({ side: 'target' })"
+                    >Accept current</button
+                  >
+                  <button (click)="resolve({ side: 'source' })"
+                    >Accept incoming</button
+                  >
+                  <button (click)="resolve({ side: 'both' })"
+                    >Accept both</button
+                  >
+                }
+                @if (selected.isConflict || edit) {
+                  <span class="text-s500 whitespace-nowrap">Entire file:</span>
+                  @if (selected.isConflict || edit?.choice === 'review') {
+                    <button
+                      [disabled]="isBusy"
+                      (click)="change({ choice: 'target' })"
+                      >{{
+                        selected.target
+                          ? 'Use ' + nav.branchId
+                          : 'Delete (target)'
+                      }}</button
+                    >
+                    <button
+                      [disabled]="isBusy"
+                      (click)="change({ choice: 'source' })"
+                      >{{
+                        selected.source
+                          ? 'Use ' +
+                            (data.isRemote ? 'origin/' : '') +
+                            data.branch
+                          : 'Delete (incoming)'
+                      }}</button
+                    >
+                  }
+                  @if (edit) {
+                    <button [disabled]="isBusy" (click)="change({})"
+                      >Revert file</button
+                    >
+                  }
+                }
+              </div>
+              @if (edit?.choice === 'review') {
+                <div class="flex items-center gap-3 px-4 py-2">
+                  Both versions changed. Compare with the refreshed preview in
+                  Resolved changes.
+                  @if (
+                    edit.content != null && selected.initial?.content != null
+                  ) {
+                    <button
+                      (click)="
+                        change({
+                          choice: 'manual',
+                          content: content,
+                          isReview: true
+                        })
+                      "
+                      >Keep edit</button
+                    >
+                  }
+                </div>
+              }
+              @if (
+                state({ file: selected }).version?.content != null ||
+                edit?.content != null ||
+                (!state({ file: selected }).version &&
+                  (selected.target?.content != null ||
+                    selected.source?.content != null ||
+                    selected.initial?.content != null) &&
+                  tab !== 'Files')
+              ) {
+                @for (file of [selected]; track file.path) {
+                  @if (tab === 'Files') {
+                    <code-editor
+                      class="min-h-0 w-full flex-1 outline-none"
+                      setup="minimal"
+                      [theme]="theme"
+                      [extensions]="searchExtensions"
+                      [indentWithTab]="true"
+                      [indentUnit]="'  '"
+                      [languages]="languages"
+                      [language]="file.path.endsWith('.malloy') ? '' : 'yaml'"
+                      [ngModel]="content"
+                      [readonly]="isBusy"
+                      (ngModelChange)="
+                        change({ choice: 'manual', content: $event })
+                      "
+                    ></code-editor>
+                  } @else {
+                    <div
+                      class="text-s500 grid grid-cols-2 items-center py-2 text-center text-base"
+                    >
+                      <div class="flex items-center justify-center gap-2 px-2">
+                        <span class="shrink-0">Compare with</span>
+                        <m-form-picker
+                          class="min-w-0 text-base"
+                          label="Compare with"
+                          [items]="comparisonOptions"
+                          [searchable]="false"
+                          bindLabel="label"
+                          bindValue="value"
+                          [(ngModel)]="comparisonBase"
+                        ></m-form-picker>
+                      </div>
+                      <span
+                        >Merge result{{
+                          !state({ file: file }).version ? ' (deleted)' : ''
+                        }}</span
+                      >
+                    </div>
+                    <diff-editor
+                      class="min-h-0 w-full flex-1 outline-none"
+                      setup="minimal"
+                      [originalExtensions]="original"
+                      [modifiedExtensions]="modified"
+                      [originalValue]="file[comparisonBase]?.content ?? ''"
+                      [modifiedValue]="content"
+                      [disabled]="isBusy || !state({ file: file }).version"
+                      [revertControls]="'a-to-b'"
+                      (modifiedValueChange)="
+                        change({ choice: 'manual', content: $event })
+                      "
+                    ></diff-editor>
+                  }
+                }
+              } @else {
+                <p class="p-6">{{
+                  state({ file: selected }).version
+                    ? 'Binary or non-text file'
+                    : 'Deleted in draft'
+                }}</p>
+              }
+            } @else {
+              <m-select-file class="h-full"></m-select-file>
+            }
+          </section>
+          @if (unresolvedCount === 0) {
+            <aside
+              class="bg-m0 rounded-m-lg relative overflow-auto shadow"
+              [attr.aria-busy]="isValidating"
+            >
+              @if (data.errors?.length) {
+                <m-blockml-errors
+                  [isDraft]="true"
+                  [isProduction]="false"
+                  [isEditor]="true"
+                  [needSave]="isBusy || isSaving || isValidating"
+                  (validateClick)="action({ action: 'validate' })"
+                  (draftLine)="goTo($event)"
+                ></m-blockml-errors>
+              } @else if (!isValidating) {
+                <div class="flex h-full flex-col items-center justify-center">
+                  @if (data.errors) {
+                    <m-completed-ring></m-completed-ring>
+                    <div class="text-s500 mt-4 text-xl"
+                      >Mprove Files are valid</div
+                    >
+                  } @else if (isValidationNeeded) {
+                    <m-alert-ring
+                      class="text-a500 [&>svg]:size-10"
+                    ></m-alert-ring>
+                    <div class="text-s500 mt-2 text-xl">Validation needed</div>
+                  }
+                  <button
+                    [class.mt-7]="isValidationNeeded"
+                    [ngClass]="
+                      data.errors
+                        ? 'panel-outline-action mt-5'
+                        : 'bg-m600 text-m0 rounded-m-md h-11 border border-transparent px-5 py-2 text-lg focus:outline-none disabled:cursor-default'
+                    "
+                    [disabled]="isBusy || isSaving"
+                    (click)="action({ action: 'validate' })"
+                    >Validate</button
+                  >
+                </div>
+              }
+              @if (isValidating) {
+                <div
+                  class="pointer-events-none absolute inset-0 grid place-items-center"
+                >
+                  <span
+                    class="loading-spinner size-10 border-[3px]"
+                    role="status"
+                    aria-label="Validating BlockML"
+                  ></span>
+                </div>
+              }
+            </aside>
+          }
+        </div>
+      </main>
+    </div>
+  }
+</dialog>

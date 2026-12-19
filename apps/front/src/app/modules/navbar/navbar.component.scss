@@ -406,7 +406,7 @@
       @apply flex-wrap;
     }
 
-    .session-branch-value > span:first-child {
+    .rail-picker-value:has(> .branch-picker-badge) > span:first-child {
       flex-basis: 100%;
     }
 
@@ -806,13 +806,6 @@
   --popup-list-row-height: 26px;
   --popup-list-padding-inline: 8px;
   --popup-list-row-padding: 2px var(--popup-list-padding-inline);
-
-  .branch-picker-badge {
-    max-width: 50%;
-    margin-inline-start: auto;
-    padding-inline: 6px 0;
-    text-align: end;
-  }
 
   .popup-option-list > :last-child {
     > .rail-item:last-child,

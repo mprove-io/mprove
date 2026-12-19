@@ -23,9 +23,10 @@ import { SecondFileComponent } from './builder-right/second-file/second-file.com
 import { SessionInfoComponent } from './builder-right/session-info/session-info.component';
 import { BlockmlErrorsComponent } from './builder-right/validation-status/blockml-errors/blockml-errors.component';
 import { ValidationStatusComponent } from './builder-right/validation-status/validation-status.component';
+import { DiffScrollDirective } from './diff-scroll.directive';
 import { FileEditorComponent } from './file-editor/file-editor.component';
-import { MergeWorkspaceComponent } from './merge-workspace/merge-workspace.component';
 import { RepoOptionsComponent } from './repo-options/repo-options.component';
+import { ResolveMergeDialogComponent } from './resolve-merge-dialog/resolve-merge-dialog.component';
 import { SelectFileComponent } from './select-file/select-file.component';
 import { SessionsComponent } from './sessions/sessions.component';
 
@@ -36,8 +37,9 @@ import { SessionsComponent } from './sessions/sessions.component';
     FilesRightPanelToggleComponent,
     FolderOptionsComponent,
     FileOptionsComponent,
+    DiffScrollDirective,
     FileEditorComponent,
-    MergeWorkspaceComponent,
+    ResolveMergeDialogComponent,
     RepoOptionsComponent,
     SelectFileComponent,
     BuilderRightComponent,

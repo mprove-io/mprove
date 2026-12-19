@@ -1,5 +1,9 @@
 import { CodeEditor } from '@acrodata/code-editor';
 import {
+  CDK_CONNECTED_OVERLAY_DEFAULT_CONFIG,
+  type CdkConnectedOverlayConfig
+} from '@angular/cdk/overlay';
+import {
   ChangeDetectorRef,
   Component,
   type ElementRef,
@@ -11,10 +15,16 @@ import {
   Output,
   ViewChild
 } from '@angular/core';
+import { indentWithTab } from '@codemirror/commands';
 import { languages } from '@codemirror/language-data';
+import { highlightSelectionMatches, searchKeymap } from '@codemirror/search';
 import { EditorState, type Extension } from '@codemirror/state';
-import { EditorView } from '@codemirror/view';
-import { defer, firstValueFrom } from 'rxjs';
+import { EditorView, keymap } from '@codemirror/view';
+import { firstValueFrom } from 'rxjs';
+import {
+  VS_LIGHT_THEME_EXTRA_DIFF,
+  VS_LIGHT_THEME_EXTRA_SINGLE
+} from '#common/constants/code-themes/themes';
 import {
   type MergeFileStateOutput,
   mergeFileState
@@ -22,6 +32,7 @@ import {
 import type { MergeDraft } from '#common/types/backend/parts/merge-draft/merge-draft';
 import type { ToBackendGetMergeDraftRequest } from '#common/types/backend/routes/repos/get-merge-draft/get-merge-draft-request';
 import type { DiskFileLine } from '#common/types/disk/parts/file/disk-file-line';
+import type { FileStatus } from '#common/types/disk/parts/file/file-status';
 import type { MergeFile } from '#common/types/disk/parts/repo/merge-draft-data';
 import type {
   MergeChoice,
@@ -30,12 +41,12 @@ import type {
 import type { Repo } from '#common/types/disk/parts/repo/repo';
 import type { NavState } from '#front/app/queries/nav.query';
 import { StructQuery } from '#front/app/queries/struct.query';
+import { UserQuery } from '#front/app/queries/user.query';
 import { ApiService } from '#front/app/services/api.service';
 import {
   MergeDraftService,
   type PendingMerge
 } from '#front/app/services/merge-draft.service';
-import { SpinnerService } from '#front/app/services/spinner.service';
 import type { ApiResponseForRoute } from '#front/app/types/api-response-for-route';
 
 const actionValues = [
@@ -44,28 +55,35 @@ const actionValues = [
   'validate',
   'refresh',
   'commit',
-  'close',
-  'resume'
+  'close'
 ] as const;
 
-type WorkspaceAction = (typeof actionValues)[number];
-
-type DraftSource = { branch: string; isRemote: boolean; isPull: boolean };
+type ResolveMergeAction = (typeof actionValues)[number];
 
 type DraftNode = { name: string; children?: DraftNode[]; file?: MergeFile };
 
-const tabValues = ['Files', 'Changes', 'My changes'] as const;
+const tabValues = ['Files', 'Changes', 'Resolved changes'] as const;
 
 type DraftTab = (typeof tabValues)[number];
 
+const comparisonBases = ['target', 'source', 'initial'] as const;
+
+type ComparisonBase = (typeof comparisonBases)[number];
+
 @Component({
   standalone: false,
-  selector: 'm-merge-workspace',
-  templateUrl: './merge-workspace.component.html',
-  styleUrls: ['./merge-workspace.component.scss'],
-  providers: [StructQuery]
+  selector: 'm-resolve-merge-dialog',
+  templateUrl: './resolve-merge-dialog.component.html',
+  styleUrls: ['./resolve-merge-dialog.component.scss'],
+  providers: [
+    StructQuery,
+    {
+      provide: CDK_CONNECTED_OVERLAY_DEFAULT_CONFIG,
+      useValue: { usePopover: 'inline' } satisfies CdkConnectedOverlayConfig
+    }
+  ]
 })
-export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
+export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
   @Input() pending: PendingMerge;
   @Output() completed = new EventEmitter<void>();
   @Input() repo: Repo;
@@ -74,21 +92,39 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
   @ViewChild(CodeEditor) editor: CodeEditor;
 
   readonly tabs = tabValues;
+  comparisonBase: ComparisonBase = 'target';
+  comparisonOptions: { value: ComparisonBase; label: string }[];
   readonly languages = languages;
+  readonly theme: Extension = VS_LIGHT_THEME_EXTRA_SINGLE;
+  readonly searchExtensions: Extension[] = [
+    highlightSelectionMatches(),
+    keymap.of(searchKeymap)
+  ];
   readonly original: Extension[] = [
+    ...this.searchExtensions,
+    VS_LIGHT_THEME_EXTRA_DIFF,
     EditorState.readOnly.of(true),
     EditorView.editable.of(false)
+  ];
+  readonly modified: Extension[] = [
+    ...this.searchExtensions,
+    VS_LIGHT_THEME_EXTRA_DIFF,
+    // DiffEditor echoes typed text as a full replacement, resetting the cursor.
+    EditorState.changeFilter.of(
+      tr => !tr.docChanged || !!tr.selection || !tr.newDoc.eq(tr.startState.doc)
+    ),
+    keymap.of([indentWithTab])
   ];
   tab: DraftTab = 'Changes';
   draft: MergeDraft;
   selected: MergeFile;
-  source: DraftSource;
   nodes: DraftNode[] = [];
   readonly treeOptions = { actionMapping: { mouse: {} }, displayField: 'name' };
   key: string;
   isDirty = false;
   isSaving = false;
   isBusy = false;
+  isRefreshing = false;
   isValidating = false;
   isValidationNeeded = false;
   isSuperseded = false;
@@ -100,7 +136,7 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
 
   constructor(
     private api: ApiService,
-    private spinnerService: SpinnerService,
+    private userQuery: UserQuery,
     private mergeDraftService: MergeDraftService,
     private preview: StructQuery,
     private cd: ChangeDetectorRef
@@ -128,6 +164,7 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
       this.draft = undefined;
       this.isDirty = false;
       this.isBusy = false;
+      this.isRefreshing = false;
       this.isSaving = false;
       this.isSuperseded = false;
       this.key = key;
@@ -136,12 +173,6 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
     if (this.pending?.key === key && this.pending !== this.lastPending) {
       this.lastPending = this.pending;
       this.open({ draft: this.pending.draft });
-    } else if (isNew && sessionStorage.getItem(key)) {
-      this.source = JSON.parse(sessionStorage.getItem(key));
-
-      defer(() => this.action({ action: 'resume' }))
-        .pipe(this.spinnerService.appTrack())
-        .subscribe();
     }
   }
 
@@ -150,12 +181,17 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
 
     this.error = '';
     this.draft = structuredClone(draft);
-    this.source = {
-      branch: draft.data.branch,
-      isRemote: draft.data.isRemote,
-      isPull: draft.data.isPull
-    };
-    this.tab = 'Changes';
+    this.comparisonOptions = comparisonBases.map(base => ({
+      value: base,
+      label:
+        base === 'target'
+          ? `${this.targetRepoLabel} / ${this.nav.branchId}`
+          : base === 'source'
+            ? `${this.sourceRepoLabel} / ${draft.data.branch}`
+            : 'Initial merge preview'
+    }));
+    this.selected = undefined;
+    this.selectTab({ tab: 'Changes' });
     this.isValidating = false;
     this.isValidationNeeded =
       draft.data.edits.length > 0 && !Array.isArray(draft.data.errors);
@@ -163,8 +199,6 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
     this.isSuperseded = false;
     this.version++;
     this.nodes = [];
-
-    sessionStorage.setItem(this.key, JSON.stringify(this.source));
 
     let levels: DraftNode[][] = [this.nodes];
 
@@ -199,11 +233,31 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
       );
     });
 
-    this.selected =
-      this.unresolved[0] ?? this.changed[0] ?? this.draft.data.files[0];
     this.preview.updatePart({ errors: this.draft.data.errors ?? [] });
     this.modal.nativeElement.showModal();
     this.cd.markForCheck();
+  }
+
+  selectTab(item: { tab: DraftTab }) {
+    let { tab } = item;
+
+    this.tab = tab;
+    this.comparisonBase = tab === 'Resolved changes' ? 'initial' : 'target';
+
+    if (this.tabFiles.indexOf(this.selected) < 0) {
+      this.selected = undefined;
+    }
+  }
+
+  get tabFiles(): MergeFile[] {
+    let files: MergeFile[] =
+      this.tab === 'Files'
+        ? this.draft.data.files
+        : this.tab === 'Changes'
+          ? this.changed
+          : this.mine;
+
+    return files;
   }
 
   state(item: { file: MergeFile }): MergeFileStateOutput {
@@ -321,6 +375,60 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
     this.dirty({ isFileChange: true });
   }
 
+  fileStatus(item: { file: MergeFile }): FileStatus | 'Unresolved' {
+    let { file } = item;
+
+    let state: MergeFileStateOutput = this.state({ file: file });
+
+    let status: FileStatus | 'Unresolved' = state.isUnresolved
+      ? 'Unresolved'
+      : !state.version
+        ? 'Deleted'
+        : !file.target
+          ? 'New'
+          : 'Modified';
+
+    return status;
+  }
+
+  get targetRepoLabel(): string {
+    let label: string =
+      this.nav.repoType === 'dev'
+        ? `dev-${this.userQuery.getValue().alias}`
+        : this.nav.repoType;
+
+    return label;
+  }
+
+  get sourceRepoLabel(): string {
+    let label: string = this.draft.data.isRemote
+      ? 'production'
+      : this.targetRepoLabel;
+
+    return label;
+  }
+
+  async copyCommit(item: { commit: string }): Promise<void> {
+    let { commit } = item;
+
+    try {
+      await navigator.clipboard.writeText(commit);
+    } catch {
+      window.prompt('Copy commit ID', commit);
+    }
+  }
+
+  commit(item: { message: string }) {
+    let { message } = item;
+
+    if (message !== this.draft.data.message) {
+      this.draft.data.message = message;
+      this.dirty({ isFileChange: false });
+    }
+
+    void this.action({ action: 'commit' });
+  }
+
   reset() {
     if (
       window.confirm(
@@ -331,9 +439,8 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
 
       this.draft.data.edits = [];
       this.draft.data.message = `Merged branch ${this.draft.data.isRemote ? 'origin/' : ''}${this.draft.data.branch} to ${this.nav.branchId}`;
-      this.tab = 'Changes';
-      this.selected =
-        this.unresolved[0] ?? this.changed[0] ?? this.draft.data.files[0];
+      this.selectTab({ tab: 'Changes' });
+
       this.dirty({ isFileChange: isFileChange });
     }
   }
@@ -411,9 +518,9 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
       repoId: repoId,
       branchId: branchId,
       envId: envId,
-      theirBranchId: this.source.branch,
-      isTheirBranchRemote: this.source.isRemote,
-      isPull: this.source.isPull
+      theirBranchId: this.draft.data.branch,
+      isTheirBranchRemote: this.draft.data.isRemote,
+      isPull: this.draft.data.isPull
     };
 
     return input;
@@ -423,7 +530,6 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
     let { code } = item;
 
     if (code === 'BACKEND_MERGE_DRAFT_DOES_NOT_EXIST') {
-      sessionStorage.removeItem(this.key);
       this.isSuperseded = true;
       this.error = 'This draft no longer exists. Close and reopen the merge.';
     } else if (code === 'BACKEND_MERGE_DRAFT_SUPERSEDED') {
@@ -435,7 +541,7 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
     }
   }
 
-  async action(item: { action: WorkspaceAction }) {
+  async action(item: { action: ResolveMergeAction }) {
     let { action } = item;
 
     if (this.isSuperseded) {
@@ -468,6 +574,7 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
 
     this.error = '';
     this.isBusy = action !== 'save' && action !== 'validate';
+    this.isRefreshing = action === 'refresh';
 
     try {
       while (this.isDirty && action !== 'discard') {
@@ -519,26 +626,6 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
 
       if (action === 'close') {
         this.close();
-
-        return;
-      }
-
-      if (action === 'resume') {
-        let response: ApiResponseForRoute<'api/ToBackendGetMergeDraft'> =
-          await firstValueFrom(
-            this.api.req({
-              route: 'api/ToBackendGetMergeDraft',
-              payload: this.identity
-            })
-          );
-
-        if (generation === this.generation) {
-          if (response.type === 'Success') {
-            this.open({ draft: response.output.mergeDraft });
-          } else {
-            this.failed({ code: response.error.code });
-          }
-        }
 
         return;
       }
@@ -630,6 +717,7 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
     } finally {
       if (generation === this.generation) {
         this.isBusy = false;
+        this.isRefreshing = false;
         this.isSaving = false;
         this.cd.markForCheck();
       }
@@ -678,7 +766,6 @@ export class MergeWorkspaceComponent implements OnChanges, OnDestroy {
 
   close() {
     clearTimeout(this.timer);
-    sessionStorage.removeItem(this.key);
     this.modal.nativeElement.close();
     this.draft = undefined;
     this.isDirty = false;

@@ -26,6 +26,7 @@ import { FileService } from '#front/app/services/file.service';
 import { MergeDraftService } from '#front/app/services/merge-draft.service';
 import { NavigateService } from '#front/app/services/navigate.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
+import type { BranchPickerItem } from '../branch-select.component';
 
 export type MergeBranchDialogData = {
   apiService: ApiService;
@@ -33,11 +34,10 @@ export type MergeBranchDialogData = {
   projectId: string;
   repoId: string;
   fileId: string;
-  currentBranchId: string;
-  currentBranchExtraName: string;
+  currentBranch: BranchPickerItem;
   sourceBranchExtraId: string;
   envId: string;
-  branchesList: BranchItem[];
+  branchesList: BranchPickerItem[];
 };
 
 @Component({
@@ -60,8 +60,10 @@ export class MergeBranchDialogComponent implements OnInit {
     branch: FormControl<string>;
   }>;
 
-  branchesList: BranchItem[] = this.ref.data.branchesList.filter(
-    (x: BranchItem) => x.repoType !== 'session'
+  branchesList: BranchPickerItem[] = this.ref.data.branchesList.filter(
+    x =>
+      x.repoType !== 'session' &&
+      x.extraId !== this.ref.data.currentBranch.extraId
   );
 
   selectedBranchItem: BranchItem = undefined;
@@ -76,10 +78,6 @@ export class MergeBranchDialogComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.branchesList = this.branchesList.filter(
-      x => x.extraName !== this.ref.data.currentBranchExtraName
-    );
-
     this.selectedBranchItem = this.branchesList.find(
       branch => branch.extraId === this.ref.data.sourceBranchExtraId
     );
@@ -109,7 +107,7 @@ export class MergeBranchDialogComponent implements OnInit {
     let payload: ToBackendMergeRepoRequest['input'] = {
       projectId: this.ref.data.projectId,
       repoId: this.ref.data.repoId,
-      branchId: this.ref.data.currentBranchId,
+      branchId: this.ref.data.currentBranch.branchId,
       envId: this.ref.data.envId,
       theirBranchId: this.selectedBranchItem.branchId,
       isTheirBranchRemote: isTheirBranchRemote
