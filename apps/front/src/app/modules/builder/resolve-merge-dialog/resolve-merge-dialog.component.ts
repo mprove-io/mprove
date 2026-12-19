@@ -19,7 +19,7 @@ import { indentWithTab } from '@codemirror/commands';
 import { languages } from '@codemirror/language-data';
 import { highlightSelectionMatches, searchKeymap } from '@codemirror/search';
 import { EditorState, type Extension } from '@codemirror/state';
-import { EditorView, keymap } from '@codemirror/view';
+import { EditorView, keymap, ViewPlugin } from '@codemirror/view';
 import { firstValueFrom } from 'rxjs';
 import {
   VS_LIGHT_THEME_EXTRA_DIFF,
@@ -48,6 +48,7 @@ import {
   type PendingMerge
 } from '#front/app/services/merge-draft.service';
 import type { ApiResponseForRoute } from '#front/app/types/api-response-for-route';
+import { type Conflict, mergeConflictField } from './merge-conflicts';
 
 const actionValues = [
   'save',
@@ -106,6 +107,36 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     highlightSelectionMatches(),
     keymap.of(searchKeymap)
   ];
+  private resultView?: EditorView;
+  private isConflictUpdatePending = false;
+  conflictCount = 0;
+  conflictIndex = -1;
+  readonly resultExtensions: Extension[] = [
+    ...this.searchExtensions,
+    mergeConflictField,
+    EditorState.changeFilter.of(
+      tr =>
+        !tr.isUserEvent('input.merge') || (!this.isBusy && !this.isSuperseded)
+    ),
+    ViewPlugin.define(view => {
+      this.resultView = view;
+      this.scheduleConflictUpdate();
+
+      return {
+        update: update => {
+          if (update.selectionSet || update.docChanged) {
+            this.scheduleConflictUpdate();
+          }
+        },
+        destroy: () => {
+          if (this.resultView === view) {
+            this.resultView = undefined;
+            this.scheduleConflictUpdate();
+          }
+        }
+      };
+    })
+  ];
   readonly original: Extension[] = [
     ...this.searchExtensions,
     VS_LIGHT_THEME_EXTRA_DIFF,
@@ -113,7 +144,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     EditorView.editable.of(false)
   ];
   readonly modified: Extension[] = [
-    ...this.searchExtensions,
+    ...this.resultExtensions,
     VS_LIGHT_THEME_EXTRA_DIFF,
     // DiffEditor echoes typed text as a full replacement, resetting the cursor.
     EditorState.changeFilter.of(
@@ -191,9 +222,9 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
       value: base,
       label:
         base === 'target'
-          ? `${this.targetRepoLabel} / ${this.nav.branchId}`
+          ? `Target: ${this.targetRepoLabel} / ${this.nav.branchId}`
           : base === 'source'
-            ? `${this.sourceRepoLabel} / ${draft.data.branch}`
+            ? `Source: ${this.sourceRepoLabel} / ${draft.data.branch}`
             : 'Initial merge preview'
     }));
     this.selected = undefined;
@@ -316,26 +347,55 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     return content;
   }
 
-  get hunk(): RegExpMatchArray {
-    let match: RegExpMatchArray = this.content.match(
-      /^<{7,}[^\n]*\n([\s\S]*?)^={7,}\r?\n([\s\S]*?)^>{7,}[^\n]*(?:\n|$)/m
-    );
+  private scheduleConflictUpdate() {
+    if (this.isConflictUpdatePending) {
+      return;
+    }
 
-    return match;
+    // Angular checks the toolbar before replacing the editor in the same pass.
+    this.isConflictUpdatePending = true;
+
+    queueMicrotask(() => {
+      this.isConflictUpdatePending = false;
+
+      let state: EditorState = this.resultView?.state;
+
+      let conflicts: Conflict[] =
+        state?.field(mergeConflictField).conflicts ?? [];
+
+      this.conflictCount = conflicts.length;
+      this.conflictIndex = conflicts.findIndex(
+        conflict =>
+          conflict.from <= state.selection.main.head &&
+          state.selection.main.head < conflict.to
+      );
+
+      this.cd.markForCheck();
+    });
   }
 
-  resolve(item: { side: 'target' | 'source' | 'both' }) {
-    let { side } = item;
+  navigateConflict(item: { isNext: boolean }) {
+    let { isNext } = item;
 
-    let [block, left, right] = this.hunk;
+    let view: EditorView = this.resultView;
 
-    let replacement: string =
-      side === 'both' ? left + right : side === 'target' ? left : right;
+    let { conflicts } = view.state.field(mergeConflictField);
 
-    this.change({
-      choice: 'manual',
-      content: this.content.replace(block, () => replacement)
+    let head: number = view.state.selection.main.head;
+
+    let index: number = conflicts.findIndex(conflict =>
+      isNext ? conflict.from > head : conflict.to > head
+    );
+
+    let anchor: number = isNext
+      ? conflicts[Math.max(index, 0)].from
+      : conflicts[index <= 0 ? conflicts.length - 1 : index - 1].from;
+
+    view.dispatch({
+      selection: { anchor: anchor },
+      effects: EditorView.scrollIntoView(anchor, { y: 'center' })
     });
+    view.focus();
   }
 
   change(item: { choice?: MergeChoice; content?: string; isReview?: boolean }) {

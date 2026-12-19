@@ -26,27 +26,59 @@
             Refresh</button
           >
         }
-        <div class="mx-auto flex min-w-0 items-center gap-1">
-          <span class="truncate" [title]="nav.branchId"
+        <div class="mx-auto flex min-w-0 select-none items-center gap-1">
+          <span class="text-s500 mr-1 text-lg">Target</span>
+          <span class="text-s500 truncate text-lg" [title]="nav.branchId"
             >{{ targetRepoLabel }} / {{ nav.branchId }}</span
           >
           <button
-            class="text-s500 font-mono text-base"
+            class="commit-hash text-s500 text-lg"
             [title]="'Copy target commit: ' + data.target"
             (click)="copyCommit({ commit: data.target })"
             >{{ data.target.slice(0, 7) }}</button
           >
-          <m-arrow-left-icon class="mx-2"></m-arrow-left-icon>
-          <span class="truncate" [title]="data.branch"
+          <m-arrow-left-icon class="text-s500 mx-2"></m-arrow-left-icon>
+          <span class="text-s500 mr-1 text-lg">Source</span>
+          <span class="text-s500 truncate text-lg" [title]="data.branch"
             >{{ sourceRepoLabel }} / {{ data.branch }}</span
           >
           <button
-            class="text-s500 font-mono text-base"
+            class="commit-hash text-s500 text-lg"
             [title]="'Copy source commit: ' + data.source"
             (click)="copyCommit({ commit: data.source })"
             >{{ data.source.slice(0, 7) }}</button
           >
         </div>
+      </header>
+      <main
+        class="grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-6 px-6 pb-6"
+      >
+        <nav class="flex min-w-0 items-center gap-1 overflow-x-auto">
+          @for (name of tabs; track name) {
+            <button
+              type="button"
+              class="list-toolbar-action text-s500 aria-pressed:text-m500 whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] enabled:cursor-pointer aria-pressed:font-semibold"
+              [attr.data-label]="name"
+              [attr.aria-pressed]="tab === name"
+              (click)="tab !== name && selectTab({ tab: name })"
+              >{{ name }}</button
+            >
+          }
+          <button
+            class="list-toolbar-action text-s500 ml-auto whitespace-nowrap text-lg enabled:cursor-pointer disabled:opacity-50"
+            [style.opacity]="isSaving && !isBusy ? 1 : null"
+            [disabled]="isBusy || isSaving"
+            (click)="reset()"
+            >Reset draft</button
+          >
+          <button
+            class="list-toolbar-action text-s500 whitespace-nowrap text-lg enabled:cursor-pointer disabled:opacity-50"
+            [style.opacity]="isSaving && !isBusy ? 1 : null"
+            [disabled]="isBusy || isSaving"
+            (click)="action({ action: 'discard' })"
+            >Discard draft</button
+          >
+        </nav>
         <div class="flex flex-wrap items-center justify-end gap-3">
           <span role="status" class="flex items-center gap-2 text-base">
             <span class="save-state text-right">{{
@@ -121,36 +153,7 @@
               </div>
             </form>
           </dialog>
-          <button
-            [style.opacity]="isSaving && !isBusy ? 1 : null"
-            [disabled]="isBusy || isSaving"
-            (click)="reset()"
-            >Reset draft</button
-          >
-          <button
-            class="text-r1"
-            [style.opacity]="isSaving && !isBusy ? 1 : null"
-            [disabled]="isBusy || isSaving"
-            (click)="action({ action: 'discard' })"
-            >Discard draft</button
-          >
         </div>
-      </header>
-      <main
-        class="grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-6 px-6 pb-6"
-      >
-        <nav class="col-span-2 flex items-center gap-1">
-          @for (name of tabs; track name) {
-            <button
-              type="button"
-              class="list-toolbar-action text-s500 aria-pressed:text-m500 whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] enabled:cursor-pointer aria-pressed:font-semibold"
-              [attr.data-label]="name"
-              [attr.aria-pressed]="tab === name"
-              (click)="tab !== name && selectTab({ tab: name })"
-              >{{ name }}</button
-            >
-          }
-        </nav>
         <aside class="bg-m0 rounded-m-lg flex flex-col overflow-auto shadow">
           @if (tab === 'Files') {
             <tree-root
@@ -266,18 +269,20 @@
                   [title]="selected.path"
                   >{{ selected.path.split('/').pop() }}</span
                 >
-                @if (hunk) {
-                  <span class="text-s500 whitespace-nowrap"
-                    >Next conflict:</span
+                @if (conflictCount) {
+                  <span class="text-s500 whitespace-nowrap">
+                    @if (conflictIndex >= 0) {
+                      Conflict {{ conflictIndex + 1 }} of {{ conflictCount }}
+                    } @else {
+                      {{ conflictCount }}
+                      {{ conflictCount === 1 ? 'conflict' : 'conflicts' }}
+                    }
+                  </span>
+                  <button (click)="navigateConflict({ isNext: false })"
+                    >Previous conflict</button
                   >
-                  <button (click)="resolve({ side: 'target' })"
-                    >Accept current</button
-                  >
-                  <button (click)="resolve({ side: 'source' })"
-                    >Accept incoming</button
-                  >
-                  <button (click)="resolve({ side: 'both' })"
-                    >Accept both</button
+                  <button (click)="navigateConflict({ isNext: true })"
+                    >Next conflict</button
                   >
                 }
                 @if (selected.isConflict || edit) {
@@ -287,20 +292,14 @@
                       [disabled]="isBusy"
                       (click)="change({ choice: 'target' })"
                       >{{
-                        selected.target
-                          ? 'Use ' + nav.branchId
-                          : 'Delete (target)'
+                        selected.target ? 'Use Target' : 'Delete (Target)'
                       }}</button
                     >
                     <button
                       [disabled]="isBusy"
                       (click)="change({ choice: 'source' })"
                       >{{
-                        selected.source
-                          ? 'Use ' +
-                            (data.isRemote ? 'origin/' : '') +
-                            data.branch
-                          : 'Delete (incoming)'
+                        selected.source ? 'Use Source' : 'Delete (Source)'
                       }}</button
                     >
                   }
@@ -346,7 +345,7 @@
                       class="min-h-0 w-full flex-1 outline-none"
                       setup="minimal"
                       [theme]="theme"
-                      [extensions]="searchExtensions"
+                      [extensions]="resultExtensions"
                       [indentWithTab]="true"
                       [indentUnit]="'  '"
                       [languages]="languages"
@@ -359,10 +358,10 @@
                     ></code-editor>
                   } @else {
                     <div
-                      class="text-s500 grid grid-cols-2 items-center py-2 text-center text-base"
+                      class="text-s500 grid grid-cols-2 items-center py-2 text-left text-base"
                     >
-                      <div class="flex items-center justify-center gap-2 px-2">
-                        <span class="shrink-0">Compare with</span>
+                      <div class="flex items-center gap-2 px-2">
+                        <span class="shrink-0 font-semibold">Compare with</span>
                         <m-form-picker
                           class="min-w-0 text-base"
                           label="Compare with"
@@ -373,7 +372,7 @@
                           [(ngModel)]="comparisonBase"
                         ></m-form-picker>
                       </div>
-                      <span
+                      <span class="px-2 font-semibold"
                         >Merge result{{
                           !state({ file: file }).version ? ' (deleted)' : ''
                         }}</span
@@ -387,7 +386,6 @@
                       [originalValue]="file[comparisonBase]?.content ?? ''"
                       [modifiedValue]="content"
                       [disabled]="isBusy || !state({ file: file }).version"
-                      [revertControls]="'a-to-b'"
                       (modifiedValueChange)="
                         change({ choice: 'manual', content: $event })
                       "
