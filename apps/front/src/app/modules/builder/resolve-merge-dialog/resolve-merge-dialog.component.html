@@ -181,9 +181,11 @@
         <aside class="bg-m0 rounded-m-lg flex flex-col overflow-auto shadow">
           @if (tab === 'Files') {
             <tree-root
+              #itemsTree
               class="ml-6 mr-5 mt-2 block"
               [nodes]="nodes"
               [options]="treeOptions"
+              (initialized)="revealSelectedFile({ tree: itemsTree })"
             >
               <ng-template #treeNodeTemplate let-node="node">
                 <button

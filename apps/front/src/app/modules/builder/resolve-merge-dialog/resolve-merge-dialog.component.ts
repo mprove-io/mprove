@@ -1,4 +1,5 @@
 import { CodeEditor } from '@acrodata/code-editor';
+import type { TreeComponent, TreeNode } from '@ali-hm/angular-tree-component';
 import {
   CDK_CONNECTED_OVERLAY_DEFAULT_CONFIG,
   type CdkConnectedOverlayConfig
@@ -321,6 +322,26 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     if (this.tabFiles.indexOf(this.selected) < 0) {
       this.selected = undefined;
     }
+  }
+
+  revealSelectedFile(item: { tree: TreeComponent }): void {
+    let { tree } = item;
+
+    if (!this.selected) {
+      return;
+    }
+
+    let node: TreeNode = tree.treeModel.getNodeBy(
+      (candidate: TreeNode) => candidate.data.file === this.selected
+    );
+
+    node?.ensureVisible();
+
+    this.cd.detectChanges();
+
+    this.modal.nativeElement
+      .querySelector('.file-row[aria-pressed="true"]')
+      ?.scrollIntoView({ block: 'nearest' });
   }
 
   get tabFiles(): MergeFile[] {
