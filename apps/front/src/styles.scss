@@ -927,6 +927,24 @@ m-validation:not(.absolute) {
   scrollbar-color: rgb(0 0 0 / 15%) transparent;
 }
 
+.cm-scroller > .cm-content {
+  cursor: text;
+}
+
+.cm-scroller:has(
+    > .cm-content:is([aria-readonly='true'], [contenteditable='false'])
+  ) {
+  > .cm-content {
+    caret-color: transparent !important;
+    cursor: default;
+  }
+
+  > .cm-cursorLayer,
+  > .cm-dropCursor {
+    display: none;
+  }
+}
+
 // codemirror focus border
 
 .cm-editor.cm-focused {
