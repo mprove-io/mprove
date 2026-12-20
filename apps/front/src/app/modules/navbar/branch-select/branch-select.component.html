@@ -157,14 +157,6 @@
   </ng-template>
 </m-form-picker>
 
-<ng-template #repoBadge let-label>
-  <span
-    mOverflowTooltip
-    class="branch-picker-badge h-[14px] shrink-0 self-center truncate px-1 text-[11px] font-semibold leading-[14px] text-[color:var(--rail-muted)]"
-    >{{ label }}</span
-  >
-</ng-template>
-
 <ng-template #branchSelection let-branch="branch">
   <div class="rail-picker-selection min-w-0 max-w-full">
     <span class="rail-picker-heading">
@@ -180,17 +172,21 @@
       [class.session-branch-value]="branch?.repoType === sessionRepoType"
     >
       @if (branch) {
+        <span
+          class="branch-picker-badge shrink-0 whitespace-nowrap"
+          [title]="branch.repoType"
+          >{{
+            branch.repoType === sessionRepoType
+              ? 's'
+              : branch.repoType === productionRepoType
+                ? 'p'
+                : branch.repoType
+          }}
+          /</span
+        >
         <span mOverflowTooltip class="min-w-0 truncate">{{
           branch.branchId
         }}</span>
-        @if (branch.repoType !== productionRepoType) {
-          <ng-container
-            *ngTemplateOutlet="
-              repoBadge;
-              context: { $implicit: branch.repoType }
-            "
-          ></ng-container>
-        }
       } @else {
         Select
       }

@@ -310,11 +310,6 @@
           min-width: var(--top-nav-workspace-selectors-min-width);
           margin-inline-start: auto;
         }
-
-        .rail-branch-slot {
-          flex-shrink: 1;
-          min-width: 0;
-        }
       }
 
       &.top-nav-branch-collapsed {
@@ -389,31 +384,7 @@
   }
 
   .rail-branch-slot .rail-picker-value {
-    @apply flex items-baseline gap-x-3;
-
-    .branch-picker-badge {
-      align-self: baseline;
-    }
-  }
-
-  &.side-menu .rail-branch-slot {
-    .form-picker-trigger {
-      height: auto;
-      min-height: var(--rail-picker-height);
-    }
-
-    .rail-picker-value {
-      @apply flex-wrap;
-    }
-
-    .rail-picker-value:has(> .branch-picker-badge) > span:first-child {
-      flex-basis: 100%;
-    }
-
-    .branch-picker-badge {
-      margin-bottom: 6px;
-      padding-inline: 0;
-    }
+    @apply flex items-baseline gap-x-1;
   }
 
   .rail-picker m-env-select .form-picker-trigger {
@@ -507,8 +478,18 @@
           )
       )
       .top-nav-selectors {
+      width: clamp(24rem, 28vw, 31rem);
+      justify-content: flex-end;
       column-gap: 0;
       margin-inline-end: calc(-1 * var(--top-nav-item-gap));
+
+      > m-project-menu {
+        min-width: 8rem;
+      }
+
+      > m-org-menu {
+        min-width: 10rem;
+      }
 
       > .rail-givens-trigger + m-project-menu {
         margin-inline-start: calc(var(--rail-picker-spinner-size) - 2px);
@@ -530,7 +511,20 @@
     }
 
     .top-nav:is(.top-nav-measuring, :not(.top-nav-branch-collapsed)) {
+      .rail-workspace-selectors {
+        width: clamp(
+          20rem,
+          24vw,
+          calc(
+            var(--top-nav-selector-width) + 17.5rem +
+              var(--rail-picker-spinner-space)
+          )
+        );
+      }
+
       .rail-branch-slot {
+        flex-shrink: 1;
+        min-width: 0;
         width: max-content;
         max-width: calc(14rem + var(--rail-picker-spinner-space));
 
