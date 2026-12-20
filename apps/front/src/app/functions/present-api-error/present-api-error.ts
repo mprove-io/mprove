@@ -45,6 +45,11 @@ export function presentApiError<TResponse extends ToBackendResponse>(item: {
     navigateService
   } = item;
 
+  // The merge dialog keeps edits in place and offers an inline retry.
+  if (context.operation === 'saveMergeDraft') {
+    return;
+  }
+
   let errorData: ErrorData = {
     reqUrl: context.url,
     response: context.response,

@@ -38,17 +38,16 @@
             }}</div>
           </ng-template>
         </m-form-picker>
-
-        <span
-          class="text-s1 shrink-0 text-[11px]/7 font-semibold max-sm:max-w-[35%]"
-          >into the current branch</span
-        >
-        <span
-          mOverflowTooltip
-          class="ms-[var(--popup-list-padding-inline)] truncate text-[length:var(--popup-list-font-size)] font-normal"
-          >{{ ref.data.currentBranch.pickerLabel }}</span
-        >
       </div>
+    </div>
+
+    <div class="aligned-field-row mt-3 items-center">
+      <div>Into the current branch</div>
+      <span
+        mOverflowTooltip
+        class="ms-[var(--popup-list-padding-inline)] truncate text-[length:var(--popup-list-font-size)] font-normal"
+        >{{ ref.data.currentBranch.pickerLabel }}</span
+      >
     </div>
 
     <div class="mt-9">

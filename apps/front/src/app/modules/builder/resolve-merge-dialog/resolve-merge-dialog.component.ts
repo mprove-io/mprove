@@ -160,6 +160,8 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
   key: string;
   isDirty = false;
   isSaving = false;
+  isWaitingForSave = false;
+  isSaveFailed = false;
   isBusy = false;
   isRefreshing = false;
   isValidating = false;
@@ -203,6 +205,8 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
       this.isBusy = false;
       this.isRefreshing = false;
       this.isSaving = false;
+      this.isWaitingForSave = false;
+      this.isSaveFailed = false;
       this.isSuperseded = false;
       this.key = key;
     }
@@ -217,14 +221,15 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     let { draft } = item;
 
     this.error = '';
+    this.isSaveFailed = false;
     this.draft = structuredClone(draft);
     this.comparisonOptions = comparisonBases.map(base => ({
       value: base,
       label:
         base === 'target'
-          ? `Target: ${this.targetRepoLabel} / ${this.nav.branchId}`
+          ? `${this.targetRepoLabel} / ${this.nav.branchId}`
           : base === 'source'
-            ? `Source: ${this.sourceRepoLabel} / ${draft.data.branch}`
+            ? `${this.sourceRepoLabel} / ${draft.data.branch}`
             : 'Initial merge preview'
     }));
     this.selected = undefined;
@@ -273,6 +278,38 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     this.preview.updatePart({ errors: this.draft.data.errors ?? [] });
     this.modal.nativeElement.showModal();
     this.cd.markForCheck();
+  }
+
+  private blockUnsavedAction(): boolean {
+    let isBlocked = this.isSaving || this.isDirty;
+
+    if (this.isSaving) {
+      this.isWaitingForSave = true;
+    } else if (this.isDirty) {
+      void this.action({ action: 'save', isManualSave: true });
+    }
+
+    return isBlocked;
+  }
+
+  switchFile(item: { file: MergeFile }): void {
+    let { file } = item;
+
+    if (file === this.selected || this.isBusy || this.blockUnsavedAction()) {
+      return;
+    }
+
+    this.selected = file;
+  }
+
+  switchTab(item: { tab: DraftTab }): void {
+    let { tab } = item;
+
+    if (this.isBusy || this.blockUnsavedAction()) {
+      return;
+    }
+
+    this.selectTab({ tab: tab });
   }
 
   selectTab(item: { tab: DraftTab }) {
@@ -478,8 +515,27 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     }
   }
 
+  openCommit(item: {
+    dialog: HTMLDialogElement;
+    message: HTMLInputElement;
+  }): void {
+    let { dialog, message } = item;
+
+    if (this.isBusy || this.blockUnsavedAction() || !this.canCommit) {
+      return;
+    }
+
+    message.value = this.draft.data.message;
+
+    dialog.showModal();
+  }
+
   commit(item: { message: string }) {
     let { message } = item;
+
+    if (this.isBusy || this.blockUnsavedAction() || !this.canCommit) {
+      return;
+    }
 
     if (message !== this.draft.data.message) {
       this.draft.data.message = message;
@@ -490,6 +546,10 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
   }
 
   reset() {
+    if (this.isBusy || this.blockUnsavedAction()) {
+      return;
+    }
+
     if (
       window.confirm(
         'Reset all edits and resolutions to the initial merge preview?'
@@ -507,6 +567,10 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
 
   goTo(item: DiskFileLine) {
     let { fileId, fileName, lineNumber } = item;
+
+    if (this.isBusy || this.blockUnsavedAction()) {
+      return;
+    }
 
     let file: MergeFile = this.draft.data.files.find(
       x =>
@@ -551,6 +615,11 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
 
   scheduleSave() {
     clearTimeout(this.timer);
+
+    // The active save loop already picks up newer edits.
+    if (this.isSaving) {
+      return;
+    }
 
     this.timer = setTimeout(() => {
       void this.action({ action: 'save' });
@@ -601,8 +670,8 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     }
   }
 
-  async action(item: { action: ResolveMergeAction }) {
-    let { action } = item;
+  async action(item: { action: ResolveMergeAction; isManualSave?: boolean }) {
+    let { action, isManualSave } = item;
 
     if (this.isSuperseded) {
       if (
@@ -619,6 +688,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
 
     if (
       this.isBusy ||
+      (action !== 'save' && action !== 'commit' && this.blockUnsavedAction()) ||
       this.isSaving ||
       (action === 'validate' && this.unresolved.length > 0) ||
       (action === 'commit' && !this.canCommit) ||
@@ -639,6 +709,8 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     try {
       while (this.isDirty && action !== 'discard') {
         this.isSaving = true;
+        this.isWaitingForSave ||= action !== 'save' || isManualSave === true;
+        this.isSaveFailed = false;
 
         this.cd.markForCheck();
 
@@ -663,16 +735,6 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
 
         if (saved.type !== 'Success') {
           this.failed({ code: saved.error.code });
-
-          if (
-            action === 'close' &&
-            !this.isSuperseded &&
-            window.confirm(
-              'Save failed. Close without saving the latest edits?'
-            )
-          ) {
-            this.close();
-          }
 
           return;
         }
@@ -778,9 +840,17 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
       }
     } finally {
       if (generation === this.generation) {
+        if (this.isSaving && this.isDirty && !this.isSuperseded) {
+          this.isSaveFailed = true;
+          this.error = '';
+          clearTimeout(this.timer);
+        }
+
         this.isBusy = false;
         this.isRefreshing = false;
         this.isSaving = false;
+        this.isWaitingForSave = false;
+
         this.cd.markForCheck();
       }
     }

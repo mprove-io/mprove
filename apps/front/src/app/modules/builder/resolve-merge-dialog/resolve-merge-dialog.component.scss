@@ -14,30 +14,22 @@ dialog {
 }
 
 dialog.commit-dialog {
-  width: 44rem;
-  height: auto;
+  width: 560px;
+  height: fit-content;
   background: white;
 }
 
-aside {
-  width: 24%;
-  min-width: 15rem;
-  max-width: 40%;
-}
-
-main > aside {
-  width: 25rem;
-  min-width: 100%;
-  max-width: 40vw;
-}
-
 main > div > aside {
+  width: 22rem;
+  min-width: 18rem;
+  max-width: max(22rem, 40%);
   resize: horizontal;
 }
 
 button:not(
     .list-toolbar-action,
     .panel-outline-action,
+    .validate-files,
     .change-row,
     .file-row
   ) {
@@ -52,13 +44,17 @@ button:not(
   &:disabled:not(.bg-m600) {
     opacity: 0.5;
   }
-  :is(aside, .commit-dialog) & {
+  aside & {
     padding: 0.5rem 0.75rem;
     border-radius: 0.5rem;
     &:hover:enabled {
       box-shadow: inset 0 0 0 2px currentColor;
     }
   }
+}
+
+button.bg-m600[aria-busy='true'] {
+  background-color: theme('backgroundColor.m600');
 }
 
 code-editor,

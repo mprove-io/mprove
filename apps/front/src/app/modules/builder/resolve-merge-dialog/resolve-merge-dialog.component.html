@@ -8,11 +8,11 @@
     @let unresolvedCount = unresolved.length;
     <div class="text-s1 flex h-full flex-col text-lg">
       <main
-        class="grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-x-6 px-6"
+        class="grid min-h-0 flex-1 grid-cols-[22rem_auto_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-x-6 px-6"
       >
         <nav
           aria-labelledby="merge-title"
-          class="flex items-center gap-1 whitespace-nowrap py-4"
+          class="col-span-2 flex items-center gap-1 whitespace-nowrap py-4"
         >
           <h2 id="merge-title" class="mr-3 shrink-0 text-2xl font-semibold"
             >Resolve merge conflicts</h2
@@ -23,7 +23,7 @@
               class="list-toolbar-action text-s500 aria-pressed:text-m500 whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] enabled:cursor-pointer aria-pressed:font-semibold"
               [attr.data-label]="name"
               [attr.aria-pressed]="tab === name"
-              (click)="tab !== name && selectTab({ tab: name })"
+              (click)="tab !== name && switchTab({ tab: name })"
               >{{ name }}</button
             >
           }
@@ -39,7 +39,8 @@
               <button
                 type="button"
                 (click)="action({ action: 'refresh' })"
-                [disabled]="isBusy || isSaving"
+                [disabled]="isBusy"
+                [attr.aria-disabled]="isSaving || null"
               >
                 @if (isRefreshing) {
                   <span class="loading-spinner size-5 border-2"></span>
@@ -50,22 +51,25 @@
           }
           <span *ngIf="error" mOverflowTooltip role="alert">{{ error }}</span>
           <div class="ml-auto flex shrink-0 items-center gap-1">
-            <span role="status" class="flex items-center gap-2 text-base">
-              <span class="save-state text-right">{{
+            <span
+              class="loading-spinner mr-1 size-5"
+              [class.invisible]="!isWaitingForSave"
+              aria-hidden="true"
+            ></span>
+            @if (isSaveFailed) {
+              <span role="alert" class="text-r1 text-base">Save failed</span>
+              <button
+                type="button"
+                class="bg-m600 text-m0 rounded-m-md ml-3 h-11 px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
+                [disabled]="isBusy"
+                (click)="action({ action: 'save', isManualSave: true })"
+                >Retry Save</button
+              >
+            } @else if (!isSuperseded) {
+              <span role="status" class="save-state text-right text-base">{{
                 isSaving || isDirty ? 'Unsaved' : 'Saved'
               }}</span>
-              · {{ unresolvedCount }} unresolved
-              @if (unresolvedCount === 0) {
-                @if (isValidating) {
-                  · Validating…
-                } @else if (data.errors) {
-                  · {{ data.errors.length }} BlockML
-                  {{ data.errors.length === 1 ? 'error' : 'errors' }}
-                } @else {
-                  · Not validated
-                }
-              }
-            </span>
+            }
             @let commitLabel =
               nav.repoType === 'production'
                 ? 'Commit merge and push'
@@ -74,8 +78,10 @@
               <button
                 type="button"
                 class="bg-m600 text-m0 rounded-m-md ml-3 h-11 px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
-                [disabled]="!canCommit"
-                (click)="message.value = data.message; commitDialog.showModal()"
+                [attr.aria-busy]="isValidating"
+                [disabled]="isBusy || (!canCommit && !isSaving && !isDirty)"
+                [attr.aria-disabled]="!canCommit || null"
+                (click)="openCommit({ dialog: commitDialog, message: message })"
                 >{{ commitLabel }}</button
               >
             </div>
@@ -83,16 +89,16 @@
               <button
                 title="Reset draft"
                 class="list-toolbar-action text-s500 whitespace-nowrap text-lg enabled:cursor-pointer disabled:opacity-50"
-                [style.opacity]="isSaving && !isBusy ? 1 : null"
-                [disabled]="isBusy || isSaving"
+                [attr.aria-disabled]="isSaving || null"
+                [disabled]="isBusy"
                 (click)="reset()"
                 >Reset</button
               >
               <button
                 title="Discard draft"
                 class="list-toolbar-action text-s500 whitespace-nowrap text-lg enabled:cursor-pointer disabled:opacity-50"
-                [style.opacity]="isSaving && !isBusy ? 1 : null"
-                [disabled]="isBusy || isSaving"
+                [attr.aria-disabled]="isSaving || null"
+                [disabled]="isBusy"
                 (click)="action({ action: 'discard' })"
                 >Discard</button
               >
@@ -103,7 +109,7 @@
               aria-labelledby="commit-title"
             >
               <form
-                class="bg-m0 flex flex-col p-9"
+                class="bg-m0 flex flex-col whitespace-normal p-[clamp(16px,3vw,24px)] text-base"
                 ngNoForm
                 (submit)="
                   $event.preventDefault();
@@ -113,7 +119,7 @@
               >
                 <h2
                   id="commit-title"
-                  class="text-s2 mt-5 flex-grow text-left text-2xl font-semibold"
+                  class="text-s2 font-ms text-left text-2xl font-semibold"
                   >Write a Commit Message</h2
                 >
                 <input
@@ -128,15 +134,15 @@
                   pattern=".*\S.*"
                   maxlength="4096"
                 />
-                <div class="mt-6">
+                <div class="mt-9 flex flex-wrap gap-3 pt-6">
                   <button
-                    class="bg-m600 text-m0 rounded-m-md px-5 py-3 font-medium"
+                    class="bg-m600 text-m0 rounded-m-md border border-transparent px-5 py-3 font-medium"
                     type="submit"
                     [disabled]="!canCommit"
                     >{{ commitLabel }}</button
                   >
                   <button
-                    class="border-m600 text-m600 rounded-m-md ml-3 w-28 border py-3 font-medium"
+                    class="border-m600 text-m600 rounded-m-md w-28 border py-3 font-medium"
                     type="button"
                     (click)="commitDialog.close()"
                     >Cancel</button
@@ -171,7 +177,7 @@
                   [attr.aria-label]="node.data.file?.path ?? node.data.name"
                   (click)="
                     node.data.file
-                      ? (selected = node.data.file)
+                      ? switchFile({ file: node.data.file })
                       : node.toggleExpanded()
                   "
                 >
@@ -211,7 +217,7 @@
               <button
                 class="change-row rounded-m-md aria-pressed:bg-selected-row aria-[pressed=false]:hover:bg-m-basic-hover ml-6 mr-5 flex shrink-0 cursor-pointer items-center gap-3 py-2 pl-3 pr-6 text-left text-base first:mt-4"
                 [attr.aria-pressed]="selected === file"
-                (click)="selected = file"
+                (click)="switchFile({ file: file })"
               >
                 <span class="flex min-w-0 flex-1 flex-col">
                   <span mOverflowTooltip class="text-s1 truncate">{{
@@ -248,7 +254,7 @@
             }
           }
         </aside>
-        <div class="flex min-w-0 gap-6">
+        <div class="col-span-2 flex min-w-0 gap-6">
           <section
             class="bg-m0 rounded-m-lg flex min-w-0 flex-1 flex-col overflow-hidden px-6 shadow"
           >
@@ -423,7 +429,7 @@
                   [isDraft]="true"
                   [isProduction]="false"
                   [isEditor]="true"
-                  [needSave]="isBusy || isSaving || isValidating"
+                  [needSave]="isBusy || isValidating"
                   (validateClick)="action({ action: 'validate' })"
                   (draftLine)="goTo($event)"
                 ></m-blockml-errors>
@@ -435,21 +441,24 @@
                       >Mprove Files are valid</div
                     >
                   } @else if (isValidationNeeded) {
-                    <m-alert-ring
-                      class="text-a500 [&>svg]:size-10"
-                    ></m-alert-ring>
+                    <div class="text-a500 flex h-14 flex-row items-end">
+                      <m-alert-ring class="[&>svg]:size-10"></m-alert-ring>
+                    </div>
                     <div class="text-s500 mt-2 text-xl">Validation needed</div>
                   }
                   <button
+                    class="validate-files"
+                    [attr.aria-busy]="isSaving && !isBusy"
                     [class.mt-7]="isValidationNeeded"
                     [ngClass]="
                       data.errors
                         ? 'panel-outline-action mt-5'
                         : 'bg-m600 text-m0 rounded-m-md h-11 border border-transparent px-5 py-2 text-lg focus:outline-none disabled:cursor-default'
                     "
-                    [disabled]="isBusy || isSaving"
+                    [disabled]="isBusy"
+                    [attr.aria-disabled]="isSaving || null"
                     (click)="action({ action: 'validate' })"
-                    >Validate</button
+                    >Validate Files</button
                   >
                 </div>
               }
