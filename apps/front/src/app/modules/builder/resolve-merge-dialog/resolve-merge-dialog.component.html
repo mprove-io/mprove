@@ -1,7 +1,7 @@
 <dialog
   #modal
   aria-labelledby="merge-title"
-  (click)="$event.target === modal && action({ action: 'close' })"
+  (click)="$event.target === modal ? action({ action: 'close' }) : undefined"
   (cancel)="$event.preventDefault(); action({ action: 'close' })"
 >
   @if (draft?.data; as data) {
@@ -16,7 +16,17 @@
             selected.source?.content != null ||
             selected.initial?.content != null) &&
           tab !== 'Files'));
-    <div class="text-s1 flex h-full flex-col text-lg">
+    @if (isCommitting) {
+      <div
+        class="absolute inset-0 z-[99999] grid place-items-center"
+        data-cy="loadingSpinner"
+        role="status"
+        aria-label="Committing merge"
+      >
+        <div class="loading-spinner size-12 border-4" aria-hidden="true"></div>
+      </div>
+    }
+    <div class="text-s1 flex h-full flex-col text-lg" [inert]="isCommitting">
       <main
         class="grid min-h-0 flex-1 grid-cols-[22rem_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-x-6 px-6"
       >
@@ -461,7 +471,7 @@
                     : 'Deleted in draft'
                 }}</p>
               }
-            } @else {
+            } @else if (!isCommitting) {
               <m-select-file class="h-full"></m-select-file>
             }
           </section>

@@ -167,6 +167,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
   isWaitingForSave = false;
   isSaveFailed = false;
   isBusy = false;
+  isCommitting = false;
   isRefreshing = false;
   isValidating = false;
   isValidationNeeded = false;
@@ -207,6 +208,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
       this.draft = undefined;
       this.isDirty = false;
       this.isBusy = false;
+      this.isCommitting = false;
       this.isRefreshing = false;
       this.isSaving = false;
       this.isWaitingForSave = false;
@@ -757,6 +759,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
 
     this.error = '';
     this.isBusy = action !== 'save' && action !== 'validate';
+    this.isCommitting = action === 'commit';
     this.isRefreshing = action === 'refresh';
 
     try {
@@ -900,6 +903,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
         }
 
         this.isBusy = false;
+        this.isCommitting = false;
         this.isRefreshing = false;
         this.isSaving = false;
         this.isWaitingForSave = false;
