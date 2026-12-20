@@ -180,107 +180,146 @@
         </header>
         <aside class="bg-m0 rounded-m-lg flex flex-col overflow-auto shadow">
           @if (tab === 'Files') {
-            <tree-root
-              #itemsTree
-              class="ml-6 mr-5 mt-2 block"
-              [nodes]="nodes"
-              [options]="treeOptions"
-              (initialized)="revealSelectedFile({ tree: itemsTree })"
+            <div
+              class="panel-toolbar-height border-s300 mx-6 flex shrink-0 items-center border-b pl-2 text-base"
             >
-              <ng-template #treeNodeTemplate let-node="node">
+              <m-search-icon class="text-s1 shrink-0"></m-search-icon>
+
+              <input
+                spellcheck="false"
+                autocomplete="off"
+                aria-label="Search Files"
+                class="form-input focus:border-m600 border-s400 rounded-m-md ml-3 h-10 w-56 min-w-0"
+                placeholder="Search Files"
+                [class.bg-p200]="!!word"
+                [ngModel]="word"
+                (ngModelChange)="searchFiles({ word: $event })"
+              />
+
+              @if (word) {
                 <button
-                  class="file-row rounded-m-md flex h-11 w-full cursor-pointer items-center py-1 pr-2 text-left text-base"
-                  [ngClass]="
-                    node.data.file && selected === node.data.file
-                      ? 'bg-selected-row'
-                      : 'hover:bg-m-basic-hover'
-                  "
-                  [style.padding-left.px]="(node.level - 1) * 12"
-                  [attr.aria-expanded]="
-                    node.hasChildren ? !!node.isExpanded : null
-                  "
-                  [attr.aria-pressed]="
-                    node.data.file ? selected === node.data.file : null
-                  "
-                  [attr.aria-label]="node.data.file?.path ?? node.data.name"
-                  (click)="
-                    node.data.file
-                      ? switchFile({ file: node.data.file })
-                      : node.toggleExpanded()
-                  "
+                  type="button"
+                  aria-label="Clear file search"
+                  class="file-row text-s1 rounded-m-md bg-p200 hover:bg-p300 ml-3 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center"
+                  (click)="searchFiles({ word: '' })"
                 >
-                  <span class="text-s500 ml-3 mr-1 h-6 w-6 shrink-0">
-                    @if (node.hasChildren && node.isExpanded) {
-                      <m-chevron-down-icon></m-chevron-down-icon>
-                    } @else if (node.hasChildren) {
-                      <m-chevron-right-icon></m-chevron-right-icon>
-                    }
-                  </span>
-                  <span class="text-s500 h-6 w-6 shrink-0">
-                    @if (node.data.file) {
-                      <m-document-icon></m-document-icon>
-                    } @else if (node.isExpanded) {
-                      <m-folder-open-icon></m-folder-open-icon>
-                    } @else {
-                      <m-folder-closed-icon></m-folder-closed-icon>
-                    }
-                  </span>
-                  <span mOverflowTooltip class="ml-2 min-w-[2px] truncate">{{
-                    node.data.name
-                  }}</span>
-                  @if (
-                    node.data.file &&
-                    state({ file: node.data.file }).isUnresolved
-                  ) {
-                    <span class="text-r1 ml-2" title="Needs resolution">!</span>
-                  }
+                  <m-delete-icon></m-delete-icon>
                 </button>
-              </ng-template>
-            </tree-root>
-          } @else {
-            @for (file of tabFiles; track file.path) {
-              @let parts = file.path.split('/');
-              @let fileState = state({ file: file });
-              @let status = fileStatus({ file: file, state: fileState });
-              <button
-                class="change-row rounded-m-md aria-pressed:bg-selected-row aria-[pressed=false]:hover:bg-m-basic-hover ml-6 mr-5 flex shrink-0 cursor-pointer items-center gap-3 py-2 pl-3 pr-6 text-left text-base first:mt-4"
-                [attr.aria-pressed]="selected === file"
-                (click)="switchFile({ file: file })"
-              >
-                <span class="flex min-w-0 flex-1 flex-col">
-                  <span mOverflowTooltip class="text-s1 truncate">{{
-                    parts.at(-1)
-                  }}</span>
-                  <span mOverflowTooltip class="text-s400 truncate">{{
-                    parts.slice(0, -1).join('/')
-                  }}</span>
-                </span>
-                <span
-                  [class]="
-                    fileState.isUnresolved
-                      ? 'text-r1'
-                      : fileState.isEdited
-                        ? 'text-g700'
-                        : 'text-s400'
-                  "
-                  [title]="
-                    fileState.isUnresolved
-                      ? 'Needs resolution'
-                      : fileState.isEdited
-                        ? 'Edited or resolved in this merge draft'
-                        : 'Automatic merge change'
-                  "
-                  >{{ status }}</span
-                >
-              </button>
-            } @empty {
-              <div
-                class="text-s500 flex h-full w-full items-center justify-center text-xl"
-              >
-                No changes
-              </div>
-            }
+              }
+            </div>
           }
+          <div class="flex min-h-0 flex-1 flex-col overflow-auto">
+            @if (tab === 'Files' && !word) {
+              <tree-root
+                #itemsTree
+                class="ml-6 mr-5 mt-2 block"
+                [nodes]="nodes"
+                [options]="treeOptions"
+                (initialized)="revealSelectedFile({ tree: itemsTree })"
+              >
+                <ng-template #treeNodeTemplate let-node="node">
+                  <button
+                    class="file-row rounded-m-md flex h-11 w-full cursor-pointer items-center py-1 pr-2 text-left text-base"
+                    [ngClass]="
+                      node.data.file && selected === node.data.file
+                        ? 'bg-selected-row'
+                        : 'hover:bg-m-basic-hover'
+                    "
+                    [style.padding-left.px]="(node.level - 1) * 12"
+                    [attr.aria-expanded]="
+                      node.hasChildren ? !!node.isExpanded : null
+                    "
+                    [attr.aria-pressed]="
+                      node.data.file ? selected === node.data.file : null
+                    "
+                    [attr.aria-label]="node.data.file?.path ?? node.data.name"
+                    (click)="
+                      node.data.file
+                        ? switchFile({ file: node.data.file })
+                        : node.toggleExpanded()
+                    "
+                  >
+                    <span class="text-s500 ml-3 mr-1 h-6 w-6 shrink-0">
+                      @if (node.hasChildren && node.isExpanded) {
+                        <m-chevron-down-icon></m-chevron-down-icon>
+                      } @else if (node.hasChildren) {
+                        <m-chevron-right-icon></m-chevron-right-icon>
+                      }
+                    </span>
+                    <span class="text-s500 h-6 w-6 shrink-0">
+                      @if (node.data.file) {
+                        <m-document-icon></m-document-icon>
+                      } @else if (node.isExpanded) {
+                        <m-folder-open-icon></m-folder-open-icon>
+                      } @else {
+                        <m-folder-closed-icon></m-folder-closed-icon>
+                      }
+                    </span>
+                    <span mOverflowTooltip class="ml-2 min-w-[2px] truncate">{{
+                      node.data.name
+                    }}</span>
+                    @if (
+                      node.data.file &&
+                      state({ file: node.data.file }).isUnresolved
+                    ) {
+                      <span class="text-r1 ml-2" title="Needs resolution"
+                        >!</span
+                      >
+                    }
+                  </button>
+                </ng-template>
+              </tree-root>
+            } @else {
+              @for (file of word ? filteredFiles : tabFiles; track file.path) {
+                @let parts = file.path.split('/');
+                @let fileState = state({ file: file });
+                @let status = fileStatus({ file: file, state: fileState });
+                <button
+                  class="change-row rounded-m-md aria-pressed:bg-selected-row aria-[pressed=false]:hover:bg-m-basic-hover ml-6 mr-5 flex min-w-0 shrink-0 cursor-pointer items-center gap-3 py-2 pl-3 pr-6 text-left text-base first:mt-4"
+                  [attr.aria-pressed]="selected === file"
+                  (click)="switchFile({ file: file })"
+                >
+                  <span class="flex min-w-0 flex-1 flex-col">
+                    <span mOverflowTooltip class="text-s1 truncate">{{
+                      parts.at(-1)
+                    }}</span>
+                    <span
+                      mOverflowTooltip
+                      dir="rtl"
+                      class="text-s400 truncate text-left"
+                    >
+                      <bdi dir="ltr">{{ parts.slice(0, -1).join('/') }}</bdi>
+                    </span>
+                  </span>
+                  <span
+                    [class.invisible]="!!word && !fileState.isUnresolved"
+                    class="w-[6em] shrink-0 whitespace-nowrap text-right"
+                    [class]="
+                      fileState.isUnresolved
+                        ? 'text-r1'
+                        : fileState.isEdited
+                          ? 'text-g700'
+                          : 'text-s400'
+                    "
+                    [title]="
+                      fileState.isUnresolved
+                        ? 'Needs resolution'
+                        : fileState.isEdited
+                          ? 'Edited or resolved in this merge draft'
+                          : 'Automatic merge change'
+                    "
+                    >{{ status }}</span
+                  >
+                </button>
+              } @empty {
+                <div
+                  class="text-s500 flex h-full w-full items-center justify-center text-xl"
+                >
+                  {{ word ? 'No matching files' : 'No changes' }}
+                </div>
+              }
+            }
+          </div>
         </aside>
         <div class="flex min-w-0 gap-6">
           <section

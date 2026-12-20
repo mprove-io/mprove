@@ -105,20 +105,22 @@
                 }"
                 (click)="fileItemOnClick(fileItem.fileId)"
               >
-                <div class="flex flex-col">
+                <div class="flex min-w-0 flex-1 flex-col">
                   <div mOverflowTooltip class="text-s1 truncate text-base">
                     {{ fileItem.fileName }}
                   </div>
 
-                  <div mOverflowTooltip class="text-s400 truncate text-base">
-                    {{ fileItem.parentPath }}
+                  <div
+                    mOverflowTooltip
+                    dir="rtl"
+                    class="text-s400 truncate text-left text-base"
+                  >
+                    <bdi dir="ltr">{{ fileItem.parentPath }}</bdi>
                   </div>
                 </div>
 
-                <div class="flex-grow"></div>
-
                 <m-files-right-panel-toggle
-                  class="ml-5"
+                  class="ml-5 shrink-0"
                   [fileNodeId]="fileItem.fileNodeId"
                   [secondFileNodeId]="secondFileNodeId"
                 ></m-files-right-panel-toggle>
@@ -292,8 +294,12 @@
                 {{ change.fileName }}
               </span>
 
-              <span mOverflowTooltip class="text-s400 truncate text-base">
-                {{ change.parentPath }}
+              <span
+                mOverflowTooltip
+                dir="rtl"
+                class="text-s400 truncate text-left text-base"
+              >
+                <bdi dir="ltr">{{ change.parentPath }}</bdi>
               </span>
             </span>
 

@@ -21,6 +21,7 @@ import { languages } from '@codemirror/language-data';
 import { highlightSelectionMatches, searchKeymap } from '@codemirror/search';
 import { EditorState, type Extension } from '@codemirror/state';
 import { EditorView, keymap, ViewPlugin } from '@codemirror/view';
+import uFuzzy from '@leeoniya/ufuzzy';
 import { firstValueFrom } from 'rxjs';
 import {
   VS_LIGHT_THEME_EXTRA_DIFF,
@@ -157,6 +158,8 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
   draft: MergeDraft;
   selected: MergeFile;
   nodes: DraftNode[] = [];
+  word = '';
+  filteredFiles: MergeFile[] = [];
   readonly treeOptions = { actionMapping: { mouse: {} }, displayField: 'name' };
   key: string;
   isDirty = false;
@@ -317,11 +320,34 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     let { tab } = item;
 
     this.tab = tab;
+    this.searchFiles({ word: '' });
     this.comparisonBase = 'target';
 
     if (this.tabFiles.indexOf(this.selected) < 0) {
       this.selected = undefined;
     }
+  }
+
+  searchFiles(item: { word: string }): void {
+    let { word } = item;
+
+    this.word = word;
+
+    if (!word) {
+      this.filteredFiles = [];
+
+      return;
+    }
+
+    let files: MergeFile[] = this.draft.data.files;
+
+    let paths: string[] = files.map(file => file.path);
+
+    let indices: number[] = new uFuzzy().filter(paths, word) ?? [];
+
+    this.filteredFiles = indices
+      .map(index => files[index])
+      .sort((a, b) => (a.path > b.path ? 1 : b.path > a.path ? -1 : 0));
   }
 
   revealSelectedFile(item: { tree: TreeComponent }): void {
@@ -601,6 +627,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
 
     if (file) {
       this.tab = 'Files';
+      this.searchFiles({ word: '' });
       this.selected = file;
       this.cd.detectChanges();
 
