@@ -627,10 +627,15 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
   }
 
   get canCommit(): boolean {
+    let isAllowed = !this.isValidating && this.isCommitReady;
+
+    return isAllowed;
+  }
+
+  get isCommitReady(): boolean {
     let isReady: boolean =
       !this.isBusy &&
       !this.isSaving &&
-      !this.isValidating &&
       !this.isSuperseded &&
       !this.draft.data.isStale &&
       !this.isValidationNeeded &&

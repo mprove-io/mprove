@@ -6,21 +6,31 @@
 >
   @if (draft?.data; as data) {
     @let unresolvedCount = unresolved.length;
+    @let version = selected ? state({ file: selected }).version : undefined;
+    @let hasText =
+      selected &&
+      (version?.content != null ||
+        edit?.content != null ||
+        (!version &&
+          (selected.target?.content != null ||
+            selected.source?.content != null ||
+            selected.initial?.content != null) &&
+          tab !== 'Files'));
     <div class="text-s1 flex h-full flex-col text-lg">
       <main
-        class="grid min-h-0 flex-1 grid-cols-[22rem_auto_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-x-6 px-6"
+        class="grid min-h-0 flex-1 grid-cols-[22rem_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-x-6 px-6"
       >
         <nav
           aria-labelledby="merge-title"
-          class="col-span-2 flex items-center gap-1 whitespace-nowrap py-4"
+          class="mr-2.5 flex items-center gap-1 py-4 pr-6"
         >
-          <h2 id="merge-title" class="mr-3 shrink-0 text-2xl font-semibold"
+          <h2 id="merge-title" class="mr-auto pr-2 text-2xl font-semibold"
             >Resolve merge conflicts</h2
           >
           @for (name of tabs; track name) {
             <button
               type="button"
-              class="list-toolbar-action text-s500 aria-pressed:text-m500 whitespace-nowrap text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] enabled:cursor-pointer aria-pressed:font-semibold"
+              class="list-toolbar-action text-s500 aria-pressed:text-m500 whitespace-nowrap text-right text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] enabled:cursor-pointer aria-pressed:font-semibold"
               [attr.data-label]="name"
               [attr.aria-pressed]="tab === name"
               (click)="tab !== name && switchTab({ tab: name })"
@@ -31,6 +41,22 @@
         <header
           class="flex min-w-0 items-center gap-3 overflow-x-auto whitespace-nowrap py-4"
         >
+          @if (tab === 'Changes' && hasText) {
+            <div
+              class="text-s500 ml-6 flex min-w-[14rem] items-center gap-2 text-base"
+            >
+              <span class="shrink-0 font-semibold">Compare with</span>
+              <m-form-picker
+                class="min-w-0 max-w-[16rem] text-base"
+                label="Compare with"
+                [items]="comparisonOptions"
+                [searchable]="false"
+                bindLabel="label"
+                bindValue="value"
+                [(ngModel)]="comparisonBase"
+              ></m-form-picker>
+            </div>
+          }
           @if (data.isStale && !isSuperseded) {
             <div class="title-group flex min-w-0 items-center gap-3">
               <span mOverflowTooltip role="status"
@@ -78,7 +104,7 @@
               <button
                 type="button"
                 class="bg-m600 text-m0 rounded-m-md ml-3 h-11 px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
-                [attr.aria-busy]="isValidating"
+                [attr.aria-busy]="isValidating && isCommitReady"
                 [disabled]="isBusy || (!canCommit && !isSaving && !isDirty)"
                 [attr.aria-disabled]="!canCommit || null"
                 (click)="openCommit({ dialog: commitDialog, message: message })"
@@ -254,20 +280,11 @@
             }
           }
         </aside>
-        <div class="col-span-2 flex min-w-0 gap-6">
+        <div class="flex min-w-0 gap-6">
           <section
             class="bg-m0 rounded-m-lg flex min-w-0 flex-1 flex-col overflow-hidden px-6 shadow"
           >
             @if (selected) {
-              @let version = state({ file: selected }).version;
-              @let hasText =
-                version?.content != null ||
-                edit?.content != null ||
-                (!version &&
-                  (selected.target?.content != null ||
-                    selected.source?.content != null ||
-                    selected.initial?.content != null) &&
-                  tab !== 'Files');
               <div
                 class="panel-toolbar-height border-s300 text-s500 flex shrink-0 items-center overflow-x-auto whitespace-nowrap border-b text-base"
               >
@@ -280,18 +297,6 @@
                     [title]="selected.path"
                     >{{ selected.path.split('/').pop() }}</span
                   >
-                  @if (tab === 'Changes' && hasText) {
-                    <span class="shrink-0 font-semibold">Compare with</span>
-                    <m-form-picker
-                      class="min-w-0 max-w-[45%] shrink-0 text-base"
-                      label="Compare with"
-                      [items]="comparisonOptions"
-                      [searchable]="false"
-                      bindLabel="label"
-                      bindValue="value"
-                      [(ngModel)]="comparisonBase"
-                    ></m-form-picker>
-                  }
                 </div>
                 <div
                   class="merge-controls flex shrink-0 items-center justify-end gap-1"
@@ -345,7 +350,7 @@
                     }
                     @if (edit) {
                       <button
-                        class="panel-outline-action panel-outline-action-compact"
+                        class="panel-outline-action panel-outline-action-compact [button+&]:ml-2"
                         [disabled]="isBusy"
                         (click)="change({})"
                         >Revert file</button

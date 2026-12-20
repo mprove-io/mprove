@@ -21,9 +21,7 @@ dialog.commit-dialog {
 
 main > div > aside {
   width: 22rem;
-  min-width: 18rem;
-  max-width: max(22rem, 40%);
-  resize: horizontal;
+  flex-shrink: 0;
 }
 
 button:not(
