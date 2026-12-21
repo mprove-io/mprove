@@ -7,8 +7,8 @@ import type { ProjectLt } from '#common/types/shared/st-lt/projects/project-lt';
 import type { ProjectSt } from '#common/types/shared/st-lt/projects/project-st';
 import type { DiskConfig } from '#disk/config/disk-config';
 import { createGit } from '#disk/functions/git/create-git/create-git';
+import { hasOriginBranch } from '#disk/functions/git/has-origin-branch/has-origin-branch';
 import { isLocalBranchExist } from '#disk/functions/git/is-local-branch-exist/is-local-branch-exist';
-import { isRemoteBranchExist } from '#disk/functions/git/is-remote-branch-exist/is-remote-branch-exist';
 import { checkRestoreOrgProjectRepo } from '#disk/functions/restore/check-restore-org-project-repo/check-restore-org-project-repo';
 import { DiskTabService } from '#disk/services/disk-tab/disk-tab.service';
 import type { DiskResultForOperation } from '#disk/types/disk-result-for-operation';
@@ -85,11 +85,9 @@ export class IsBranchExistService {
       ),
       Result.bind('isBranchExist', v =>
         v.isRemote === true
-          ? isRemoteBranchExist({
-              repoDir: v.repoDir,
-              remoteBranch: v.branch,
-              git: v.git,
-              isFetch: true
+          ? hasOriginBranch({
+              branch: v.branch,
+              git: v.git
             })
           : isLocalBranchExist({
               repoDir: v.repoDir,

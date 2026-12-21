@@ -65,7 +65,6 @@ export class GetQueryInfoService {
     getMalloy: boolean;
     getSql: boolean;
     getData: boolean;
-    isFetch: boolean;
   }): Result.ResultAsync<ToBackendGetQueryInfoOutput, GetQueryInfoError> {
     return Result.pipe(
       Result.succeed(item),

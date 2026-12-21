@@ -56,7 +56,7 @@ export async function publishRepoMerge(item: {
         : getRepoStatus({
             repoDir: v.repo.repoDir,
             git: v.repo.git,
-            isFetch: !v.isTheirBranchRemote
+            isFetch: false
           })
     ),
     Result.bind('itemCatalog', async v =>

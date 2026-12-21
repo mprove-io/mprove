@@ -144,8 +144,7 @@ test('1', async t => {
             timezone: 'UTC',
             getMalloy: false,
             getSql: false,
-            getData: false,
-            isFetch: false
+            getData: false
           }
         },
         apiKey: unwrapBackendResponseOutput({ response: generateResp }).apiKey

@@ -151,8 +151,7 @@ export class GetQueryInfoCommand extends CustomCommand {
       timeRangeFractionBrick: this.timeRange,
       getMalloy: this.getMalloy,
       getSql: this.getSql,
-      getData: this.getData,
-      isFetch: true
+      getData: this.getData
     };
 
     let getQueryInfoOutputResult: Result.Result<

@@ -238,7 +238,7 @@ export class PushRepoService {
         getRepoStatus({
           repoDir: v.repoDir,
           git: v.git,
-          isFetch: true
+          isFetch: false
         })
       ),
       Result.bind('repoItemCatalog', v =>

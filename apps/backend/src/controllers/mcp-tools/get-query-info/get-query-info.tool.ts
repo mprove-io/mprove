@@ -57,7 +57,6 @@ export class GetQueryInfoTool {
         getMalloy: item.getMalloy,
         getSql: item.getSql,
         getData: item.getData,
-        isFetch: item.isFetch,
         user: (request as any).user as UserTab,
         apiKeyParsed: (request as any).apiKeyParsed as McpApiKeyParsed
       }),
@@ -88,8 +87,7 @@ export class GetQueryInfoTool {
           timeRangeFractionBrick: v.timeRangeFractionBrick,
           getMalloy: v.getMalloy,
           getSql: v.getSql,
-          getData: v.getData,
-          isFetch: v.isFetch
+          getData: v.getData
         })
       )
     );

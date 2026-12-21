@@ -1,17 +1,17 @@
 import { z } from 'zod';
 import { assertTypesEqual } from '#common/functions/assert-types-equal/assert-types-equal';
 import {
+  type DiskBranchIsNotExistError,
+  zDiskBranchIsNotExistError
+} from '#common/types/disk/errors/disk-branch-is-not-exist-error';
+import {
   type DiskCheckRestoreOrgProjectRepoBranchError,
   zDiskCheckRestoreOrgProjectRepoBranchError
 } from '#common/types/disk/function-errors/disk-check-restore-org-project-repo-branch-error';
 import {
-  type DiskGetEffectiveIsFetchError,
-  zDiskGetEffectiveIsFetchError
-} from '#common/types/disk/function-errors/disk-get-effective-is-fetch-error';
-import {
-  type DiskGetIsFetchedAfterCheckoutRequestedBranchError,
-  zDiskGetIsFetchedAfterCheckoutRequestedBranchError
-} from '#common/types/disk/function-errors/disk-get-is-fetched-after-checkout-requested-branch-error';
+  type DiskCheckoutBranchError,
+  zDiskCheckoutBranchError
+} from '#common/types/disk/function-errors/disk-checkout-branch-error';
 import {
   type DiskGetNodesAndFilesError,
   zDiskGetNodesAndFilesError
@@ -23,15 +23,15 @@ import {
 
 export type ToDiskGetCatalogNodesError =
   | DiskCheckRestoreOrgProjectRepoBranchError
-  | DiskGetEffectiveIsFetchError
-  | DiskGetIsFetchedAfterCheckoutRequestedBranchError
+  | DiskBranchIsNotExistError
+  | DiskCheckoutBranchError
   | DiskGetNodesAndFilesError
   | DiskGetRepoStatusError;
 
 export let zToDiskGetCatalogNodesError = z.union([
   zDiskCheckRestoreOrgProjectRepoBranchError,
-  zDiskGetEffectiveIsFetchError,
-  zDiskGetIsFetchedAfterCheckoutRequestedBranchError,
+  zDiskBranchIsNotExistError,
+  zDiskCheckoutBranchError,
   zDiskGetNodesAndFilesError,
   zDiskGetRepoStatusError
 ]);

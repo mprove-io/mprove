@@ -31,21 +31,21 @@ import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import type { ToBackendCreateBranchRequest } from '#common/types/backend/routes/branches/create-branch/create-branch-request';
 import type { ToBackendGetDevRepoStatusOutput } from '#common/types/backend/routes/repos/get-dev-repo-status/get-dev-repo-status-output';
 import type { RepoType } from '#common/types/disk/parts/repo/repo-type';
-import type { BranchItem } from '#common/types/front/repo/branch-item';
 import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { SharedModule } from '#front/app/modules/shared/shared.module';
 import { NavQuery } from '#front/app/queries/nav.query';
 import { UserQuery, UserState } from '#front/app/queries/user.query';
 import { ApiService } from '#front/app/services/api.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
+import type { BranchPickerItem } from '../branch-select.component';
 
 export type CreateBranchDialogData = {
   apiService: ApiService;
   orgId: string;
   projectId: string;
-  branchesList: BranchItem[];
+  branchesList: BranchPickerItem[];
   devRepo?: ToBackendGetDevRepoStatusOutput;
-  selectedBranchItem: BranchItem;
+  selectedBranchItem: BranchPickerItem;
 };
 
 @Component({
@@ -85,7 +85,7 @@ export class CreateBranchDialogComponent implements OnInit {
   readonly isDevRepoDisabled =
     isUndefined(this.ref.data.devRepo?.repoStatus) || this.isDevRepoDirty;
 
-  branchesList: BranchItem[] = [];
+  branchesList: BranchPickerItem[] = [];
 
   targetRepoType: RepoType;
 
@@ -133,7 +133,7 @@ export class CreateBranchDialogComponent implements OnInit {
       branch => branch.repoType === repoType
     );
 
-    let sourceBranch: BranchItem =
+    let sourceBranch: BranchPickerItem =
       this.branchesList.find(
         branch => branch.extraId === this.ref.data.selectedBranchItem?.extraId
       ) ?? this.branchesList[0];
@@ -152,7 +152,7 @@ export class CreateBranchDialogComponent implements OnInit {
       return;
     }
 
-    let sourceBranch: BranchItem = this.branchesList.find(
+    let sourceBranch: BranchPickerItem = this.branchesList.find(
       branch => branch.extraId === this.createBranchForm.value.fromBranch
     );
 

@@ -17,7 +17,6 @@ export type McpToolGetQueryInfoInput = {
   getMalloy: boolean;
   getSql: boolean;
   getData: boolean;
-  isFetch: boolean;
 };
 
 export let zMcpToolGetQueryInfoInput = z
@@ -65,8 +64,7 @@ export let zMcpToolGetQueryInfoInput = z
       .describe('Time range fraction brick. Omit to use default.'),
     getMalloy: z.boolean().describe('Include Malloy query in output'),
     getSql: z.boolean().describe('Include SQL query in output'),
-    getData: z.boolean().describe('Include query data in output'),
-    isFetch: z.boolean().describe('Fetch latest data from the database')
+    getData: z.boolean().describe('Include query data in output')
   })
   .meta({ id: 'McpToolGetQueryInfoInput' });
 

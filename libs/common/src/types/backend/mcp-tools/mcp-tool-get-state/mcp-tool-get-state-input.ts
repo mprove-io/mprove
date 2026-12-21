@@ -23,7 +23,7 @@ export let zMcpToolGetStateInput = z
     repoId: z.string().describe('Repository ID'),
     branchId: z.string().describe('Git branch name'),
     envId: z.string().describe('Environment ID'),
-    isFetch: z.boolean().describe('Fetch latest data from the database'),
+    isFetch: z.boolean().describe('Fetch from origin when getRepo is true'),
     getErrors: z.boolean().describe('Include validation errors in output'),
     getRepo: z.boolean().describe('Include repo info in output'),
     getRepoNodes: z.boolean().describe('Include repo file nodes in output'),

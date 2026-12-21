@@ -88,7 +88,7 @@ export class RevertRepoToRemoteService {
           repoDir: v.repoDir,
           branchName: v.branch,
           git: v.git,
-          isFetch: true
+          isFetch: false
         })
       ),
       Result.bind('isRemoteBranchExist', v =>
@@ -96,7 +96,7 @@ export class RevertRepoToRemoteService {
           repoDir: v.repoDir,
           remoteBranch: v.branch,
           git: v.git,
-          isFetch: false
+          isFetch: true
         })
       ),
       Result.andThrough(v =>

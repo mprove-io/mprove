@@ -136,7 +136,7 @@ export class SeedProjectService {
         getRepoStatus({
           repoDir: v.devRepoDir,
           git: v.devGit,
-          isFetch: true
+          isFetch: false
         })
       ),
       Result.map(

@@ -8,13 +8,13 @@ import type { ProjectLt } from '#common/types/shared/st-lt/projects/project-lt';
 import type { ProjectSt } from '#common/types/shared/st-lt/projects/project-st';
 import type { DiskConfig } from '#disk/config/disk-config';
 import { getNodesAndFiles } from '#disk/functions/disk/get-nodes-and-files/get-nodes-and-files';
+import { checkoutBranch } from '#disk/functions/git/checkout-branch/checkout-branch';
 import { createGit } from '#disk/functions/git/create-git/create-git';
 import { getRepoStatus } from '#disk/functions/git/get-repo-status/get-repo-status';
+import { isLocalBranchExist } from '#disk/functions/git/is-local-branch-exist/is-local-branch-exist';
 import { checkRestoreOrgProjectRepoBranch } from '#disk/functions/restore/check-restore-org-project-repo-branch/check-restore-org-project-repo-branch';
 import { DiskTabService } from '#disk/services/disk-tab/disk-tab.service';
 import type { DiskResultForOperation } from '#disk/types/disk-result-for-operation';
-import { getEffectiveIsFetch } from './get-effective-is-fetch/get-effective-is-fetch';
-import { getIsFetchedAfterCheckoutRequestedBranch } from './get-is-fetched-after-checkout-requested-branch/get-is-fetched-after-checkout-requested-branch';
 
 @Injectable()
 export class GetCatalogNodesService {
@@ -88,22 +88,39 @@ export class GetCatalogNodesService {
           passPhrase: v.passPhrase
         })
       ),
-      Result.bind('effectiveIsFetch', async v =>
-        getEffectiveIsFetch({
-          isFetch: v.isFetch,
-          repoDir: v.repoDir
-        })
-      ),
-      Result.bind('isFetched', async v =>
+      Result.andThrough(async v => {
+        if (isUndefined(v.branch)) {
+          return Result.succeed();
+        }
+
+        let isBranchExist: boolean = await Result.unwrap(
+          isLocalBranchExist({
+            repoDir: v.repoDir,
+            localBranch: v.branch
+          })
+        );
+
+        return isBranchExist === false
+          ? Result.fail({ code: 'DISK_BRANCH_IS_NOT_EXIST' })
+          : Result.succeed();
+      }),
+      Result.andThrough(async v =>
         isUndefined(v.branch)
-          ? Result.succeed(false)
-          : getIsFetchedAfterCheckoutRequestedBranch({
-              branch: v.branch,
+          ? Result.succeed()
+          : checkoutBranch({
               repoDir: v.repoDir,
+              branchName: v.branch,
               git: v.git,
-              isFetch: v.effectiveIsFetch
+              isFetch: false
             })
       ),
+      Result.andThrough(async v => {
+        if (v.isFetch) {
+          await v.git.fetch('origin', ['--prune']);
+        }
+
+        return Result.succeed();
+      }),
       Result.bind('itemCatalog', v =>
         getNodesAndFiles({
           projectId: v.projectId,
@@ -117,7 +134,7 @@ export class GetCatalogNodesService {
         getRepoStatus({
           repoDir: v.repoDir,
           git: v.git,
-          isFetch: v.isFetched === true ? false : v.effectiveIsFetch
+          isFetch: false
         })
       ),
       Result.map(

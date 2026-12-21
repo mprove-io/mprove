@@ -4,8 +4,8 @@ import { PROD_REPO_ID } from '#common/constants/top';
 import type { DiskDeleteBranchFromRepositoriesError } from '#common/types/disk/function-errors/disk-delete-branch-from-repositories-error';
 import { deleteLocalBranch } from '#disk/controllers/branches/delete-branch/delete-branch-from-repositories/delete-local-branch/delete-local-branch';
 import { deleteRemoteBranch } from '#disk/controllers/branches/delete-branch/delete-branch-from-repositories/delete-remote-branch/delete-remote-branch';
+import { hasOriginBranch } from '#disk/functions/git/has-origin-branch/has-origin-branch';
 import { isLocalBranchExist } from '#disk/functions/git/is-local-branch-exist/is-local-branch-exist';
-import { isRemoteBranchExist } from '#disk/functions/git/is-remote-branch-exist/is-remote-branch-exist';
 
 export async function deleteBranchFromRepositories(item: {
   projectDir: string;
@@ -19,11 +19,9 @@ export async function deleteBranchFromRepositories(item: {
     Result.succeed(item),
     Result.bind('isRemoteBranchExist', async v =>
       v.repoId === PROD_REPO_ID
-        ? isRemoteBranchExist({
-            repoDir: v.repoDir,
-            remoteBranch: v.branch,
-            git: v.git,
-            isFetch: true
+        ? hasOriginBranch({
+            branch: v.branch,
+            git: v.git
           })
         : Result.succeed(false)
     ),

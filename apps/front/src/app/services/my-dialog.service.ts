@@ -476,7 +476,9 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: compactFormDialogWidth
+      width: 'fit-content',
+      minWidth: compactFormDialogWidth,
+      maxWidth: 'min(960px, 100%)'
     });
   }
 

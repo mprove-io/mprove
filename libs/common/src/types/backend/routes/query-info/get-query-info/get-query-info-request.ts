@@ -24,7 +24,6 @@ export type ToBackendGetQueryInfoRequest = {
     getMalloy: boolean;
     getSql: boolean;
     getData: boolean;
-    isFetch: boolean;
   };
 };
 
@@ -49,8 +48,7 @@ export let zToBackendGetQueryInfoRequest = z
         timeRangeFractionBrick: z.string().nullish(),
         getMalloy: z.boolean(),
         getSql: z.boolean(),
-        getData: z.boolean(),
-        isFetch: z.boolean()
+        getData: z.boolean()
       })
       .meta({ id: 'ToBackendGetQueryInfoInput' })
   })

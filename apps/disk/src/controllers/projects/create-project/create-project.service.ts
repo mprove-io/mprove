@@ -132,7 +132,7 @@ export class CreateProjectService {
         getRepoStatus({
           repoDir: v.prodRepoDir,
           git: v.prodGit,
-          isFetch: true
+          isFetch: false
         })
       ),
       Result.map(

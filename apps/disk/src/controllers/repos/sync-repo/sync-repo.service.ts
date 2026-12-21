@@ -161,7 +161,7 @@ export class SyncRepoService {
         getRepoStatus({
           repoDir: v.repoDir,
           git: v.git,
-          isFetch: true,
+          isFetch: false,
           addContent: true,
           expandRenamed: true
         })

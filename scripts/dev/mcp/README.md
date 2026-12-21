@@ -48,7 +48,7 @@ pnpm mcp get-state '{"projectId":"project-id","repoId":"repo-id","branchId":"bra
 
 pnpm mcp get-model '{"projectId":"project-id","repoId":"repo-id","branchId":"branch-id","envId":"env-id","modelId":"model-id","getMalloy":true}'
 
-pnpm mcp get-query-info '{"projectId":"project-id","repoId":"repo-id","branchId":"branch-id","envId":"env-id","chartId":"chart-id","timezone":"UTC","getMalloy":true,"getSql":true,"getData":true,"isFetch":false}'
+pnpm mcp get-query-info '{"projectId":"project-id","repoId":"repo-id","branchId":"branch-id","envId":"env-id","chartId":"chart-id","timezone":"UTC","getMalloy":true,"getSql":true,"getData":true}'
 
 pnpm mcp get-sample '{"projectId":"project-id","envId":"env-id","connectionId":"connection-id","schemaName":"public","tableName":"table-name"}'
 

@@ -31,7 +31,7 @@ export async function initializeAndPushManagedProd(item: {
         repoDir: v.prodDir,
         branch: BRANCH_MAIN,
         git: prodGit,
-        isFetch: true
+        isFetch: false
       });
     })
   );

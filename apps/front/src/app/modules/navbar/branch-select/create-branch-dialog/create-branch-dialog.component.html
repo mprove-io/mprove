@@ -6,7 +6,7 @@
   >
 
   <form
-    class="aligned-fields"
+    class="aligned-fields !gap-x-2"
     [formGroup]="createBranchForm"
     (ngSubmit)="create()"
   >
@@ -112,26 +112,31 @@
     <div class="aligned-field-row items-center">
       <div>Source branch</div>
 
-      <m-form-picker
-        #createBranchSelect
-        data-cy="createBranchSelect"
-        class="text-base"
-        [items]="branchesList"
-        [clearable]="false"
-        [searchable]="false"
-        formControlName="fromBranch"
-        placeholder="Branches"
-        bindLabel="extraName"
-        bindValue="extraId"
-      >
-        <ng-template #pickerLabel let-item="item">
-          <div mOverflowTooltip class="ml-1 truncate">{{ item.extraName }}</div>
-        </ng-template>
+      <div class="flex min-w-0 items-center gap-2">
+        <m-form-picker
+          #createBranchSelect
+          data-cy="createBranchSelect"
+          class="text-base"
+          [items]="branchesList"
+          [clearable]="false"
+          [searchable]="false"
+          formControlName="fromBranch"
+          label="Source branch"
+          placeholder="Select"
+          bindLabel="pickerLabel"
+          bindValue="extraId"
+        >
+          <ng-template #pickerLabel let-item="item">
+            <div mOverflowTooltip class="truncate">{{ item.pickerLabel }}</div>
+          </ng-template>
 
-        <ng-template #pickerOption let-item="item">
-          <div mOverflowTooltip class="ml-1 truncate">{{ item.extraName }}</div>
-        </ng-template>
-      </m-form-picker>
+          <ng-template #pickerOption let-item="item">
+            <div mOverflowTooltip class="ml-1 truncate">{{
+              item.pickerLabel
+            }}</div>
+          </ng-template>
+        </m-form-picker>
+      </div>
     </div>
 
     <div class="dialog-actions">

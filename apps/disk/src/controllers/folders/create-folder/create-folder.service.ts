@@ -128,7 +128,7 @@ export class CreateFolderService {
         getRepoStatus({
           repoDir: v.repoDir,
           git: v.git,
-          isFetch: true
+          isFetch: false
         })
       ),
       Result.bind('itemCatalog', v =>

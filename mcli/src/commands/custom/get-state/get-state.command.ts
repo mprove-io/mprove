@@ -63,6 +63,10 @@ export class GetStateCommand extends CustomCommand {
     description: '(default false), show repo in output'
   });
 
+  isFetch = Option.Boolean('--fetch', false, {
+    description: 'Fetch from origin before reporting status with --get-repo'
+  });
+
   getRepoNodes = Option.Boolean('--get-repo-nodes', false, {
     description: '(default false), show repo nodes in output'
   });
@@ -120,7 +124,7 @@ export class GetStateCommand extends CustomCommand {
       repoId: repoId,
       branchId: this.branch,
       envId: this.env,
-      isFetch: true,
+      isFetch: this.isFetch,
       getErrors: this.getErrors,
       getRepo: this.getRepo,
       getRepoNodes: this.getRepoNodes,

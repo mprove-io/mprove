@@ -139,7 +139,7 @@ export class CreateBranchService {
         getRepoStatus({
           repoDir: v.repoDir,
           git: v.git,
-          isFetch: v.isFromRemote === true ? false : true
+          isFetch: false
         })
       ),
       Result.bind('itemCatalog', v =>
