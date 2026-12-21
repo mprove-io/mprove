@@ -41,7 +41,7 @@ import { RecentFilesService } from './recent-files.service';
         [showSelectedSummary]="false"
         [optionTemplate]="fileRow"
         [optionActionTemplate]="isSearching ? undefined : recentAction"
-        [isOptionActionFirst]="true"
+        [isOptionActionAlwaysVisible]="true"
         [value]="selectedMerge?.path ?? (isSecond ? file?.fileNodeId : file?.fileId)"
         [triggerTemplate]="filename"
         [useToolbarTextStyle]="true"
