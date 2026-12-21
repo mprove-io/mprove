@@ -12,7 +12,6 @@ export type ToBackendSaveFileRequest = {
     envId: string;
     fileNodeId: string;
     content: string;
-    invalidateOnly?: boolean;
   };
 };
 
@@ -28,8 +27,7 @@ export let zToBackendSaveFileRequest = z
         branchId: z.string(),
         envId: z.string(),
         fileNodeId: z.string(),
-        content: z.string(),
-        invalidateOnly: z.boolean().nullish()
+        content: z.string()
       })
       .meta({ id: 'ToBackendSaveFileInput' })
   })

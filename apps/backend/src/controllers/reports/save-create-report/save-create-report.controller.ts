@@ -347,6 +347,7 @@ export class SaveCreateReportController {
             operation: 'createFile',
             traceId: body.traceId,
             input: {
+              readFiles: true,
               baseProject: v.prepareReportFilePayload.baseProject,
               repoId: v.repoId,
               branch: v.branchId,

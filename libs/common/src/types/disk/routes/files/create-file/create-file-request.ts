@@ -12,6 +12,7 @@ export type ToDiskCreateFileRequest = {
     baseProject: BaseProject;
     repoId: string;
     branch: string;
+    readFiles: boolean;
     userAlias: string;
     parentNodeId: string;
     fileName: string;
@@ -28,6 +29,7 @@ export let zToDiskCreateFileRequest = z
         baseProject: zBaseProject,
         repoId: z.string(),
         branch: z.string(),
+        readFiles: z.boolean(),
         userAlias: z.string(),
         parentNodeId: z.string(),
         fileName: z.string(),

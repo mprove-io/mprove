@@ -166,8 +166,12 @@ export class SyncRepoController {
           )
         })
       ),
-      Result.andThrough(v =>
-        rebuildBlockmlBranchBridges({
+      Result.andThrough(async v => {
+        if (v.diskSyncRepoOutput.direction === 'from-server') {
+          return Result.succeed();
+        }
+
+        return rebuildBlockmlBranchBridges({
           branchBridges: v.branchBridges,
           envId: v.envId,
           traceId: v.traceId,
@@ -181,15 +185,19 @@ export class SyncRepoController {
           rpcService: this.rpcService,
           cs: this.cs,
           logger: this.logger
-        })
-      ),
-      Result.andThrough(v =>
-        this.db.write({
+        });
+      }),
+      Result.andThrough(async v => {
+        if (v.diskSyncRepoOutput.direction === 'from-server') {
+          return Result.succeed();
+        }
+
+        return this.db.write({
           insertOrUpdate: {
             bridges: [...v.branchBridges]
           }
-        })
-      ),
+        });
+      }),
       Result.bind('currentBridge', v =>
         Result.succeed(v.branchBridges.find(bridge => bridge.envId === v.envId))
       ),

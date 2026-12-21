@@ -105,8 +105,7 @@ export class FileAutosaveService {
         branchId: nav.branchId,
         envId: nav.envId,
         fileNodeId: fileNodeId,
-        content: content,
-        invalidateOnly: true
+        content: content
       },
       isFailed: false
     };

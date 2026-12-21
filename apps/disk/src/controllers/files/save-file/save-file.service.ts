@@ -32,6 +32,7 @@ export class SaveFileService {
     branch: string;
     fileNodeId: string;
     content: string;
+    readFiles: boolean;
     userAlias: string;
   }): Promise<DiskResultForOperation<'saveFile'>> {
     let { baseProject, fileNodeId } = item;
@@ -57,6 +58,7 @@ export class SaveFileService {
         repoDir: `${orgPath}/${orgId}/${projectId}/${item.repoId}`,
         filePath: `${orgPath}/${orgId}/${projectId}/${item.repoId}/${relativeFilePath}`,
         relativeFilePath: relativeFilePath,
+        readFiles: item.readFiles,
         userAlias: item.userAlias,
         content: item.content,
         branch: item.branch,
@@ -131,7 +133,7 @@ export class SaveFileService {
           projectId: v.projectId,
           projectDir: v.projectDir,
           repoId: v.repoId,
-          readFiles: true,
+          readFiles: v.readFiles,
           isRootMproveDir: false
         })
       ),

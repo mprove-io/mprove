@@ -3,11 +3,12 @@ import type { ConfigService } from '@nestjs/config';
 import { Result } from '@praha/byethrow';
 import type { BackendConfig } from '#backend/config/backend-config';
 import type { BridgeTab } from '#backend/drizzle/postgres/tables/bridges';
+import { clearBranchBridgeStructs } from '#backend/functions/blockml/clear-branch-bridge-structs/clear-branch-bridge-structs';
 import { rebuildBlockmlStruct } from '#backend/functions/blockml/rebuild-blockml-struct/rebuild-blockml-struct';
 import type { DbService } from '#backend/services/db/db.service';
 import type { RpcService } from '#backend/services/rpc/rpc.service';
 import type { TabService } from '#backend/services/tab/tab.service';
-import { EMPTY_STRUCT_ID } from '#common/constants/top';
+import { PROD_REPO_ID, PROJECT_ENV_PROD } from '#common/constants/top';
 import { makeId } from '#common/functions/make-id/make-id';
 import type { RebuildBlockmlBranchBridgeError } from '#common/types/backend/function-errors/rebuild-blockml-branch-bridge-error';
 import type { DiskCatalogFile } from '#common/types/disk/parts/catalog/disk-catalog-file';
@@ -27,12 +28,13 @@ export async function rebuildBlockmlBranchBridge(item: {
   cs: ConfigService<BackendConfig>;
   logger: Logger;
 }): Result.ResultAsync<void, RebuildBlockmlBranchBridgeError> {
-  let { bridge, envId } = item;
+  let { bridge, envId, repoId } = item;
 
-  if (bridge.envId !== envId) {
-    bridge.structId = EMPTY_STRUCT_ID;
-
-    bridge.needValidate = true;
+  if (
+    bridge.envId !== envId &&
+    (repoId !== PROD_REPO_ID || bridge.envId !== PROJECT_ENV_PROD)
+  ) {
+    clearBranchBridgeStructs({ branchBridges: [bridge] });
 
     return Result.succeed();
   }

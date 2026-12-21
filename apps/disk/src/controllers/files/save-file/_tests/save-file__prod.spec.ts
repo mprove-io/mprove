@@ -75,6 +75,7 @@ test('1', async t => {
       operation: 'saveFile',
       traceId: traceId,
       input: {
+        readFiles: false,
         baseProject: baseProject,
         repoId: PROD_REPO_ID,
         branch: BRANCH_MAIN,

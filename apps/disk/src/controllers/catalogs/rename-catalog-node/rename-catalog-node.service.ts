@@ -142,7 +142,7 @@ export class RenameCatalogNodeService {
           projectId: v.projectId,
           projectDir: v.projectDir,
           repoId: v.repoId,
-          readFiles: true,
+          readFiles: false,
           isRootMproveDir: false
         })
       ),

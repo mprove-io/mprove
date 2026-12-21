@@ -383,6 +383,7 @@ export class SaveCreateDashboardController {
             operation: 'createFile',
             traceId: body.traceId,
             input: {
+              readFiles: true,
               baseProject: v.baseProject,
               repoId: v.repoId,
               branch: v.branchId,

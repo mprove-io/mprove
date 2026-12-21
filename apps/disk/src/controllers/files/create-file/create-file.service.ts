@@ -32,6 +32,7 @@ export class CreateFileService {
     baseProject: BaseProject;
     repoId: string;
     branch: string;
+    readFiles: boolean;
     userAlias: string;
     parentNodeId: string;
     fileName: string;
@@ -68,6 +69,7 @@ export class CreateFileService {
         parentPath: `${orgPath}/${orgId}/${projectId}/${item.repoId}/${parent}`,
         filePath: `${orgPath}/${orgId}/${projectId}/${item.repoId}/${parent}${item.fileName}`,
         relativeFilePath: relativeFilePath,
+        readFiles: item.readFiles,
         userAlias: item.userAlias,
         content: content,
         branch: item.branch,
@@ -149,7 +151,7 @@ export class CreateFileService {
           projectId: v.projectId,
           projectDir: v.projectDir,
           repoId: v.repoId,
-          readFiles: true,
+          readFiles: v.readFiles,
           isRootMproveDir: false
         })
       ),

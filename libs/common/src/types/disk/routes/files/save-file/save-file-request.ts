@@ -14,6 +14,7 @@ export type ToDiskSaveFileRequest = {
     branch: string;
     fileNodeId: string;
     content: string;
+    readFiles: boolean;
     userAlias: string;
   };
 };
@@ -29,6 +30,7 @@ export let zToDiskSaveFileRequest = z
         branch: z.string(),
         fileNodeId: z.string(),
         content: z.string(),
+        readFiles: z.boolean(),
         userAlias: z.string()
       })
       .meta({ id: 'ToDiskSaveFileRequestInput' })

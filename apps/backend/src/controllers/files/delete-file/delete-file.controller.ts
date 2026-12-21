@@ -1,4 +1,4 @@
-import { Body, Controller, Logger, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Post, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
@@ -14,12 +14,10 @@ import { branchesTable } from '#backend/drizzle/postgres/tables/branches';
 import { bridgesTable } from '#backend/drizzle/postgres/tables/bridges';
 import { projectsTable } from '#backend/drizzle/postgres/tables/projects';
 import type { UserTab } from '#backend/drizzle/postgres/tables/users';
-import { rebuildBlockmlBranchBridges } from '#backend/functions/blockml/rebuild-blockml-branch-bridges/rebuild-blockml-branch-bridges';
+import { clearBranchBridgeStructs } from '#backend/functions/blockml/clear-branch-bridge-structs/clear-branch-bridge-structs';
 import { checkRepoId } from '#backend/functions/check-repo-id/check-repo-id';
 import { getEnvCheckExistsAndAccess } from '#backend/functions/db/envs/get-env-check-exists-and-access/get-env-check-exists-and-access';
 import { getMemberCheckIsEditor } from '#backend/functions/db/members/get-member-check-is-editor/get-member-check-is-editor';
-import { memberTabToApi } from '#backend/functions/db/members/member-tab-to-api/member-tab-to-api';
-import { getModelPartXs } from '#backend/functions/db/models/get-model-part-xs/get-model-part-xs';
 import { projectTabToBaseProject } from '#backend/functions/db/projects/project-tab-to-base-project/project-tab-to-base-project';
 import { getStructCheckExists } from '#backend/functions/db/structs/get-struct-check-exists/get-struct-check-exists';
 import { structTabToApi } from '#backend/functions/db/structs/struct-tab-to-api/struct-tab-to-api';
@@ -41,8 +39,7 @@ export class DeleteFileController {
     private tabService: TabService,
     private rpcService: RpcService,
     private db: DbService,
-    private cs: ConfigService<BackendConfig>,
-    private logger: Logger
+    private cs: ConfigService<BackendConfig>
   ) {}
 
   @Post('api/ToBackendDeleteFile' satisfies ToBackendRoute)
@@ -132,23 +129,11 @@ export class DeleteFileController {
           )
         })
       ),
-      Result.andThrough(v =>
-        rebuildBlockmlBranchBridges({
-          branchBridges: v.branchBridges,
-          envId: v.envId,
-          traceId: v.traceId,
-          orgId: v.project.orgId,
-          projectId: v.projectId,
-          repoId: v.repoId,
-          diskFiles: v.diskDeleteFileOutput.files,
-          mproveDir: v.diskDeleteFileOutput.mproveDir,
-          db: this.db,
-          tabService: this.tabService,
-          rpcService: this.rpcService,
-          cs: this.cs,
-          logger: this.logger
-        })
-      ),
+      Result.map(v => {
+        clearBranchBridgeStructs({ branchBridges: v.branchBridges });
+
+        return v;
+      }),
       Result.andThrough(v =>
         this.db.write({
           insertOrUpdate: {
@@ -167,21 +152,12 @@ export class DeleteFileController {
           db: this.db
         })
       ),
-      Result.bind('modelPartXs', v =>
-        getModelPartXs({
-          structId: v.struct.structId,
-          apiUserMember: memberTabToApi({
-            member: v.userMember
-          }),
-          db: this.db
-        })
-      ),
       Result.map(
         (v): ToBackendDeleteFileOutput => ({
           repo: v.diskDeleteFileOutput.repo,
           struct: structTabToApi({
             struct: v.struct,
-            modelPartXs: v.modelPartXs
+            modelPartXs: []
           }),
           needValidate: v.currentBridge.needValidate
         })

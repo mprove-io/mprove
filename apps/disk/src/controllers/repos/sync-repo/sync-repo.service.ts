@@ -171,7 +171,7 @@ export class SyncRepoService {
           projectId: v.projectId,
           projectDir: v.projectDir,
           repoId: v.repoId,
-          readFiles: true,
+          readFiles: v.direction === 'to-server',
           isRootMproveDir: false
         })
       ),

@@ -485,6 +485,7 @@ export class SaveModifyDashboardController {
             operation: 'saveFile',
             traceId: body.traceId,
             input: {
+              readFiles: true,
               baseProject: v.baseProject,
               repoId: v.repoId,
               branch: v.branchId,

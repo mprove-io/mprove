@@ -102,6 +102,7 @@ test('1', async t => {
       operation: 'createFile',
       traceId: traceId,
       input: {
+        readFiles: false,
         baseProject: baseProject,
         repoId: 'r1',
         branch: BRANCH_MAIN,
@@ -115,6 +116,7 @@ test('1', async t => {
       operation: 'createFile',
       traceId: traceId,
       input: {
+        readFiles: false,
         baseProject: baseProject,
         repoId: 'r1',
         branch: BRANCH_MAIN,
