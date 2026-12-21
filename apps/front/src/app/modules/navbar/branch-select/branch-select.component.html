@@ -12,7 +12,7 @@
   [loading]="branchesListLoading"
   [waitForLoad]="true"
   [showLoadingIndicator]="false"
-  [items]="branchesList"
+  [items]="pickerItems"
   [clearable]="false"
   [searchable]="true"
   searchPlaceholder="Search repo / branch"
@@ -55,9 +55,22 @@
   }
 
   <ng-template #pickerOption let-item="item">
-    <span mOverflowTooltip class="min-w-0 truncate">{{
-      item.pickerLabel
-    }}</span>
+    <span
+      class="flex min-w-0 flex-1 items-center gap-2"
+      tp="Commit or discard changes on {{
+        checkedOutDevLabel ?? 'the current Dev branch'
+      }} before switching branches"
+      [tpIsEnabled]="item.disabled === true"
+      [tpPlacement]="isSideMenu ? 'right' : 'top'"
+    >
+      <span mOverflowTooltip class="min-w-0 truncate">{{
+        item.pickerLabel
+      }}</span>
+      <m-branch-validation-icon
+        [status]="item.validationStatus"
+        [isSideMenu]="isSideMenu"
+      ></m-branch-validation-icon>
+    </span>
   </ng-template>
 
   @if (isEditor === true) {

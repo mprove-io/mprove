@@ -4,10 +4,10 @@ import {
   PATH_BRANCH,
   PATH_BUILDER,
   PATH_ENV,
-  PATH_NEW_SESSION,
   PATH_ORG,
   PATH_PROJECT,
-  PATH_REPO
+  PATH_REPO,
+  PATH_SELECT_FILE
 } from '#common/constants/top';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import type { ToBackendResponse } from '#common/types/backend/response/to-backend-response';
@@ -123,7 +123,7 @@ export function presentApiError<TResponse extends ToBackendResponse>(item: {
                 PATH_ENV,
                 currentNav.envId,
                 PATH_BUILDER,
-                PATH_NEW_SESSION
+                PATH_SELECT_FILE
               ],
               {
                 queryParams: { left: 'Tree' satisfies BuilderLeft }

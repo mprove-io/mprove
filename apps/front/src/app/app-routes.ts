@@ -315,6 +315,7 @@ export const appRoutes: Routes = [
                         children: [
                           {
                             component: BuilderComponent,
+                            canDeactivate: [DeactivateGuard],
                             path: PATH_BUILDER,
                             resolve: [
                               RepoStructFilesResolver,

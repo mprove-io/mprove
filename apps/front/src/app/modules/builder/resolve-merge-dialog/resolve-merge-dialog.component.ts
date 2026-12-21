@@ -298,7 +298,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     return isBlocked;
   }
 
-  switchFile(item: { file: MergeFile }): void {
+  switchFile(item: { file?: MergeFile }): void {
     let { file } = item;
 
     if (file === this.selected || this.isBusy || this.blockUnsavedAction()) {

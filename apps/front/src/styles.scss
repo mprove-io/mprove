@@ -785,6 +785,10 @@ m-validation:not(.absolute) {
   background-color: theme('backgroundColor.s400');
 }
 
+m-builder button.bg-m600:enabled[aria-busy='true'] {
+  background-color: theme('backgroundColor.m600');
+}
+
 @media (forced-colors: none) {
   .form-textarea:focus {
     border-width: 1.5px;

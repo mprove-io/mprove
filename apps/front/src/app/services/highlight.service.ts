@@ -57,14 +57,22 @@ export class HighLightService {
   diffDialogOriginalPlace: Place = {};
   diffDialogModifiedPlace: Place = {};
 
-  throttleWorkerPostMessage = throttle(
-    300,
-    (workerTaskOptions: WorkerTaskOptions) =>
-      this.worker.postMessage(workerTaskOptions),
-    {
-      debounceMode: false
-    }
-  );
+  private createWorkerThrottle() {
+    let send: throttle<(options: WorkerTaskOptions) => void> = throttle(
+      300,
+      (workerTaskOptions: WorkerTaskOptions) =>
+        this.worker.postMessage(workerTaskOptions),
+      {
+        debounceMode: false
+      }
+    );
+
+    return send;
+  }
+
+  private throttleWorkerPostMessage = this.createWorkerThrottle();
+
+  private throttleRightWorkerPostMessage = this.createWorkerThrottle();
 
   constructor(private uiQuery: UiQuery) {
     let workerCode = getWorkerCode({
@@ -222,8 +230,9 @@ export class HighLightService {
       if (isThrottle === false) {
         // console.log(`updateDocText - ${placeName} - workerPostMessage`);
         this.worker.postMessage(workerTaskOptions);
+      } else if (placeName === 'Right') {
+        this.throttleRightWorkerPostMessage(workerTaskOptions);
       } else {
-        // console.log(`updateDocText - ${placeName} - throttleWorkerPostMessage`);
         this.throttleWorkerPostMessage(workerTaskOptions);
       }
     }

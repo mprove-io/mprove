@@ -10,7 +10,7 @@
     <div
       class="mb-6 mr-6 mt-6 flex min-w-[2px] flex-grow flex-col [--left-panel-width:25rem]"
     >
-      <div class="flex h-11 flex-row items-center justify-between">
+      <div class="flex items-center gap-6 overflow-x-auto overflow-y-hidden">
         <div
           class="flex h-11 w-[var(--left-panel-width)] shrink-0 items-center gap-3 pl-6"
         >
@@ -22,11 +22,7 @@
           </div>
 
           <div class="flex shrink-0 flex-row items-center">
-            <div
-              class="flex flex-row items-center"
-              tp="Need to Save changes"
-              [tpIsEnabled]="needSave === true"
-            >
+            <div class="flex flex-row items-center">
               <!-- <m-document-icon></m-document-icon> -->
 
               <button
@@ -35,16 +31,12 @@
                 data-label="Files"
                 [attr.aria-pressed]="builderLeft === 'Tree'"
                 (click)="setBuilderLeft('Tree')"
-                [disabled]="needSave === true"
+                [attr.aria-disabled]="needSave || null"
                 >Files</button
               >
             </div>
 
-            <div
-              class="ml-1"
-              tp="Need to Save changes"
-              [tpIsEnabled]="needSave === true"
-            >
+            <div class="ml-1">
               @let isChangesActive =
                 builderLeft === 'ChangesToCommit' ||
                 builderLeft === 'ChangesToPush';
@@ -58,7 +50,7 @@
                 class="list-toolbar-action text-s500 aria-pressed:text-m500 flex flex-shrink-0 items-center gap-2 whitespace-nowrap text-lg enabled:cursor-pointer aria-pressed:font-semibold"
                 [attr.aria-pressed]="isChangesActive"
                 (click)="changesOnClick()"
-                [disabled]="needSave === true"
+                [attr.aria-disabled]="needSave || null"
               >
                 <span
                   class="after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)]"
@@ -108,23 +100,43 @@
         </div>
 
         <div
-          class="flex min-w-0 flex-1 flex-row items-center overflow-hidden"
+          class="flex min-w-max flex-1 flex-row items-center whitespace-nowrap"
           *ngIf="!!repo"
         >
           <div class="flex flex-1"></div>
 
-          <ng-template #templateCommit>
-            <div *ngIf="needSave === true">Need to Save changes</div>
+          @if (isEditor && nav?.repoType !== 'production') {
+            <div class="text-s500 flex shrink-0 items-center gap-1 text-base">
+              <span
+                class="loading-spinner mr-1 size-5 border-2"
+                [class.invisible]="!autosave.isWaitingForSave()"
+                aria-hidden="true"
+              ></span>
+              @if (autosave.isSaveFailed()) {
+                <span role="alert" class="text-r1">Save failed</span>
+                <button
+                  type="button"
+                  class="bg-m600 text-m0 rounded-m-md ml-3 h-11 px-5 py-2 text-base font-medium"
+                  (click)="autosave.flush()"
+                  >Retry Save</button
+                >
+              } @else {
+                <span
+                  role="status"
+                  class="text-right after:invisible after:block after:h-0 after:content-['Unsaved']"
+                  >{{ needSave ? 'Unsaved' : 'Saved' }}</span
+                >
+              }
+            </div>
+          }
 
-            <div *ngIf="needSave === false && repo.repoStatus === 'NeedPull'"
+          <ng-template #templateCommit>
+            <div *ngIf="repo.repoStatus === 'NeedPull'"
               >Need to Pull changes from Remote</div
             >
 
             <div
-              *ngIf="
-                needSave === false &&
-                (repo.repoStatus === 'Ok' || repo.repoStatus === 'NeedPush')
-              "
+              *ngIf="repo.repoStatus === 'Ok' || repo.repoStatus === 'NeedPush'"
               >No changes to commit</div
             >
           </ng-template>
@@ -133,63 +145,50 @@
             class="flex-shrink-0"
             *ngIf="isEditor === true"
             [tp]="templateCommit"
-            [tpIsEnabled]="
-              repo.repoStatus !== 'NeedCommit' || needSave === true
-            "
+            [tpIsEnabled]="repo.repoStatus !== 'NeedCommit'"
           >
             <button
               type="button"
               data-cy="filesCommitButton"
               class="bg-m600 text-m0 rounded-m-md ml-3 h-11 px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
-              (click)="commit()"
-              [disabled]="repo.repoStatus !== 'NeedCommit' || needSave === true"
+              (click)="!autosave.blockUnsavedAction() && commit()"
+              [disabled]="repo.repoStatus !== 'NeedCommit'"
+              [attr.aria-busy]="needSave || null"
+              [attr.aria-disabled]="needSave || null"
               >Commit</button
             >
           </div>
 
-          <ng-template #templatePullFromRemote>
-            <div *ngIf="needSave === true">Need to Save changes</div>
-          </ng-template>
-
           <div
             class="flex-shrink-0"
             *ngIf="isEditor === true && repo.repoStatus === 'NeedPull'"
-            [tp]="templatePullFromRemote"
-            [tpIsEnabled]="needSave === true"
           >
             <button
               type="button"
               data-cy="filesPullFromRemoteButton"
-              class="text-m0 rounded-m-md ml-3 h-11 px-5 py-2 text-base font-medium focus:outline-none"
-              [ngClass]="{
-                'bg-s400 cursor-default':
-                  repo.repoStatus !== 'NeedPull' || needSave === true,
-                'bg-m600': repo.repoStatus === 'NeedPull' && needSave === false
-              }"
-              (click)="pull()"
-              [disabled]="repo.repoStatus !== 'NeedPull' || needSave === true"
+              class="bg-m600 text-m0 rounded-m-md ml-3 h-11 px-5 py-2 text-base font-medium focus:outline-none"
+              (click)="!autosave.blockUnsavedAction() && pull()"
+              [attr.aria-busy]="needSave || null"
+              [attr.aria-disabled]="needSave || null"
               >Pull from Remote</button
             >
           </div>
 
           <ng-template #templatePushToRemote>
-            <div *ngIf="needSave === true">Need to Save changes</div>
-
-            <div *ngIf="needSave === false && repo.repoStatus === 'NeedCommit'"
+            <div *ngIf="repo.repoStatus === 'NeedCommit'"
               >Need to Commit changes</div
             >
 
-            <div *ngIf="needSave === false && repo.repoStatus === 'NeedPull'"
+            <div *ngIf="repo.repoStatus === 'NeedPull'"
               >Need to Pull changes from Remote</div
             >
 
-            <div *ngIf="needSave === false && repo.repoStatus === 'Ok'"
+            <div *ngIf="repo.repoStatus === 'Ok'"
               >No committed changes to Push</div
             >
 
             <div
               *ngIf="
-                needSave === false &&
                 nav?.repoType === 'session' &&
                 repo?.changesToCommit?.length === 0 &&
                 repo?.changesToPush?.length === 0 &&
@@ -206,7 +205,6 @@
             [tp]="templatePushToRemote"
             [tpIsEnabled]="
               repo.repoStatus !== 'NeedPush' ||
-              needSave === true ||
               (nav?.repoType === 'session' &&
                 repo?.changesToCommit?.length === 0 &&
                 repo?.changesToPush?.length === 0 &&
@@ -219,7 +217,6 @@
               class="text-m0 rounded-m-md ml-3 h-11 px-5 py-2 text-base font-medium focus:outline-none"
               [ngClass]="{
                 'bg-m600':
-                  needSave === false &&
                   !(
                     nav?.repoType === 'session' &&
                     repo?.changesToCommit?.length === 0 &&
@@ -231,7 +228,6 @@
                       repo?.changesToCommit?.length === 0 &&
                       repo?.changesToPush?.length > 0)),
                 'bg-s400 cursor-default':
-                  needSave === true ||
                   (nav?.repoType === 'session' &&
                     repo?.changesToCommit?.length === 0 &&
                     repo?.changesToPush?.length === 0 &&
@@ -243,9 +239,10 @@
                       repo?.changesToPush?.length > 0
                     ))
               }"
-              (click)="push()"
+              (click)="!autosave.blockUnsavedAction() && push()"
+              [attr.aria-busy]="needSave || null"
+              [attr.aria-disabled]="needSave || null"
               [disabled]="
-                needSave === true ||
                 (nav?.repoType === 'session' &&
                   repo?.changesToCommit?.length === 0 &&
                   repo?.changesToPush?.length === 0 &&
@@ -261,30 +258,21 @@
             >
           </div>
 
-          <div
-            class="flex-shrink-0"
-            *ngIf="isEditor === true"
-            tp="Need to Save changes"
-            [tpIsEnabled]="needSave === true"
-          >
+          <div class="flex-shrink-0" *ngIf="isEditor === true">
             <button
               tp="Refresh repo status (git fetch). Does not validate files."
               type="button"
               data-cy="filesRefreshButton"
               class="text-s500 enabled:hover:bg-s200 enabled:hover:text-s1 focus-visible:bg-s200 focus-visible:text-s1 rounded-m-md ml-4 flex size-10 flex-shrink-0 items-center justify-center disabled:cursor-default"
-              [disabled]="needSave === true"
-              (click)="refresh()"
+              [attr.aria-disabled]="needSave || null"
+              (click)="!autosave.blockUnsavedAction() && refresh()"
             >
               <m-refresh-icon></m-refresh-icon>
             </button>
           </div>
 
           <div
-            class="relative ml-3 mr-9 flex-shrink-0"
-            [ngClass]="{
-              'mr-[72px]': !secondFileNodeId,
-              'mr-4': !!secondFileNodeId
-            }"
+            class="relative ml-3 mr-6 flex-shrink-0"
             *ngIf="isEditor === true"
           >
             <m-repo-options></m-repo-options>
@@ -292,13 +280,14 @@
         </div>
 
         <div
-          class="flex min-w-max flex-row items-center justify-end"
+          class="flex min-w-0 shrink-0 items-center"
           [ngClass]="{
-            'w-1/4': !secondFileNodeId,
+            'w-[calc((100%-var(--left-panel-width)-theme(spacing.6))/3)]':
+              !secondFileNodeId,
             'flex-1': !!secondFileNodeId
           }"
         >
-          <div class="flex flex-row items-center">
+          <div class="ml-auto flex shrink-0 items-center">
             <button
               *ngIf="showEventsButton"
               tp="Toggle events"
@@ -335,6 +324,7 @@
 
             @let isValidationActive =
               isRightPanelVisible && builderRight === 'Validation';
+            @let validationStatus = validationStatus$ | async;
 
             <button
               type="button"
@@ -349,16 +339,11 @@
               <div
                 class="text-m0 rounded-m-md flex h-7 min-w-7 flex-shrink-0 items-center justify-center px-2 py-[1px] font-normal"
                 [ngClass]="{
-                  'bg-m500': isValidationActive,
-                  'bg-a500': !isValidationActive && nav?.needValidate === true,
-                  'bg-r1':
-                    !isValidationActive &&
-                    nav?.needValidate === false &&
-                    struct?.errors?.length > 0,
-                  'bg-s400':
-                    !isValidationActive &&
-                    nav?.needValidate === false &&
-                    !(struct?.errors?.length > 0)
+                  'bg-orange-500': validationStatus === 'empty',
+                  'bg-a500': validationStatus === 'stale',
+                  'bg-r1': validationStatus === 'invalid',
+                  'bg-m500': validationStatus === 'valid' && isValidationActive,
+                  'bg-s400': validationStatus === 'valid' && !isValidationActive
                 }"
                 >{{ struct?.errors?.length }}</div
               ></button

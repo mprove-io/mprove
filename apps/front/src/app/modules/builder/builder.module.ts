@@ -24,6 +24,7 @@ import { SessionInfoComponent } from './builder-right/session-info/session-info.
 import { BlockmlErrorsComponent } from './builder-right/validation-status/blockml-errors/blockml-errors.component';
 import { ValidationStatusComponent } from './builder-right/validation-status/validation-status.component';
 import { DiffScrollDirective } from './diff-scroll.directive';
+import { EditorFilePickerComponent } from './editor-file-picker/editor-file-picker.component';
 import { FileEditorComponent } from './file-editor/file-editor.component';
 import { RepoOptionsComponent } from './repo-options/repo-options.component';
 import { ResolveMergeDialogComponent } from './resolve-merge-dialog/resolve-merge-dialog.component';
@@ -53,6 +54,7 @@ import { SessionsComponent } from './sessions/sessions.component';
   ],
   imports: [
     CommonModule,
+    EditorFilePickerComponent,
     FormsModule,
     ReactiveFormsModule,
     SharedModule,

@@ -2,6 +2,7 @@ import { ChangeDetectorRef, Component } from '@angular/core';
 import { take, tap } from 'rxjs/operators';
 import type { ToBackendValidateFilesOutput } from '#common/types/backend/routes/files/validate-files/validate-files-output';
 import type { ToBackendValidateFilesRequest } from '#common/types/backend/routes/files/validate-files/validate-files-request';
+import { FileAutosaveService } from '#front/app/modules/builder/file-autosave.service';
 import { MemberQuery } from '#front/app/queries/member.query';
 import { NavQuery, NavState } from '#front/app/queries/nav.query';
 import { RepoQuery } from '#front/app/queries/repo.query';
@@ -16,6 +17,8 @@ import { SpinnerService } from '#front/app/services/spinner.service';
   templateUrl: './validation-status.component.html'
 })
 export class ValidationStatusComponent {
+  readonly validationStatus$ = this.structQuery.validationStatus$;
+
   struct: StructState;
   struct$ = this.structQuery.select().pipe(
     tap(x => {
@@ -52,6 +55,7 @@ export class ValidationStatusComponent {
   );
 
   constructor(
+    private autosave: FileAutosaveService,
     private spinnerService: SpinnerService,
     private uiQuery: UiQuery,
     private structQuery: StructQuery,
@@ -63,6 +67,10 @@ export class ValidationStatusComponent {
   ) {}
 
   validate() {
+    if (this.autosave.blockUnsavedAction()) {
+      return;
+    }
+
     let payload: ToBackendValidateFilesRequest['input'] = {
       projectId: this.nav.projectId,
       repoId: this.nav.repoId,

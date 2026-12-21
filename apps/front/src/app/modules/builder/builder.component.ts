@@ -44,12 +44,19 @@ import { NavigateService } from '#front/app/services/navigate.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
 import { CHAT_SCOPE } from '../chat/chat-scope.token';
 import type { SessionInfoSnapshot } from './builder-right/session-info/session-info.component';
+import { RecentFilesService } from './editor-file-picker/recent-files.service';
+import { FileAutosaveService } from './file-autosave.service';
 
 @Component({
   standalone: false,
   selector: 'm-builder',
   templateUrl: './builder.component.html',
-  providers: [{ provide: CHAT_SCOPE, useValue: 'builder' }]
+  providers: [
+    FileAutosaveService,
+    RecentFilesService,
+    { provide: CHAT_SCOPE, useValue: 'builder' }
+  ],
+  host: { '(window:beforeunload)': 'preventUnsavedExit({ event: $event })' }
 })
 export class BuilderComponent implements OnInit {
   pageTitle = BUILDER_PAGE_TITLE;
@@ -79,6 +86,7 @@ export class BuilderComponent implements OnInit {
   );
 
   struct: StructState;
+  readonly validationStatus$ = this.structQuery.validationStatus$;
   struct$ = this.structQuery.select().pipe(
     tap(x => {
       this.struct = x;
@@ -180,6 +188,7 @@ export class BuilderComponent implements OnInit {
   );
 
   constructor(
+    public autosave: FileAutosaveService,
     private location: Location,
     private router: Router,
     private cd: ChangeDetectorRef,
@@ -370,6 +379,18 @@ export class BuilderComponent implements OnInit {
     }
   }
 
+  canDeactivate(): Promise<boolean> {
+    return this.autosave.flush();
+  }
+
+  preventUnsavedExit(item: { event: Event }) {
+    let { event } = item;
+
+    if (this.needSave) {
+      event.preventDefault();
+    }
+  }
+
   changesOnClick() {
     let hasChangesToPush = this.repo?.changesToPush?.length > 0;
     if (hasChangesToPush) {
@@ -380,7 +401,7 @@ export class BuilderComponent implements OnInit {
   }
 
   setBuilderLeft(x: BuilderLeft) {
-    if (this.needSave === true) {
+    if (this.autosave.blockUnsavedAction()) {
       return;
     }
 
@@ -423,6 +444,10 @@ export class BuilderComponent implements OnInit {
   }
 
   newFile() {
+    if (this.autosave.blockUnsavedAction()) {
+      return;
+    }
+
     this.myDialogService.showNewFile({
       apiService: this.apiService,
       projectId: this.nav.projectId,

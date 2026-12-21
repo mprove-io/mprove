@@ -679,6 +679,15 @@
     opacity: 0.5;
   }
 
+  .top-nav.is-autosaving
+    :is(
+      .rail-popup-trigger,
+      .rail-item:not(.role-disabled),
+      .rail-picker-select .searchable-picker-trigger
+    ):disabled {
+    opacity: 1;
+  }
+
   .searchable-picker-selection {
     cursor: default;
   }

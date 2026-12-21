@@ -28,7 +28,9 @@ import { DbService } from '#backend/services/db/db.service';
 import { RpcService } from '#backend/services/rpc/rpc.service';
 import { TabService } from '#backend/services/tab/tab.service';
 import type { BackendResultForOperation } from '#backend/types/backend-result-for-operation';
+import { EMPTY_STRUCT_ID } from '#common/constants/top';
 import { THROTTLE_CUSTOM } from '#common/constants/top-backend';
+import type { ModelPartX } from '#common/types/backend/parts/model/model-part-x';
 import type { ToBackendRoute } from '#common/types/backend/request/to-backend-route';
 import type { ToBackendSaveFileOutput } from '#common/types/backend/routes/files/save-file/save-file-output';
 
@@ -65,6 +67,7 @@ export class SaveFileController {
         envId: body.input.envId,
         fileNodeId: body.input.fileNodeId,
         content: body.input.content,
+        invalidateOnly: body.input.invalidateOnly,
         traceId: body.traceId,
         user: user
       }),
@@ -134,8 +137,17 @@ export class SaveFileController {
           )
         })
       ),
-      Result.andThrough(v =>
-        rebuildBlockmlBranchBridges({
+      Result.andThrough(async v => {
+        if (v.invalidateOnly) {
+          v.branchBridges.forEach(bridge => {
+            bridge.structId = EMPTY_STRUCT_ID;
+            bridge.needValidate = true;
+          });
+
+          return Result.succeed();
+        }
+
+        return rebuildBlockmlBranchBridges({
           branchBridges: v.branchBridges,
           envId: v.envId,
           traceId: v.traceId,
@@ -149,8 +161,8 @@ export class SaveFileController {
           rpcService: this.rpcService,
           cs: this.cs,
           logger: this.logger
-        })
-      ),
+        });
+      }),
       Result.andThrough(v =>
         this.db.write({
           insertOrUpdate: {
@@ -170,13 +182,15 @@ export class SaveFileController {
         })
       ),
       Result.bind('modelPartXs', v =>
-        getModelPartXs({
-          structId: v.struct.structId,
-          apiUserMember: memberTabToApi({
-            member: v.userMember
-          }),
-          db: this.db
-        })
+        v.invalidateOnly
+          ? Result.succeed<ModelPartX[]>([])
+          : getModelPartXs({
+              structId: v.struct.structId,
+              apiUserMember: memberTabToApi({
+                member: v.userMember
+              }),
+              db: this.db
+            })
       ),
       Result.map(
         (v): ToBackendSaveFileOutput => ({

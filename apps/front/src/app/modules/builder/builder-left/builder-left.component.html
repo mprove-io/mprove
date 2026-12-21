@@ -41,24 +41,11 @@
           <div *ngIf="isEditor === true && nav?.repoType === 'production'"
             >Switch branch from Production repo to Dev repo to edit files</div
           >
-
-          <div
-            *ngIf="
-              isEditor === true &&
-              nav?.repoType !== 'production' &&
-              needSave === true
-            "
-            >Need to Save changes</div
-          >
         </ng-template>
 
         <div
           [tp]="templateNewFile"
-          [tpIsEnabled]="
-            isEditor === false ||
-            nav?.repoType === 'production' ||
-            needSave === true
-          "
+          [tpIsEnabled]="isEditor === false || nav?.repoType === 'production'"
           class="flex-shrink-0"
         >
           <button
@@ -66,11 +53,8 @@
             data-cy="filesAddFileButton"
             class="panel-outline-action flex items-center"
             (click)="newFileClick.emit()"
-            [disabled]="
-              isEditor === false ||
-              nav?.repoType === 'production' ||
-              needSave === true
-            "
+            [disabled]="isEditor === false || nav?.repoType === 'production'"
+            [attr.aria-disabled]="needSave || null"
           >
             <!-- <m-add-icon></m-add-icon> -->
             <!-- <div class="ml-1">New File</div> -->

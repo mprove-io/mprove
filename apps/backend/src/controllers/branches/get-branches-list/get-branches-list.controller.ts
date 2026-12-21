@@ -9,17 +9,29 @@ import {
 import { AttachUser } from '#backend/decorators/attach-user/attach-user.decorator';
 import type { BranchTab } from '#backend/drizzle/postgres/tables/branches';
 import { branchesTable } from '#backend/drizzle/postgres/tables/branches';
+import {
+  type BridgeTab,
+  bridgesTable
+} from '#backend/drizzle/postgres/tables/bridges';
 import { membersTable } from '#backend/drizzle/postgres/tables/members';
 import { ocSessionsTable } from '#backend/drizzle/postgres/tables/oc-sessions';
 import { projectsTable } from '#backend/drizzle/postgres/tables/projects';
 import { sessionsTable } from '#backend/drizzle/postgres/tables/sessions';
+import {
+  type StructTab,
+  structsTable
+} from '#backend/drizzle/postgres/tables/structs';
 import type { UserTab } from '#backend/drizzle/postgres/tables/users';
+import { getEnvCheckExistsAndAccess } from '#backend/functions/db/envs/get-env-check-exists-and-access/get-env-check-exists-and-access';
 import { memberTabToApi } from '#backend/functions/db/members/member-tab-to-api/member-tab-to-api';
 import { tabToSessionApi } from '#backend/functions/db/sessions/tab-to-session-api/tab-to-session-api';
 import { ThrottlerUserIdGuard } from '#backend/guards/throttler-user-id/throttler-user-id.guard';
 import { DbService } from '#backend/services/db/db.service';
 import type { BackendResultForOperation } from '#backend/types/backend-result-for-operation';
-import { PROD_REPO_ID } from '#common/constants/top';
+import { EMPTY_STRUCT_ID, PROD_REPO_ID } from '#common/constants/top';
+import { getBranchValidationStatus } from '#common/functions/get-branch-validation-status/get-branch-validation-status';
+import { isUndefined } from '#common/functions/is-undefined/is-undefined';
+import type { BranchValidationStatus } from '#common/types/backend/parts/branches/branch-validation-status';
 import type { ToBackendRoute } from '#common/types/backend/request/to-backend-route';
 import type { ToBackendGetBranchesListOutput } from '#common/types/backend/routes/branches/get-branches-list/get-branches-list-output';
 
@@ -44,6 +56,7 @@ export class GetBranchesListController {
     return Result.pipe(
       Result.succeed({
         projectId: body.input.projectId,
+        envId: body.input.envId,
         userId: user.userId
       }),
       Result.andThrough(v =>
@@ -58,6 +71,16 @@ export class GetBranchesListController {
             eq(membersTable.projectId, v.projectId)
           )
         })
+      ),
+      Result.andThrough(async v =>
+        isUndefined(v.envId)
+          ? Result.succeed()
+          : getEnvCheckExistsAndAccess({
+              db: this.db,
+              projectId: v.projectId,
+              envId: v.envId,
+              member: v.userMember
+            })
       ),
       Result.bind('sessions', v =>
         this.db.sessions.findMany({
@@ -100,6 +123,57 @@ export class GetBranchesListController {
 
         return Result.succeed(uniqueBranches);
       }),
+      Result.bind('bridges', async v =>
+        isUndefined(v.envId)
+          ? Result.succeed<BridgeTab[]>([])
+          : this.db.bridges.findMany({
+              where: and(
+                eq(bridgesTable.projectId, v.projectId),
+                eq(bridgesTable.envId, v.envId),
+                inArray(bridgesTable.repoId, v.repoIds)
+              )
+            })
+      ),
+      Result.bind('structIds', v =>
+        Result.succeed(
+          v.bridges
+            .filter(
+              bridge =>
+                !bridge.needValidate && bridge.structId !== EMPTY_STRUCT_ID
+            )
+            .map(bridge => bridge.structId)
+        )
+      ),
+      Result.bind('structs', async v =>
+        v.structIds.length === 0
+          ? Result.succeed<StructTab[]>([])
+          : this.db.structs.findMany({
+              where: and(
+                eq(structsTable.projectId, v.projectId),
+                inArray(structsTable.structId, v.structIds)
+              )
+            })
+      ),
+      Result.bind('statusByBranch', v => {
+        let invalidStructIdSet: Set<string> = new Set(
+          v.structs
+            .filter(struct => struct.errors.length > 0)
+            .map(struct => struct.structId)
+        );
+
+        let statusByBranch: Map<string, BranchValidationStatus> = new Map(
+          v.bridges.map(bridge => [
+            `${bridge.repoId}::${bridge.branchId}`,
+            getBranchValidationStatus({
+              structId: bridge.structId,
+              needValidate: bridge.needValidate,
+              hasErrors: invalidStructIdSet.has(bridge.structId)
+            })
+          ])
+        );
+
+        return Result.succeed(statusByBranch);
+      }),
       Result.bind('sessionIds', v =>
         Result.succeed(v.sessions.map(session => session.sessionId))
       ),
@@ -136,7 +210,10 @@ export class GetBranchesListController {
                 : branch.repoId === v.userId
                   ? 'dev'
                   : 'session',
-            branchId: branch.branchId
+            branchId: branch.branchId,
+            validationStatus: v.statusByBranch.get(
+              `${branch.repoId}::${branch.branchId}`
+            )
           }))
         })
       )

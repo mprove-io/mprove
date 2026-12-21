@@ -5,6 +5,7 @@ import {
   ViewChild
 } from '@angular/core';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
+import { forkJoin, of } from 'rxjs';
 import { filter, finalize, take, takeUntil, tap } from 'rxjs/operators';
 import {
   PATH_BRANCH,
@@ -18,9 +19,11 @@ import {
   PATH_SELECT_FILE
 } from '#common/constants/top';
 import { isDefined } from '#common/functions/is-defined/is-defined';
+import type { BranchValidationStatus } from '#common/types/backend/parts/branches/branch-validation-status';
 import type { SessionApi } from '#common/types/backend/parts/session/session-api';
 import type { ToBackendGetBranchesListOutput } from '#common/types/backend/routes/branches/get-branches-list/get-branches-list-output';
 import type { ToBackendGetBranchesListRequest } from '#common/types/backend/routes/branches/get-branches-list/get-branches-list-request';
+import type { ToBackendGetDevRepoStatusOutput } from '#common/types/backend/routes/repos/get-dev-repo-status/get-dev-repo-status-output';
 import type { RepoStatus } from '#common/types/disk/parts/repo/repo-status';
 import type { RepoType } from '#common/types/disk/parts/repo/repo-type';
 import type { BranchItem } from '#common/types/front/repo/branch-item';
@@ -45,7 +48,10 @@ import { MyDialogService } from '#front/app/services/my-dialog.service';
 import { NavigateService } from '#front/app/services/navigate.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
 
-export type BranchPickerItem = BranchItem & { pickerLabel: string };
+export type BranchPickerItem = BranchItem & {
+  pickerLabel: string;
+  validationStatus?: BranchValidationStatus;
+};
 
 @Component({
   standalone: false,
@@ -74,6 +80,9 @@ export class BranchSelectComponent {
   repo$ = this.repoQuery.select().pipe(
     tap(x => {
       this.repo = x;
+
+      this.updatePickerItems();
+
       this.cd.detectChanges();
     })
   );
@@ -87,6 +96,8 @@ export class BranchSelectComponent {
   );
 
   branchesList: BranchPickerItem[] = [];
+  pickerItems: (BranchPickerItem & { disabled?: boolean })[] = [];
+  private devRepo?: ToBackendGetDevRepoStatusOutput;
   branchesListLoading = false;
   branchesListLength = 0;
   sessionsList: SessionApi[] = [];
@@ -136,6 +147,8 @@ export class BranchSelectComponent {
           ? [this.selectedBranchItem]
           : this.branchesList;
 
+      this.updatePickerItems();
+
       this.cd.detectChanges();
     })
   );
@@ -179,6 +192,44 @@ export class BranchSelectComponent {
     private router: Router
   ) {}
 
+  checkedOutDevLabel: string;
+
+  private get isDevRepoLoaded(): boolean {
+    let isLoaded: boolean =
+      this.nav?.repoType === 'dev' &&
+      this.repo?.projectId === this.selectedProjectId &&
+      this.repo?.repoId === this.nav.repoId &&
+      isDefined(this.repo?.currentBranchId);
+
+    return isLoaded;
+  }
+
+  private updatePickerItems(): void {
+    let devRepo: ToBackendGetDevRepoStatusOutput = this.isDevRepoLoaded
+      ? {
+          currentBranchId: this.repo.currentBranchId,
+          repoStatus: this.repo.repoStatus,
+          changesToCommitCount: this.repo.changesToCommit.length
+        }
+      : this.devRepo;
+
+    this.checkedOutDevLabel = this.branchesList.find(
+      branch =>
+        branch.repoType === 'dev' &&
+        branch.branchId === devRepo?.currentBranchId
+    )?.pickerLabel;
+
+    this.pickerItems =
+      devRepo?.repoStatus === 'NeedCommit' || devRepo?.changesToCommitCount > 0
+        ? this.branchesList.map(branch => ({
+            ...branch,
+            disabled:
+              branch.repoType === 'dev' &&
+              branch.branchId !== devRepo.currentBranchId
+          }))
+        : this.branchesList;
+  }
+
   openBranchSelect() {
     if (this.branchesListLoading) {
       return;
@@ -196,26 +247,39 @@ export class BranchSelectComponent {
     this.branchesListLoading = true;
 
     let payload: ToBackendGetBranchesListRequest['input'] = {
-      projectId: this.selectedProjectId
+      projectId: this.selectedProjectId,
+      envId: this.nav.envId
     };
 
     let isLoaded = false;
 
-    this.apiService
-      .req({
+    forkJoin({
+      branches: this.apiService.req({
         route: 'api/ToBackendGetBranchesList',
         payload: payload
-      })
+      }),
+      devStatus:
+        this.isEditor && !this.isDevRepoLoaded
+          ? this.apiService.req({
+              route: 'api/ToBackendGetDevRepoStatus',
+              payload: { projectId: payload.projectId }
+            })
+          : of(undefined)
+    })
       .pipe(
-        tap(resp => {
+        tap(({ branches: resp, devStatus }) => {
           if (
             resp.type !== 'Success' ||
-            payload.projectId !== this.selectedProjectId
+            payload.projectId !== this.selectedProjectId ||
+            payload.envId !== this.nav.envId
           ) {
             return;
           }
 
           let output: ToBackendGetBranchesListOutput = resp.output;
+
+          this.devRepo =
+            devStatus?.type === 'Success' ? devStatus.output : undefined;
 
           this.memberQuery.update(output.userMember);
           this.sessionsList = output.sessionsList.filter(
@@ -227,6 +291,7 @@ export class BranchSelectComponent {
               branchId: y.branchId,
               repoId: y.repoId,
               repoType: y.repoType,
+              validationStatus: y.validationStatus,
               alias: user.alias,
               userId: user.userId
             })
@@ -256,6 +321,8 @@ export class BranchSelectComponent {
               : [...prodBranches];
 
           this.branchesListLength = this.branchesList.length;
+
+          this.updatePickerItems();
 
           isLoaded = true;
         }),
@@ -483,6 +550,7 @@ export class BranchSelectComponent {
 
   makeBranchItem(item: {
     branchId: string;
+    validationStatus?: BranchValidationStatus;
     repoId: string;
     repoType: RepoType;
     alias: string;
@@ -505,6 +573,7 @@ export class BranchSelectComponent {
 
     let branchItem: BranchPickerItem = {
       pickerLabel: `${repositoryLabel} / ${item.branchId}`,
+      validationStatus: item.validationStatus,
       branchId: item.branchId,
       repoId: item.repoId,
       repoType: item.repoType,

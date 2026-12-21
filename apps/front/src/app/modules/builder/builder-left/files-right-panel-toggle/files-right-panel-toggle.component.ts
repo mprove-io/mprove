@@ -13,6 +13,8 @@ export class FilesRightPanelToggleComponent {
   @Input()
   secondFileNodeId: string;
 
+  @Input() isToolbar = false;
+
   constructor(private uiQuery: UiQuery) {}
 
   rightOnClick(event: any, fileNodeId: string) {

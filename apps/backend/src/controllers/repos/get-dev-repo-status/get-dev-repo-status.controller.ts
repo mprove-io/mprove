@@ -98,6 +98,7 @@ export class GetDevRepoStatusController {
       ),
       Result.map(
         (v): ToBackendGetDevRepoStatusOutput => ({
+          currentBranchId: v.devRepo?.currentBranchId,
           repoStatus: v.devRepo?.repoStatus,
           changesToCommitCount: v.devRepo?.changesToCommit.length
         })

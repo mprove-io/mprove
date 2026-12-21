@@ -159,7 +159,12 @@
 
     @if (isSearchEnabled()) {
       <div
-        class="searchable-picker-header mb-2 flex shrink-0 items-center gap-2"
+        class="searchable-picker-header flex shrink-0 items-center gap-2"
+        [class]="
+          !isDialogSized && !emptyMessage() && !visibleOptions().length
+            ? 'mb-[calc(theme(spacing.3)+4px)]'
+            : 'mb-2'
+        "
       >
         <div class="relative min-w-0 flex-1">
           <input
@@ -283,15 +288,22 @@
           }
         </div>
       } @empty {
-        <div class="searchable-picker-empty" role="status">
-          {{ emptyMessage() }}
-        </div>
+        @if (emptyMessage()) {
+          <div class="searchable-picker-empty" role="status">
+            {{ emptyMessage() }}
+          </div>
+        }
       }
 
       <ng-template #optionRow let-option="option" let-i="index">
         @if (optionActionTemplate(); as actions) {
           <div
-            class="searchable-picker-action-row group/picker-option rounded-m-md flex min-w-0 items-center gap-1 pe-[var(--popup-list-padding-inline)]"
+            class="searchable-picker-action-row group/picker-option rounded-m-md flex min-w-0 items-center gap-1"
+            [class]="
+              isOptionActionFirst()
+                ? 'flex-row-reverse ps-[var(--popup-list-padding-inline)]'
+                : 'pe-[var(--popup-list-padding-inline)]'
+            "
           >
             <ng-container
               *ngTemplateOutlet="
@@ -300,7 +312,8 @@
               "
             ></ng-container>
             <div
-              class="shrink-0 opacity-0 group-hover/picker-option:opacity-100 has-[[aria-expanded=true]]:opacity-100 group-has-[:focus-visible]/picker-option:opacity-100 [@media(hover:none)]:opacity-100"
+              class="shrink-0 group-hover/picker-option:opacity-100 has-[[aria-expanded=true]]:opacity-100 group-has-[:focus-visible]/picker-option:opacity-100 [@media(hover:none)]:opacity-100"
+              [class.opacity-0]="!isOptionActionFirst()"
             >
               <ng-container
                 *ngTemplateOutlet="actions; context: { $implicit: option }"
@@ -326,6 +339,8 @@
           type="button"
           class="rail-item"
           [class.min-w-0]="!!optionActionTemplate()"
+          [class.!ps-1]="isOptionActionFirst() && !!optionActionTemplate()"
+          [class]="optionClass()"
           data-picker-option
           [disabled]="isDisabled() || option.isDisabled"
           [attr.aria-current]="!isMultiple() && isSelected ? 'true' : null"

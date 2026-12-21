@@ -3,6 +3,7 @@ import {
   AfterViewInit,
   ChangeDetectorRef,
   Component,
+  Input,
   OnDestroy,
   OnInit,
   ViewChild
@@ -22,7 +23,7 @@ import {
   TransactionSpec
 } from '@codemirror/state';
 import { EditorView, KeyBinding, keymap } from '@codemirror/view';
-import { Subscription } from 'rxjs';
+import { defer, of, Subscription } from 'rxjs';
 import { filter, take, tap } from 'rxjs/operators';
 import {
   LIGHT_PLUS_THEME_EXTRA_DIFF,
@@ -43,7 +44,6 @@ import {
   BLOCKML_EXT_LIST,
   LIGHT_PLUS_LANGUAGES
 } from '#common/constants/top-front';
-import { decodeFilePath } from '#common/functions/decode-file-path/decode-file-path';
 import { encodeFilePath } from '#common/functions/encode-file-path/encode-file-path';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isDefinedAndNotEmpty } from '#common/functions/is-defined-and-not-empty/is-defined-and-not-empty';
@@ -52,24 +52,21 @@ import type { Member } from '#common/types/backend/parts/member';
 import type { ModelX } from '#common/types/backend/parts/model/model-x';
 import type { ToBackendGetChartOutput } from '#common/types/backend/routes/charts/get-chart/get-chart-output';
 import type { ToBackendGetChartRequest } from '#common/types/backend/routes/charts/get-chart/get-chart-request';
-import type { ToBackendSaveFileOutput } from '#common/types/backend/routes/files/save-file/save-file-output';
-import type { ToBackendSaveFileRequest } from '#common/types/backend/routes/files/save-file/save-file-request';
 import type { ToBackendGetModelsOutput } from '#common/types/backend/routes/models/get-models/get-models-output';
 import type { ToBackendGetModelsRequest } from '#common/types/backend/routes/models/get-models/get-models-request';
 import type { FileExtension } from '#common/types/blockml/parts/file/file-extension';
 import type { BuilderLeft } from '#common/types/front/builder/builder-left';
+import { FileAutosaveService } from '#front/app/modules/builder/file-autosave.service';
 import { FileQuery, FileState } from '#front/app/queries/file.query';
 import { MemberQuery } from '#front/app/queries/member.query';
 import { NavQuery, NavState } from '#front/app/queries/nav.query';
-import { RepoQuery } from '#front/app/queries/repo.query';
 import { StructQuery, StructState } from '#front/app/queries/struct.query';
 import { UiQuery } from '#front/app/queries/ui.query';
 import { ApiService } from '#front/app/services/api.service';
-import { ConfirmService } from '#front/app/services/confirm.service';
-import { FileService } from '#front/app/services/file.service';
 import { HighLightService } from '#front/app/services/highlight.service';
 import { MyDialogService } from '#front/app/services/my-dialog.service';
 import { NavigateService } from '#front/app/services/navigate.service';
+import type { PlaceName } from '#front/app/services/place-name';
 import { SpinnerService } from '#front/app/services/spinner.service';
 
 type HistoryEntry = {
@@ -86,6 +83,14 @@ export const malloyCommentToggle = Annotation.define<'toggle'>();
   templateUrl: './file-editor.component.html'
 })
 export class FileEditorComponent implements OnInit, OnDestroy, AfterViewInit {
+  @Input() secondFile?: FileState;
+
+  get placeName(): PlaceName {
+    let placeName: PlaceName = this.secondFile ? 'Right' : 'Main';
+
+    return placeName;
+  }
+
   isEditorOptionsInitComplete = false;
 
   @ViewChild('codeEditor', { static: false })
@@ -423,20 +428,10 @@ export class FileEditorComponent implements OnInit, OnDestroy, AfterViewInit {
 
   showGoTo = false;
 
-  needSave = false;
-  needSave$ = this.uiQuery.needSave$.pipe(
-    tap(x => {
-      this.needSave = x;
-      this.cd.detectChanges();
-    })
-  );
-
-  cachedCanDeactivateAnswerNoTimestamp: number;
-
   builderLeft: BuilderLeft;
   builderLeft$ = this.uiQuery.builderLeft$.pipe(
     tap(x => {
-      this.builderLeft = x;
+      this.builderLeft = this.secondFile ? 'Tree' : x;
       this.cd.detectChanges();
     })
   );
@@ -459,44 +454,47 @@ export class FileEditorComponent implements OnInit, OnDestroy, AfterViewInit {
     modified: ''
   };
 
-  startText: string;
   specialText: string;
 
   isSelectedFileValid = true;
 
   file: FileState;
-  file$ = this.fileQuery.select().pipe(
-    tap(async x => {
+  file$ = defer(() =>
+    this.secondFile ? of(this.secondFile) : this.fileQuery.select()
+  ).pipe(
+    tap(async (x: FileState) => {
       this.file = x;
-
-      // console.log('this.file');
-      // console.log(this.file);
-
-      await this.setLanguage();
-
-      this.cd.detectChanges();
-
-      this.checkSelectedFile();
 
       this.undoStack = [];
       this.redoStack = [];
 
       this.originalContent = x.originalContent;
-      this.content = x.content;
-      this.startText = x.content;
+      this.content = this.autosave.open({
+        placeName: this.placeName,
+        fileNodeId: x.fileNodeId,
+        content: x.content
+      });
 
       this.diffContent = {
         original: this.originalContent,
         modified: this.content
       };
 
+      await this.setLanguage();
+
+      if (this.file !== x) {
+        return;
+      }
+
+      this.checkSelectedFile();
+
       this.cd.detectChanges();
 
       // console.log('fileEditor - file$ - updateDocText ');
 
       this.highLightService.updateDocText({
-        placeName: 'Main',
-        docText: x.content,
+        placeName: this.placeName,
+        docText: this.content,
         shikiLanguage: this.lang?.toLowerCase(),
         shikiTheme: 'light-plus-extended',
         isThrottle: false
@@ -567,15 +565,13 @@ export class FileEditorComponent implements OnInit, OnDestroy, AfterViewInit {
     private spinnerService: SpinnerService,
     private fileQuery: FileQuery,
     private structQuery: StructQuery,
-    private uiQuery: UiQuery,
+    protected uiQuery: UiQuery,
     private navQuery: NavQuery,
-    private fileService: FileService,
-    private repoQuery: RepoQuery,
+    private autosave: FileAutosaveService,
     private memberQuery: MemberQuery,
     private cd: ChangeDetectorRef,
     private apiService: ApiService,
     private highLightService: HighLightService,
-    private confirmService: ConfirmService,
     private navigateService: NavigateService,
     private myDialogService: MyDialogService,
     private route: ActivatedRoute
@@ -585,10 +581,42 @@ export class FileEditorComponent implements OnInit, OnDestroy, AfterViewInit {
     this.workerTaskCompletedSubscription = new Subscription();
 
     this.workerTaskCompletedSubscription.add(
+      this.autosave.edit$.subscribe(edit => {
+        if (
+          edit.fileNodeId !== this.file?.fileNodeId ||
+          edit.content === this.content
+        ) {
+          return;
+        }
+
+        this.content = edit.content;
+        this.diffContent.modified = edit.content;
+
+        // Full-document undo snapshots predate the other panel's edit.
+        this.undoStack = [];
+        this.redoStack = [];
+
+        this.autosave.mirror({
+          view:
+            this.builderLeft === 'Tree'
+              ? this.codeEditorRef?.view
+              : this.diffEditorRef?.mergeView?.b,
+          content: edit.content
+        });
+
+        this.highlightContent();
+      })
+    );
+
+    this.workerTaskCompletedSubscription.add(
       this.highLightService.workerTaskCompleted.subscribe(eventData => {
-        if (eventData.placeName === 'Original') {
+        if (
+          eventData.placeName === 'Original' &&
+          !this.secondFile &&
+          this.diffEditorRef?.mergeView
+        ) {
           this.updateDockAndDispatchOriginal();
-        } else if (eventData.placeName === 'Main') {
+        } else if (eventData.placeName === this.placeName) {
           this.updateDockAndDispatch();
         }
       })
@@ -597,7 +625,7 @@ export class FileEditorComponent implements OnInit, OnDestroy, AfterViewInit {
 
   initEditorOptions() {
     let mainLanguagesResult = this.highLightService.getLanguages({
-      placeName: 'Main'
+      placeName: this.placeName
     });
 
     let originalLanguagesResult = this.highLightService.getLanguages({
@@ -661,8 +689,6 @@ export class FileEditorComponent implements OnInit, OnDestroy, AfterViewInit {
         mdir = mdir.substring(1);
       }
     }
-
-    this.file = this.fileQuery.getValue();
 
     let ar = this.file.name.split('.');
     let ext = ar.pop();
@@ -800,13 +826,6 @@ export class FileEditorComponent implements OnInit, OnDestroy, AfterViewInit {
         this.struct = x;
       });
 
-    this.fileQuery
-      .select()
-      .pipe(take(1))
-      .subscribe(x => {
-        this.file = x;
-      });
-
     let tempDoc = this.getEditorDocument();
 
     let errorMarkers: Diagnostic[] = [];
@@ -876,29 +895,27 @@ export class FileEditorComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
-  onTextChanged(item: { isDiffEditor: boolean }) {
-    let { isDiffEditor } = item;
+  onTextChanged(item: { content: string }) {
+    let { content } = item;
 
-    // console.log('fileEditor - onTextChanged');
-
-    if (isDiffEditor === true) {
-      this.content = this.diffContent.modified;
+    if (content === this.content || !this.file?.isExist) {
+      return;
     }
 
-    if (this.content === this.startText) {
-      this.refreshMarkers();
-    } else {
+    this.content = content;
+
+    this.autosave.edit({ fileNodeId: this.file.fileNodeId, content: content });
+
+    this.highlightContent();
+  }
+
+  highlightContent() {
+    if (this.diagnostics.length > 0) {
       this.removeMarkers();
     }
 
-    if (!this.needSave && this.content !== this.startText) {
-      this.uiQuery.updatePart({ needSave: true });
-    } else if (this.needSave && this.content === this.startText) {
-      this.uiQuery.updatePart({ needSave: false });
-    }
-
     this.highLightService.updateDocText({
-      placeName: 'Main',
+      placeName: this.placeName,
       docText: this.content,
       shikiLanguage: this.lang?.toLowerCase(),
       shikiTheme: 'light-plus-extended',
@@ -936,7 +953,7 @@ export class FileEditorComponent implements OnInit, OnDestroy, AfterViewInit {
     // console.log('fileEditor - updateDockAndDispatch - updateDocText');
 
     this.highLightService.updateDocText({
-      placeName: 'Main',
+      placeName: this.placeName,
       docText: this.content,
       shikiLanguage: this.lang?.toLowerCase(),
       shikiTheme: 'light-plus-extended',
@@ -945,8 +962,12 @@ export class FileEditorComponent implements OnInit, OnDestroy, AfterViewInit {
 
     let editorV =
       this.builderLeft === 'Tree'
-        ? this.codeEditorRef.view
-        : this.diffEditorRef.mergeView.b;
+        ? this.codeEditorRef?.view
+        : this.diffEditorRef?.mergeView?.b;
+
+    if (!editorV) {
+      return;
+    }
 
     let currentScrollTop = editorV.scrollDOM.scrollTop;
 
@@ -965,107 +986,6 @@ export class FileEditorComponent implements OnInit, OnDestroy, AfterViewInit {
     requestAnimationFrame(() => {
       editorV.scrollDOM.scrollTop = currentScrollTop;
     });
-  }
-
-  save() {
-    let fileNodeId =
-      this.nav.projectId + '/' + decodeFilePath({ filePath: this.file.fileId });
-
-    let payload: ToBackendSaveFileRequest['input'] = {
-      projectId: this.nav.projectId,
-      repoId: this.nav.repoId,
-      branchId: this.nav.branchId,
-      envId: this.nav.envId,
-      fileNodeId: fileNodeId,
-      content: this.content
-    };
-
-    this.apiService
-      .req({
-        route: 'api/ToBackendSaveFile',
-        payload: payload
-      })
-      .pipe(
-        tap(resp => {
-          if (resp.type !== 'Success') {
-            return;
-          }
-
-          let output: ToBackendSaveFileOutput = resp.output;
-
-          this.repoQuery.update(output.repo);
-          this.structQuery.update(output.struct);
-          this.navQuery.updatePart({
-            needValidate: output.needValidate
-          });
-
-          this.startText = this.content;
-
-          this.diffContent = {
-            original: this.content,
-            modified: this.content
-          };
-
-          // this.cd.detectChanges();
-
-          this.undoStack = [];
-          this.redoStack = [];
-
-          this.uiQuery.updatePart({
-            needSave: false,
-            builderLeft: 'Tree'
-          });
-
-          this.navigateService.navigateToFileLine({
-            builderLeft: 'Tree',
-            encodedFileId: this.file.fileId
-          });
-
-          let secondFileNodeId = this.uiQuery.getValue().secondFileNodeId;
-
-          if (isDefined(secondFileNodeId)) {
-            let secondFilePathAr = secondFileNodeId.split('/');
-            secondFilePathAr.shift();
-
-            let secondFileEncodedFileId = encodeFilePath({
-              filePath: secondFilePathAr.join('/')
-            });
-
-            if (this.file.fileId === secondFileEncodedFileId) {
-              this.fileService.refreshSecondFile();
-            }
-          }
-
-          this.cd.detectChanges();
-        }),
-        take(1),
-        this.spinnerService.appTrack()
-      )
-      .subscribe();
-  }
-
-  cancel() {
-    // console.log('fileEditor - cancel - updateDocText');
-
-    this.highLightService.updateDocText({
-      placeName: 'Main',
-      docText: this.content,
-      shikiLanguage: this.lang?.toLowerCase(),
-      shikiTheme: 'light-plus-extended',
-      isThrottle: false
-    });
-
-    this.undoStack = [];
-    this.redoStack = [];
-
-    this.content = this.startText;
-
-    this.diffContent = {
-      original: this.originalContent,
-      modified: this.startText
-    };
-
-    this.uiQuery.updatePart({ needSave: false });
   }
 
   moveMainEditorToLine() {
@@ -1206,38 +1126,21 @@ export class FileEditorComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
-  canDeactivate(): Promise<boolean> | boolean {
-    // console.log('canDeactivate');
+  closeFile(): void {
+    void this.navigateService.navigateToBuilder();
+  }
 
-    // prevents the dialog from trigger twice after cancel clicked
-    if (
-      this.cachedCanDeactivateAnswerNoTimestamp > 0 &&
-      Date.now() - this.cachedCanDeactivateAnswerNoTimestamp < 500
-    ) {
-      this.cachedCanDeactivateAnswerNoTimestamp = 0;
-      return false;
-    }
-
-    this.cachedCanDeactivateAnswerNoTimestamp = 0;
-
-    if (this.needSave === false) {
-      return true;
-    }
-
-    return this.confirmService.confirm('Discard changes?').then(answer => {
-      if (answer === true) {
-        this.uiQuery.updatePart({ needSave: false });
-        return true;
-      } else {
-        this.cachedCanDeactivateAnswerNoTimestamp = Date.now();
-        return false;
-      }
-    });
+  canDeactivate(): Promise<boolean> {
+    return this.autosave.flush();
   }
 
   ngOnDestroy() {
     this.workerTaskCompletedSubscription?.unsubscribe();
 
-    this.fileQuery.reset();
+    this.autosave.close({ placeName: this.placeName });
+
+    if (!this.secondFile) {
+      this.fileQuery.reset();
+    }
   }
 }

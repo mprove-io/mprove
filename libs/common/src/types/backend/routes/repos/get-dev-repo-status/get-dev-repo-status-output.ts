@@ -6,12 +6,14 @@ import {
 } from '#common/types/disk/parts/repo/repo-status';
 
 export type ToBackendGetDevRepoStatusOutput = {
+  currentBranchId?: string;
   repoStatus?: RepoStatus;
   changesToCommitCount?: number;
 };
 
 export const zToBackendGetDevRepoStatusOutput = z
   .object({
+    currentBranchId: z.string().nullish(),
     repoStatus: zRepoStatus.nullish(),
     changesToCommitCount: z.number().int().nonnegative().nullish()
   })

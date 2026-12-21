@@ -6,6 +6,7 @@ import { RouterModule } from '@angular/router';
 import { TippyDirective } from '@ngneat/helipopper';
 import { SharedModule } from '#front/app/modules/shared/shared.module';
 import { BranchSelectComponent } from './branch-select/branch-select.component';
+import { BranchValidationIconComponent } from './branch-validation-icon/branch-validation-icon.component';
 import { EnvSelectComponent } from './env-select/env-select.component';
 import { ExpandableMenuItemDirective } from './expandable-menu-item.directive';
 import { NavbarComponent } from './navbar.component';
@@ -18,6 +19,7 @@ import { UserMenuComponent } from './user-menu/user-menu.component';
     NavbarComponent,
     UserMenuComponent,
     BranchSelectComponent,
+    BranchValidationIconComponent,
     OrgMenuComponent,
     ProjectMenuComponent,
     EnvSelectComponent

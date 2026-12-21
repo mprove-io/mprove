@@ -1,11 +1,25 @@
 <div class="flex h-full w-full flex-col">
   <div class="panel-toolbar-height flex w-full shrink-0 items-center">
-    <div
-      mOverflowTooltip
-      class="text-s1 ml-[36px] min-w-[2px] max-w-max flex-grow truncate text-lg"
-      >{{ file?.name }}</div
+    <m-editor-file-picker
+      class="ml-6 min-w-0"
+      [file]="file"
+      [builderLeft]="builderLeft"
+      [isSecond]="!!secondFile"
     >
-
+      @if (secondFile) {
+        <ng-content></ng-content>
+      } @else if (file?.fileNodeId) {
+        <button
+          type="button"
+          aria-label="Close file"
+          data-cy="filesCenterCloseButton"
+          class="text-s500 hover:text-s1 hover:bg-m-basic-hover rounded-m-md flex h-9 w-9 items-center justify-center"
+          (click)="closeFile()"
+        >
+          <m-delete-big-icon></m-delete-big-icon>
+        </button>
+      }
+    </m-editor-file-picker>
     <div
       tp="Selected file has error"
       [tpIsEnabled]="isSelectedFileValid === false"
@@ -18,6 +32,7 @@
         }"
         *ngIf="
           showGoTo === true &&
+          !nav?.needValidate &&
           ((member?.isExplorer === true &&
             ((file?.name | goFromFileExt) === 'chart' ||
               (file?.name | goFromFileExt) === 'malloy' ||
@@ -43,12 +58,8 @@
 
     <div class="flex flex-1"></div>
 
-    <ng-template #templateSave>
-      <div *ngIf="needSave === false">No changes to Save</div>
-    </ng-template>
-
     <div
-      *ngIf="nav?.repoType === 'production'"
+      *ngIf="!secondFile && nav?.repoType === 'production'"
       class="ml-5 mr-6 flex flex-shrink-0 flex-col font-semibold"
     >
       <div class="text-ui-17 flex text-gray-500">
@@ -56,51 +67,18 @@
       </div>
     </div>
 
-    <div
-      class="ml-5 flex flex-shrink-0"
-      *ngIf="nav?.repoType !== 'production'"
-      [tp]="templateSave"
-      [tpIsEnabled]="needSave === false"
-    >
-      <button
-        type="button"
-        data-cy="fileEditorSaveButton"
-        class="text-m0 rounded-m-md h-11 px-5 py-2 text-base font-medium focus:outline-none"
-        [ngClass]="{
-          'bg-s400 cursor-default': !needSave,
-          'bg-m600': needSave
-        }"
-        (click)="save()"
-        [disabled]="!needSave"
-        >Save and Validate</button
-      >
-    </div>
-
-    <ng-template #templateCancel>
-      <div *ngIf="needSave === false">No changes to cancel</div>
-    </ng-template>
-
-    <div
-      class="ml-3 mr-6 flex flex-shrink-0"
-      *ngIf="nav?.repoType !== 'production'"
-      [tp]="templateCancel"
-      [tpIsEnabled]="needSave === false"
-    >
-      <button
-        class=""
-        *ngIf="nav?.repoType !== 'production'"
-        type="button"
-        data-cy="fileEditorCancelButton"
-        class="rounded-m-md flex h-11 flex-shrink-0 border px-5 py-2 text-base font-medium focus:outline-none"
-        [ngClass]="{
-          'border-s400 text-s400 cursor-default': !needSave,
-          'border-m600 text-m600': needSave
-        }"
-        (click)="cancel()"
-        [disabled]="!needSave"
-        >Cancel</button
-      >
-    </div>
+    @if (
+      !secondFile &&
+      builderLeft === 'Tree' &&
+      file?.isExist &&
+      !(uiQuery.secondFileNodeId$ | async)
+    ) {
+      <m-files-right-panel-toggle
+        class="ml-5 mr-6 shrink-0"
+        [isToolbar]="true"
+        [fileNodeId]="file.fileNodeId"
+      ></m-files-right-panel-toggle>
+    }
   </div>
 
   <div class="divide-s300 ml-6 mr-6 flex flex-col divide-y">
@@ -123,8 +101,10 @@
         class="w-full outline-none"
         data-cy="fileEditorCodeEditor"
         style="height: 100%"
-        [(ngModel)]="content"
-        [readonly]="nav?.repoType === 'production' || file?.isExist === false"
+        [ngModel]="content"
+        [readonly]="
+          nav?.repoType === 'production' || !file?.isExist || !member?.isEditor
+        "
         [extensions]="mainExtensions"
         [languages]="languages"
         [language]="lang"
@@ -132,7 +112,7 @@
         [setup]="null"
         [indentWithTab]="indentWithTab"
         [indentUnit]="indentUnit"
-        (ngModelChange)="onTextChanged({ isDiffEditor: false })"
+        (ngModelChange)="onTextChanged({ content: $event })"
       ></code-editor>
     </div>
 
@@ -154,9 +134,11 @@
         [(ngModel)]="diffContent"
         [originalExtensions]="originalExtensions"
         [modifiedExtensions]="modifiedExtensions"
-        [disabled]="nav?.repoType === 'production' || file?.isExist === false"
+        [disabled]="
+          nav?.repoType === 'production' || !file?.isExist || !member?.isEditor
+        "
         (originalValueChange)="onOriginalTextChanged()"
-        (modifiedValueChange)="onTextChanged({ isDiffEditor: true })"
+        (modifiedValueChange)="onTextChanged({ content: $event })"
       ></diff-editor>
     </div>
   </div>
@@ -164,10 +146,9 @@
 
 <div *ngIf="isHighlighterReady$ | async"></div>
 <div *ngIf="builderLeft$ | async"></div>
-<div *ngIf="needSave$ | async"></div>
 <div *ngIf="nav$ | async"></div>
 <div *ngIf="file$ | async"></div>
 <div *ngIf="struct$ | async"></div>
-<div *ngIf="routeLine$ | async"></div>
-<div *ngIf="fileId$ | async"></div>
+<div *ngIf="!secondFile && (routeLine$ | async)"></div>
+<div *ngIf="!secondFile && (fileId$ | async)"></div>
 <div *ngIf="member$ | async"></div>

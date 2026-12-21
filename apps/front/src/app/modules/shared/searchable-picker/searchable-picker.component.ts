@@ -82,6 +82,8 @@ export class SearchablePickerComponent {
   readonly searchActionTemplate = input<TemplateRef<unknown>>();
   readonly optionActionTemplate =
     input<TemplateRef<{ $implicit: SearchablePickerOption }>>();
+  readonly isOptionActionFirst = input(false);
+  readonly optionClass = input('');
   readonly footerTemplate = input<TemplateRef<unknown>>();
   readonly triggerTemplate = input<TemplateRef<unknown>>();
   readonly groupTemplate = input<TemplateRef<{ $implicit: string }>>();

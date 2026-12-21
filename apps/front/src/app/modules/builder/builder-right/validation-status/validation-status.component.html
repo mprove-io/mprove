@@ -9,7 +9,11 @@
     class="flex flex-col items-center justify-center"
     *ngIf="nav?.needValidate === true"
   >
-    <div class="text-a500 flex h-14 flex-row items-end">
+    @let isEmpty = (validationStatus$ | async) === 'empty';
+    <div
+      class="flex h-14 flex-row items-end"
+      [ngClass]="isEmpty ? 'text-orange-500' : 'text-a500'"
+    >
       <m-alert-ring class="[&>svg]:size-10"></m-alert-ring>
     </div>
 
@@ -40,7 +44,9 @@
       class="bg-m600 text-m0 rounded-m-md mt-7 h-11 border border-transparent px-5 py-2 text-lg focus:outline-none disabled:cursor-default"
       type="button"
       (click)="validate()"
-      [disabled]="isEditor === false || needSave === true"
+      [disabled]="isEditor === false"
+      [attr.aria-busy]="needSave || null"
+      [attr.aria-disabled]="needSave || null"
       >Validate Files</button
     >
 
@@ -50,7 +56,8 @@
       data-cy="filesRightRevalidateButton"
       class="panel-outline-action mt-5"
       (click)="validate()"
-      [disabled]="isEditor === false || needSave === true"
+      [disabled]="isEditor === false"
+      [attr.aria-disabled]="needSave || null"
       >Validate Files</button
     >
   </div>
@@ -59,7 +66,7 @@
 <m-blockml-errors
   *ngIf="nav?.needValidate === false && struct?.errors.length > 0"
   [isEditor]="isEditor"
-  [needSave]="needSave"
+  [needSave]="false"
   [isProduction]="nav?.repoType === 'production'"
   (validateClick)="validate()"
   class="flex w-full"

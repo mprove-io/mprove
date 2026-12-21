@@ -16,6 +16,7 @@
   <header
     #navHeader
     class="rail top-nav"
+    [class.is-autosaving]="needSave"
     [class.top-nav-selectors-collapsed]="topNavOverflowStage === 'selectors'"
     [class.top-nav-pages-collapsed]="topNavOverflowStage === 'pages'"
     [class.top-nav-branch-collapsed]="topNavOverflowStage === 'branch'"
@@ -98,22 +99,10 @@
                 [disabled]="needSave"
               >
                 <span data-page-label="Builder">Builder</span>
-                <m-exclamation-icon
-                  *ngIf="nav.needValidate === true"
-                  class="text-a500 shrink-0 [&>svg]:size-6"
-                  role="img"
-                  tp="Validation needed"
-                  [tpPlacement]="isSideMenu ? 'right' : 'bottom'"
-                ></m-exclamation-icon>
-                <m-exclamation-icon
-                  *ngIf="
-                    nav.needValidate === false && struct?.errors.length > 0
-                  "
-                  class="text-r1 shrink-0 [&>svg]:size-6"
-                  role="img"
-                  tp="Issues"
-                  [tpPlacement]="isSideMenu ? 'right' : 'bottom'"
-                ></m-exclamation-icon>
+                <m-branch-validation-icon
+                  [status]="validationStatus$ | async"
+                  [isSideMenu]="isSideMenu"
+                ></m-branch-validation-icon>
               </button>
 
               <div
@@ -130,6 +119,7 @@
                   "
                   (click)="navigateExplorer()"
                   [disabled]="needSave || member?.isExplorer !== true"
+                  [class.role-disabled]="member?.isExplorer !== true"
                 >
                   <span data-page-label="Explorer">Explorer</span>
                 </button>
@@ -148,6 +138,7 @@
                   "
                   (click)="navigateModels()"
                   [disabled]="needSave || member?.isExplorer !== true"
+                  [class.role-disabled]="member?.isExplorer !== true"
                 >
                   <span data-page-label="Models">Models</span>
                 </button>
@@ -166,6 +157,7 @@
                   "
                   (click)="navigateCharts()"
                   [disabled]="needSave || member?.isExplorer !== true"
+                  [class.role-disabled]="member?.isExplorer !== true"
                 >
                   <span data-page-label="Charts">Charts</span>
                 </button>
@@ -251,7 +243,6 @@
 </ng-template>
 
 <div *ngIf="nav$ | async"></div>
-<div *ngIf="struct$ | async"></div>
 <div *ngIf="member$ | async"></div>
 <div *ngIf="needSave$ | async"></div>
 <div *ngIf="routerEvents$ | async"></div>

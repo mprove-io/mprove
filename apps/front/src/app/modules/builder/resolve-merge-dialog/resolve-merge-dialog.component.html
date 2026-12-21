@@ -343,11 +343,24 @@
                   class="flex min-w-20 flex-1 items-center gap-2 pr-2"
                   [class.comparison]="tab === 'Changes' && hasText"
                 >
-                  <span
-                    class="text-s1 mr-auto min-w-0 truncate text-lg"
-                    [title]="selected.path"
-                    >{{ selected.path.split('/').pop() }}</span
+                  <m-editor-file-picker
+                    class="min-w-0"
+                    [mergeFiles]="tabFiles"
+                    [selectedMerge]="selected"
+                    [isBusy]="isBusy"
+                    (mergeSelected)="switchFile({ file: $event })"
                   >
+                    <button
+                      type="button"
+                      aria-label="Close file"
+                      class="text-s500 hover:text-s1 hover:bg-m-basic-hover rounded-m-md flex h-9 w-9 items-center justify-center"
+                      [disabled]="isBusy"
+                      [attr.aria-disabled]="isSaving || null"
+                      (click)="switchFile({ file: undefined })"
+                    >
+                      <m-delete-big-icon></m-delete-big-icon>
+                    </button>
+                  </m-editor-file-picker>
                 </div>
                 <div
                   class="merge-controls flex shrink-0 items-center justify-end gap-1"

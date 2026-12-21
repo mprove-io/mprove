@@ -7,6 +7,7 @@ export type ToBackendGetBranchesListRequest = {
   idempotencyKey: string;
   input: {
     projectId: string;
+    envId?: string;
   };
 };
 
@@ -17,7 +18,8 @@ export let zToBackendGetBranchesListRequest = z
     idempotencyKey: z.string(),
     input: z
       .object({
-        projectId: z.string()
+        projectId: z.string(),
+        envId: z.string().nullish()
       })
       .meta({ id: 'ToBackendGetBranchesListInput' })
   })
