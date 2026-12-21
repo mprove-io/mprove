@@ -80,6 +80,16 @@ export function presentApiError<TResponse extends ToBackendResponse>(item: {
 
   let error = failure.error;
 
+  // Builder applies the returned status and shows the next action.
+  if (
+    context.operation === 'pushRepo' &&
+    error.code === 'BACKEND_ERROR_RESPONSE_FROM_DISK' &&
+    error.originalError?.code === 'DISK_REPO_STATUS_IS_NOT_NEED_PUSH' &&
+    isDefined(error.originalError.displayData)
+  ) {
+    return;
+  }
+
   let nav: NavState = navQuery.getValue();
 
   let orgProjectPath: string = `/${PATH_ORG}/${nav.orgId}/${PATH_PROJECT}/${nav.projectId}/${PATH_REPO}/${nav.repoId}`;

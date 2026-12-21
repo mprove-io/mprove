@@ -1,5 +1,11 @@
 import { Location } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  type ElementRef,
+  OnInit,
+  ViewChild
+} from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import {
   type Navigation,
@@ -81,6 +87,9 @@ export class BuilderComponent implements OnInit {
       this.cd.detectChanges();
     })
   );
+
+  @ViewChild('pushStatusDialog', { static: true })
+  private pushStatusDialog: ElementRef<HTMLDialogElement>;
 
   repo: RepoState;
   repo$ = this.repoQuery.select().pipe(
@@ -556,12 +565,41 @@ export class BuilderComponent implements OnInit {
             });
 
             return true;
-          } else {
-            return false;
           }
+
+          let { error } = resp;
+
+          if (
+            error.code === 'BACKEND_ERROR_RESPONSE_FROM_DISK' &&
+            error.originalError?.code === 'DISK_REPO_STATUS_IS_NOT_NEED_PUSH' &&
+            isDefined(error.originalError.displayData)
+          ) {
+            let { displayData } = error.originalError;
+
+            let repo: RepoState = this.repoQuery.getValue();
+
+            if (
+              repo.projectId === payload.projectId &&
+              repo.repoId === payload.repoId &&
+              repo.currentBranchId === payload.branchId &&
+              displayData.currentBranch === payload.branchId
+            ) {
+              this.repoQuery.updatePart({
+                repoStatus: displayData.repoStatus,
+                repoError: displayData.repoError,
+                changesToCommit: displayData.changesToCommit,
+                changesToPush: displayData.changesToPush
+              });
+
+              this.pushStatusDialog.nativeElement.showModal();
+            }
+          }
+
+          return false;
         }),
-        switchMap(x =>
-          x === true && isDefined(this.file.fileId)
+        filter(isPushed => isPushed),
+        switchMap(() =>
+          isDefined(this.file.fileId)
             ? this.fileService.getFile({
                 fileId: this.file.fileId,
                 builderLeft: this.builderLeft

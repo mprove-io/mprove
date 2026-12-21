@@ -26,7 +26,10 @@ export async function pushToRemote(item: {
           let { repoStatus } = v.diskItemStatus;
 
           if (repoStatus !== 'NeedPush') {
-            return Result.fail({ code: 'DISK_REPO_STATUS_IS_NOT_NEED_PUSH' });
+            return Result.fail({
+              code: 'DISK_REPO_STATUS_IS_NOT_NEED_PUSH',
+              displayData: v.diskItemStatus
+            });
           }
 
           await v.git.push('origin', v.branch);

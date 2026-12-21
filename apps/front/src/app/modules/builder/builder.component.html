@@ -5,6 +5,38 @@
   [nav]="nav"
 ></m-resolve-merge-dialog>
 
+<dialog
+  #pushStatusDialog
+  aria-labelledby="push-status-title"
+  aria-describedby="push-status-message"
+  class="bg-m0 text-s1 rounded-m-lg m-auto w-[560px] max-w-[calc(100vw-2rem)] p-[clamp(16px,3vw,24px)] text-base shadow-xl backdrop:bg-black/40"
+>
+  <h2 id="push-status-title" class="text-s2 font-ms text-2xl font-semibold">
+    Push to Remote
+  </h2>
+  <p id="push-status-message" class="mt-9 text-lg">
+    @switch (repo?.repoStatus) {
+      @case ('NeedPull') {
+        The remote branch has new changes. Pull before pushing.
+      }
+      @case ('NeedCommit') {
+        Commit your changes before pushing.
+      }
+      @case ('Ok') {
+        This branch is already up to date.
+      }
+    }
+  </p>
+  <div class="mt-9 flex pt-6">
+    <button
+      type="button"
+      class="bg-m600 text-m0 rounded-m-md w-28 cursor-pointer border border-transparent py-3 text-base font-medium"
+      (click)="pushStatusDialog.close()"
+      >Ok</button
+    >
+  </div>
+</dialog>
+
 <div class="flex h-full cursor-default flex-col bg-[var(--rail-background)]">
   <div class="-ms-2 flex h-2 flex-1 flex-row overflow-y-hidden ps-2">
     <div
