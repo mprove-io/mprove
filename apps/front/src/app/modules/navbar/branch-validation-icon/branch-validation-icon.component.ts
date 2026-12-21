@@ -9,8 +9,8 @@ import type { BranchValidationStatus } from '#common/types/backend/parts/branche
     @if (status && status !== 'valid') {
       <m-exclamation-icon
         class="shrink-0 [&>svg]:size-6"
-        [class.text-orange-500]="status === 'empty'"
-        [class.text-a500]="status === 'stale'"
+        [class.text-amber-500]="status === 'empty'"
+        [class.text-rose-300]="status === 'stale'"
         [class.text-r1]="status === 'invalid'"
         role="img"
         [attr.aria-label]="label[status]"

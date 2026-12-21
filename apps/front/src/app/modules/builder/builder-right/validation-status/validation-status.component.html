@@ -12,7 +12,7 @@
     @let isEmpty = (validationStatus$ | async) === 'empty';
     <div
       class="flex h-14 flex-row items-end"
-      [ngClass]="isEmpty ? 'text-orange-500' : 'text-a500'"
+      [ngClass]="isEmpty ? 'text-amber-500' : 'text-rose-300'"
     >
       <m-alert-ring class="[&>svg]:size-10"></m-alert-ring>
     </div>
