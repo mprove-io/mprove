@@ -87,9 +87,15 @@
   </div>
 
   <div class="flex h-2 w-full flex-grow flex-row pl-6 pr-6">
+    @if (file?.isMissing) {
+      <div class="text-s500 flex flex-1 items-center justify-center text-xl">
+        File not found
+      </div>
+    }
     <div
       *ngIf="
         builderLeft === 'Tree' &&
+        !file?.isMissing &&
         isEditorOptionsInitComplete === true &&
         content != null &&
         !!file?.fileNodeId
@@ -120,6 +126,7 @@
       class="flex w-2 flex-1"
       *ngIf="
         showDiff === true &&
+        !file?.isMissing &&
         builderLeft !== 'Tree' &&
         isEditorOptionsInitComplete === true &&
         !!originalExtensions &&

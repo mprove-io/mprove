@@ -9,6 +9,7 @@ export class FileState {
   fileId: string;
   fileNodeId: string;
   isExist: boolean;
+  isMissing?: boolean;
 }
 
 let fileState: FileState = {

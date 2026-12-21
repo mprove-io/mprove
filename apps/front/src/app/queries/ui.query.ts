@@ -13,6 +13,7 @@ import type { ProjectExplorerSessionLink } from '#common/types/backend/parts/pro
 import type { ProjectModelLink } from '#common/types/backend/parts/project-model-link';
 import type { ProjectReportLink } from '#common/types/backend/parts/project-report-link';
 import type { ProjectSelectedGivenLink } from '#common/types/backend/parts/project-selected-given-link';
+import type { BuilderFileState } from '#common/types/backend/parts/ui/builder-file-state';
 import type { ModelTreeLevel } from '#common/types/backend/parts/ui/model-tree-level';
 import type { Fraction } from '#common/types/blockml/parts/fraction/fraction';
 import type { Column } from '#common/types/blockml/parts/report/column';
@@ -70,6 +71,7 @@ export class UiState {
   projectModelLinks: ProjectModelLink[];
   projectChartLinks: ProjectChartLink[];
   projectDashboardLinks: ProjectDashboardLink[];
+  builderFileStates: BuilderFileState[];
   projectExplorerSessionLinks: ProjectExplorerSessionLink[];
   projectReportLinks: ProjectReportLink[];
   projectSelectedGivenLinks: ProjectSelectedGivenLink[];
@@ -135,6 +137,7 @@ let uiState: UiState = {
   projectModelLinks: [],
   projectChartLinks: [],
   projectDashboardLinks: [],
+  builderFileStates: [],
   projectExplorerSessionLinks: [],
   projectReportLinks: [],
   projectSelectedGivenLinks: [],

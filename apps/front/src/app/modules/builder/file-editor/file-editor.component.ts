@@ -442,7 +442,25 @@ export class FileEditorComponent
   builderLeft: BuilderLeft;
   builderLeft$ = this.uiQuery.builderLeft$.pipe(
     tap(x => {
-      this.builderLeft = this.secondFile ? 'Tree' : x;
+      let nextView: BuilderLeft = this.secondFile ? 'Tree' : x;
+
+      if (isDefined(this.builderLeft) && this.builderLeft !== nextView) {
+        this.autosave.close({ placeName: this.placeName });
+
+        this.file = new FileState();
+        this.content = '';
+        this.originalContent = '';
+        this.diffContent = { original: '', modified: '' };
+        this.undoStack = [];
+        this.redoStack = [];
+        this.diagnostics = [];
+        this.showDiff = false;
+        this.showGoTo = false;
+        this.lang = undefined;
+        this.mainExtensions = [...this.mainPrepExtensions];
+      }
+
+      this.builderLeft = nextView;
       this.cd.detectChanges();
     })
   );
@@ -480,6 +498,19 @@ export class FileEditorComponent
       this.redoStack = [];
 
       this.originalContent = x.originalContent;
+
+      if (x.isMissing) {
+        this.autosave.close({ placeName: this.placeName });
+
+        this.content = '';
+        this.diffContent = { original: '', modified: '' };
+        this.showDiff = false;
+        this.showGoTo = false;
+        this.diagnostics = [];
+
+        return;
+      }
+
       this.content = this.autosave.open({
         placeName: this.placeName,
         fileNodeId: x.fileNodeId,
@@ -684,10 +715,13 @@ export class FileEditorComponent
   async setLanguage() {
     if (
       isUndefined(this.file?.name) ||
+      this.file.isMissing ||
       this.isEditorOptionsInitComplete === false
     ) {
       return;
     }
+
+    let file: FileState = this.file;
 
     this.showDiff = false;
 
@@ -776,6 +810,10 @@ export class FileEditorComponent
       let loadedLanguage = await language.load(); // language.support
       let originalLoadedLanguage = await originalLanguage.load();
 
+      if (this.file !== file) {
+        return;
+      }
+
       let modifiedLanguageConf = new Compartment();
       let originalLanguageConf = new Compartment();
 
@@ -814,6 +852,10 @@ export class FileEditorComponent
     }
 
     setTimeout(() => {
+      if (this.file !== file) {
+        return;
+      }
+
       this.showDiff = true;
       this.cd.detectChanges();
     }, 0);
@@ -829,7 +871,7 @@ export class FileEditorComponent
   }
 
   refreshMarkers() {
-    if (this.builderLeft !== 'Tree') {
+    if (this.builderLeft !== 'Tree' || this.file?.isMissing) {
       return;
     }
 
@@ -1145,7 +1187,7 @@ export class FileEditorComponent
   }
 
   closeFile(): void {
-    void this.navigateService.navigateToBuilder();
+    void this.navigateService.navigateToBuilder({ isClosingMainFile: true });
   }
 
   canDeactivate(): Promise<boolean> {

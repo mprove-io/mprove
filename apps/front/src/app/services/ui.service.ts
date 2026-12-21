@@ -8,6 +8,7 @@ import type { ProjectExplorerSessionLink } from '#common/types/backend/parts/pro
 import type { ProjectModelLink } from '#common/types/backend/parts/project-model-link';
 import type { ProjectReportLink } from '#common/types/backend/parts/project-report-link';
 import type { ProjectSelectedGivenLink } from '#common/types/backend/parts/project-selected-given-link';
+import type { BuilderFileState } from '#common/types/backend/parts/ui/builder-file-state';
 import type { ModelTreeLevel } from '#common/types/backend/parts/ui/model-tree-level';
 import type { Ui } from '#common/types/backend/parts/ui/ui';
 import type { ToBackendSetUserUiRequest } from '#common/types/backend/routes/users/set-user-ui/set-user-ui-request';
@@ -22,6 +23,17 @@ export class UiService {
     private uiQuery: UiQuery,
     private navQuery: NavQuery
   ) {}
+
+  get builderFileState(): BuilderFileState {
+    let { projectId } = this.navQuery.getValue();
+
+    let states: BuilderFileState[] =
+      this.uiQuery.getValue().builderFileStates ?? [];
+
+    let state: BuilderFileState = states.find(x => x.projectId === projectId);
+
+    return state;
+  }
 
   async setUserUi(item: {
     timezone?: string;
@@ -71,6 +83,7 @@ export class UiService {
       timezone: isDefined(timezone) ? timezone : uiState.timezone,
       timeSpec: uiState.timeSpec,
       timeRangeFraction: uiState.timeRangeFraction,
+      builderFileStates: uiState.builderFileStates,
       projectModelLinks: isDefined(projectModelLinks)
         ? projectModelLinks
         : uiState.projectModelLinks,

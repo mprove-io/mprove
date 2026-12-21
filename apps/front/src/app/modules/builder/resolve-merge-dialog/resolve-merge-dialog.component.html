@@ -335,7 +335,7 @@
           <section
             class="bg-m0 rounded-m-lg flex min-w-0 flex-1 flex-col overflow-hidden px-6 shadow"
           >
-            @if (selected) {
+            @if (selected || (tab === 'Files' && !isCommitting)) {
               <div
                 class="panel-toolbar-height border-s300 text-s500 flex shrink-0 items-center overflow-x-auto whitespace-nowrap border-b text-base"
               >
@@ -346,11 +346,13 @@
                   <m-editor-file-picker
                     class="min-w-0"
                     [mergeFiles]="tabFiles"
+                    [mergeView]="fileView"
                     [selectedMerge]="selected"
                     [isBusy]="isBusy"
                     (mergeSelected)="switchFile({ file: $event })"
                   >
                     <button
+                      *ngIf="selected"
                       type="button"
                       aria-label="Close file"
                       class="text-s500 hover:text-s1 hover:bg-m-basic-hover rounded-m-md flex h-9 w-9 items-center justify-center"
@@ -363,6 +365,7 @@
                   </m-editor-file-picker>
                 </div>
                 <div
+                  *ngIf="selected"
                   class="merge-controls flex shrink-0 items-center justify-end gap-1"
                 >
                   @if (tab === 'Changes' && hasText) {
@@ -423,6 +426,8 @@
                   }
                 </div>
               </div>
+            }
+            @if (selected) {
               @if (edit?.choice === 'review') {
                 <div class="flex items-center gap-3 px-4 py-2">
                   Both versions changed. In Changes, select “Initial merge
@@ -485,7 +490,11 @@
                 }}</p>
               }
             } @else if (!isCommitting) {
-              <m-select-file class="h-full"></m-select-file>
+              <div
+                class="text-s500 flex flex-1 items-center justify-center text-xl"
+              >
+                Select File
+              </div>
             }
           </section>
           @if (unresolvedCount === 0) {

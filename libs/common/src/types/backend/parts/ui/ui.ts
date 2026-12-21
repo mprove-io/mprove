@@ -25,6 +25,10 @@ import {
   zProjectSelectedGivenLink
 } from '#common/types/backend/parts/project-selected-given-link';
 import {
+  type BuilderFileState,
+  zBuilderFileState
+} from '#common/types/backend/parts/ui/builder-file-state';
+import {
   type ModelTreeLevel,
   zModelTreeLevel
 } from '#common/types/backend/parts/ui/model-tree-level';
@@ -47,6 +51,7 @@ export type Ui = {
   projectModelLinks: ProjectModelLink[];
   projectChartLinks: ProjectChartLink[];
   projectDashboardLinks: ProjectDashboardLink[];
+  builderFileStates?: BuilderFileState[];
   projectExplorerSessionLinks?: ProjectExplorerSessionLink[];
   projectReportLinks: ProjectReportLink[];
   projectSelectedGivenLinks?: ProjectSelectedGivenLink[];
@@ -70,6 +75,7 @@ export let zUi = z
     projectModelLinks: z.array(zProjectModelLink),
     projectChartLinks: z.array(zProjectChartLink),
     projectDashboardLinks: z.array(zProjectDashboardLink),
+    builderFileStates: z.array(zBuilderFileState).max(50).nullish(),
     projectExplorerSessionLinks: z.array(zProjectExplorerSessionLink).nullish(),
     projectReportLinks: z.array(zProjectReportLink),
     projectSelectedGivenLinks: z.array(zProjectSelectedGivenLink).nullish(),

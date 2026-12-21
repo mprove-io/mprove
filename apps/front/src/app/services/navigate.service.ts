@@ -44,6 +44,8 @@ import { UserQuery } from '../queries/user.query';
 
 @Injectable({ providedIn: 'root' })
 export class NavigateService {
+  readonly closeMainFile: symbol = Symbol('closeMainFile');
+
   readonly pendingRouteSegments: Signal<string[]> = computed(() => {
     let navigation: Navigation = this.router.currentNavigation();
 
@@ -147,6 +149,7 @@ export class NavigateService {
   }
 
   async navigateToBuilder(item?: {
+    isClosingMainFile?: boolean;
     repoId?: string;
     branchId?: string;
     left?: BuilderLeft;
@@ -182,7 +185,10 @@ export class NavigateService {
         PATH_BUILDER,
         centerPath
       ],
-      { queryParams: { left, right } }
+      {
+        queryParams: { left: left, right: right },
+        info: item?.isClosingMainFile ? this.closeMainFile : undefined
+      }
     );
   }
 

@@ -15,7 +15,7 @@ import { RepoQuery, type RepoState } from '#front/app/queries/repo.query';
 import { UiQuery } from '#front/app/queries/ui.query';
 import { NavigateService } from '#front/app/services/navigate.service';
 import { FileAutosaveService } from '../file-autosave.service';
-import { RecentFilesService } from './recent-files.service';
+import { type FileView, RecentFilesService } from './recent-files.service';
 
 @Component({
   selector: 'm-editor-file-picker',
@@ -32,11 +32,16 @@ import { RecentFilesService } from './recent-files.service';
         class="inline-flex min-w-0"
         label="File"
         align="start"
-        searchPlaceholder="Search files"
+        [searchPlaceholder]="
+          view === 'Tree' || view === 'ResolveFiles'
+            ? 'Search files'
+            : 'Search changed files'
+        "
         [emptyMessage]="isSearching ? 'No matching files' : ''"
         popupPaddingInline="8px"
         popupWidth="min(24rem, calc(100vw - 1rem))"
         resultListMaxHeight="min(28rem, 65dvh)"
+        [isResultListScrollable]="isSearching"
         [options]="isSearching ? options : recentOptions"
         [showSelectedSummary]="false"
         [optionTemplate]="fileRow"
@@ -46,7 +51,7 @@ import { RecentFilesService } from './recent-files.service';
         [triggerTemplate]="filename"
         [useToolbarTextStyle]="true"
         [isDisabled]="isBusy"
-        optionClass="!min-h-12 !py-2"
+        [optionClass]="isSearching ? '!min-h-12 !py-2' : '!min-h-12 !py-1'"
         (opened)="loadOptions()"
         (searchChange)="isSearching = !!$event.trim()"
         (valueChange)="select({ value: $event })"
@@ -56,20 +61,20 @@ import { RecentFilesService } from './recent-files.service';
           class="truncate text-lg text-[#626978]"
           [title]="selectedPath"
         >
-          {{ selectedMerge?.path.split('/').pop() ?? file?.name }}
+          {{ selectedMerge?.path.split('/').pop() ?? file?.name ?? 'Recent Files' }}
         </span>
       </ng-template>
       <ng-template #fileRow let-option>
         @let slash = option.label.lastIndexOf('/');
-        <span class="flex min-w-0 flex-1 flex-col">
-          <span mOverflowTooltip class="truncate text-base text-[#626978]">
+        <span class="flex min-w-0 flex-1 items-center gap-3 text-base leading-5">
+          <span mOverflowTooltip class="max-w-full shrink-0 truncate text-[#626978]">
             {{ option.label.slice(slash + 1) }}
           </span>
           @if (slash > 0) {
             <span
               mOverflowTooltip
               dir="rtl"
-              class="text-s400 truncate text-left text-base"
+              class="text-s400 min-w-0 flex-1 truncate text-left"
             >
               <bdi dir="ltr">{{ option.label.slice(0, slash) }}</bdi>
             </span>
@@ -100,6 +105,7 @@ export class EditorFilePickerComponent implements OnChanges {
   @Input() builderLeft?: BuilderLeft;
   @Input() isSecond = false;
   @Input() mergeFiles?: MergeFile[];
+  @Input() mergeView?: FileView;
   @Input() selectedMerge?: MergeFile;
   @Input() isBusy = false;
 
@@ -118,16 +124,17 @@ export class EditorFilePickerComponent implements OnChanges {
     private navigateService: NavigateService
   ) {}
 
+  get view(): FileView {
+    let view: FileView =
+      this.mergeView ?? (this.isSecond ? 'Tree' : this.builderLeft);
+
+    return view;
+  }
+
   ngOnChanges(): void {
-    let path: string =
+    this.selectedPath =
       this.selectedMerge?.path ??
       this.file?.fileNodeId?.split('/').slice(1).join('/');
-
-    if (path && path !== this.selectedPath) {
-      this.recentFiles.record({ path: path });
-    }
-
-    this.selectedPath = path;
   }
 
   loadOptions(): void {
@@ -145,7 +152,10 @@ export class EditorFilePickerComponent implements OnChanges {
       this.options.map(option => [option.label, option])
     );
 
-    this.recentOptions = this.recentFiles.paths
+    let paths: string[] =
+      this.recentFiles.state({ view: this.view })?.recentPaths ?? [];
+
+    this.recentOptions = paths
       .filter(path => path !== this.selectedPath && optionByPath.has(path))
       .map(path => optionByPath.get(path));
   }
@@ -153,7 +163,7 @@ export class EditorFilePickerComponent implements OnChanges {
   removeRecent(item: { path: string }): void {
     let { path } = item;
 
-    this.recentFiles.remove({ path: path });
+    this.recentFiles.remove({ view: this.view, path: path });
 
     this.recentOptions = this.recentOptions.filter(
       option => option.label !== path

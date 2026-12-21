@@ -50,6 +50,10 @@ import {
   type PendingMerge
 } from '#front/app/services/merge-draft.service';
 import type { ApiResponseForRoute } from '#front/app/types/api-response-for-route';
+import {
+  type FileView,
+  RecentFilesService
+} from '../editor-file-picker/recent-files.service';
 import { type Conflict, mergeConflictField } from './merge-conflicts';
 
 const actionValues = [
@@ -179,6 +183,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
   private generation = 0;
 
   constructor(
+    private recentFiles: RecentFilesService,
     private api: ApiService,
     private userQuery: UserQuery,
     private mergeDraftService: MergeDraftService,
@@ -298,6 +303,13 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     return isBlocked;
   }
 
+  get fileView(): FileView {
+    let view: FileView =
+      this.tab === 'Changes' ? 'ResolveChanges' : 'ResolveFiles';
+
+    return view;
+  }
+
   switchFile(item: { file?: MergeFile }): void {
     let { file } = item;
 
@@ -305,7 +317,19 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
       return;
     }
 
+    this.selectFile({ file: file });
+  }
+
+  private selectFile(item: { file?: MergeFile }): void {
+    let { file } = item;
+
     this.selected = file;
+
+    this.recentFiles.select({
+      view: this.fileView,
+      fileId: file?.path,
+      path: file?.path
+    });
   }
 
   switchTab(item: { tab: DraftTab }): void {
@@ -325,9 +349,9 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     this.searchFiles({ word: '' });
     this.comparisonBase = 'target';
 
-    if (this.tabFiles.indexOf(this.selected) < 0) {
-      this.selected = undefined;
-    }
+    let path: string = this.recentFiles.state({ view: this.fileView })?.fileId;
+
+    this.selected = this.tabFiles.find(file => file.path === path);
   }
 
   searchFiles(item: { word: string }): void {
@@ -630,7 +654,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     if (file) {
       this.tab = 'Files';
       this.searchFiles({ word: '' });
-      this.selected = file;
+      this.selectFile({ file: file });
       this.cd.detectChanges();
 
       setTimeout(() => {

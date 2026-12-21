@@ -1,7 +1,12 @@
 import { Location } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { NavigationEnd, Router, type UrlTree } from '@angular/router';
+import {
+  type Navigation,
+  NavigationEnd,
+  Router,
+  type UrlTree
+} from '@angular/router';
 import { EMPTY, of } from 'rxjs';
 import { filter, map, switchMap, take, tap } from 'rxjs/operators';
 import { BUILDER_PAGE_TITLE } from '#common/constants/page-titles';
@@ -98,6 +103,8 @@ export class BuilderComponent implements OnInit {
   pathSelectFile = PATH_SELECT_FILE;
 
   lastUrl: string;
+  private isFileRoute = false;
+  private fileView?: BuilderLeft;
   isSessionRoute = false;
   showSessions = false;
   fileSessionInfo: SessionInfoSnapshot;
@@ -184,11 +191,14 @@ export class BuilderComponent implements OnInit {
   secondFileNodeId$ = this.uiQuery.secondFileNodeId$.pipe(
     tap(x => {
       this.secondFileNodeId = x;
+
+      this.saveFileSelection();
     })
   );
 
   constructor(
     public autosave: FileAutosaveService,
+    private recentFiles: RecentFilesService,
     private location: Location,
     private router: Router,
     private cd: ChangeDetectorRef,
@@ -232,7 +242,12 @@ export class BuilderComponent implements OnInit {
 
     let wasSessionRoute = this.isSessionRoute;
 
+    let wasSelectFile = this.lastUrl === PATH_SELECT_FILE;
+
+    let navigation: Navigation = this.router.lastSuccessfulNavigation();
+
     this.lastUrl = segments[segments.length - 1];
+    this.isFileRoute = childPath === PATH_FILE;
     this.isSessionRoute = childPath === PATH_SESSION;
 
     if (this.isSessionRoute) {
@@ -269,12 +284,53 @@ export class BuilderComponent implements OnInit {
       builderRightValues.find(value => value === queryParams['right']) ??
       (isDefined(queryParams['right']) ? 'Validation' : uiState.builderRight);
 
+    let secondFileNodeId: string = uiState.secondFileNodeId;
+
+    if (this.isFileRoute || this.lastUrl === PATH_SELECT_FILE) {
+      if (this.fileView !== left) {
+        secondFileNodeId =
+          this.recentFiles.state({ view: left })?.secondFileNodeId ?? undefined;
+      } else if (
+        !wasSelectFile &&
+        this.lastUrl === PATH_SELECT_FILE &&
+        navigation?.trigger === 'imperative' &&
+        navigation.extras.info !== this.navigateService.closeMainFile
+      ) {
+        secondFileNodeId = undefined;
+      }
+
+      this.fileView = left;
+    }
+
     this.uiQuery.updatePart({
       builderLeft: left,
+      secondFileNodeId: secondFileNodeId,
       builderRight:
         !this.isSessionRoute && !this.fileSessionInfo && right === 'Info'
           ? 'Validation'
           : right
+    });
+
+    this.saveFileSelection();
+  }
+
+  private saveFileSelection(): void {
+    if (!this.isFileRoute && this.lastUrl !== PATH_SELECT_FILE) {
+      return;
+    }
+
+    let file: FileState = this.fileQuery.getValue();
+
+    this.recentFiles.select({
+      view: this.fileView,
+      fileId: !this.isFileRoute
+        ? undefined
+        : file.isMissing
+          ? (this.recentFiles.state({ view: this.fileView })?.fileId ??
+            undefined)
+          : file.fileId,
+      path: file.fileNodeId?.split('/').slice(1).join('/'),
+      secondFileNodeId: this.uiQuery.getValue().secondFileNodeId
     });
   }
 
@@ -353,28 +409,30 @@ export class BuilderComponent implements OnInit {
         this.builderLeft === 'ChangesToPush') &&
       isDefined(this.file.fileId);
 
-    let urlTree = this.router.parseUrl(this.router.url);
+    if (isChangesLeft) {
+      if (this.autosave.blockUnsavedAction()) {
+        return;
+      }
 
-    if (tab === this.builderRight) {
-      if (isChangesLeft) {
-        this.uiQuery.updatePart({ builderLeft: 'Tree' });
-        urlTree.queryParams['left'] = 'Tree' satisfies BuilderLeft;
-        this.location.replaceState(this.router.serializeUrl(urlTree));
-      }
-    } else {
-      if (isChangesLeft) {
-        this.uiQuery.updatePart({
-          builderRight: tab,
-          builderLeft: 'Tree'
-        });
-      } else {
-        this.uiQuery.updatePart({ builderRight: tab });
-      }
+      this.uiQuery.updatePart({ builderRight: tab });
+
+      this.recentFiles.select({
+        view: 'Tree',
+        fileId: this.recentFiles.state({ view: 'Tree' })?.fileId ?? undefined
+      });
+
+      this.setBuilderLeft('Tree');
+
+      return;
+    }
+
+    if (tab !== this.builderRight) {
+      this.uiQuery.updatePart({ builderRight: tab });
+
+      let urlTree: UrlTree = this.router.parseUrl(this.router.url);
 
       urlTree.queryParams['right'] = tab;
-      if (isChangesLeft) {
-        urlTree.queryParams['left'] = 'Tree' satisfies BuilderLeft;
-      }
+
       this.location.replaceState(this.router.serializeUrl(urlTree));
     }
   }
@@ -409,33 +467,37 @@ export class BuilderComponent implements OnInit {
       return;
     }
 
-    this.uiQuery.updatePart({ builderLeft: x });
+    if (this.isSessionRoute || this.lastUrl === this.pathNewSession) {
+      this.uiQuery.updatePart({ builderLeft: x });
 
-    if (
-      this.isSessionRoute ||
-      this.lastUrl === this.pathNewSession ||
-      this.lastUrl === this.pathSelectFile
-    ) {
       let urlTree = this.router.parseUrl(this.router.url);
       urlTree.queryParams['left'] = x;
       this.location.replaceState(this.router.serializeUrl(urlTree));
-    } else if (x === 'Tree') {
-      if (
-        this.nav.repoType === 'session' &&
-        isDefined(this.session?.sessionId)
-      ) {
-        this.navigateService.navigateToSession({
-          sessionId: this.session.sessionId,
-          repoId: this.session.repoId,
-          branchId: this.session.branchId,
-          envId: this.session.envId,
-          left: x
-        });
-      } else {
-        this.navigateService.navigateToBuilder({ left: x });
-      }
+
+      return;
+    }
+
+    let fileId: string = this.recentFiles.state({ view: x })?.fileId;
+
+    if (isDefined(fileId)) {
+      void this.navigateService.navigateToFileLine({
+        builderLeft: x,
+        encodedFileId: fileId
+      });
+    } else if (
+      x === 'Tree' &&
+      this.nav.repoType === 'session' &&
+      isDefined(this.session?.sessionId)
+    ) {
+      void this.navigateService.navigateToSession({
+        sessionId: this.session.sessionId,
+        repoId: this.session.repoId,
+        branchId: this.session.branchId,
+        envId: this.session.envId,
+        left: x
+      });
     } else {
-      this.navigateService.navigateToBuilder({ left: x });
+      void this.navigateService.navigateToBuilder({ left: x });
     }
   }
 

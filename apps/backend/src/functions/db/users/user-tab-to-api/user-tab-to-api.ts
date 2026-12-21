@@ -36,6 +36,8 @@ export function userTabToApi(item: { user: UserTab }): User {
         ? user.ui?.projectDashboardLinks
         : defaultSrvUi.projectDashboardLinks,
       //
+      builderFileStates:
+        user.ui?.builderFileStates ?? defaultSrvUi.builderFileStates,
       projectExplorerSessionLinks: isDefined(
         user.ui?.projectExplorerSessionLinks
       )

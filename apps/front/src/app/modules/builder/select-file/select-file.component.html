@@ -1,5 +1,18 @@
-<div class="flex h-full w-full flex-col items-center justify-center">
-  <div *ngIf="spinnerService.isVisible() !== true" class="text-s500 text-xl">
-    Select File
+<div class="flex h-full w-full flex-col">
+  @if ((uiQuery.builderLeft$ | async) === 'Tree') {
+    <div class="panel-toolbar-height mx-6 flex shrink-0 items-center">
+      <m-editor-file-picker
+        class="min-w-0"
+        builderLeft="Tree"
+      ></m-editor-file-picker>
+    </div>
+
+    <div class="border-s300 mx-6 shrink-0 border-t"></div>
+  }
+
+  <div class="flex flex-1 items-center justify-center">
+    <div *ngIf="spinnerService.isVisible() !== true" class="text-s500 text-xl">
+      Select File
+    </div>
   </div>
 </div>

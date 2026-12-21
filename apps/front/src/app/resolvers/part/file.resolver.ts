@@ -5,17 +5,14 @@ import {
   Router,
   RouterStateSnapshot
 } from '@angular/router';
-import { Observable, of } from 'rxjs';
+import type { Observable } from 'rxjs';
 import { map, take, tap } from 'rxjs/operators';
 import { PARAMETER_FILE_ID } from '#common/constants/top';
 import {
   type BuilderLeft,
   builderLeftValues
 } from '#common/types/front/builder/builder-left';
-import { getFileIds } from '#front/app/functions/get-file-ids';
-import { RepoQuery } from '#front/app/queries/repo.query';
 import { UiQuery } from '#front/app/queries/ui.query';
-import { NavigateService } from '#front/app/services/navigate.service';
 import { checkNavOrgProjectRepoBranchEnv } from '../../functions/check-nav-org-project-repo-branch-env';
 import { NavQuery, NavState } from '../../queries/nav.query';
 import { UserQuery } from '../../queries/user.query';
@@ -25,11 +22,9 @@ import { FileService } from '../../services/file.service';
 export class FileResolver implements Resolve<Observable<boolean>> {
   constructor(
     private fileService: FileService,
-    private navigateService: NavigateService,
     private navQuery: NavQuery,
     private userQuery: UserQuery,
     private uiQuery: UiQuery,
-    private repoQuery: RepoQuery,
     private router: Router
   ) {}
 
@@ -68,18 +63,8 @@ export class FileResolver implements Resolve<Observable<boolean>> {
 
     let parametersFileId: string = route.params[PARAMETER_FILE_ID];
 
-    let repo = this.repoQuery.getValue();
-    let fileIds = getFileIds({ nodes: repo.nodes });
-
-    if (fileIds.indexOf(parametersFileId) < 0) {
-      this.navigateService.navigateToBuilder({
-        left: left
-      });
-      return of(false);
-    }
-
     return this.fileService
-      .getFile({ fileId: parametersFileId, builderLeft: left, skipCheck: true })
-      .pipe(map(x => true));
+      .getFile({ fileId: parametersFileId, builderLeft: left })
+      .pipe(map(() => true));
   }
 }

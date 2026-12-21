@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { combineLatest, EMPTY, type Observable } from 'rxjs';
+import { combineLatest, EMPTY, type Observable, of } from 'rxjs';
 import {
   distinctUntilChanged,
   map,
@@ -55,14 +55,20 @@ export class SecondFileComponent {
           nodes: this.repoQuery.getValue().nodes
         }).findIndex(x => x.fileNodeId === fileNodeId) < 0;
 
-      if (isMissing) {
-        queueMicrotask(() => {
-          if (this.uiQuery.getValue().secondFileNodeId === fileNodeId) {
-            this.closeSecondFile();
-          }
-        });
+      let parts: string[] = fileNodeId.split('/');
 
-        return EMPTY;
+      let file: FileState = {
+        name: parts.at(-1),
+        fileId: encodeFilePath({ filePath: parts.slice(1).join('/') }),
+        fileNodeId: fileNodeId,
+        content: '',
+        originalContent: '',
+        isExist: false,
+        isMissing: isMissing
+      };
+
+      if (isMissing) {
+        return of(file);
       }
 
       let payload: ToBackendGetFileRequest['input'] = {
@@ -84,16 +90,9 @@ export class SecondFileComponent {
               return undefined;
             }
 
-            let parts: string[] = fileNodeId.split('/');
-
-            let file: FileState = {
-              name: parts.at(-1),
-              fileId: encodeFilePath({ filePath: parts.slice(1).join('/') }),
-              fileNodeId: fileNodeId,
-              content: resp.output.content,
-              originalContent: resp.output.originalContent,
-              isExist: resp.output.isExist
-            };
+            file.content = resp.output.content;
+            file.originalContent = resp.output.originalContent;
+            file.isExist = resp.output.isExist;
 
             return file;
           }),

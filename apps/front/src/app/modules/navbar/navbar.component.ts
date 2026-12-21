@@ -480,6 +480,17 @@ export class NavbarComponent implements OnInit {
       return;
     }
 
+    let fileId: string = this.uiService.builderFileState?.fileId;
+
+    if (isDefined(fileId)) {
+      void this.navigateService.navigateToFileLine({
+        builderLeft: 'Tree',
+        encodedFileId: fileId
+      });
+
+      return;
+    }
+
     void this.navigateService.navigateToBuilder({
       left: 'Tree',
       right: 'Validation' satisfies BuilderRight

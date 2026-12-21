@@ -12,7 +12,6 @@ import { NavQuery, NavState } from '../queries/nav.query';
 import { RepoQuery, RepoState } from '../queries/repo.query';
 import { StructQuery } from '../queries/struct.query';
 import { ApiService } from './api.service';
-import { NavigateService } from './navigate.service';
 
 @Injectable({ providedIn: 'root' })
 export class FileService {
@@ -37,7 +36,6 @@ export class FileService {
     private repoQuery: RepoQuery,
     private structQuery: StructQuery,
     private navQuery: NavQuery,
-    private navigateService: NavigateService,
     private apiService: ApiService
   ) {
     this.file$.subscribe();
@@ -47,29 +45,37 @@ export class FileService {
   getFile(item: {
     fileId: string;
     builderLeft: BuilderLeft;
-    skipCheck?: boolean;
   }): Observable<ApiResponseForRoute<'api/ToBackendGetFile'> | void> {
-    let { fileId, builderLeft, skipCheck } = item;
+    let { fileId, builderLeft } = item;
 
-    if (skipCheck !== true) {
-      let repo = this.repoQuery.getValue();
-      let fileIds = getFileIds({ nodes: repo.nodes });
+    let repo: RepoState = this.repoQuery.getValue();
 
-      if (fileIds.indexOf(fileId) < 0) {
-        return of(undefined).pipe(
-          tap(() => this.navigateService.navigateToBuilder())
-        );
-      }
-    }
+    let fileIds: string[] =
+      builderLeft === 'Tree'
+        ? getFileIds({ nodes: repo.nodes })
+        : (builderLeft === 'ChangesToCommit'
+            ? repo.changesToCommit
+            : repo.changesToPush
+          ).map(change => change.fileId);
 
-    let fileName: string;
-
-    let fileNodeId =
+    let fileNodeId: string =
       this.nav.projectId + '/' + decodeFilePath({ filePath: fileId });
 
-    let fileNodeIdParts = fileNodeId.split('/');
+    let fileName: string = fileNodeId.split('/').at(-1);
 
-    fileName = fileNodeIdParts[fileNodeIdParts.length - 1];
+    if (fileIds.indexOf(fileId) < 0) {
+      this.fileQuery.update({
+        fileId: fileId,
+        fileNodeId: fileNodeId,
+        name: fileName,
+        isMissing: true,
+        isExist: false,
+        originalContent: '',
+        content: ''
+      });
+
+      return of(undefined);
+    }
 
     let getFilePayload: ToBackendGetFileRequest['input'] = {
       projectId: this.nav.projectId,

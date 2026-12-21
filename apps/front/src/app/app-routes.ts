@@ -351,6 +351,8 @@ export const appRoutes: Routes = [
                                 component: FileEditorComponent,
                                 canDeactivate: [DeactivateGuard],
                                 path: PATH_FILE + `/:${PARAMETER_FILE_ID}`,
+                                runGuardsAndResolvers:
+                                  'paramsOrQueryParamsChange',
                                 resolve: [FileResolver]
                               },
                               {
