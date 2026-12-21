@@ -4,6 +4,7 @@ import {
   ChangeDetectorRef,
   Component,
   Input,
+  type OnChanges,
   OnDestroy,
   OnInit,
   ViewChild
@@ -23,7 +24,7 @@ import {
   TransactionSpec
 } from '@codemirror/state';
 import { EditorView, KeyBinding, keymap } from '@codemirror/view';
-import { defer, of, Subscription } from 'rxjs';
+import { defer, ReplaySubject, Subscription } from 'rxjs';
 import { filter, take, tap } from 'rxjs/operators';
 import {
   LIGHT_PLUS_THEME_EXTRA_DIFF,
@@ -82,8 +83,18 @@ export const malloyCommentToggle = Annotation.define<'toggle'>();
   selector: 'm-file-editor',
   templateUrl: './file-editor.component.html'
 })
-export class FileEditorComponent implements OnInit, OnDestroy, AfterViewInit {
+export class FileEditorComponent
+  implements OnChanges, OnInit, OnDestroy, AfterViewInit
+{
   @Input() secondFile?: FileState;
+
+  private readonly secondFile$ = new ReplaySubject<FileState>(1);
+
+  ngOnChanges(): void {
+    if (this.secondFile) {
+      this.secondFile$.next(this.secondFile);
+    }
+  }
 
   get placeName(): PlaceName {
     let placeName: PlaceName = this.secondFile ? 'Right' : 'Main';
@@ -460,7 +471,7 @@ export class FileEditorComponent implements OnInit, OnDestroy, AfterViewInit {
 
   file: FileState;
   file$ = defer(() =>
-    this.secondFile ? of(this.secondFile) : this.fileQuery.select()
+    this.secondFile ? this.secondFile$ : this.fileQuery.select()
   ).pipe(
     tap(async (x: FileState) => {
       this.file = x;
@@ -583,7 +594,10 @@ export class FileEditorComponent implements OnInit, OnDestroy, AfterViewInit {
     this.workerTaskCompletedSubscription.add(
       this.autosave.edit$.subscribe(edit => {
         if (
-          edit.fileNodeId !== this.file?.fileNodeId ||
+          !this.autosave.isOpen({
+            placeName: this.placeName,
+            fileKey: edit.fileKey
+          }) ||
           edit.content === this.content
         ) {
           return;
@@ -904,7 +918,11 @@ export class FileEditorComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.content = content;
 
-    this.autosave.edit({ fileNodeId: this.file.fileNodeId, content: content });
+    this.autosave.edit({
+      placeName: this.placeName,
+      fileNodeId: this.file.fileNodeId,
+      content: content
+    });
 
     this.highlightContent();
   }

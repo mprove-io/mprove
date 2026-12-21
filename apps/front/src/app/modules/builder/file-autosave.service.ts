@@ -15,7 +15,7 @@ import type { PlaceName } from '#front/app/services/place-name';
 import type { ApiResponseForRoute } from '#front/app/types/api-response-for-route';
 
 type FileEdit = {
-  fileNodeId: string;
+  fileKey: string;
   content: string;
 };
 
@@ -48,12 +48,38 @@ export class FileAutosaveService {
     private uiQuery: UiQuery
   ) {}
 
+  private getFileKey(item: { fileNodeId: string }): string {
+    let { fileNodeId } = item;
+
+    let nav: NavState = this.navQuery.getValue();
+
+    let fileKey: string = JSON.stringify([
+      nav.projectId,
+      nav.repoId,
+      nav.branchId,
+      nav.envId,
+      fileNodeId
+    ]);
+
+    return fileKey;
+  }
+
   isPending(item: { fileNodeId: string }): boolean {
     let { fileNodeId } = item;
 
-    let isPending: boolean = this.pending.has(fileNodeId);
+    let isPending: boolean = this.pending.has(
+      this.getFileKey({ fileNodeId: fileNodeId })
+    );
 
     return isPending;
+  }
+
+  isOpen(item: { placeName: PlaceName; fileKey: string }): boolean {
+    let { placeName, fileKey } = item;
+
+    let isOpen: boolean = this.openFile.get(placeName)?.fileKey === fileKey;
+
+    return isOpen;
   }
 
   open(item: {
@@ -63,16 +89,18 @@ export class FileAutosaveService {
   }): string {
     let { placeName, fileNodeId, content } = item;
 
+    let fileKey: string = this.getFileKey({ fileNodeId: fileNodeId });
+
     // The other editor may have saved while this file was loading.
     let peer: FileEdit = this.openFile.get(
       placeName === 'Right' ? 'Main' : 'Right'
     );
 
     let current: string =
-      this.pending.get(fileNodeId)?.payload.content ??
-      (peer?.fileNodeId === fileNodeId && peer ? peer.content : content);
+      this.pending.get(fileKey)?.payload.content ??
+      (peer?.fileKey === fileKey ? peer.content : content);
 
-    this.openFile.set(placeName, { fileNodeId: fileNodeId, content: current });
+    this.openFile.set(placeName, { fileKey: fileKey, content: current });
 
     return current;
   }
@@ -83,20 +111,23 @@ export class FileAutosaveService {
     this.openFile.delete(placeName);
   }
 
-  edit(item: { fileNodeId: string; content: string }) {
-    let { fileNodeId, content } = item;
+  edit(item: { placeName: PlaceName; fileNodeId: string; content: string }) {
+    let { placeName, fileNodeId, content } = item;
 
     let nav: NavState = this.navQuery.getValue();
 
+    let fileKey: string = this.getFileKey({ fileNodeId: fileNodeId });
+
     if (
       !fileNodeId ||
+      !this.isOpen({ placeName: placeName, fileKey: fileKey }) ||
       nav.repoType === 'production' ||
       !this.memberQuery.getValue().isEditor
     ) {
       return;
     }
 
-    clearTimeout(this.pending.get(fileNodeId)?.timer);
+    clearTimeout(this.pending.get(fileKey)?.timer);
 
     let file: PendingFile = {
       payload: {
@@ -110,7 +141,7 @@ export class FileAutosaveService {
       isFailed: false
     };
 
-    this.pending.set(fileNodeId, file);
+    this.pending.set(fileKey, file);
 
     file.timer = setTimeout(() => {
       file.timer = undefined;
@@ -121,12 +152,12 @@ export class FileAutosaveService {
     this.updateStatus();
 
     this.openFile.forEach(open => {
-      if (open.fileNodeId === fileNodeId) {
+      if (open.fileKey === fileKey) {
         open.content = content;
       }
     });
 
-    this.edit$.next({ fileNodeId: fileNodeId, content: content });
+    this.edit$.next({ fileKey: fileKey, content: content });
   }
 
   // Apply just the changed span so the peer's selection maps through the edit.
@@ -225,13 +256,15 @@ export class FileAutosaveService {
 
   private async saveReadyFiles(): Promise<void> {
     while (this.pending.size > 0) {
-      let file: PendingFile = Array.from(this.pending.values()).find(
-        x => isUndefined(x.timer) && !x.isFailed
+      let entry: [string, PendingFile] = Array.from(this.pending).find(
+        ([, x]) => isUndefined(x.timer) && !x.isFailed
       );
 
-      if (isUndefined(file)) {
+      if (isUndefined(entry)) {
         break;
       }
+
+      let [fileKey, file] = entry;
 
       let { payload } = file;
 
@@ -252,7 +285,8 @@ export class FileAutosaveService {
           if (
             nav.projectId === payload.projectId &&
             nav.repoId === payload.repoId &&
-            nav.branchId === payload.branchId
+            nav.branchId === payload.branchId &&
+            nav.envId === payload.envId
           ) {
             this.repoQuery.update(response.output.repo);
             this.structQuery.update(response.output.struct);
@@ -262,10 +296,10 @@ export class FileAutosaveService {
           }
 
           // A newer edit may have replaced this snapshot while saving.
-          let latest: PendingFile = this.pending.get(payload.fileNodeId);
+          let latest: PendingFile = this.pending.get(fileKey);
 
           if (latest === file) {
-            this.pending.delete(payload.fileNodeId);
+            this.pending.delete(fileKey);
           }
         }
       } catch {

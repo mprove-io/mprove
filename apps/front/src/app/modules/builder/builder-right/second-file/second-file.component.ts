@@ -12,9 +12,10 @@ import { getFileItems } from '#front/app/functions/get-file-items';
 import { FileAutosaveService } from '#front/app/modules/builder/file-autosave.service';
 import type { FileState } from '#front/app/queries/file.query';
 import { NavQuery, type NavState } from '#front/app/queries/nav.query';
-import { RepoQuery } from '#front/app/queries/repo.query';
+import { RepoQuery, type RepoState } from '#front/app/queries/repo.query';
 import { UiQuery } from '#front/app/queries/ui.query';
 import { ApiService } from '#front/app/services/api.service';
+import { FileService } from '#front/app/services/file.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
 
 @Component({
@@ -23,24 +24,29 @@ import { SpinnerService } from '#front/app/services/spinner.service';
   templateUrl: './second-file.component.html'
 })
 export class SecondFileComponent {
-  spinnerNameSecondFileLoad = 'SecondFileLoad';
-
   file$: Observable<FileState> = combineLatest([
     this.uiQuery.secondFileNodeId$,
-    this.navQuery
-      .select()
-      .pipe(
-        distinctUntilChanged(
-          (a: NavState, b: NavState) =>
-            a.projectId === b.projectId &&
-            a.repoId === b.repoId &&
-            a.branchId === b.branchId &&
-            a.envId === b.envId
-        )
+    combineLatest([this.navQuery.select(), this.repoQuery.select()]).pipe(
+      // Navigation can change before the destination file tree arrives.
+      map(([nav, repo]: [NavState, RepoState]) =>
+        repo.projectId === nav.projectId &&
+        repo.repoId === nav.repoId &&
+        repo.currentBranchId === nav.branchId
+          ? nav
+          : undefined
+      ),
+      distinctUntilChanged(
+        (a, b) =>
+          a?.projectId === b?.projectId &&
+          a?.repoId === b?.repoId &&
+          a?.branchId === b?.branchId &&
+          a?.envId === b?.envId
       )
+    ),
+    this.fileService.secondFileRefresh$.pipe(startWith(undefined))
   ]).pipe(
-    switchMap(([fileNodeId, nav]: [string, NavState]) => {
-      if (!fileNodeId) {
+    switchMap(([fileNodeId, nav]) => {
+      if (!fileNodeId || !nav) {
         return EMPTY;
       }
 
@@ -50,7 +56,11 @@ export class SecondFileComponent {
         }).findIndex(x => x.fileNodeId === fileNodeId) < 0;
 
       if (isMissing) {
-        queueMicrotask(() => this.closeSecondFile());
+        queueMicrotask(() => {
+          if (this.uiQuery.getValue().secondFileNodeId === fileNodeId) {
+            this.closeSecondFile();
+          }
+        });
 
         return EMPTY;
       }
@@ -87,16 +97,14 @@ export class SecondFileComponent {
 
             return file;
           }),
-          this.spinnerService.localTrack({
-            name: this.spinnerNameSecondFileLoad
-          }),
-          startWith(undefined)
+          this.spinnerService.appTrack()
         );
     })
   );
 
   constructor(
     public autosave: FileAutosaveService,
+    private fileService: FileService,
     private spinnerService: SpinnerService,
     private uiQuery: UiQuery,
     private repoQuery: RepoQuery,

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { type Observable, of } from 'rxjs';
+import { type Observable, of, Subject } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { decodeFilePath } from '#common/functions/decode-file-path/decode-file-path';
 import type { ToBackendGetFileOutput } from '#common/types/backend/routes/files/get-file/get-file-output';
@@ -11,7 +11,6 @@ import { FileQuery, FileState } from '../queries/file.query';
 import { NavQuery, NavState } from '../queries/nav.query';
 import { RepoQuery, RepoState } from '../queries/repo.query';
 import { StructQuery } from '../queries/struct.query';
-import { UiQuery, UiState } from '../queries/ui.query';
 import { ApiService } from './api.service';
 import { NavigateService } from './navigate.service';
 
@@ -31,16 +30,10 @@ export class FileService {
     })
   );
 
-  ui: UiState;
-  ui$ = this.uiQuery.select().pipe(
-    tap(x => {
-      this.ui = x;
-    })
-  );
+  readonly secondFileRefresh$ = new Subject<void>();
 
   constructor(
     private fileQuery: FileQuery,
-    private uiQuery: UiQuery,
     private repoQuery: RepoQuery,
     private structQuery: StructQuery,
     private navQuery: NavQuery,
@@ -48,7 +41,6 @@ export class FileService {
     private apiService: ApiService
   ) {
     this.file$.subscribe();
-    this.ui$.subscribe();
     this.nav$.subscribe();
   }
 
@@ -127,13 +119,7 @@ export class FileService {
       );
   }
 
-  refreshSecondFile() {
-    let secondFileNodeId = this.uiQuery.getValue().secondFileNodeId;
-
-    this.uiQuery.updatePart({ secondFileNodeId: undefined });
-
-    setTimeout(() => {
-      this.uiQuery.updatePart({ secondFileNodeId: secondFileNodeId });
-    }, 0);
+  refreshSecondFile(): void {
+    this.secondFileRefresh$.next();
   }
 }
