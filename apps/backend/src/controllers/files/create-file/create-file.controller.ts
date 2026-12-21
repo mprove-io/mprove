@@ -20,8 +20,7 @@ import { checkRepoId } from '#backend/functions/check-repo-id/check-repo-id';
 import { getEnvCheckExistsAndAccess } from '#backend/functions/db/envs/get-env-check-exists-and-access/get-env-check-exists-and-access';
 import { getMemberCheckIsEditor } from '#backend/functions/db/members/get-member-check-is-editor/get-member-check-is-editor';
 import { projectTabToBaseProject } from '#backend/functions/db/projects/project-tab-to-base-project/project-tab-to-base-project';
-import { getStructCheckExists } from '#backend/functions/db/structs/get-struct-check-exists/get-struct-check-exists';
-import { structTabToApi } from '#backend/functions/db/structs/struct-tab-to-api/struct-tab-to-api';
+import { getEmptyApiStruct } from '#backend/functions/db/structs/get-empty-api-struct/get-empty-api-struct';
 import { ThrottlerUserIdGuard } from '#backend/guards/throttler-user-id/throttler-user-id.guard';
 import { DbService } from '#backend/services/db/db.service';
 import { RpcService } from '#backend/services/rpc/rpc.service';
@@ -180,20 +179,12 @@ export class CreateFileController {
       Result.bind('currentBridge', v =>
         Result.succeed(v.branchBridges.find(bridge => bridge.envId === v.envId))
       ),
-      Result.bind('struct', v =>
-        getStructCheckExists({
-          structId: v.currentBridge.structId,
-          projectId: v.projectId,
-          cs: this.cs,
-          db: this.db
-        })
-      ),
       Result.map(
         (v): ToBackendCreateFileOutput => ({
           repo: v.diskCreateFileOutput.repo,
-          struct: structTabToApi({
-            struct: v.struct,
-            modelPartXs: []
+          struct: getEmptyApiStruct({
+            projectId: v.projectId,
+            cs: this.cs
           }),
           needValidate: v.currentBridge.needValidate
         })
