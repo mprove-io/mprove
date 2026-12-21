@@ -1,6 +1,5 @@
 import { Result } from '@praha/byethrow';
-import { and, eq } from 'drizzle-orm';
-import { mergeDraftsTable as drafts } from '#backend/drizzle/postgres/tables/merge-drafts';
+import { deleteMergeDrafts } from '#backend/functions/db/merge-drafts/delete-merge-drafts/delete-merge-drafts';
 import type { MergeContext } from '#backend/functions/merge/authorize-merge/authorize-merge';
 import { getMergeDraftCheckExists } from '#backend/functions/merge/get-merge-draft-check-exists/get-merge-draft-check-exists';
 import type { DbService } from '#backend/services/db/db.service';
@@ -26,17 +25,14 @@ export async function discardMergeDraft(item: {
     return draftResult;
   }
 
-  let deletedEnts: { mergeDraftFullId: string }[] = await db.drizzle
-    .delete(drafts)
-    .where(
-      and(
-        eq(drafts.mergeDraftFullId, context.mergeDraftFullId),
-        eq(drafts.revision, revision)
-      )
-    )
-    .returning({ mergeDraftFullId: drafts.mergeDraftFullId });
+  let deletedIds: string[] = await deleteMergeDrafts({
+    db: db,
+    snapshots: [
+      { mergeDraftFullId: context.mergeDraftFullId, revision: revision }
+    ]
+  });
 
-  if (!deletedEnts.length) {
+  if (!deletedIds.length) {
     return Result.fail({ code: 'BACKEND_MERGE_DRAFT_SUPERSEDED' });
   }
 

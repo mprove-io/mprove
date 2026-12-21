@@ -48,10 +48,6 @@ export function reapplyMergeEdits(item: {
     draft.edits.push(retained);
   });
 
-  if (current.target === draft.target && current.source === draft.source) {
-    draft.errors = current.errors;
-  }
-
   draft.notice = draft.files.some(x => x.isConflict)
     ? 'Merge refreshed. Review edits that overlap incoming changes.'
     : 'Git now merges cleanly. Review your previous edits before committing.';

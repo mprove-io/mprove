@@ -1,10 +1,7 @@
-import { isDeepStrictEqual } from 'node:util';
 import { Result } from '@praha/byethrow';
-import { and, eq, type SQL, sql } from 'drizzle-orm';
-import { mergeDraftsTable as drafts } from '#backend/drizzle/postgres/tables/merge-drafts';
+import { writeMergeDraft } from '#backend/functions/db/merge-drafts/write-merge-draft/write-merge-draft';
 import type { MergeContext } from '#backend/functions/merge/authorize-merge/authorize-merge';
 import { getMergeDraftCheckExists } from '#backend/functions/merge/get-merge-draft-check-exists/get-merge-draft-check-exists';
-import { makeTsNumber } from '#backend/functions/ts/make-ts-number/make-ts-number';
 import type { DbService } from '#backend/services/db/db.service';
 import type { GetMergeDraftCheckExistsError } from '#backend/types/function-errors/get-merge-draft-check-exists-error';
 import type { SaveMergeDraftError } from '#backend/types/function-errors/save-merge-draft-error';
@@ -45,41 +42,23 @@ export async function saveMergeDraft(item: {
     });
   }
 
-  let previousByPath: Map<string, MergeEdit> = new Map(
-    draft.edits.map(edit => [edit.path, edit])
-  );
-
-  let isFileChange: boolean =
-    draft.edits.length !== edits.length ||
-    edits.some(edit => !isDeepStrictEqual(previousByPath.get(edit.path), edit));
-
   let nextRevision: string = makeId();
 
-  let changes: string = JSON.stringify({
-    edits: edits,
-    message: message
+  let isSaved: boolean = await writeMergeDraft({
+    db: db,
+    mergeDraftFullId: context.mergeDraftFullId,
+    change: {
+      operation: 'update',
+      revision: revision,
+      apply: mergeDraft => {
+        mergeDraft.revision = nextRevision;
+        mergeDraft.data.edits = edits;
+        mergeDraft.data.message = message;
+      }
+    }
   });
 
-  let data: SQL = isFileChange
-    ? sql`${drafts.data} - 'errors'`
-    : sql`${drafts.data}`;
-
-  let updatedEnts: { mergeDraftFullId: string }[] = await db.drizzle
-    .update(drafts)
-    .set({
-      revision: nextRevision,
-      data: sql`${data} || ${changes}::jsonb`,
-      serverTs: makeTsNumber()
-    })
-    .where(
-      and(
-        eq(drafts.mergeDraftFullId, context.mergeDraftFullId),
-        eq(drafts.revision, revision)
-      )
-    )
-    .returning({ mergeDraftFullId: drafts.mergeDraftFullId });
-
-  if (!updatedEnts.length) {
+  if (!isSaved) {
     return Result.fail({ code: 'BACKEND_MERGE_DRAFT_SUPERSEDED' });
   }
 

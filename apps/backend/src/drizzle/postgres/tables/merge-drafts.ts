@@ -3,7 +3,7 @@ import {
   bigint,
   boolean,
   index,
-  jsonb,
+  json,
   pgTable,
   uniqueIndex,
   varchar
@@ -25,7 +25,7 @@ export const mergeDraftsTable = pgTable(
     userId: varchar('user_id', { length: 32 }).notNull(),
     sourceCommit: varchar('source_commit', { length: 64 }).notNull(),
     revision: varchar('revision', { length: 32 }).notNull(),
-    data: jsonb('data').$type<MergeDraftData>().notNull(),
+    data: json('data').$type<MergeDraftData>().notNull(),
     serverTs: bigint('server_ts', { mode: 'number' }).notNull()
   },
   table => [

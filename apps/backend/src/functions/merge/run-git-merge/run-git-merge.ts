@@ -1,9 +1,13 @@
 import { Result } from '@praha/byethrow';
-import { and, eq, ne, or, type SQL, sql } from 'drizzle-orm';
-import { mergeDraftsTable as drafts } from '#backend/drizzle/postgres/tables/merge-drafts';
+import { deleteMergeDrafts } from '#backend/functions/db/merge-drafts/delete-merge-drafts/delete-merge-drafts';
+import { writeMergeDraft } from '#backend/functions/db/merge-drafts/write-merge-draft/write-merge-draft';
 import { projectTabToBaseProject } from '#backend/functions/db/projects/project-tab-to-base-project/project-tab-to-base-project';
 import type { MergeContext } from '#backend/functions/merge/authorize-merge/authorize-merge';
 import { getMergeDraftCheckExists } from '#backend/functions/merge/get-merge-draft-check-exists/get-merge-draft-check-exists';
+import {
+  type DraftSnapshot,
+  getMergeDraftSnapshots
+} from '#backend/functions/merge/run-git-merge/get-merge-draft-snapshots/get-merge-draft-snapshots';
 import { reapplyMergeEdits } from '#backend/functions/merge/run-git-merge/reapply-merge-edits/reapply-merge-edits';
 import { makeTsNumber } from '#backend/functions/ts/make-ts-number/make-ts-number';
 import type { DbService } from '#backend/services/db/db.service';
@@ -19,12 +23,6 @@ import type { MergeDraftData } from '#common/types/disk/parts/repo/merge-draft-d
 import type { ToDiskMergeRepoOutput } from '#common/types/disk/routes/repos/merge-repo/merge-repo-output';
 
 const mergeActionValues = ['resume', 'refresh', 'commit'] as const;
-
-type DraftSnapshot = {
-  mergeDraftFullId: string;
-  sourceCommit: string;
-  revision: string;
-};
 
 export type RunGitMergeOutput =
   | Extract<ToDiskMergeRepoOutput, { kind: 'completed' }>
@@ -65,21 +63,13 @@ export async function runGitMerge(item: {
   let current: MergeDraft = draftResult.value;
 
   // Use the owner's checked revision even if a save lands before this query.
-  let targetScope: SQL = and(
-    eq(drafts.projectId, targetBranch.projectId),
-    eq(drafts.targetRepoId, targetBranch.repoId),
-    eq(drafts.targetBranchId, targetBranch.branchId),
-    ne(drafts.mergeDraftFullId, mergeDraftFullId)
-  );
-
-  let snapshots: DraftSnapshot[] = await db.drizzle
-    .select({
-      mergeDraftFullId: drafts.mergeDraftFullId,
-      sourceCommit: drafts.sourceCommit,
-      revision: drafts.revision
-    })
-    .from(drafts)
-    .where(targetScope);
+  let snapshots: DraftSnapshot[] = await getMergeDraftSnapshots({
+    db: db,
+    projectId: targetBranch.projectId,
+    targetRepoId: targetBranch.repoId,
+    targetBranchId: targetBranch.branchId,
+    mergeDraftFullId: mergeDraftFullId
+  });
 
   if (isDefined(current)) {
     snapshots.push({
@@ -176,25 +166,13 @@ export async function runGitMerge(item: {
   );
 
   if (retired.length > 0) {
-    // A successful Git operation must never remove edits saved during the RPC.
-    let deletedEnts: { mergeDraftFullId: string }[] = await db.drizzle
-      .delete(drafts)
-      .where(
-        or(
-          ...retired.map(snapshot =>
-            and(
-              eq(drafts.mergeDraftFullId, snapshot.mergeDraftFullId),
-              eq(drafts.revision, snapshot.revision)
-            )
-          )
-        )
-      )
-      .returning({ mergeDraftFullId: drafts.mergeDraftFullId });
+    let deletedIds: string[] = await deleteMergeDrafts({
+      db: db,
+      snapshots: retired
+    });
 
     if (action === 'refresh' && !current) {
-      if (
-        deletedEnts.findIndex(x => x.mergeDraftFullId === mergeDraftFullId) < 0
-      ) {
+      if (deletedIds.indexOf(mergeDraftFullId) < 0) {
         return Result.fail({ code: 'BACKEND_MERGE_DRAFT_SUPERSEDED' });
       }
 
@@ -223,21 +201,19 @@ export async function runGitMerge(item: {
     if (current.data.isStale !== isStale) {
       current.data.isStale = isStale;
 
-      let updatedEnts: { mergeDraftFullId: string }[] = await db.drizzle
-        .update(drafts)
-        .set({
-          data: sql`jsonb_set(${drafts.data}, '{isStale}', to_jsonb(${isStale}::boolean))`,
-          serverTs: makeTsNumber()
-        })
-        .where(
-          and(
-            eq(drafts.mergeDraftFullId, mergeDraftFullId),
-            eq(drafts.revision, current.revision)
-          )
-        )
-        .returning({ mergeDraftFullId: drafts.mergeDraftFullId });
+      let isUpdated: boolean = await writeMergeDraft({
+        db: db,
+        mergeDraftFullId: mergeDraftFullId,
+        change: {
+          operation: 'update',
+          revision: current.revision,
+          apply: mergeDraft => {
+            mergeDraft.data.isStale = isStale;
+          }
+        }
+      });
 
-      if (!updatedEnts.length) {
+      if (!isUpdated) {
         return Result.fail({ code: 'BACKEND_MERGE_DRAFT_SUPERSEDED' });
       }
     }
@@ -251,44 +227,38 @@ export async function runGitMerge(item: {
 
   let nextRevision: string = makeId();
 
-  let serverTs: number = makeTsNumber();
+  let isSaved: boolean = await writeMergeDraft({
+    db: db,
+    mergeDraftFullId: mergeDraftFullId,
+    change: current
+      ? {
+          operation: 'update',
+          revision: current.revision,
+          apply: mergeDraft => {
+            mergeDraft.revision = nextRevision;
+            mergeDraft.data = data;
+            mergeDraft.sourceCommit = data.source;
+          }
+        }
+      : {
+          operation: 'insert',
+          mergeDraft: {
+            projectId: targetBranch.projectId,
+            targetRepoId: targetBranch.repoId,
+            targetBranchId: targetBranch.branchId,
+            sourceRepoId: sourceRepoId,
+            sourceBranchId: sourceBranchId,
+            isSourceRemote: isSourceRemote,
+            userId: context.user.userId,
+            sourceCommit: data.source,
+            revision: nextRevision,
+            data: data,
+            serverTs: makeTsNumber()
+          }
+        }
+  });
 
-  let savedEnts: { mergeDraftFullId: string }[] = current
-    ? await db.drizzle
-        .update(drafts)
-        .set({
-          revision: nextRevision,
-          data: data,
-          sourceCommit: data.source,
-          serverTs: serverTs
-        })
-        .where(
-          and(
-            eq(drafts.mergeDraftFullId, mergeDraftFullId),
-            eq(drafts.revision, current.revision)
-          )
-        )
-        .returning({ mergeDraftFullId: drafts.mergeDraftFullId })
-    : await db.drizzle
-        .insert(drafts)
-        .values({
-          mergeDraftFullId: mergeDraftFullId,
-          projectId: targetBranch.projectId,
-          targetRepoId: targetBranch.repoId,
-          targetBranchId: targetBranch.branchId,
-          sourceRepoId: sourceRepoId,
-          sourceBranchId: sourceBranchId,
-          isSourceRemote: isSourceRemote,
-          userId: context.user.userId,
-          sourceCommit: data.source,
-          revision: nextRevision,
-          data: data,
-          serverTs: serverTs
-        })
-        .onConflictDoNothing()
-        .returning({ mergeDraftFullId: drafts.mergeDraftFullId });
-
-  if (!savedEnts.length) {
+  if (!isSaved) {
     return Result.fail({ code: 'BACKEND_MERGE_DRAFT_SUPERSEDED' });
   }
 

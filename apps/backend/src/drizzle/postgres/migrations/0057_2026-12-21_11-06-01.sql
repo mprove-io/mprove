@@ -1,0 +1,1 @@
+ALTER TABLE "merge_drafts" ALTER COLUMN "data" SET DATA TYPE json;

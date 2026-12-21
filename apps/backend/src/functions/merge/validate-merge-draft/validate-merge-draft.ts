@@ -1,13 +1,10 @@
 import type { Logger } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
 import { Result } from '@praha/byethrow';
-import { and, eq, sql } from 'drizzle-orm';
 import type { BackendConfig } from '#backend/config/backend-config';
-import { mergeDraftsTable as drafts } from '#backend/drizzle/postgres/tables/merge-drafts';
 import type { MergeContext } from '#backend/functions/merge/authorize-merge/authorize-merge';
 import { getMergeDraftCheckExists } from '#backend/functions/merge/get-merge-draft-check-exists/get-merge-draft-check-exists';
 import { compileMergeDraft } from '#backend/functions/merge/validate-merge-draft/compile-merge-draft/compile-merge-draft';
-import { makeTsNumber } from '#backend/functions/ts/make-ts-number/make-ts-number';
 import type { DbService } from '#backend/services/db/db.service';
 import type { RpcService } from '#backend/services/rpc/rpc.service';
 import type { TabService } from '#backend/services/tab/tab.service';
@@ -61,24 +58,6 @@ export async function validateMergeDraft(item: {
 
   if (Result.isFailure(compiled)) {
     return compiled;
-  }
-
-  let updatedEnts: { mergeDraftFullId: string }[] = await db.drizzle
-    .update(drafts)
-    .set({
-      data: sql`jsonb_set(${drafts.data}, '{errors}', ${JSON.stringify(compiled.value)}::jsonb)`,
-      serverTs: makeTsNumber()
-    })
-    .where(
-      and(
-        eq(drafts.mergeDraftFullId, context.mergeDraftFullId),
-        eq(drafts.revision, revision)
-      )
-    )
-    .returning({ mergeDraftFullId: drafts.mergeDraftFullId });
-
-  if (!updatedEnts.length) {
-    return Result.fail({ code: 'BACKEND_MERGE_DRAFT_SUPERSEDED' });
   }
 
   return Result.succeed({ revision: revision, errors: compiled.value });
