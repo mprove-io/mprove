@@ -4,6 +4,7 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Result } from '@praha/byethrow';
 import type { BackendConfig } from '#backend/config/backend-config';
+import { getMergeDraft } from '#backend/controllers/merge-drafts/get-merge-draft/get-merge-draft/get-merge-draft';
 import {
   type ToBackendGetMergeDraftRequestDto,
   ToBackendGetMergeDraftResponseDto
@@ -11,7 +12,6 @@ import {
 import { AttachUser } from '#backend/decorators/attach-user/attach-user.decorator';
 import type { UserTab } from '#backend/drizzle/postgres/tables/users';
 import { authorizeMerge } from '#backend/functions/merge/authorize-merge/authorize-merge';
-import { getMergeDraft } from '#backend/functions/merge/get-merge-draft/get-merge-draft';
 import { ThrottlerUserIdGuard } from '#backend/guards/throttler-user-id/throttler-user-id.guard';
 import { DbService } from '#backend/services/db/db.service';
 import { RpcService } from '#backend/services/rpc/rpc.service';

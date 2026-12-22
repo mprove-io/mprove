@@ -2,12 +2,12 @@ import type { Logger } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
 import { Result } from '@praha/byethrow';
 import type { BackendConfig } from '#backend/config/backend-config';
+import { compileMergeDraft } from '#backend/controllers/merge-drafts/validate-merge-draft/validate-merge-draft/compile-merge-draft/compile-merge-draft';
 import type { MergeContext } from '#backend/functions/merge/authorize-merge/authorize-merge';
 import {
   type GetMergeDraftCheckExistsOutput,
   getMergeDraftCheckExists
 } from '#backend/functions/merge/get-merge-draft-check-exists/get-merge-draft-check-exists';
-import { compileMergeDraft } from '#backend/functions/merge/validate-merge-draft/compile-merge-draft/compile-merge-draft';
 import type { DbService } from '#backend/services/db/db.service';
 import type { RpcService } from '#backend/services/rpc/rpc.service';
 import type { TabService } from '#backend/services/tab/tab.service';
