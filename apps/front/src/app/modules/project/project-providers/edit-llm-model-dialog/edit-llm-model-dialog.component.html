@@ -216,18 +216,11 @@
         "
         class="mb-3 flex h-9 flex-shrink-0 items-center justify-end"
       >
-        <div class="relative mr-3 flex h-7 w-7 flex-shrink-0">
-          <ngx-spinner
-            *ngIf="isRefreshing"
+        <div class="relative mr-3 flex size-[20px] flex-shrink-0">
+          <m-loading-spinner
             [name]="spinnerNameLlmModelRefresh"
-            bdColor="#00000000"
-            size="default"
-            type="ball-clip-rotate"
-            [fullScreen]="false"
-            [disableAnimation]="true"
-            [zIndex]="10"
-          >
-          </ngx-spinner>
+            *ngIf="isRefreshing"
+          ></m-loading-spinner>
         </div>
 
         <button

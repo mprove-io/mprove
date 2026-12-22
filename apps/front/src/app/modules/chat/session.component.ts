@@ -36,7 +36,6 @@ import { UiQuery } from '#front/app/queries/ui.query';
 import { ApiService } from '#front/app/services/api.service';
 import { SessionService } from '#front/app/services/session.service';
 import { SessionMessagesService } from '#front/app/services/session-messages.service';
-import { SpinnerService } from '#front/app/services/spinner.service';
 import type { ApiResponseForRoute } from '#front/app/types/api-response-for-route';
 import { ChatMessage, ChatTurn } from './session-chat.interfaces';
 import { SessionInputComponent } from './session-input/session-input.component';
@@ -83,8 +82,6 @@ export class SessionComponent implements OnInit, OnDestroy {
   pauseReason: PauseReason;
   retryMessage: string;
   lastSessionError: Record<string, unknown>;
-  spinnerNameSessionWorking: string = 'SessionWorking';
-  workingSpinnerColor = '#0084d1';
   permissionsAutoAcceptSessionIds: string[] = [];
   permissionsAutoAcceptSessionIds$ =
     this.uiQuery.permissionsAutoAcceptSessionIds$.pipe(
@@ -169,23 +166,13 @@ export class SessionComponent implements OnInit, OnDestroy {
     private uiQuery: UiQuery,
     private sessionModelsQuery: SessionModelsQuery,
     private sessionService: SessionService,
-    private sessionMessagesService: SessionMessagesService,
-    private spinnerService: SpinnerService
+    private sessionMessagesService: SessionMessagesService
   ) {}
 
   ngOnInit() {}
 
   ngOnDestroy() {
     this.sessionService.destroy();
-  }
-
-  updateWorkingSpinner() {
-    if (this.isWorking) {
-      this.workingSpinnerColor = this.retryMessage ? '#fbbf24' : '#0084d1';
-      this.spinnerService.localShow({ name: this.spinnerNameSessionWorking });
-    } else {
-      this.spinnerService.localHide({ name: this.spinnerNameSessionWorking });
-    }
   }
 
   isLastAssistantMessageCompleted(item: {
@@ -293,8 +280,6 @@ export class SessionComponent implements OnInit, OnDestroy {
       isDefined(sessionData.ocSessionStatus) &&
       ['busy', 'retry'].indexOf(sessionData.ocSessionStatus.type) > -1 &&
       !lastAssistantCompleted;
-
-    this.updateWorkingSpinner();
 
     this.previousTurnsCount = this.turns.length;
     this.isPreviousLastTurnResponseExist =
@@ -407,8 +392,6 @@ export class SessionComponent implements OnInit, OnDestroy {
         ['busy', 'retry'].indexOf(sessionData.ocSessionStatus.type) > -1 &&
         this.isAborting === false &&
         !lastAssistantCompleted);
-
-    this.updateWorkingSpinner();
 
     this.sessionService.managePollingAndSse({
       isGetSessionForPhaseIdle: justActivated === false
@@ -566,8 +549,6 @@ export class SessionComponent implements OnInit, OnDestroy {
     this.isWorking = true;
     this.uiQuery.updatePart({ isOptimisticLoading: true });
 
-    this.updateWorkingSpinner();
-
     this.scrollTrigger++;
     this.sessionMessages?.scrollToBottom();
 
@@ -720,7 +701,6 @@ export class SessionComponent implements OnInit, OnDestroy {
     this.isSessionBusy = false;
     this.isWorking = false;
     this.uiQuery.updatePart({ isOptimisticLoading: false });
-    this.updateWorkingSpinner();
     this.cd.detectChanges();
   }
 }

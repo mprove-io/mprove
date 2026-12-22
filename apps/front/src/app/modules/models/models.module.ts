@@ -7,7 +7,6 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { TippyDirective } from '@ngneat/helipopper';
 import { NgScrollbarModule } from 'ngx-scrollbar';
-import { NgxSpinnerModule } from 'ngx-spinner';
 import { UiSwitchModule } from 'ngx-ui-switch';
 import { SearchablePickerComponent } from '../shared/searchable-picker/searchable-picker.component';
 import { SharedModule } from '../shared/shared.module';
@@ -48,7 +47,6 @@ import { QueryOptionsComponent } from './query-options/query-options.component';
     RouterModule,
     TreeModule,
     UiSwitchModule,
-    NgxSpinnerModule,
     TippyDirective,
     ScrollingModule,
     CodeEditor,

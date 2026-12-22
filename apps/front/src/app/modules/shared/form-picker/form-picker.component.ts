@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import type { Subject } from 'rxjs';
+import { LoadingSpinnerComponent } from '../loading-spinner/loading-spinner.component';
 import { OverflowTooltipDirective } from '../overflow-tooltip.directive';
 import {
   SearchablePickerComponent,
@@ -31,6 +32,7 @@ type FormPickerItemTemplate = TemplateRef<{ item: unknown }>;
 @Component({
   selector: 'm-form-picker',
   imports: [
+    LoadingSpinnerComponent,
     NgTemplateOutlet,
     SearchablePickerComponent,
     OverflowTooltipDirective
@@ -60,7 +62,7 @@ export class FormPickerComponent<T = unknown> implements ControlValueAccessor {
   readonly selectionPlaceholder = input('Select');
   readonly searchPlaceholder = input('Search');
   readonly disabled = input(false);
-  readonly loading = input(false);
+  readonly loading = input<boolean>();
   readonly waitForLoad = input(false);
   readonly showLoadingIndicator = input(true);
   readonly reserveLoadingSpace = input(false, { transform: booleanAttribute });

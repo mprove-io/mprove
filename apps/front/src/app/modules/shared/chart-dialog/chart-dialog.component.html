@@ -133,11 +133,10 @@
         [disabled]="isRunButtonPressed === true || query?.status === 'Running'"
       >
         <div *ngIf="isRunButtonPressed === false">Run</div>
-        <span
+        <m-loading-spinner
+          size="medium"
           *ngIf="isRunButtonPressed"
-          class="loading-spinner size-5 border-2"
-          role="status"
-        ></span>
+        ></m-loading-spinner>
       </button>
 
       <ng-template #templateChartDialogExplore>

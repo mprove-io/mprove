@@ -74,16 +74,9 @@
         >
           {{ showPublicKey ? publicKey : maskedPublicKey }}
         </div>
-        <ngx-spinner
+        <m-loading-spinner
           [name]="spinnerNameProjectCreate"
-          bdColor="#00000000"
-          size="default"
-          type="ball-clip-rotate"
-          [fullScreen]="false"
-          [disableAnimation]="true"
-          [zIndex]="10"
-        >
-        </ngx-spinner>
+        ></m-loading-spinner>
       </div>
 
       <div

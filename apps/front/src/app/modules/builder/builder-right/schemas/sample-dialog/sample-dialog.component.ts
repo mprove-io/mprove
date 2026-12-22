@@ -10,6 +10,7 @@ import { DialogRef } from '@ngneat/dialog';
 import { delay, finalize, take, tap } from 'rxjs/operators';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import type { ToBackendGetConnectionSampleOutput } from '#common/types/backend/routes/connections/get-connection-sample/get-connection-sample-output';
+import { LoadingSpinnerComponent } from '#front/app/modules/shared/loading-spinner/loading-spinner.component';
 import { ApiService } from '#front/app/services/api.service';
 import { SampleTableComponent } from '../sample-table/sample-table.component';
 
@@ -32,7 +33,7 @@ export type SampleDialogData = {
   templateUrl: './sample-dialog.component.html',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [CommonModule, SampleTableComponent]
+  imports: [LoadingSpinnerComponent, CommonModule, SampleTableComponent]
 })
 export class SampleDialogComponent implements OnInit {
   @HostListener('window:keyup.esc')

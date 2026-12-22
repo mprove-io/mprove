@@ -1,17 +1,19 @@
 import { Component, Input } from '@angular/core';
+import { LoadingSpinnerComponent } from '../../shared/loading-spinner/loading-spinner.component';
 
 @Component({
   selector: 'm-auth-button-label',
+  imports: [LoadingSpinnerComponent],
   template: `
-    <span class="inline-grid min-h-[18px] max-w-full place-items-center align-top">
+    <span class="relative inline-grid min-h-[18px] max-w-full place-items-center align-top">
       <span class="[grid-area:1/1]" [class.opacity-0]="isBusy">
         <ng-content />
       </span>
       @if (isBusy) {
-        <span
-          class="loading-spinner size-[18px] border-2 [grid-area:1/1]"
+        <m-loading-spinner
+          class="absolute"
           aria-hidden="true"
-        ></span>
+        ></m-loading-spinner>
       }
     </span>
   `

@@ -21,6 +21,7 @@ import { SessionEventsQuery } from '#front/app/queries/session-events.query';
 import { UiQuery } from '#front/app/queries/ui.query';
 import { ExplorerTabService } from '#front/app/services/explorer-tab.service';
 import { NavigateService } from '#front/app/services/navigate.service';
+import { SpinnerService } from '#front/app/services/spinner.service';
 import { UiService } from '#front/app/services/ui.service';
 import { CHAT_SCOPE } from '../chat/chat-scope.token';
 import type { ExplorerTab, ExplorerTabContent } from './explorer-tab.interface';
@@ -133,6 +134,7 @@ export class ExplorerComponent implements OnInit {
     private explorerTabService: ExplorerTabService,
     private uiQuery: UiQuery,
     private uiService: UiService,
+    protected readonly spinnerService: SpinnerService,
     private navigateService: NavigateService
   ) {}
 

@@ -2,20 +2,15 @@ import {
   ChangeDetectorRef,
   Component,
   Input,
-  OnChanges,
   OnInit,
   QueryList,
-  SimpleChanges,
   ViewChildren
 } from '@angular/core';
 import { tap } from 'rxjs/operators';
-import { isUndefined } from '#common/functions/is-undefined/is-undefined';
-import { makeId } from '#common/functions/make-id/make-id';
 import type { DashboardX } from '#common/types/backend/parts/dashboard/dashboard-x';
 import type { MconfigX } from '#common/types/backend/parts/mconfig/mconfig-x';
 import type { TileX } from '#common/types/backend/parts/tile/tile-x';
 import type { Query } from '#common/types/blockml/parts/query/query';
-import type { QueryStatus } from '#common/types/blockml/parts/query/query-status';
 import { getSelectValid } from '#front/app/functions/get-select-valid';
 import { DashboardQuery } from '#front/app/queries/dashboard.query';
 import { MemberQuery } from '#front/app/queries/member.query';
@@ -23,7 +18,6 @@ import { NavQuery, NavState } from '#front/app/queries/nav.query';
 import { ApiService } from '#front/app/services/api.service';
 import { DataService, QDataRow } from '#front/app/services/data.service';
 import { MyDialogService } from '#front/app/services/my-dialog.service';
-import { SpinnerService } from '#front/app/services/spinner.service';
 import { ChartViewComponent } from '../chart-view/chart-view.component';
 
 @Component({
@@ -31,7 +25,7 @@ import { ChartViewComponent } from '../chart-view/chart-view.component';
   selector: 'm-dashboard-tile-chart',
   templateUrl: './dashboard-tile-chart.component.html'
 })
-export class DashboardTileChartComponent implements OnInit, OnChanges {
+export class DashboardTileChartComponent implements OnInit {
   @ViewChildren('chartView') chartViewComponents: QueryList<ChartViewComponent>;
 
   @Input()
@@ -58,8 +52,6 @@ export class DashboardTileChartComponent implements OnInit, OnChanges {
   @Input()
   tileParameterHeight = 0;
 
-  spinnerNameDashboardTileChart: string = makeId();
-
   qData: QDataRow[];
 
   nav: NavState;
@@ -78,8 +70,7 @@ export class DashboardTileChartComponent implements OnInit, OnChanges {
     private dashboardQuery: DashboardQuery,
     private dataService: DataService,
     private cd: ChangeDetectorRef,
-    private myDialogService: MyDialogService,
-    private spinnerService: SpinnerService
+    private myDialogService: MyDialogService
   ) {}
 
   async ngOnInit() {
@@ -100,27 +91,6 @@ export class DashboardTileChartComponent implements OnInit, OnChanges {
     this.isSelectValid = checkSelectResult.isSelectValid;
 
     this.cd.detectChanges();
-  }
-
-  ngOnChanges(changes: SimpleChanges): void {
-    if (
-      changes.query?.currentValue?.status ===
-        ('Running' satisfies QueryStatus) &&
-      (isUndefined(changes.query?.previousValue?.status) ||
-        changes.query.previousValue.status !==
-          ('Running' satisfies QueryStatus))
-    ) {
-      this.spinnerService.localShow({
-        name: this.spinnerNameDashboardTileChart
-      });
-    } else if (
-      !!changes.query?.currentValue?.status &&
-      changes.query?.currentValue?.status !== ('Running' satisfies QueryStatus)
-    ) {
-      this.spinnerService.localHide({
-        name: this.spinnerNameDashboardTileChart
-      });
-    }
   }
 
   updateChartView() {

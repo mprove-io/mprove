@@ -21,17 +21,8 @@
     class="flex flex-1 flex-shrink-0 flex-row items-center justify-center"
     *ngIf="!models"
   >
-    <div class="relative flex h-9 w-9">
-      <ngx-spinner
-        [name]="spinnerNameMalloyModels"
-        bdColor="#00000000"
-        size="default"
-        type="ball-clip-rotate"
-        [fullScreen]="false"
-        [disableAnimation]="true"
-        [zIndex]="10"
-      >
-      </ngx-spinner>
+    <div class="flex h-9 w-9 items-center justify-center">
+      <m-loading-spinner></m-loading-spinner>
     </div>
   </div>
 

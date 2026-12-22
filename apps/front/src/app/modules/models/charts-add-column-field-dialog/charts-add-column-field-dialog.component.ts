@@ -15,7 +15,6 @@ import {
 import uFuzzy from '@leeoniya/ufuzzy';
 import { DialogRef } from '@ngneat/dialog';
 import { TippyDirective } from '@ngneat/helipopper';
-import { NgxSpinnerModule } from 'ngx-spinner';
 
 import { isDefinedAndNotEmpty } from '#common/functions/is-defined-and-not-empty/is-defined-and-not-empty';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
@@ -42,13 +41,7 @@ export type ChartsAddColumnFieldDialogData = {
   templateUrl: './charts-add-column-field-dialog.component.html',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [
-    CommonModule,
-    ReactiveFormsModule,
-    SharedModule,
-    TippyDirective,
-    NgxSpinnerModule
-  ]
+  imports: [CommonModule, ReactiveFormsModule, SharedModule, TippyDirective]
 })
 export class ChartsAddColumnFieldDialogComponent implements OnInit {
   @HostListener('window:keyup.esc')

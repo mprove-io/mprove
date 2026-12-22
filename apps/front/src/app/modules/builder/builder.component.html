@@ -139,11 +139,12 @@
 
           @if (isEditor && nav?.repoType !== 'production') {
             <div class="text-s500 flex shrink-0 items-center gap-1 text-base">
-              <span
-                class="loading-spinner mr-1 size-5 border-2"
+              <m-loading-spinner
+                size="small"
+                class="mr-1"
                 [class.invisible]="!autosave.isWaitingForSave()"
                 aria-hidden="true"
-              ></span>
+              ></m-loading-spinner>
               @if (autosave.isSaveFailed()) {
                 <span role="alert" class="text-r1">Save failed</span>
                 <button

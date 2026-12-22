@@ -17,18 +17,10 @@
         >{{ verificationUrl }}</a
       >
     </div>
-    <ngx-spinner
-      [ngClass]="{ invisible: !!verificationUrl }"
-      class="invisible"
+    <m-loading-spinner
       [name]="spinnerNameCodexAuthSet"
-      bdColor="#00000000"
-      size="default"
-      type="ball-clip-rotate"
-      [fullScreen]="false"
-      [disableAnimation]="true"
-      [zIndex]="10"
-    >
-    </ngx-spinner>
+      [class.invisible]="!!verificationUrl"
+    ></m-loading-spinner>
   </div>
 
   <div class="text-s2 mt-5 text-left text-base">Enter this code</div>

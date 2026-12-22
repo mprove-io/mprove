@@ -19,7 +19,6 @@ import {
 } from '@angular/forms';
 import uFuzzy from '@leeoniya/ufuzzy';
 import { DialogRef } from '@ngneat/dialog';
-import { NgxSpinnerModule } from 'ngx-spinner';
 import { finalize, take, tap } from 'rxjs/operators';
 import { MyRegex } from '#common/classes/my-regex/my-regex';
 import { MALLOY_FILTER_ANY, TRIPLE_UNDERSCORE } from '#common/constants/top';
@@ -80,7 +79,7 @@ export class StoreFiltersItem {
   templateUrl: './report-add-filter-dialog.component.html',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [CommonModule, ReactiveFormsModule, SharedModule, NgxSpinnerModule]
+  imports: [CommonModule, ReactiveFormsModule, SharedModule]
 })
 export class ReportAddFilterDialogComponent implements OnInit {
   @ViewChild('typeSelect', { static: false })

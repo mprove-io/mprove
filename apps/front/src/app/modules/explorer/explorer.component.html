@@ -80,17 +80,14 @@
               else noTab
             "
           >
+            @if (content.status === 'idle' || content.status === 'loading') {
+              <div class="flex flex-1 items-center justify-center">
+                @if (!spinnerService.isVisible()) {
+                  <m-loading-spinner size="large"></m-loading-spinner>
+                }
+              </div>
+            }
             @switch (content.status) {
-              @case ('idle') {
-                <div class="flex flex-1 items-center justify-center">
-                  <div class="loading-spinner size-10 border-4"> </div>
-                </div>
-              }
-              @case ('loading') {
-                <div class="flex flex-1 items-center justify-center">
-                  <div class="loading-spinner size-10 border-4"> </div>
-                </div>
-              }
               @case ('error') {
                 <div
                   class="text-s500 flex flex-1 flex-col gap-2 overflow-auto p-6"

@@ -2,10 +2,8 @@ import { ChangeDetectorRef, Component } from '@angular/core';
 import { IHeaderAngularComp } from 'ag-grid-angular';
 import { IHeaderParams } from 'ag-grid-community';
 import { tap } from 'rxjs';
-import { makeId } from '#common/functions/make-id/make-id';
 import type { DataRow } from '#common/types/front/report/row/data-row';
 import { UiQuery } from '#front/app/queries/ui.query';
-import { SpinnerService } from '#front/app/services/spinner.service';
 
 @Component({
   standalone: false,
@@ -15,8 +13,6 @@ import { SpinnerService } from '#front/app/services/spinner.service';
 })
 export class StatusHeaderComponent implements IHeaderAngularComp {
   params: IHeaderParams<DataRow>;
-
-  spinnerNameReportStatusHeader: string = makeId();
 
   isRunning = false;
 
@@ -29,12 +25,12 @@ export class StatusHeaderComponent implements IHeaderAngularComp {
 
   agInit(params: IHeaderParams<DataRow>) {
     this.setIsRunning(params);
-    this.updateSpinner();
+    this.cd.detectChanges();
   }
 
   refresh(params: IHeaderParams<DataRow>) {
     this.setIsRunning(params);
-    this.updateSpinner();
+    this.cd.detectChanges();
     return true;
   }
 
@@ -43,23 +39,9 @@ export class StatusHeaderComponent implements IHeaderAngularComp {
     this.isRunning = this.params.column.getColDef().type === 'running';
   }
 
-  updateSpinner() {
-    if (this.isRunning === true) {
-      this.spinnerService.localShow({
-        name: this.spinnerNameReportStatusHeader
-      });
-    } else {
-      this.spinnerService.localHide({
-        name: this.spinnerNameReportStatusHeader
-      });
-    }
-    this.cd.detectChanges();
-  }
-
   constructor(
     private cd: ChangeDetectorRef,
-    private uiQuery: UiQuery,
-    private spinnerService: SpinnerService
+    private uiQuery: UiQuery
   ) {}
 
   toggleShowMiniCharts() {

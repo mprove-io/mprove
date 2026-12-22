@@ -70,18 +70,10 @@
       !(isRestrictedUser && sessionType === 'Explorer') &&
       (projectHasE2bApiKey || sessionType === 'Explorer')
     "
-    class="group/session-controls flex min-w-0 items-center only:flex-1 only:justify-center only:after:w-6 only:after:shrink-0"
+    class="flex min-w-0 items-center only:flex-1 only:justify-center only:after:w-6 only:after:shrink-0"
   >
-    <div
-      class="flex shrink-0 justify-center group-only/session-controls:w-6"
-      [class.w-6]="modelsLoading"
-    >
-      <span *ngIf="modelsLoading" role="status">
-        <span
-          class="loading-spinner block size-4 border-2"
-          aria-hidden="true"
-        ></span>
-      </span>
+    <div class="flex w-6 shrink-0 justify-center">
+      <m-loading-spinner *ngIf="modelsLoading" size="small"></m-loading-spinner>
     </div>
 
     <div *ngIf="sessionType !== 'Explorer'" class="h-10 w-10 shrink-0">

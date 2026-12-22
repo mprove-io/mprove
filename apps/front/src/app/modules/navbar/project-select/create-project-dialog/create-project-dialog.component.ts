@@ -15,7 +15,6 @@ import {
 } from '@angular/forms';
 import { Router } from '@angular/router';
 import { DialogRef } from '@ngneat/dialog';
-import { NgxSpinnerModule } from 'ngx-spinner';
 import { take, tap } from 'rxjs/operators';
 import {
   PATH_BRANCH,
@@ -47,7 +46,7 @@ export type CreateProjectDialogData = {
   templateUrl: './create-project-dialog.component.html',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [CommonModule, ReactiveFormsModule, SharedModule, NgxSpinnerModule]
+  imports: [CommonModule, ReactiveFormsModule, SharedModule]
 })
 export class CreateProjectDialogComponent implements OnInit {
   @HostListener('window:keyup.esc')

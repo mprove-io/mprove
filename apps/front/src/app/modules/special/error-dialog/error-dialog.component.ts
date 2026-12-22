@@ -6,7 +6,6 @@ import {
   OnInit
 } from '@angular/core';
 import { DialogRef } from '@ngneat/dialog';
-import { NgxSpinnerModule } from 'ngx-spinner';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import type { ErrorData } from '#common/types/front/ui/error-data';
 import type { Er } from '#common/types/shared/errors/er';
@@ -20,7 +19,7 @@ export const errorDialogWidth = 'min(100%, 560px)';
   templateUrl: './error-dialog.component.html',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [CommonModule, NgxSpinnerModule, OverflowTooltipDirective]
+  imports: [CommonModule, OverflowTooltipDirective]
 })
 export class ErrorDialogComponent implements OnInit {
   @HostListener('window:keyup.esc')

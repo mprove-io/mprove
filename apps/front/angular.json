@@ -57,8 +57,7 @@
             ],
             "styles": [
               "src/styles.scss",
-              "node_modules/ngx-ui-switch/ui-switch.component.css",
-              "node_modules/ngx-spinner/animations/ball-pulse.css"
+              "node_modules/ngx-ui-switch/ui-switch.component.css"
             ],
             "outputMode": "static",
             "scripts": [],

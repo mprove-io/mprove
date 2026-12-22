@@ -86,17 +86,8 @@
       <ng-container *ngTemplateOutlet="t5"></ng-container>
     </div>
 
-    <div class="relative ml-5 h-10 w-10 shrink-0">
-      <ngx-spinner
-        [name]="spinnerNameQueryStatus"
-        bdColor="#00000000"
-        size="default"
-        type="ball-clip-rotate"
-        [fullScreen]="false"
-        [disableAnimation]="true"
-        [zIndex]="10"
-      >
-      </ngx-spinner>
+    <div class="ml-5 flex h-10 w-10 shrink-0 items-center justify-center">
+      <m-loading-spinner></m-loading-spinner>
     </div>
   </div>
 

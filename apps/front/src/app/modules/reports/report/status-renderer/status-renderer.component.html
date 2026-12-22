@@ -1,16 +1,9 @@
 <div class="flex h-[var(--ag-row-height)] flex-row items-center justify-center">
-  <div *ngIf="isRunning === true" class="relative h-9 w-9">
-    <ngx-spinner
-      [name]="spinnerNameReportStatusRenderer"
-      color="#0084d1"
-      bdColor="#00000000"
-      size="default"
-      type="ball-pulse"
-      [fullScreen]="false"
-      [disableAnimation]="true"
-      [zIndex]="10"
-    >
-    </ngx-spinner>
+  <div
+    *ngIf="isRunning === true"
+    class="flex h-9 w-[36px] shrink-0 items-center justify-center"
+  >
+    <m-loading-dots></m-loading-dots>
   </div>
 
   <div

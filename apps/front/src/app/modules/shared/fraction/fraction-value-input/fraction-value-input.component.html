@@ -75,7 +75,10 @@
               "
             >
               @if (isSuggestionsLoading()) {
-                <span class="loading-spinner text-m600 size-5 border-2"></span>
+                <m-loading-spinner
+                  size="small"
+                  aria-hidden="true"
+                ></m-loading-spinner>
                 <span class="sr-only">Loading cached values</span>
               } @else {
                 {{ firstSuggestion?.name ?? 'no cached values' }}

@@ -7,7 +7,6 @@ import { TippyDirective } from '@ngneat/helipopper';
 import { AgGridModule } from 'ag-grid-angular';
 import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
 import { NgScrollbarModule } from 'ngx-scrollbar';
-import { NgxSpinnerModule } from 'ngx-spinner';
 import { UiSwitchModule } from 'ngx-ui-switch';
 import { SearchablePickerComponent } from '../shared/searchable-picker/searchable-picker.component';
 import { SharedModule } from '../shared/shared.module';
@@ -57,7 +56,6 @@ ModuleRegistry.registerModules([AllCommunityModule]);
     SharedModule,
     RouterModule,
     TreeModule,
-    NgxSpinnerModule,
     UiSwitchModule,
     TippyDirective,
     AgGridModule,

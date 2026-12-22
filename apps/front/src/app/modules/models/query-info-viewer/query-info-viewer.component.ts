@@ -51,7 +51,6 @@ export class QueryInfoViewerComponent implements OnChanges, OnInit, OnDestroy {
 
   theme: Extension = VS_LIGHT_THEME_EXTRA_SINGLE_READ;
 
-  spinnerNameQueryInfoLoadFile: string = 'QueryInfoLoadFile';
   isShowSpinner = false;
 
   content: string;

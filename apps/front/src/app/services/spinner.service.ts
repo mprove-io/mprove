@@ -14,7 +14,6 @@ import {
   NavigationStart,
   Router
 } from '@angular/router';
-import { NgxSpinnerService } from 'ngx-spinner';
 import {
   defer,
   finalize,
@@ -54,6 +53,12 @@ export class SpinnerService implements OnDestroy {
 
   private localCountByName: Map<string, number> = new Map<string, number>();
 
+  private readonly localNameSet: WritableSignal<Set<string>> = signal(
+    new Set<string>()
+  );
+
+  private readonly manualNameSet: Set<string> = new Set<string>();
+
   private navigationIds: Set<number> = new Set<number>();
 
   private startedTs = 0;
@@ -64,10 +69,7 @@ export class SpinnerService implements OnDestroy {
 
   private navigationSubscription: Subscription;
 
-  constructor(
-    private router: Router,
-    private ngxSpinnerService: NgxSpinnerService
-  ) {
+  constructor(private router: Router) {
     this.navigationSubscription = this.router.events.subscribe(event => {
       if (event instanceof NavigationStart) {
         if (
@@ -124,7 +126,7 @@ export class SpinnerService implements OnDestroy {
         this.localCountByName.set(name, operationCount + 1);
 
         if (operationCount === 0) {
-          void this.ngxSpinnerService.show(name);
+          this.updateLocalVisibility({ name: name });
         }
 
         let response: Observable<T> = source.pipe(
@@ -134,7 +136,7 @@ export class SpinnerService implements OnDestroy {
             if (remainingCount === 0) {
               this.localCountByName.delete(name);
 
-              void this.ngxSpinnerService.hide(name);
+              this.updateLocalVisibility({ name: name });
             } else {
               this.localCountByName.set(name, remainingCount);
             }
@@ -150,13 +152,48 @@ export class SpinnerService implements OnDestroy {
   localShow(item: { name: string }): void {
     let { name } = item;
 
-    void this.ngxSpinnerService.show(name);
+    this.manualNameSet.add(name);
+
+    this.updateLocalVisibility({ name: name });
   }
 
   localHide(item: { name: string }): void {
     let { name } = item;
 
-    void this.ngxSpinnerService.hide(name);
+    this.manualNameSet.delete(name);
+
+    this.updateLocalVisibility({ name: name });
+  }
+
+  isLocalVisible(item: { name: string }): boolean {
+    let { name } = item;
+
+    let isVisible: boolean = this.localNameSet().has(name);
+
+    return isVisible;
+  }
+
+  private updateLocalVisibility(item: { name: string }): void {
+    let { name } = item;
+
+    let isVisible: boolean =
+      this.manualNameSet.has(name) || this.localCountByName.has(name);
+
+    this.localNameSet.update(current => {
+      if (current.has(name) === isVisible) {
+        return current;
+      }
+
+      let next: Set<string> = new Set(current);
+
+      if (isVisible) {
+        next.add(name);
+      } else {
+        next.delete(name);
+      }
+
+      return next;
+    });
   }
 
   private updateVisibility(): void {

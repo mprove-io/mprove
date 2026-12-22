@@ -12,17 +12,11 @@
     <div class="flex flex-row items-center">
       <div class="text-s1 text-2xl font-semibold"> Explorer Sessions </div>
 
-      <div class="relative ml-7 flex h-7 w-7 flex-shrink-0">
-        <ngx-spinner
-          *ngIf="isRefreshing"
+      <div class="relative ml-7 flex size-[20px] flex-shrink-0">
+        <m-loading-spinner
           [name]="spinnerNameExplorerHistoryRefresh"
-          bdColor="#00000000"
-          size="default"
-          type="ball-clip-rotate"
-          [fullScreen]="false"
-          [disableAnimation]="true"
-          [zIndex]="10"
-        ></ngx-spinner>
+          *ngIf="isRefreshing"
+        ></m-loading-spinner>
       </div>
     </div>
 

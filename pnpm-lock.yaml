@@ -516,9 +516,6 @@ catalogs:
     ngx-scrollbar:
       specifier: 19.1.1
       version: 19.1.1
-    ngx-spinner:
-      specifier: 21.0.0
-      version: 21.0.0
     ngx-ui-switch:
       specifier: 16.1.0
       version: 16.1.0
@@ -1718,9 +1715,6 @@ importers:
       ngx-scrollbar:
         specifier: 'catalog:'
         version: 19.1.1(@angular/cdk@21.2.4(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0))(rxjs@7.8.1))(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0))(@angular/platform-browser@21.2.6(@angular/animations@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0)))(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0))(rxjs@7.8.1))(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0)))(rxjs@7.8.1))(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0))(rxjs@7.8.1))(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0))(rxjs@7.8.1)
-      ngx-spinner:
-        specifier: 'catalog:'
-        version: 21.0.0(@angular/animations@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0)))(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0))(rxjs@7.8.1))(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0))
       ngx-ui-switch:
         specifier: 'catalog:'
         version: 16.1.0(7c41d75d54accabfc1328f9b6afa8d22)
@@ -10596,13 +10590,6 @@ packages:
       '@angular/common': '>=20.0.0'
       '@angular/core': '>=20.0.0'
       rxjs: '>=7.0.0'
-
-  ngx-spinner@21.0.0:
-    resolution: {integrity: sha512-fWwBt4A/q8PPYdotGB1ffgRfNzS/Yw/YyCUtgrtNoyiBiN074OUUSzrq9w4v73hvIv5sxwkdYiOKyyOoeE49Lw==}
-    peerDependencies:
-      '@angular/animations': '>=20.0.0'
-      '@angular/common': '>=20.0.0'
-      '@angular/core': '>=20.0.0'
 
   ngx-ui-switch@16.1.0:
     resolution: {integrity: sha512-d0j2LdeeQWkZIHa1sW5ytlYhntuEfRvH7taqITTiHpn42z3eLK9JJQbItCoNF6IXJ4WKNMDYivtYBffB/XPAkA==}
@@ -23463,13 +23450,6 @@ snapshots:
       '@angular/common': 21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0))(rxjs@7.8.1)
       '@angular/core': 21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0)
       rxjs: 7.8.1
-      tslib: 2.8.1
-
-  ngx-spinner@21.0.0(@angular/animations@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0)))(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0))(rxjs@7.8.1))(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0)):
-    dependencies:
-      '@angular/animations': 21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0))
-      '@angular/common': 21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0))(rxjs@7.8.1)
-      '@angular/core': 21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.1)(zone.js@0.16.0)
       tslib: 2.8.1
 
   ngx-ui-switch@16.1.0(7c41d75d54accabfc1328f9b6afa8d22):

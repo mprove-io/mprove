@@ -15,7 +15,6 @@ import {
 } from '@angular/forms';
 import { DialogRef } from '@ngneat/dialog';
 import { TippyDirective } from '@ngneat/helipopper';
-import { NgxSpinnerModule } from 'ngx-spinner';
 import { UiSwitchModule } from 'ngx-ui-switch';
 import { finalize, take, tap } from 'rxjs/operators';
 import { LLM_MODEL_DEFAULT_VARIANT } from '#common/constants/llm-models';
@@ -52,7 +51,6 @@ export type EditLlmModelDialogData = {
   imports: [
     CommonModule,
     ReactiveFormsModule,
-    NgxSpinnerModule,
     SharedModule,
     UiSwitchModule,
     TippyDirective,

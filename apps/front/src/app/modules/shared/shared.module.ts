@@ -13,7 +13,6 @@ import { Grid } from '@toolbox-web/grid-angular';
 import { ColorSketchModule } from 'ngx-color/sketch';
 import { NgxEchartsModule } from 'ngx-echarts';
 import { NgScrollbarModule } from 'ngx-scrollbar';
-import { NgxSpinnerModule } from 'ngx-spinner';
 import { UiSwitchModule } from 'ngx-ui-switch';
 import { FieldOptionsComponent } from '../models/model-tree/field-options/field-options.component';
 import { MiniChartRendererComponent } from '../reports/report/mini-chart-renderer/mini-chart-renderer.component';
@@ -153,6 +152,8 @@ import { UserIconComponent } from './icons/user-icon/user-icon.component';
 import { ViewGridIconComponent } from './icons/view-grid-icon/view-grid-icon.component';
 import { ViewListIconComponent } from './icons/view-list-icon/view-list-icon.component';
 import { WrenchIconComponent } from './icons/wrench-icon/wrench-icon.component';
+import { LoadingDotsComponent } from './loading-dots/loading-dots.component';
+import { LoadingSpinnerComponent } from './loading-spinner/loading-spinner.component';
 import { LogoComponent } from './logo/logo.component';
 import { MainTableComponent } from './main-table/main-table.component';
 import { MetricFieldLabelComponent } from './metric-field-label/metric-field-label.component';
@@ -370,7 +371,8 @@ let sharedComponents = [
     PopupDismissalDirective,
     PopupPanelComponent,
     ColorSketchModule,
-    NgxSpinnerModule,
+    LoadingDotsComponent,
+    LoadingSpinnerComponent,
     TippyDirective,
     Grid,
     UiSwitchModule,
@@ -390,6 +392,8 @@ let sharedComponents = [
     })
   ],
   exports: [
+    LoadingDotsComponent,
+    LoadingSpinnerComponent,
     DeleteIconComponent,
     OverflowTooltipDirective,
     ...sharedComponents,

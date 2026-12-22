@@ -1,8 +1,6 @@
 // logo '#0084d1'; // sky-600
 // favicon '#0069a8'; // sky-700
 // ui-switch '#64BD63'; // default green
-// ngx-spinner color '#0084d1'; // sky-600
-// ngx-spinner bdColor '#00000000'; // transparent
 // styles.scss has colors
 
 var m0 = '#FFFFFF'; // white

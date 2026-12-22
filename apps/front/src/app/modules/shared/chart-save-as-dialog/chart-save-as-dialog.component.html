@@ -56,23 +56,10 @@
 
     <div class="flex flex-row items-center">
       <div
-        class="relative mx-5 flex h-2 w-9 flex-shrink-0"
+        class="relative mx-5 flex h-9 w-9 flex-shrink-0"
         *ngIf="!dashboardUnits && chartSaveAs === 'TILE_OF_DASHBOARD'"
       >
-        <ngx-spinner
-          [ngClass]="{
-            invisible: chartSaveAs !== 'TILE_OF_DASHBOARD'
-          }"
-          class="invisible"
-          [name]="spinnerNameChartSaveAs"
-          bdColor="#00000000"
-          size="default"
-          type="ball-clip-rotate"
-          [fullScreen]="false"
-          [disableAnimation]="true"
-          [zIndex]="10"
-        >
-        </ngx-spinner>
+        <m-loading-spinner [name]="spinnerNameChartSaveAs"></m-loading-spinner>
       </div>
 
       <m-form-picker
@@ -212,16 +199,9 @@
                 tileSaveAs === 'REPLACE_EXISTING_TILE'
               "
             >
-              <ngx-spinner
+              <m-loading-spinner
                 [name]="spinnerNameChartSaveAsDashboard"
-                bdColor="#00000000"
-                size="default"
-                type="ball-clip-rotate"
-                [fullScreen]="false"
-                [disableAnimation]="true"
-                [zIndex]="10"
-              >
-              </ngx-spinner>
+              ></m-loading-spinner>
             </div>
 
             <m-form-picker

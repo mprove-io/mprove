@@ -41,12 +41,9 @@
           (valueChange)="selectPageSize({ value: $event })"
         ></m-searchable-picker>
 
-        <span class="size-5 shrink-0">
+        <span class="size-[14px] shrink-0">
           @if (isLoading()) {
-            <span
-              class="loading-spinner block size-full border-2"
-              role="status"
-            ></span>
+            <m-loading-spinner size="small"></m-loading-spinner>
           }
         </span>
       </div>

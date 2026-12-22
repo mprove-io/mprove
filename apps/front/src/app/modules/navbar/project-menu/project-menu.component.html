@@ -198,12 +198,9 @@
       @let response =
         (projectListToggle.isExpanded() ? projectsResponse$ : null) | async;
       <ng-template #projectSpinner>
-        <span class="inline-flex size-4 shrink-0">
+        <span class="inline-flex size-[14px] shrink-0">
           @if (projectListToggle.isExpanded() && !response) {
-            <span
-              class="loading-spinner size-full border-2"
-              role="status"
-            ></span>
+            <m-loading-spinner size="small"></m-loading-spinner>
           }
         </span>
       </ng-template>

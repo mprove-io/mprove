@@ -26,7 +26,6 @@ import {
   type TippyConfig
 } from '@ngneat/helipopper/config';
 import { NgxImageCompressService } from 'ngx-image-compress';
-import { NgxSpinnerModule } from 'ngx-spinner';
 import { UiSwitchModule } from 'ngx-ui-switch';
 import tippy from 'tippy.js';
 import { AppComponent } from './app/app.component';
@@ -80,7 +79,6 @@ bootstrapApplication(AppComponent, {
       BuilderModule,
       ExplorerModule,
       ModelsModule,
-      NgxSpinnerModule,
       BrowserAnimationsModule,
       SharedModule,
       SpecialModule,

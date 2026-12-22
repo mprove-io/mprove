@@ -3,13 +3,11 @@ import { ICellRendererAngularComp } from 'ag-grid-angular';
 import { ICellRendererParams } from 'ag-grid-community';
 import { SOME_ROWS_HAVE_FORMULA_ERRORS } from '#common/constants/top';
 import { getTimeSpecDetail } from '#common/functions/get-timespec-detail/get-timespec-detail';
-import { makeId } from '#common/functions/make-id/make-id';
 import type { DetailUnit } from '#common/types/blockml/parts/field/detail-unit';
 import type { DataRow } from '#common/types/front/report/row/data-row';
 import type { TimeSpec } from '#common/types/shared/time/timespec';
 import { ReportQuery } from '#front/app/queries/report.query';
 import { StructQuery } from '#front/app/queries/struct.query';
-import { SpinnerService } from '#front/app/services/spinner.service';
 
 @Component({
   standalone: false,
@@ -18,8 +16,6 @@ import { SpinnerService } from '#front/app/services/spinner.service';
 })
 export class StatusRendererComponent implements ICellRendererAngularComp {
   params: ICellRendererParams<DataRow>;
-
-  spinnerNameReportStatusRenderer: string = makeId();
 
   timeColumnsLimit: number;
   isLimitReached = false;
@@ -33,12 +29,12 @@ export class StatusRendererComponent implements ICellRendererAngularComp {
 
   agInit(params: ICellRendererParams<DataRow>) {
     this.checkParams(params);
-    this.updateSpinner();
+    this.cd.detectChanges();
   }
 
   refresh(params: ICellRendererParams<DataRow>) {
     this.checkParams(params);
-    this.updateSpinner();
+    this.cd.detectChanges();
     return true;
   }
 
@@ -67,22 +63,8 @@ export class StatusRendererComponent implements ICellRendererAngularComp {
       this.params.data.query.data.length === this.timeColumnsLimit;
   }
 
-  updateSpinner() {
-    if (this.isRunning === true) {
-      this.spinnerService.localShow({
-        name: this.spinnerNameReportStatusRenderer
-      });
-    } else {
-      this.spinnerService.localHide({
-        name: this.spinnerNameReportStatusRenderer
-      });
-    }
-    this.cd.detectChanges();
-  }
-
   constructor(
     private cd: ChangeDetectorRef,
-    private spinnerService: SpinnerService,
     private reportQuery: ReportQuery,
     private structQuery: StructQuery
   ) {}

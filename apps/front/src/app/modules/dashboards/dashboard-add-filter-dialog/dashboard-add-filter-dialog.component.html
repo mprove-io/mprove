@@ -82,16 +82,9 @@
         class="relative flex h-9 w-9 flex-shrink-0"
         *ngIf="!storeModelsLoaded"
       >
-        <ngx-spinner
+        <m-loading-spinner
           [name]="spinnerNameDashboardFilterStoreModels"
-          bdColor="#00000000"
-          size="default"
-          type="ball-clip-rotate"
-          [fullScreen]="false"
-          [disableAnimation]="true"
-          [zIndex]="10"
-        >
-        </ngx-spinner>
+        ></m-loading-spinner>
       </div>
 
       <form [formGroup]="storeModelForm" *ngIf="!!storeModelsLoaded">
@@ -173,16 +166,9 @@
         class="relative flex h-9 w-9 flex-shrink-0"
         *ngIf="!selectedModelLoaded"
       >
-        <ngx-spinner
+        <m-loading-spinner
           [name]="spinnerNameDashboardFilterStoreFilters"
-          bdColor="#00000000"
-          size="default"
-          type="ball-clip-rotate"
-          [fullScreen]="false"
-          [disableAnimation]="true"
-          [zIndex]="10"
-        >
-        </ngx-spinner>
+        ></m-loading-spinner>
       </div>
 
       <form [formGroup]="storeFilterForm" *ngIf="!!selectedModelLoaded">
@@ -233,16 +219,9 @@
             !selectedModelLoaded
           "
         >
-          <ngx-spinner
+          <m-loading-spinner
             [name]="spinnerNameDashboardFilterStoreFilters"
-            bdColor="#00000000"
-            size="default"
-            type="ball-clip-rotate"
-            [fullScreen]="false"
-            [disableAnimation]="true"
-            [zIndex]="10"
-          >
-          </ngx-spinner>
+          ></m-loading-spinner>
         </div>
 
         <form [formGroup]="fieldResultForm">
@@ -317,16 +296,9 @@
             fieldResultForm.get('fieldResult').value === 'string'
           "
         >
-          <ngx-spinner
+          <m-loading-spinner
             [name]="spinnerNameDashboardFilterSuggestFields"
-            bdColor="#00000000"
-            size="default"
-            type="ball-clip-rotate"
-            [fullScreen]="false"
-            [disableAnimation]="true"
-            [zIndex]="10"
-          >
-          </ngx-spinner>
+          ></m-loading-spinner>
         </div>
 
         <form

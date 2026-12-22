@@ -102,18 +102,11 @@
       >
     }
   </span>
-  @if (showLoadingIndicator() && (loading() || reserveLoadingSpace())) {
-    <span
-      class="form-picker-loading shrink-0"
+  @if (showLoadingIndicator() && (loading() != null || reserveLoadingSpace())) {
+    <m-loading-spinner
+      size="small"
       [class.invisible]="!loading()"
-      role="status"
-    >
-      <span
-        class="block size-4 border-2"
-        [class.loading-spinner]="loading()"
-        aria-hidden="true"
-      ></span>
-    </span>
+    ></m-loading-spinner>
   }
 </ng-template>
 

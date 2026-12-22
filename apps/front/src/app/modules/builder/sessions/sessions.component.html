@@ -24,18 +24,11 @@
       <m-refresh-icon></m-refresh-icon>
     </button> -->
 
-    <div class="relative ml-5 flex h-7 w-7 flex-shrink-0">
-      <ngx-spinner
-        *ngIf="isRefreshing"
+    <div class="relative ml-5 flex size-[20px] flex-shrink-0">
+      <m-loading-spinner
         [name]="spinnerNameSessionsRefresh"
-        bdColor="#00000000"
-        size="default"
-        type="ball-clip-rotate"
-        [fullScreen]="false"
-        [disableAnimation]="true"
-        [zIndex]="10"
-      >
-      </ngx-spinner>
+        *ngIf="isRefreshing"
+      ></m-loading-spinner>
     </div>
 
     <div class="flex flex-1"></div>

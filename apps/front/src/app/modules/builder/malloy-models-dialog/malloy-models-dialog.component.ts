@@ -8,7 +8,6 @@ import {
 } from '@angular/core';
 import { DialogRef } from '@ngneat/dialog';
 import { TippyDirective } from '@ngneat/helipopper';
-import { NgxSpinnerModule } from 'ngx-spinner';
 import { tap } from 'rxjs';
 import { EMPTY_CHART_ID } from '#common/constants/top';
 import type { ModelX } from '#common/types/backend/parts/model/model-x';
@@ -28,15 +27,13 @@ export type MalloyModelsDialogData = {
   templateUrl: './malloy-models-dialog.component.html',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [CommonModule, NgxSpinnerModule, SharedModule, TippyDirective]
+  imports: [CommonModule, SharedModule, TippyDirective]
 })
 export class MalloyModelsDialogComponent implements OnInit {
   @HostListener('window:keyup.esc')
   onEscKeyUp() {
     this.ref.close();
   }
-
-  spinnerNameMalloyModels: string = 'MalloyModels';
 
   models: ModelX[];
 

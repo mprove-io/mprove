@@ -74,8 +74,6 @@ export class DashboardSaveAsDialogComponent implements OnInit {
     this.dashboardSaveAsDialogSpaceSelectElement?.close();
   }
 
-  spinnerNameDashboardSaveAs: string = 'DashboardSaveAs';
-
   dashboard: DashboardX;
 
   newDashboardId = makeId();

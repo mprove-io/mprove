@@ -101,10 +101,6 @@ footer {
   visibility: hidden;
 }
 
-.loading-spinner.size-5 {
-  @apply border-2;
-}
-
 .title-group > button,
 footer .commit-hash {
   @apply rounded-m-md h-10 px-2.5 py-0;

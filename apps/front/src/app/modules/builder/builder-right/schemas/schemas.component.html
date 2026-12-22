@@ -74,11 +74,7 @@
     </button>
 
     <div class="ml-2 flex h-7 w-7 shrink-0 items-center justify-center">
-      <span
-        *ngIf="isRefreshing"
-        class="loading-spinner size-5 border-2"
-        role="status"
-      ></span>
+      <m-loading-spinner size="small" *ngIf="isRefreshing"></m-loading-spinner>
     </div>
 
     <div class="flex flex-1"></div>
@@ -265,11 +261,12 @@
                 "
                 (click)="sampleOnClick({ node: node, event: $event })"
               >
-                <span
+                <m-loading-spinner
+                  size="small"
                   *ngIf="sampleSpinnerNodeId === node.data.id"
-                  class="loading-spinner absolute inset-y-0 right-1.5 my-auto size-5 border-2"
+                  class="absolute inset-y-0 right-1.5 my-auto"
                   aria-hidden="true"
-                ></span>
+                ></m-loading-spinner>
                 <span [class.invisible]="sampleSpinnerNodeId === node.data.id"
                   >sample</span
                 >
@@ -438,11 +435,11 @@
                     [isFilled]="node.data.cachedColumn?.status === 'completed'"
                   ></m-lightning-icon>
 
-                  <span
+                  <m-loading-spinner
+                    size="small"
                     *ngIf="isCachedColumnSpinning({ nodeId: node.data.id })"
-                    class="loading-spinner size-5 shrink-0 border-2"
                     aria-hidden="true"
-                  ></span>
+                  ></m-loading-spinner>
                 </button>
 
                 <ng-template #templateCachedColumnInfo>

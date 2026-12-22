@@ -8,6 +8,7 @@ import {
   output,
   type Signal
 } from '@angular/core';
+import { LoadingSpinnerComponent } from '../loading-spinner/loading-spinner.component';
 import {
   SearchablePickerComponent,
   type SearchablePickerOption
@@ -22,7 +23,7 @@ type PaginationChange = {
 
 @Component({
   selector: 'm-pagination',
-  imports: [SearchablePickerComponent],
+  imports: [LoadingSpinnerComponent, SearchablePickerComponent],
   templateUrl: './pagination.component.html',
   styleUrl: './pagination.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

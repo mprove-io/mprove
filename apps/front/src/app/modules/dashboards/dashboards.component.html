@@ -151,16 +151,9 @@
                     *ngIf="isRunButtonPressed === true"
                     class="relative flex h-9 w-9 flex-shrink-0"
                   >
-                    <ngx-spinner
+                    <m-loading-spinner
                       [name]="spinnerNameDashboardsRun"
-                      bdColor="#00000000"
-                      size="default"
-                      type="ball-clip-rotate"
-                      [fullScreen]="false"
-                      [disableAnimation]="true"
-                      [zIndex]="10"
-                    >
-                    </ngx-spinner>
+                    ></m-loading-spinner>
                   </div>
                 </button>
               </div>
@@ -304,13 +297,12 @@
           >
         </div>
 
-        @if (isAddTileLoading()) {
-          <span
-            class="loading-spinner ml-3 size-5 shrink-0 self-center border-2"
-            role="status"
-            aria-label="Loading models"
-          ></span>
-        }
+        <m-loading-spinner
+          size="small"
+          class="ml-3 self-center"
+          aria-label="Loading models"
+          [class.invisible]="!isAddTileLoading()"
+        ></m-loading-spinner>
       </ng-template>
 
       <ng-template #dashboardListeners>

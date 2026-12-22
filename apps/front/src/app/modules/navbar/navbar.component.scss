@@ -17,7 +17,7 @@
   --rail-value: #71717a;
   --rail-context-padding-top: 3px;
   --rail-picker-height: calc(46px + var(--rail-context-padding-top));
-  --rail-picker-spinner-size: 1rem;
+  --rail-picker-spinner-size: 14px;
   --rail-picker-spinner-gap: 6px;
   --rail-picker-spinner-space: calc(
     var(--rail-picker-spinner-size) + var(--rail-picker-spinner-gap)
@@ -444,7 +444,6 @@
   &:not(.side-menu) {
     .top-nav {
       --top-nav-item-gap: 8px;
-      --rail-picker-spinner-size: #{theme('spacing.4')};
 
       block-size: var(--top-nav-height);
       column-gap: var(--top-nav-item-gap);

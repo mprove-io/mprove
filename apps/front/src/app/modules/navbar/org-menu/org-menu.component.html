@@ -80,12 +80,9 @@
       @let response =
         (orgListToggle.isExpanded() ? orgsResponse$ : null) | async;
       <ng-template #orgSpinner>
-        <span class="inline-flex size-4 shrink-0">
+        <span class="inline-flex size-[14px] shrink-0">
           @if (orgListToggle.isExpanded() && !response) {
-            <span
-              class="loading-spinner size-full border-2"
-              role="status"
-            ></span>
+            <m-loading-spinner size="small"></m-loading-spinner>
           }
         </span>
       </ng-template>

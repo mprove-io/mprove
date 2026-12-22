@@ -10,10 +10,8 @@ import { startWith, tap } from 'rxjs/operators';
 
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
-import { makeId } from '#common/functions/make-id/make-id';
 import type { Query } from '#common/types/blockml/parts/query/query';
 import { NavQuery, NavState } from '#front/app/queries/nav.query';
-import { SpinnerService } from '#front/app/services/spinner.service';
 import { TimeService } from '#front/app/services/time.service';
 
 @Component({
@@ -22,8 +20,6 @@ import { TimeService } from '#front/app/services/time.service';
   templateUrl: './query-status.component.html'
 })
 export class QueryStatusComponent implements OnChanges {
-  spinnerNameQueryStatus: string = makeId();
-
   @Input()
   query: Query;
 
@@ -60,8 +56,7 @@ export class QueryStatusComponent implements OnChanges {
   constructor(
     private navQuery: NavQuery,
     private cd: ChangeDetectorRef,
-    private timeService: TimeService,
-    private spinnerService: SpinnerService
+    private timeService: TimeService
   ) {}
 
   ngOnChanges(changes: SimpleChanges) {
@@ -69,12 +64,6 @@ export class QueryStatusComponent implements OnChanges {
       this.query = changes.query.currentValue;
 
       this.calculateTimes();
-
-      if (this.query.status === 'Running') {
-        this.spinnerService.localShow({ name: this.spinnerNameQueryStatus });
-      } else {
-        this.spinnerService.localHide({ name: this.spinnerNameQueryStatus });
-      }
 
       this.cd.detectChanges();
     }

@@ -74,8 +74,6 @@ export class ReportSaveAsDialogComponent implements OnInit {
     this.reportSaveAsDialogSpaceSelectElement?.close();
   }
 
-  spinnerNameReportSaveAs: string = 'ReportSaveAs';
-
   report: ReportX;
 
   titleForm: FormGroup<{

@@ -20,6 +20,7 @@ import {
   PATH_REGISTER,
   PATH_UPDATE_PASSWORD
 } from '#common/constants/top';
+import { LoadingSpinnerComponent } from './modules/shared/loading-spinner/loading-spinner.component';
 import { AuthService } from './services/auth.service';
 import { SpinnerService } from './services/spinner.service';
 
@@ -34,7 +35,7 @@ const passwordManagerPaths: string[] = [
 @Component({
   selector: 'm-root',
   templateUrl: './app.component.html',
-  imports: [RouterModule],
+  imports: [LoadingSpinnerComponent, RouterModule],
   standalone: true
 })
 export class AppComponent implements OnInit {

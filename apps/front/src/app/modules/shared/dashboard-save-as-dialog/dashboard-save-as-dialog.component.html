@@ -63,23 +63,10 @@
 
     <div class="ml-2 flex min-w-0 flex-row items-center">
       <div
-        class="relative mx-5 flex h-2 w-9 flex-shrink-0"
+        class="mx-5 flex h-9 w-9 flex-shrink-0 items-center justify-center"
         *ngIf="!dashboardUnits && saveAs === 'REPLACE_EXISTING_DASHBOARD'"
       >
-        <ngx-spinner
-          [ngClass]="{
-            invisible: saveAs !== 'REPLACE_EXISTING_DASHBOARD'
-          }"
-          class="invisible"
-          [name]="spinnerNameDashboardSaveAs"
-          bdColor="#00000000"
-          size="default"
-          type="ball-clip-rotate"
-          [fullScreen]="false"
-          [disableAnimation]="true"
-          [zIndex]="10"
-        >
-        </ngx-spinner>
+        <m-loading-spinner></m-loading-spinner>
       </div>
 
       <m-form-picker

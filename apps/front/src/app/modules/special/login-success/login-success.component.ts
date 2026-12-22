@@ -28,8 +28,6 @@ import { NavigateService } from '#front/app/services/navigate.service';
 export class LoginSuccessComponent implements OnInit {
   pageTitle = LOGIN_SUCCESS_PAGE_TITLE;
 
-  spinnerNameLoginSuccess: string = 'LoginSuccess';
-
   constructor(
     private title: Title,
     private navQuery: NavQuery,

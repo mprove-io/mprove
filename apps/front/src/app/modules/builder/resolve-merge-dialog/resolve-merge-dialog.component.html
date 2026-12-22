@@ -34,7 +34,7 @@
               : 'Loading'
         "
       >
-        <div class="loading-spinner size-12 border-4" aria-hidden="true"></div>
+        <m-loading-spinner size="large" aria-hidden="true"></m-loading-spinner>
       </div>
     }
     <div
@@ -92,20 +92,22 @@
                 (click)="action({ action: 'refresh' })"
                 [disabled]="isBusy"
               >
-                @if (isRefreshing) {
-                  <span class="loading-spinner size-5 border-2"></span>
-                }
+                <m-loading-spinner
+                  size="small"
+                  [class.invisible]="!isRefreshing"
+                ></m-loading-spinner>
                 Refresh</button
               >
             </div>
           }
           <span *ngIf="error" mOverflowTooltip role="alert">{{ error }}</span>
           <div class="ml-auto flex shrink-0 items-center gap-1">
-            <span
-              class="loading-spinner mr-1 size-5"
+            <m-loading-spinner
+              size="small"
+              class="mr-1"
               [class.invisible]="!isSaving"
               aria-hidden="true"
-            ></span>
+            ></m-loading-spinner>
             @if (isSaveFailed) {
               <span role="alert" class="text-r1 text-base">Save failed</span>
               <button

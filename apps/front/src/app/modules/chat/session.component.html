@@ -28,20 +28,13 @@
   >
     <div
       *ngIf="isWorking"
-      class="relative h-9 w-9"
+      class="flex h-9 w-[36px] shrink-0 items-center justify-center"
       [tp]="retryMessage"
       [tpIsEnabled]="!!retryMessage"
     >
-      <ngx-spinner
-        [name]="spinnerNameSessionWorking"
-        [color]="workingSpinnerColor"
-        bdColor="#00000000"
-        size="default"
-        type="ball-pulse"
-        [fullScreen]="false"
-        [disableAnimation]="true"
-        [zIndex]="10"
-      ></ngx-spinner>
+      <m-loading-dots
+        [style.color]="retryMessage ? '#fbbf24' : null"
+      ></m-loading-dots>
     </div>
   </div>
 

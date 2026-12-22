@@ -6,7 +6,6 @@ import { RouterModule } from '@angular/router';
 import { TippyDirective } from '@ngneat/helipopper';
 import { RemarkModule } from 'ngx-remark';
 import { NgScrollbarModule } from 'ngx-scrollbar';
-import { NgxSpinnerModule } from 'ngx-spinner';
 import { UiSwitchModule } from 'ngx-ui-switch';
 import { SharedModule } from '../shared/shared.module';
 import { NewSessionComponent } from './new-session/new-session.component';
@@ -44,7 +43,6 @@ import { SessionWrapperComponent } from './session-wrapper/session-wrapper.compo
     TippyDirective,
     CodeEditor,
     DiffEditor,
-    NgxSpinnerModule,
     NgScrollbarModule,
     UiSwitchModule,
     ...RemarkModule

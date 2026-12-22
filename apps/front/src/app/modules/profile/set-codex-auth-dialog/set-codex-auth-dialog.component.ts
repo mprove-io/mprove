@@ -8,7 +8,6 @@ import {
   OnInit
 } from '@angular/core';
 import { DialogRef } from '@ngneat/dialog';
-import { NgxSpinnerModule } from 'ngx-spinner';
 import { interval, of, Subscription } from 'rxjs';
 import { concatMap, take, tap } from 'rxjs/operators';
 import type { ToBackendPollUserCodexAuthOutput } from '#common/types/backend/routes/users/poll-user-codex-auth/poll-user-codex-auth-output';
@@ -30,7 +29,7 @@ const POLL_SAFETY_MARGIN_MS = 3000;
   templateUrl: './set-codex-auth-dialog.component.html',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [CommonModule, SharedModule, NgxSpinnerModule]
+  imports: [CommonModule, SharedModule]
 })
 export class SetCodexAuthDialogComponent implements OnInit, OnDestroy {
   @HostListener('window:keyup.esc')
