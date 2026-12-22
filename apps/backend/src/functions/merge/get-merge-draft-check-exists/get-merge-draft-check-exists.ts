@@ -70,7 +70,6 @@ export async function getMergeDraftCheckExists(
     tabService
   } = item;
 
-  // Writers always advance or lock the parent before touching file rows.
   let result: Result.Result<
     GetMergeDraftCheckExistsOutput,
     GetMergeDraftCheckExistsError
@@ -78,8 +77,7 @@ export async function getMergeDraftCheckExists(
     let [mergeDraftEnt]: MergeDraftEnt[] = await tx
       .select()
       .from(drafts)
-      .where(eq(drafts.mergeDraftFullId, context.mergeDraftFullId))
-      .for('share');
+      .where(eq(drafts.mergeDraftFullId, context.mergeDraftFullId));
 
     if (isUndefined(mergeDraftEnt)) {
       return allowCreate
@@ -107,6 +105,8 @@ export async function getMergeDraftCheckExists(
 
     let identity: SQL = eq(rows.mergeDraftFullId, context.mergeDraftFullId);
 
+    let isUnresolved = false;
+
     if (isDefined(path) || load === 'validate' || load === 'refresh') {
       let mergeDraftFileEnts: MergeDraftFileEnt[] = await tx
         .select()
@@ -120,13 +120,8 @@ export async function getMergeDraftCheckExists(
         )
         .orderBy(rows.path);
 
-      let isAnyFileUnresolved: boolean = mergeDraftFileEnts.some(
-        x => x.isUnresolved
-      );
-
-      if (load === 'validate' && isAnyFileUnresolved) {
-        return Result.fail({ code: 'BACKEND_MERGE_DRAFT_UNRESOLVED' });
-      }
+      isUnresolved =
+        load === 'validate' && mergeDraftFileEnts.some(x => x.isUnresolved);
 
       mergeDraftFileEnts.forEach(mergeDraftFileEnt => {
         let file: MergeDraftFileTab = db.mergeDraftFiles.entToTabUnwrap({
@@ -171,11 +166,10 @@ export async function getMergeDraftCheckExists(
           }))
         );
 
-      if (load === 'commit') {
-        if (metadata.some(file => file.isUnresolved)) {
-          return Result.fail({ code: 'BACKEND_MERGE_DRAFT_UNRESOLVED' });
-        }
+      isUnresolved =
+        load === 'commit' && metadata.some(file => file.isUnresolved);
 
+      if (load === 'commit' && !isUnresolved) {
         edits = await tx
           .select({
             path: rows.path,
@@ -184,6 +178,27 @@ export async function getMergeDraftCheckExists(
           })
           .from(rows)
           .where(and(identity, isNotNull(rows.choice)));
+      }
+    }
+
+    // File changes and the new revision commit together. Reject mixed reads.
+    if (load !== 'header') {
+      let current: { revision: string } =
+        await tx.query.mergeDraftsTable.findFirst({
+          columns: { revision: true },
+          where: eq(drafts.mergeDraftFullId, context.mergeDraftFullId)
+        });
+
+      if (isUndefined(current)) {
+        return Result.fail({ code: 'BACKEND_MERGE_DRAFT_DOES_NOT_EXIST' });
+      }
+
+      if (current.revision !== mergeDraft.revision) {
+        return Result.fail({ code: 'BACKEND_MERGE_DRAFT_SUPERSEDED' });
+      }
+
+      if (isUnresolved) {
+        return Result.fail({ code: 'BACKEND_MERGE_DRAFT_UNRESOLVED' });
       }
     }
 
@@ -208,7 +223,6 @@ export async function getMergeDraftCheckExists(
     });
   });
 
-  // Release the parent row lock before reading immutable Git objects.
   if (
     Result.isFailure(result) ||
     !result.value ||

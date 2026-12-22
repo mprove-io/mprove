@@ -16,17 +16,22 @@
             selected.source?.content != null ||
             selected.initial?.content != null) &&
           tab !== 'Files'));
-    @if (isCommitting) {
+    @if (isCommitting || isValidating) {
       <div
         class="absolute inset-0 z-[99999] grid place-items-center"
         data-cy="loadingSpinner"
         role="status"
-        aria-label="Committing merge"
+        [attr.aria-label]="
+          isValidating ? 'Validating BlockML' : 'Committing merge'
+        "
       >
         <div class="loading-spinner size-12 border-4" aria-hidden="true"></div>
       </div>
     }
-    <div class="text-s1 flex h-full flex-col text-lg" [inert]="isCommitting">
+    <div
+      class="text-s1 flex h-full flex-col text-lg"
+      [inert]="isCommitting || isValidating"
+    >
       <main
         class="grid min-h-0 flex-1 grid-cols-[22rem_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-x-6 px-6"
       >
@@ -43,6 +48,7 @@
               class="list-toolbar-action text-s500 aria-pressed:text-m500 whitespace-nowrap text-right text-lg after:invisible after:block after:h-0 after:font-semibold after:content-[attr(data-label)] enabled:cursor-pointer aria-pressed:font-semibold"
               [attr.data-label]="name"
               [attr.aria-pressed]="tab === name"
+              [disabled]="isBusy"
               (click)="tab !== name && switchTab({ tab: name })"
               >{{ name }}</button
             >
@@ -76,7 +82,6 @@
                 type="button"
                 (click)="action({ action: 'refresh' })"
                 [disabled]="isBusy"
-                [attr.aria-disabled]="isSaving || null"
               >
                 @if (isRefreshing) {
                   <span class="loading-spinner size-5 border-2"></span>
@@ -89,7 +94,7 @@
           <div class="ml-auto flex shrink-0 items-center gap-1">
             <span
               class="loading-spinner mr-1 size-5"
-              [class.invisible]="!isWaitingForSave"
+              [class.invisible]="!isSaving"
               aria-hidden="true"
             ></span>
             @if (isSaveFailed) {
@@ -98,7 +103,7 @@
                 type="button"
                 class="bg-m600 text-m0 rounded-m-md ml-3 h-11 px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
                 [disabled]="isBusy"
-                (click)="action({ action: 'save', isManualSave: true })"
+                (click)="action({ action: 'save' })"
                 >Retry Save</button
               >
             } @else {
@@ -114,8 +119,7 @@
               <button
                 type="button"
                 class="bg-m600 text-m0 rounded-m-md ml-3 h-11 px-5 py-2 text-base font-medium focus:outline-none disabled:cursor-default"
-                [attr.aria-busy]="isValidating && isCommitReady"
-                [disabled]="isBusy || (!canCommit && !isSaving && !isDirty)"
+                [disabled]="isBusy || (!canCommit && !isDirty)"
                 [attr.aria-disabled]="!canCommit || null"
                 (click)="openCommit({ dialog: commitDialog, message: message })"
                 >{{ commitLabel }}</button
@@ -125,7 +129,6 @@
               <button
                 title="Reset draft"
                 class="list-toolbar-action text-s500 whitespace-nowrap text-lg enabled:cursor-pointer disabled:opacity-50"
-                [attr.aria-disabled]="isSaving || null"
                 [disabled]="isBusy || !hasUserEdits"
                 (click)="reset()"
                 >Reset</button
@@ -133,7 +136,6 @@
               <button
                 title="Discard draft"
                 class="list-toolbar-action text-s500 whitespace-nowrap text-lg enabled:cursor-pointer disabled:opacity-50"
-                [attr.aria-disabled]="isSaving || null"
                 [disabled]="isBusy"
                 (click)="action({ action: 'discard' })"
                 >Discard</button
@@ -353,7 +355,6 @@
                       aria-label="Close file"
                       class="text-s500 hover:text-s1 hover:bg-m-basic-hover rounded-m-md flex h-9 w-9 items-center justify-center"
                       [disabled]="isBusy"
-                      [attr.aria-disabled]="isSaving || null"
                       (click)="switchFile({ file: undefined })"
                     >
                       <m-delete-big-icon></m-delete-big-icon>
@@ -396,7 +397,7 @@
                     @if (selected.isConflict || edit?.choice === 'review') {
                       <button
                         class="panel-outline-action panel-outline-action-compact"
-                        [disabled]="isBusy"
+                        [disabled]="isEditorBusy"
                         (click)="change({ choice: 'target' })"
                         >{{
                           selected.target ? 'Use Target' : 'Delete (Target)'
@@ -404,7 +405,7 @@
                       >
                       <button
                         class="panel-outline-action panel-outline-action-compact ml-2"
-                        [disabled]="isBusy"
+                        [disabled]="isEditorBusy"
                         (click)="change({ choice: 'source' })"
                         >{{
                           selected.source ? 'Use Source' : 'Delete (Source)'
@@ -414,7 +415,7 @@
                     @if (edit) {
                       <button
                         class="panel-outline-action panel-outline-action-compact [button+&]:ml-2"
-                        [disabled]="isBusy"
+                        [disabled]="isEditorBusy"
                         (click)="change({})"
                         >Revert file</button
                       >
@@ -435,6 +436,7 @@
                   ) {
                     <button
                       class="panel-outline-action panel-outline-action-compact"
+                      [disabled]="isEditorBusy"
                       (click)="
                         change({
                           choice: 'manual',
@@ -460,7 +462,7 @@
                       [languages]="languages"
                       [language]="file.path.endsWith('.malloy') ? '' : 'yaml'"
                       [ngModel]="content"
-                      [readonly]="isBusy"
+                      [readonly]="isEditorBusy"
                       (ngModelChange)="
                         change({ choice: 'manual', content: $event })
                       "
@@ -473,7 +475,7 @@
                       [modifiedExtensions]="modified"
                       [originalValue]="file[comparisonBase]?.content ?? ''"
                       [modifiedValue]="content"
-                      [disabled]="isBusy || !version"
+                      [disabled]="isEditorBusy || !version"
                       (modifiedValueChange)="
                         change({ choice: 'manual', content: $event })
                       "
@@ -503,7 +505,7 @@
                   [isDraft]="true"
                   [isProduction]="false"
                   [isEditor]="true"
-                  [needSave]="isBusy || isValidating"
+                  [needSave]="isBusy"
                   (validateClick)="action({ action: 'validate' })"
                   (draftLine)="goTo($event)"
                 ></m-blockml-errors>
@@ -522,7 +524,6 @@
                   }
                   <button
                     class="validate-files"
-                    [attr.aria-busy]="isSaving && !isBusy"
                     [class.mt-7]="isValidationNeeded"
                     [ngClass]="
                       draft.errors
@@ -530,21 +531,9 @@
                         : 'bg-m600 text-m0 rounded-m-md h-11 border border-transparent px-5 py-2 text-lg focus:outline-none disabled:cursor-default'
                     "
                     [disabled]="isBusy"
-                    [attr.aria-disabled]="isSaving || null"
                     (click)="action({ action: 'validate' })"
                     >Validate Files</button
                   >
-                </div>
-              }
-              @if (isValidating) {
-                <div
-                  class="pointer-events-none absolute inset-0 grid place-items-center"
-                >
-                  <span
-                    class="loading-spinner size-10 border-[3px]"
-                    role="status"
-                    aria-label="Validating BlockML"
-                  ></span>
                 </div>
               }
             </aside>

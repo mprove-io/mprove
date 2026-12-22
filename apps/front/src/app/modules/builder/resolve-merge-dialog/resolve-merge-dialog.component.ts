@@ -127,7 +127,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     ...this.searchExtensions,
     mergeConflictField,
     EditorState.changeFilter.of(
-      tr => !tr.isUserEvent('input.merge') || !this.isBusy
+      tr => !tr.isUserEvent('input.merge') || !this.isEditorBusy
     ),
     ViewPlugin.define(view => {
       this.resultView = view;
@@ -179,9 +179,8 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
   key: string;
   isDirty = false;
   isSaving = false;
-  isWaitingForSave = false;
   isSaveFailed = false;
-  isBusy = false;
+  isActionPending = false;
   isCommitting = false;
   isRefreshing = false;
   isValidating = false;
@@ -224,11 +223,10 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
       this.draft = undefined;
       this.clearSelection();
       this.isDirty = false;
-      this.isBusy = false;
+      this.isActionPending = false;
       this.isCommitting = false;
       this.isRefreshing = false;
       this.isSaving = false;
-      this.isWaitingForSave = false;
       this.isSaveFailed = false;
       this.key = key;
     }
@@ -303,12 +301,10 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
   }
 
   private blockUnsavedAction(): boolean {
-    let isBlocked = this.isSaving || this.isDirty;
+    let isBlocked = this.isDirty;
 
-    if (this.isSaving) {
-      this.isWaitingForSave = true;
-    } else if (this.isDirty) {
-      void this.action({ action: 'save', isManualSave: true });
+    if (isBlocked) {
+      void this.action({ action: 'save' });
     }
 
     return isBlocked;
@@ -566,7 +562,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     let { choice, content, isReview } = item;
 
     if (
-      this.isBusy ||
+      this.isEditorBusy ||
       !this.selected ||
       (choice !== 'manual' && choice === this.edit?.choice) ||
       (choice === 'manual' && content === this.content && !isReview)
@@ -775,16 +771,21 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     }, 350);
   }
 
-  get canCommit(): boolean {
-    let isAllowed = !this.isValidating && this.isCommitReady;
+  get isBusy(): boolean {
+    let isBlocked = this.isActionPending || this.isLoadingFile;
 
-    return isAllowed;
+    return isBlocked;
   }
 
-  get isCommitReady(): boolean {
+  get isEditorBusy(): boolean {
+    let isBlocked = this.isBusy && (!this.isSaving || this.isCommitting);
+
+    return isBlocked;
+  }
+
+  get canCommit(): boolean {
     let isReady: boolean =
       !this.isBusy &&
-      !this.isSaving &&
       !this.draft.isStale &&
       !this.isValidationNeeded &&
       this.unresolved.length === 0;
@@ -828,13 +829,12 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     }
   }
 
-  async action(item: { action: ResolveMergeAction; isManualSave?: boolean }) {
-    let { action, isManualSave } = item;
+  async action(item: { action: ResolveMergeAction }) {
+    let { action } = item;
 
     if (
       this.isBusy ||
       (action !== 'save' && action !== 'commit' && this.blockUnsavedAction()) ||
-      this.isSaving ||
       (action === 'validate' && this.unresolved.length > 0) ||
       (action === 'commit' && !this.canCommit) ||
       (action === 'discard' &&
@@ -848,14 +848,13 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     let generation: number = this.generation;
 
     this.error = '';
-    this.isBusy = action !== 'save' && action !== 'validate';
+    this.isActionPending = true;
     this.isCommitting = action === 'commit';
     this.isRefreshing = action === 'refresh';
 
     try {
       while (this.isDirty && action !== 'discard') {
         this.isSaving = true;
-        this.isWaitingForSave ||= action !== 'save' || isManualSave === true;
         this.isSaveFailed = false;
 
         this.cd.markForCheck();
@@ -892,14 +891,16 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
 
         this.draft.revision = saved.output.revision;
         this.isDirty = version !== this.version;
+
         if (!this.isDirty) {
           this.isFileDirty = false;
+          this.isSaving = false;
+
           if (this.isResetting) {
             this.isResetting = false;
             this.selectTab({ tab: 'Changes' });
           }
         }
-        clearTimeout(this.timer);
       }
 
       if (action === 'save') {
@@ -914,7 +915,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
 
       if (action === 'validate') {
         if (this.unresolved.length === 0) {
-          void this.validate({ version: this.version });
+          await this.validate({ version: this.version });
         }
 
         return;
@@ -1004,11 +1005,10 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
           clearTimeout(this.timer);
         }
 
-        this.isBusy = false;
+        this.isActionPending = false;
         this.isCommitting = false;
         this.isRefreshing = false;
         this.isSaving = false;
-        this.isWaitingForSave = false;
 
         this.cd.markForCheck();
       }
@@ -1063,9 +1063,8 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     this.modal.nativeElement.close();
     this.draft = undefined;
     this.isDirty = false;
-    this.isBusy = false;
+    this.isActionPending = false;
     this.isSaving = false;
-    this.isWaitingForSave = false;
     this.isCommitting = false;
     this.isRefreshing = false;
     this.isValidating = false;
