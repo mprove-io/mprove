@@ -52,6 +52,7 @@ import {
   type PendingMerge
 } from '#front/app/services/merge-draft.service';
 import { MyDialogService } from '#front/app/services/my-dialog.service';
+import { SpinnerService } from '#front/app/services/spinner.service';
 import type { ApiResponseForRoute } from '#front/app/types/api-response-for-route';
 import {
   type FileView,
@@ -197,6 +198,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     private userQuery: UserQuery,
     private mergeDraftService: MergeDraftService,
     private myDialogService: MyDialogService,
+    readonly spinnerService: SpinnerService,
     private preview: StructQuery,
     private cd: ChangeDetectorRef
   ) {}
@@ -359,18 +361,21 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     this.selectedInfo = file;
     this.isLoadingFile = true;
     this.error = '';
+    this.cd.markForCheck();
 
     try {
       let response: ApiResponseForRoute<'api/ToBackendGetMergeDraftFile'> =
         await firstValueFrom(
-          this.api.req({
-            route: 'api/ToBackendGetMergeDraftFile',
-            payload: {
-              ...this.identity,
-              path: file.path,
-              revision: this.draft.revision
-            }
-          })
+          this.api
+            .req({
+              route: 'api/ToBackendGetMergeDraftFile',
+              payload: {
+                ...this.identity,
+                path: file.path,
+                revision: this.draft.revision
+              }
+            })
+            .pipe(this.spinnerService.appTrack())
         );
 
       if (request !== this.fileRequest) {

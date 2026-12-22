@@ -16,13 +16,22 @@
             selected.source?.content != null ||
             selected.initial?.content != null) &&
           tab !== 'Files'));
-    @if (isCommitting || isValidating) {
+    @if (isCommitting || isValidating || spinnerService.isVisible()) {
       <div
         class="absolute inset-0 z-[99999] grid place-items-center"
+        [class.pointer-events-none]="
+          !isCommitting &&
+          !isValidating &&
+          !spinnerService.isInteractionBlocked()
+        "
         data-cy="loadingSpinner"
         role="status"
         [attr.aria-label]="
-          isValidating ? 'Validating BlockML' : 'Committing merge'
+          isValidating
+            ? 'Validating BlockML'
+            : isCommitting
+              ? 'Committing merge'
+              : 'Loading'
         "
       >
         <div class="loading-spinner size-12 border-4" aria-hidden="true"></div>
@@ -424,9 +433,7 @@
                 </div>
               </div>
             }
-            @if (isLoadingFile) {
-              <p class="p-6" role="status">Loading file…</p>
-            } @else if (selected) {
+            @if (selected) {
               @if (edit?.choice === 'review') {
                 <div class="flex items-center gap-3 px-4 py-2">
                   Both versions changed. In Changes, select “Initial merge
@@ -487,7 +494,7 @@
                   version ? 'Binary or non-text file' : 'Deleted in draft'
                 }}</p>
               }
-            } @else if (!isCommitting) {
+            } @else if (!isCommitting && !isLoadingFile) {
               <div
                 class="text-s500 flex flex-1 items-center justify-center text-xl"
               >
