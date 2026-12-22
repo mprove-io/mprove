@@ -36,6 +36,8 @@ export async function validateMergeDraft(item: {
     GetMergeDraftCheckExistsError
   > = await getMergeDraftCheckExists({
     db: db,
+    rpcService: rpcService,
+    tabService: tabService,
     context: context,
     revision: revision,
     load: 'validate'

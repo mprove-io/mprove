@@ -10,6 +10,9 @@ export type ToDiskPreviewMergeRequest = {
   traceId: string;
   input: {
     draftSources: string[];
+    target: string;
+    source: string;
+    editPaths?: string[];
     baseProject: BaseProject;
     repoId: string;
     branch: string;
@@ -25,6 +28,9 @@ export let zToDiskPreviewMergeRequest = z
     input: z
       .object({
         draftSources: z.array(z.string().regex(/^[a-f0-9]{40,64}$/)),
+        target: z.string().regex(/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/),
+        source: z.string().regex(/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/),
+        editPaths: z.array(z.string()).nullish(),
         baseProject: zBaseProject,
         repoId: z.string(),
         branch: z.string(),

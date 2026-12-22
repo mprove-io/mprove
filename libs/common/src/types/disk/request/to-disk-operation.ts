@@ -12,6 +12,7 @@ export const toDiskOperations = [
   'createDevRepo',
   'deleteDevRepo',
   'previewMerge',
+  'mergeSnapshot',
   'commitMerge',
   'mergeRepo',
   'pullRepo',

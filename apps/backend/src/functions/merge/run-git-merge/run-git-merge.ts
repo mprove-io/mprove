@@ -8,6 +8,7 @@ import {
   type GetMergeDraftCheckExistsOutput,
   getMergeDraftCheckExists
 } from '#backend/functions/merge/get-merge-draft-check-exists/get-merge-draft-check-exists';
+import { handleMergeDraftFailure } from '#backend/functions/merge/handle-merge-draft-failure/handle-merge-draft-failure';
 import {
   type DraftSnapshot,
   getMergeDraftSnapshots
@@ -20,6 +21,7 @@ import type { TabService } from '#backend/services/tab/tab.service';
 import type { GetMergeDraftCheckExistsError } from '#backend/types/function-errors/get-merge-draft-check-exists-error';
 import type { RunGitMergeError } from '#backend/types/function-errors/run-git-merge-error';
 import { isDefined } from '#common/functions/is-defined/is-defined';
+import { isMergeChange } from '#common/functions/is-merge-change/is-merge-change';
 import { makeId } from '#common/functions/make-id/make-id';
 import { mergeFileState } from '#common/functions/merge-file-state/merge-file-state';
 import type { SendToDiskError } from '#common/types/backend/function-errors/send-to-disk-error';
@@ -27,12 +29,11 @@ import type { MergeDraftApi } from '#common/types/backend/parts/merge-draft/merg
 import type { MergeEdit } from '#common/types/disk/parts/repo/merge-edit';
 import type { ToDiskMergeRepoOutput } from '#common/types/disk/routes/repos/merge-repo/merge-repo-output';
 
-const mergeActionValues = ['resume', 'refresh', 'commit'] as const;
+const mergeActionValues = ['resume', 'get', 'refresh', 'commit'] as const;
 
 export type RunGitMergeOutput =
   | Extract<ToDiskMergeRepoOutput, { kind: 'completed' }>
-  | { kind: 'preview'; mergeDraft: MergeDraftApi }
-  | { kind: 'integrated' };
+  | { kind: 'preview'; mergeDraft: MergeDraftApi };
 
 export async function runGitMerge(item: {
   db: DbService;
@@ -57,10 +58,12 @@ export async function runGitMerge(item: {
     GetMergeDraftCheckExistsError
   > = await getMergeDraftCheckExists({
     db: db,
+    rpcService: rpcService,
+    tabService: tabService,
     context: context,
     revision: revision,
     allowCreate: action === 'resume',
-    load: action === 'resume' ? 'metadata' : action
+    load: action === 'resume' || action === 'get' ? 'header' : action
   });
 
   if (Result.isFailure(draftResult)) {
@@ -127,21 +130,24 @@ export async function runGitMerge(item: {
             request: {
               operation: 'previewMerge',
               traceId: context.traceId,
-              input: mergeInput
+              input: {
+                ...mergeInput,
+                target: current.targetCommit,
+                source: current.sourceCommit,
+                editPaths: draftResult.value.edits.map(edit => edit.path)
+              }
             }
           });
 
     if (Result.isFailure(diskResult)) {
-      return diskResult;
+      return handleMergeDraftFailure({
+        db: db,
+        mergeDraftFullId: mergeDraftFullId,
+        revision: current.revision,
+        error: diskResult.error
+      });
     }
-
-    if (diskResult.value.integratedSources.includes(current.sourceCommit)) {
-      current = undefined;
-    }
-  }
-
-  // Only a new user initiation may merge commits beyond a retired draft.
-  if (!current && action === 'resume') {
+  } else {
     diskResult = context.isPull
       ? await rpcService.sendToDisk({
           request: {
@@ -178,12 +184,19 @@ export async function runGitMerge(item: {
       snapshots: retired
     });
 
-    if (action === 'refresh' && !current) {
+    let isCurrentRetired: boolean = retired.some(
+      snapshot => snapshot.mergeDraftFullId === mergeDraftFullId
+    );
+
+    if (isCurrentRetired && diskResult.value.kind === 'preview') {
       if (deletedIds.indexOf(mergeDraftFullId) < 0) {
         return Result.fail({ code: 'BACKEND_MERGE_DRAFT_SUPERSEDED' });
       }
 
-      return Result.succeed({ kind: 'integrated' });
+      return Result.fail({
+        code: 'BACKEND_MERGE_DRAFT_DOES_NOT_EXIST',
+        reason: 'integrated'
+      });
     }
   }
 
@@ -215,7 +228,31 @@ export async function runGitMerge(item: {
       }
     }
 
-    return Result.succeed({ kind: 'preview', mergeDraft: current });
+    // Load the saved tree only after verifying the live branches and revision.
+    let savedDraft: Result.Result<
+      GetMergeDraftCheckExistsOutput,
+      GetMergeDraftCheckExistsError
+    > = await getMergeDraftCheckExists({
+      db: db,
+      rpcService: rpcService,
+      tabService: tabService,
+      context: context,
+      revision: current.revision,
+      allowCreate: action === 'resume'
+    });
+
+    if (Result.isFailure(savedDraft)) {
+      return savedDraft;
+    }
+
+    if (!savedDraft.value) {
+      return Result.fail({ code: 'BACKEND_MERGE_DRAFT_DOES_NOT_EXIST' });
+    }
+
+    return Result.succeed({
+      kind: 'preview',
+      mergeDraft: savedDraft.value.apiMergeDraft
+    });
   }
 
   let apiMergeDraft: MergeDraftApi = {
@@ -252,10 +289,7 @@ export async function runGitMerge(item: {
       mergeDraftFullId: mergeDraftFullId,
       path: file.path,
       isConflict: file.isConflict,
-      isInitialChange:
-        file.isConflict ||
-        file.initial?.oid !== file.target?.oid ||
-        file.initial?.mode !== file.target?.mode,
+      isInitialChange: isMergeChange({ file: file }),
       isUnresolved: mergeFileState({ file: file, edit: edit }).isUnresolved,
       target: file.target ?? null,
       source: file.source ?? null,
@@ -277,6 +311,10 @@ export async function runGitMerge(item: {
     choice: file.choice ?? undefined
   }));
 
+  let storedFiles: MergeDraftFileTab[] = mergeDraftFiles.filter(
+    file => file.isInitialChange || isDefined(file.choice)
+  );
+
   let isSaved: boolean = await writeMergeDraft({
     db: db,
     mergeDraftFullId: mergeDraftFullId,
@@ -284,7 +322,7 @@ export async function runGitMerge(item: {
       ? {
           operation: 'update',
           revision: current.revision,
-          mergeDraftFiles: mergeDraftFiles,
+          mergeDraftFiles: storedFiles,
           values: {
             revision: apiMergeDraft.revision,
             targetCommit: target,
@@ -297,7 +335,7 @@ export async function runGitMerge(item: {
         }
       : {
           operation: 'insert',
-          mergeDraftFiles: mergeDraftFiles,
+          mergeDraftFiles: storedFiles,
           mergeDraft: {
             sourceBranchId: sourceBranchId,
             isSourceRemote: isSourceRemote,

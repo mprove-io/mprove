@@ -6,6 +6,8 @@ import {
   getMergeDraftCheckExists
 } from '#backend/functions/merge/get-merge-draft-check-exists/get-merge-draft-check-exists';
 import type { DbService } from '#backend/services/db/db.service';
+import type { RpcService } from '#backend/services/rpc/rpc.service';
+import type { TabService } from '#backend/services/tab/tab.service';
 import type { GetMergeDraftCheckExistsError } from '#backend/types/function-errors/get-merge-draft-check-exists-error';
 import type { SaveMergeDraftError } from '#backend/types/function-errors/save-merge-draft-error';
 import { isDefined } from '#common/functions/is-defined/is-defined';
@@ -16,6 +18,8 @@ import type { MergeEdit } from '#common/types/disk/parts/repo/merge-edit';
 
 export async function saveMergeDraft(item: {
   db: DbService;
+  rpcService: RpcService;
+  tabService: TabService;
   context: MergeContext;
   revision: string;
   edit?: MergeEdit;
@@ -23,7 +27,17 @@ export async function saveMergeDraft(item: {
   resetAll?: boolean;
   message: string;
 }): Result.ResultAsync<ToBackendSaveMergeDraftOutput, SaveMergeDraftError> {
-  let { db, context, revision, edit, clearPath, resetAll, message } = item;
+  let {
+    db,
+    rpcService,
+    tabService,
+    context,
+    revision,
+    edit,
+    clearPath,
+    resetAll,
+    message
+  } = item;
 
   let path: string = edit?.path ?? clearPath;
 
@@ -36,6 +50,8 @@ export async function saveMergeDraft(item: {
     GetMergeDraftCheckExistsError
   > = await getMergeDraftCheckExists({
     db: db,
+    rpcService: rpcService,
+    tabService: tabService,
     context: context,
     load: 'header',
     path: path,
@@ -62,7 +78,7 @@ export async function saveMergeDraft(item: {
       resetAll: resetAll,
       fileChange: isDefined(path)
         ? {
-            path: path,
+            file: draftResult.value.files[0],
             choice: edit?.choice,
             content: edit?.content,
             isUnresolved: mergeFileState({

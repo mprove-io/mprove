@@ -80,6 +80,27 @@ export function presentApiError<TResponse extends ToBackendResponse>(item: {
 
   let error = failure.error;
 
+  // An open editor must close itself before presenting this status.
+  if (
+    error.code === 'BACKEND_MERGE_DRAFT_DOES_NOT_EXIST' ||
+    error.code === 'BACKEND_MERGE_DRAFT_SUPERSEDED'
+  ) {
+    if (
+      context.operation === 'mergeRepo' ||
+      context.operation === 'pullRepo' ||
+      context.operation === 'getMergeDraft'
+    ) {
+      myDialogService.showMergeStatus({
+        reason:
+          error.code === 'BACKEND_MERGE_DRAFT_SUPERSEDED'
+            ? 'superseded'
+            : (error.reason ?? 'unavailable')
+      });
+    }
+
+    return;
+  }
+
   // Builder applies the returned status and shows the next action.
   if (
     context.operation === 'pushRepo' &&

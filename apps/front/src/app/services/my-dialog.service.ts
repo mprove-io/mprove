@@ -61,6 +61,10 @@ import {
   MalloyModelsDialogData
 } from '../modules/builder/malloy-models-dialog/malloy-models-dialog.component';
 import {
+  MergeStatusDialogComponent,
+  type MergeStatusDialogData
+} from '../modules/builder/merge-status-dialog/merge-status-dialog.component';
+import {
   DeleteSessionDialogComponent,
   DeleteSessionDialogData
 } from '../modules/chat/delete-session-dialog/delete-session-dialog.component';
@@ -371,6 +375,17 @@ export class MyDialogService {
     if (isThrow === true) {
       throw new Error(SPECIAL_ERROR);
     }
+  }
+
+  showMergeStatus(item: { reason: MergeStatusDialogData['reason'] }): void {
+    let { reason } = item;
+
+    this.dialogService.open(MergeStatusDialogComponent, {
+      enableClose: false,
+      closeButton: false,
+      data: { reason: reason },
+      width: compactFormDialogWidth
+    });
   }
 
   showMalloyCompilationLog(item: MalloyCompilationLogDialogData): void {

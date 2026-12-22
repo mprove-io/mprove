@@ -1,0 +1,12 @@
+<div class="bg-m0 text-s1 p-[clamp(16px,3vw,24px)] text-base">
+  <h2 class="text-s2 font-ms text-2xl font-semibold">{{ title }}</h2>
+  <p class="mt-9 text-lg">{{ message }}</p>
+  <div class="mt-9 flex pt-6">
+    <button
+      type="button"
+      class="bg-m600 text-m0 rounded-m-md w-28 cursor-pointer border border-transparent py-3 text-base font-medium"
+      (click)="ref.close()"
+      >Ok</button
+    >
+  </div>
+</div>

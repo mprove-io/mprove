@@ -12,8 +12,9 @@ export async function readMergeTree(item: {
   branch: string;
   theirBranch: string;
   includeClean: boolean;
+  editPaths?: string[];
 }): Promise<ReadMergeTreeOutput> {
-  let { refs, branch, theirBranch, includeClean } = item;
+  let { refs, branch, theirBranch, includeClean, editPaths } = item;
 
   let { plumbing, target, source } = refs;
 
@@ -53,6 +54,7 @@ export async function readMergeTree(item: {
         target: target,
         source: source,
         tree: tree,
+        editPaths: editPaths,
         conflicts: conflicts
       })
     };

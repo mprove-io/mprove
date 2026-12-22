@@ -9,6 +9,7 @@ import type { DiskConfig } from '#disk/config/disk-config';
 import { createGit } from '#disk/functions/git/create-git/create-git';
 import { isLocalBranchExist } from '#disk/functions/git/is-local-branch-exist/is-local-branch-exist';
 import { isRemoteBranchExist } from '#disk/functions/git/is-remote-branch-exist/is-remote-branch-exist';
+import { MergeGit } from '#disk/functions/git/merge/merge-git';
 import { checkRestoreOrgProjectRepoBranch } from '#disk/functions/restore/check-restore-org-project-repo-branch/check-restore-org-project-repo-branch';
 import type { DiskTabService } from '#disk/services/disk-tab/disk-tab.service';
 
@@ -25,6 +26,7 @@ export async function openMergeRepo(item: {
   baseProject: BaseProject;
   repoId: string;
   restoreBranch?: string;
+  draft?: { branch: string; target: string; source: string };
   theirBranch: string;
   isTheirBranchRemote: boolean;
 }): Result.ResultAsync<OpenMergeRepoOutput, DiskOpenMergeRepoError> {
@@ -56,6 +58,7 @@ export async function openMergeRepo(item: {
       privateKeyEncrypted: privateKeyEncrypted,
       gitUrl: gitUrl,
       restoreBranch: item.restoreBranch,
+      draft: item.draft,
       projectLt: projectLt,
       orgPath: orgPath,
       remoteType: remoteType
@@ -96,6 +99,28 @@ export async function openMergeRepo(item: {
         : isLocalBranchExist({
             repoDir: v.repoDir,
             localBranch: v.theirBranch
+          })
+    ),
+    Result.bind('closeReason', async v =>
+      isUndefined(v.draft)
+        ? Result.succeed(undefined)
+        : Result.succeed(
+            await new MergeGit(v.repoDir).draftCloseReason({
+              target: v.draft.target,
+              source: v.draft.source,
+              targetRef: `refs/heads/${v.draft.branch}`,
+              sourceRef: v.isTheirBranchRemote
+                ? `refs/remotes/origin/${v.theirBranch}`
+                : `refs/heads/${v.theirBranch}`
+            })
+          )
+    ),
+    Result.andThrough(v =>
+      isUndefined(v.closeReason)
+        ? Result.succeed()
+        : Result.fail({
+            code: 'DISK_MERGE_DRAFT_CLOSED',
+            reason: v.closeReason
           })
     ),
     Result.andThrough(v =>

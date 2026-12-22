@@ -14,6 +14,8 @@ import { authorizeMerge } from '#backend/functions/merge/authorize-merge/authori
 import { getMergeDraft } from '#backend/functions/merge/get-merge-draft/get-merge-draft';
 import { ThrottlerUserIdGuard } from '#backend/guards/throttler-user-id/throttler-user-id.guard';
 import { DbService } from '#backend/services/db/db.service';
+import { RpcService } from '#backend/services/rpc/rpc.service';
+import { TabService } from '#backend/services/tab/tab.service';
 import type { BackendResultForOperation } from '#backend/types/backend-result-for-operation';
 import { THROTTLE_CUSTOM } from '#common/constants/top-backend';
 import type { ToBackendRoute } from '#common/types/backend/request/to-backend-route';
@@ -25,6 +27,8 @@ import type { ToBackendRoute } from '#common/types/backend/request/to-backend-ro
 export class GetMergeDraftController {
   constructor(
     private db: DbService,
+    private rpcService: RpcService,
+    private tabService: TabService,
     private cs: ConfigService<BackendConfig>
   ) {}
 
@@ -55,7 +59,14 @@ export class GetMergeDraftController {
           traceId: v.traceId
         })
       ),
-      Result.andThen(v => getMergeDraft({ db: this.db, context: v.context }))
+      Result.andThen(v =>
+        getMergeDraft({
+          db: this.db,
+          rpcService: this.rpcService,
+          tabService: this.tabService,
+          context: v.context
+        })
+      )
     );
   }
 }

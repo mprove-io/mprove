@@ -283,6 +283,18 @@ export class MessageService {
 
         return response;
       }
+      case 'mergeSnapshot': {
+        let response: ToDiskResponseForOperation<'mergeSnapshot'> =
+          await processValidatedRequest({
+            operation: request.operation,
+            request: request,
+            method: METHOD_RPC,
+            process: input => this.previewMergeService.snapshot(input),
+            logger: this.logger
+          });
+
+        return response;
+      }
       case 'previewMerge': {
         let response: ToDiskResponseForOperation<'previewMerge'> =
           await processValidatedRequest({

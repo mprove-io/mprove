@@ -20,7 +20,9 @@ import { checkProjectIsNotRestricted } from '#backend/functions/db/projects/chec
 import type { DbService } from '#backend/services/db/db.service';
 import type { AuthorizeMergeError } from '#backend/types/function-errors/authorize-merge-error';
 import { PROD_REPO_ID } from '#common/constants/top';
+import { isDefined } from '#common/functions/is-defined/is-defined';
 import type { BackendInvalidRequestError } from '#common/types/backend/errors/backend-invalid-request-error';
+import type { BackendMergeDraftDoesNotExistError } from '#common/types/backend/errors/backend-merge-draft-does-not-exist-error';
 
 export type MergeContext = {
   branch: BranchTab;
@@ -37,6 +39,7 @@ export type MergeContext = {
 };
 
 export async function authorizeMerge(item: {
+  revision?: string;
   db: DbService;
   cs: ConfigService<BackendConfig>;
   projectId: string;
@@ -94,7 +97,7 @@ export async function authorizeMerge(item: {
       })
     ),
     Result.bind('branch', v =>
-      v.db.branches.findFirstCheckExists({
+      v.db.branches.findFirst({
         where: and(
           eq(branchesTable.projectId, v.projectId),
           eq(branchesTable.repoId, v.repoId),
@@ -105,10 +108,10 @@ export async function authorizeMerge(item: {
     Result.bind('theirBranchRepoId', v =>
       Result.succeed(v.isTheirBranchRemote === true ? PROD_REPO_ID : v.repoId)
     ),
-    Result.andThrough(async v =>
+    Result.bind('sourceBranch', async v =>
       v.isPull
-        ? Result.succeed()
-        : v.db.branches.findFirstCheckExists({
+        ? Result.succeed(undefined)
+        : v.db.branches.findFirst({
             where: and(
               eq(branchesTable.projectId, v.projectId),
               eq(branchesTable.repoId, v.theirBranchRepoId),
@@ -116,6 +119,25 @@ export async function authorizeMerge(item: {
             )
           })
     ),
+    Result.andThrough(v => {
+      let isSourceMissing = !v.isPull && !v.sourceBranch;
+
+      if (v.branch && !isSourceMissing) {
+        return Result.succeed();
+      }
+
+      // Branch deletion already removes its drafts in the same DB transaction.
+      return isDefined(v.revision)
+        ? Result.fail<BackendMergeDraftDoesNotExistError>({
+            code: 'BACKEND_MERGE_DRAFT_DOES_NOT_EXIST',
+            reason: v.branch
+              ? 'sourceMissing'
+              : isSourceMissing
+                ? 'bothMissing'
+                : 'targetMissing'
+          })
+        : Result.fail({ code: 'BACKEND_BRANCH_DOES_NOT_EXIST' });
+    }),
     Result.andThrough(v =>
       getEnvCheckExistsAndAccess({
         db: v.db,

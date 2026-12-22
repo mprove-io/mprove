@@ -36,6 +36,7 @@ import type { MergeDraftFileApi } from '#common/types/backend/parts/merge-draft/
 import type { ToBackendGetMergeDraftRequest } from '#common/types/backend/routes/repos/get-merge-draft/get-merge-draft-request';
 import type { DiskFileLine } from '#common/types/disk/parts/file/disk-file-line';
 import type { FileStatus } from '#common/types/disk/parts/file/file-status';
+import type { MergeDraftCloseReason } from '#common/types/disk/parts/repo/merge-draft-close-reason';
 import type {
   MergeChoice,
   MergeEdit
@@ -50,6 +51,7 @@ import {
   MergeDraftService,
   type PendingMerge
 } from '#front/app/services/merge-draft.service';
+import { MyDialogService } from '#front/app/services/my-dialog.service';
 import type { ApiResponseForRoute } from '#front/app/types/api-response-for-route';
 import {
   type FileView,
@@ -105,6 +107,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
   @Input() repo: Repo;
   @Input() nav: NavState;
   @ViewChild('modal', { static: true }) modal: ElementRef<HTMLDialogElement>;
+  @ViewChild('commitDialog') commitDialog: ElementRef<HTMLDialogElement>;
   @ViewChild(CodeEditor) editor: CodeEditor;
 
   readonly tabs = tabValues;
@@ -124,8 +127,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     ...this.searchExtensions,
     mergeConflictField,
     EditorState.changeFilter.of(
-      tr =>
-        !tr.isUserEvent('input.merge') || (!this.isBusy && !this.isSuperseded)
+      tr => !tr.isUserEvent('input.merge') || !this.isBusy
     ),
     ViewPlugin.define(view => {
       this.resultView = view;
@@ -184,7 +186,6 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
   isRefreshing = false;
   isValidating = false;
   isValidationNeeded = false;
-  isSuperseded = false;
   error = '';
   timer: ReturnType<typeof setTimeout>;
   version = 0;
@@ -196,6 +197,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     private api: ApiService,
     private userQuery: UserQuery,
     private mergeDraftService: MergeDraftService,
+    private myDialogService: MyDialogService,
     private preview: StructQuery,
     private cd: ChangeDetectorRef
   ) {}
@@ -228,7 +230,6 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
       this.isSaving = false;
       this.isWaitingForSave = false;
       this.isSaveFailed = false;
-      this.isSuperseded = false;
       this.key = key;
     }
 
@@ -255,7 +256,6 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     }));
     this.isFileDirty = false;
     this.isResetting = false;
-    this.isSuperseded = false;
     this.selectTab({ tab: 'Changes' });
     this.isValidating = false;
     this.isValidationNeeded =
@@ -354,7 +354,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
       path: file?.path
     });
 
-    if (!file || this.isSuperseded) {
+    if (!file) {
       return;
     }
 
@@ -386,7 +386,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
         this.edit = response.output.edit;
       } else {
         this.selectedInfo = undefined;
-        this.failed({ code: response.error.code });
+        this.failed(response.error);
       }
     } catch {
       if (request === this.fileRequest) {
@@ -567,7 +567,6 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
 
     if (
       this.isBusy ||
-      this.isSuperseded ||
       !this.selected ||
       (choice !== 'manual' && choice === this.edit?.choice) ||
       (choice === 'manual' && content === this.content && !isReview)
@@ -680,8 +679,14 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     void this.action({ action: 'commit' });
   }
 
+  get hasUserEdits(): boolean {
+    let isEdited: boolean = this.draft.files.some(file => !!file.choice);
+
+    return isEdited;
+  }
+
   reset() {
-    if (this.isBusy || this.blockUnsavedAction()) {
+    if (this.isBusy || !this.hasUserEdits || this.blockUnsavedAction()) {
       return;
     }
 
@@ -690,8 +695,6 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
         'Reset all edits and resolutions to the initial merge preview?'
       )
     ) {
-      let isFileChange: boolean = this.draft.files.some(file => !!file.choice);
-
       this.clearSelection();
       this.isResetting = true;
       this.draft.files.forEach(file => {
@@ -701,7 +704,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
       });
       this.draft.message = `Merged branch ${this.draft.isSourceRemote ? 'origin/' : ''}${this.draft.sourceBranchId} to ${this.nav.branchId}`;
 
-      this.dirty({ isFileChange: isFileChange });
+      this.dirty({ isFileChange: true });
     }
   }
 
@@ -782,7 +785,6 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     let isReady: boolean =
       !this.isBusy &&
       !this.isSaving &&
-      !this.isSuperseded &&
       !this.draft.isStale &&
       !this.isValidationNeeded &&
       this.unresolved.length === 0;
@@ -806,16 +808,21 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     return input;
   }
 
-  private failed(item: { code: string }) {
-    let { code } = item;
+  private failed(item: { code: string; reason?: MergeDraftCloseReason }) {
+    let { code, reason } = item;
 
-    if (code === 'BACKEND_MERGE_DRAFT_DOES_NOT_EXIST') {
-      this.isSuperseded = true;
-      this.error = 'This draft no longer exists. Close and reopen the merge.';
-    } else if (code === 'BACKEND_MERGE_DRAFT_SUPERSEDED') {
-      this.isSuperseded = true;
-      this.error =
-        'Another window saved this draft. Close and reopen the merge to see its edits.';
+    if (
+      code === 'BACKEND_MERGE_DRAFT_DOES_NOT_EXIST' ||
+      code === 'BACKEND_MERGE_DRAFT_SUPERSEDED'
+    ) {
+      this.close();
+
+      this.myDialogService.showMergeStatus({
+        reason:
+          code === 'BACKEND_MERGE_DRAFT_SUPERSEDED'
+            ? 'superseded'
+            : (reason ?? 'unavailable')
+      });
     } else {
       this.error = 'Could not complete the request. Retry or reopen the merge.';
     }
@@ -823,19 +830,6 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
 
   async action(item: { action: ResolveMergeAction; isManualSave?: boolean }) {
     let { action, isManualSave } = item;
-
-    if (this.isSuperseded) {
-      if (
-        action === 'close' &&
-        window.confirm(
-          'Close without saving this window’s edits? The newer saved draft will be kept.'
-        )
-      ) {
-        this.close();
-      }
-
-      return;
-    }
 
     if (
       this.isBusy ||
@@ -891,7 +885,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
         }
 
         if (saved.type !== 'Success') {
-          this.failed({ code: saved.error.code });
+          this.failed(saved.error);
 
           return;
         }
@@ -941,7 +935,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
           if (response.type === 'Success') {
             this.close();
           } else {
-            this.failed({ code: response.error.code });
+            this.failed(response.error);
           }
         }
 
@@ -962,10 +956,10 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
         }
 
         if (response.type !== 'Success') {
-          this.failed({ code: response.error.code });
+          this.failed(response.error);
         } else if (response.output.isIntegrated === true) {
           this.close();
-          window.alert('These changes have already been merged.');
+          this.myDialogService.showMergeStatus({ reason: 'integrated' });
         } else {
           this.open({ draft: response.output.mergeDraft });
         }
@@ -986,7 +980,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
       }
 
       if (response.type !== 'Success') {
-        this.failed({ code: response.error.code });
+        this.failed(response.error);
       } else if (response.output.isPreview === true) {
         this.open({ draft: response.output.mergeDraft });
       } else {
@@ -1004,7 +998,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
       }
     } finally {
       if (generation === this.generation) {
-        if (this.isSaving && this.isDirty && !this.isSuperseded) {
+        if (this.isSaving && this.isDirty) {
           this.isSaveFailed = true;
           this.error = '';
           clearTimeout(this.timer);
@@ -1043,7 +1037,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
       }
 
       if (response.type !== 'Success') {
-        this.failed({ code: response.error.code });
+        this.failed(response.error);
       } else if (response.output.revision === this.draft.revision) {
         this.isValidationNeeded = false;
         this.draft.errors = response.output.errors;
@@ -1062,11 +1056,19 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
   }
 
   close() {
+    this.generation++;
     this.clearSelection();
     clearTimeout(this.timer);
+    this.commitDialog?.nativeElement.close();
     this.modal.nativeElement.close();
     this.draft = undefined;
     this.isDirty = false;
+    this.isBusy = false;
+    this.isSaving = false;
+    this.isWaitingForSave = false;
+    this.isCommitting = false;
+    this.isRefreshing = false;
+    this.isValidating = false;
     this.version++;
 
     if (this.mergeDraftService.pending.value?.key === this.key) {

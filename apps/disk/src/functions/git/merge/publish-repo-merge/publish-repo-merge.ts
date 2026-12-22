@@ -30,7 +30,14 @@ export async function publishRepoMerge(item: {
         diskTabService: v.diskTabService,
         baseProject: v.baseProject,
         repoId: v.repoId,
-        restoreBranch: v.branch,
+        restoreBranch: v.review ? undefined : v.branch,
+        draft: v.review
+          ? {
+              branch: v.branch,
+              target: v.review.target,
+              source: v.review.source
+            }
+          : undefined,
         theirBranch: v.theirBranch,
         isTheirBranchRemote: v.isTheirBranchRemote
       })

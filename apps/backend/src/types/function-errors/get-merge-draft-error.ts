@@ -1,3 +1,3 @@
-import type { GetMergeDraftCheckExistsError } from '#backend/types/function-errors/get-merge-draft-check-exists-error';
+import type { RunGitMergeError } from '#backend/types/function-errors/run-git-merge-error';
 
-export type GetMergeDraftError = GetMergeDraftCheckExistsError;
+export type GetMergeDraftError = RunGitMergeError;

@@ -84,6 +84,13 @@ export async function merge(item: {
         ? integrated.includes(review.source)
         : base === source;
 
+      if (review && isIntegrated) {
+        return Result.fail({
+          code: 'DISK_MERGE_DRAFT_CLOSED',
+          reason: 'integrated'
+        });
+      }
+
       if (isIntegrated || isFastForwardOnly || (!review && base === target)) {
         let checkout: Result.Result<void, DiskMergeError> =
           await checkoutBranch({
@@ -99,10 +106,6 @@ export async function merge(item: {
       }
 
       if (isIntegrated) {
-        if (review) {
-          output.notice = 'These changes have already been merged.';
-        }
-
         return Result.succeed(output);
       }
 
@@ -118,6 +121,7 @@ export async function merge(item: {
         refs: refs,
         branch: branch,
         theirBranch: theirBranch,
+        editPaths: review?.edits.map(edit => edit.path),
         includeClean: !!review
       });
 

@@ -98,6 +98,14 @@ import type { ToDiskMergeRepoRequest } from '#common/types/disk/routes/repos/mer
 import { zToDiskMergeRepoRequest } from '#common/types/disk/routes/repos/merge-repo/merge-repo-request';
 import type { ToDiskMergeRepoResponse } from '#common/types/disk/routes/repos/merge-repo/merge-repo-response';
 import { zToDiskMergeRepoResponse } from '#common/types/disk/routes/repos/merge-repo/merge-repo-response';
+import {
+  type ToDiskMergeSnapshotRequest,
+  zToDiskMergeSnapshotRequest
+} from '#common/types/disk/routes/repos/merge-snapshot/merge-snapshot-request';
+import {
+  type ToDiskMergeSnapshotResponse,
+  zToDiskMergeSnapshotResponse
+} from '#common/types/disk/routes/repos/merge-snapshot/merge-snapshot-response';
 import type { ToDiskPreviewMergeRequest } from '#common/types/disk/routes/repos/preview-merge/preview-merge-request';
 import { zToDiskPreviewMergeRequest } from '#common/types/disk/routes/repos/preview-merge/preview-merge-request';
 import type { ToDiskPreviewMergeResponse } from '#common/types/disk/routes/repos/preview-merge/preview-merge-response';
@@ -176,6 +184,10 @@ export type ToDiskOperationRegistry = ValidateOperationRegistry<{
   deleteDevRepo: {
     request: ToDiskDeleteDevRepoRequest;
     response: ToDiskDeleteDevRepoResponse;
+  };
+  mergeSnapshot: {
+    request: ToDiskMergeSnapshotRequest;
+    response: ToDiskMergeSnapshotResponse;
   };
   previewMerge: {
     request: ToDiskPreviewMergeRequest;
@@ -304,6 +316,10 @@ export const zToDiskOperationRegistry = {
   deleteDevRepo: {
     request: zToDiskDeleteDevRepoRequest,
     response: zToDiskDeleteDevRepoResponse
+  },
+  mergeSnapshot: {
+    request: zToDiskMergeSnapshotRequest,
+    response: zToDiskMergeSnapshotResponse
   },
   previewMerge: {
     request: zToDiskPreviewMergeRequest,

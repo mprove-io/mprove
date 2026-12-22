@@ -41,6 +41,10 @@ import {
   zDiskInvalidRequestError
 } from '#common/types/disk/errors/disk-invalid-request-error';
 import {
+  type DiskMergeDraftClosedError,
+  zDiskMergeDraftClosedError
+} from '#common/types/disk/errors/disk-merge-draft-closed-error';
+import {
   type DiskNewPathAlreadyExistError,
   zDiskNewPathAlreadyExistError
 } from '#common/types/disk/errors/disk-new-path-already-exist-error';
@@ -110,6 +114,7 @@ export type BackendErrorResponseFromDiskError = {
     | DiskFromPathIsNotExistError
     | DiskInternalError
     | DiskInvalidRequestError
+    | DiskMergeDraftClosedError
     | DiskNewPathAlreadyExistError
     | DiskOldPathIsNotExistError
     | DiskOrgAlreadyExistError
@@ -140,6 +145,7 @@ export let zBackendErrorResponseFromDiskError = z.object({
       zDiskFromPathIsNotExistError,
       zDiskInternalError,
       zDiskInvalidRequestError,
+      zDiskMergeDraftClosedError,
       zDiskNewPathAlreadyExistError,
       zDiskOldPathIsNotExistError,
       zDiskOrgAlreadyExistError,

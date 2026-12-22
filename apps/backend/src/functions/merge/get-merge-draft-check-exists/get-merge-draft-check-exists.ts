@@ -10,15 +10,21 @@ import {
   type MergeDraftEnt,
   type MergeDraftTab
 } from '#backend/drizzle/postgres/tables/merge-drafts';
+import { projectTabToBaseProject } from '#backend/functions/db/projects/project-tab-to-base-project/project-tab-to-base-project';
 import type { MergeContext } from '#backend/functions/merge/authorize-merge/authorize-merge';
+import { handleMergeDraftFailure } from '#backend/functions/merge/handle-merge-draft-failure/handle-merge-draft-failure';
 import type { DbService } from '#backend/services/db/db.service';
+import type { RpcService } from '#backend/services/rpc/rpc.service';
+import type { TabService } from '#backend/services/tab/tab.service';
 import type { GetMergeDraftCheckExistsError } from '#backend/types/function-errors/get-merge-draft-check-exists-error';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
+import type { SendToDiskError } from '#common/types/backend/function-errors/send-to-disk-error';
 import type { MergeDraftApi } from '#common/types/backend/parts/merge-draft/merge-draft';
 import type { MergeDraftFileApi } from '#common/types/backend/parts/merge-draft/merge-draft-file-api';
 import type { MergeEdit } from '#common/types/disk/parts/repo/merge-edit';
 import type { MergeFile } from '#common/types/disk/parts/repo/merge-file';
+import type { ToDiskMergeSnapshotOutput } from '#common/types/disk/routes/repos/merge-snapshot/merge-snapshot-output';
 
 export type GetMergeDraftCheckExistsOutput = {
   apiMergeDraft: MergeDraftApi;
@@ -34,21 +40,41 @@ const loadValues = [
   'commit'
 ] as const;
 
-export async function getMergeDraftCheckExists(item: {
-  db: DbService;
-  context: MergeContext;
-  revision?: string;
-  allowCreate?: boolean;
-  path?: string;
-  load?: (typeof loadValues)[number];
-}): Result.ResultAsync<
+export async function getMergeDraftCheckExists(
+  item: {
+    db: DbService;
+    context: MergeContext;
+    revision?: string;
+    allowCreate?: boolean;
+  } & (
+    | { load: 'header'; path?: never; rpcService?: never; tabService?: never }
+    | {
+        load?: (typeof loadValues)[number];
+        path?: string;
+        rpcService: RpcService;
+        tabService: TabService;
+      }
+  )
+): Result.ResultAsync<
   GetMergeDraftCheckExistsOutput,
   GetMergeDraftCheckExistsError
 > {
-  let { db, context, revision, allowCreate, path, load = 'metadata' } = item;
+  let {
+    db,
+    context,
+    revision,
+    allowCreate,
+    path,
+    load = 'metadata',
+    rpcService,
+    tabService
+  } = item;
 
   // Writers always advance or lock the parent before touching file rows.
-  return db.drizzle.transaction(async tx => {
+  let result: Result.Result<
+    GetMergeDraftCheckExistsOutput,
+    GetMergeDraftCheckExistsError
+  > = await db.drizzle.transaction(async tx => {
     let [mergeDraftEnt]: MergeDraftEnt[] = await tx
       .select()
       .from(drafts)
@@ -93,10 +119,6 @@ export async function getMergeDraftCheckExists(item: {
           )
         )
         .orderBy(rows.path);
-
-      if (isDefined(path) && mergeDraftFileEnts.length === 0) {
-        return Result.fail({ code: 'BACKEND_MERGE_DRAFT_DOES_NOT_EXIST' });
-      }
 
       let isAnyFileUnresolved: boolean = mergeDraftFileEnts.some(
         x => x.isUnresolved
@@ -185,4 +207,90 @@ export async function getMergeDraftCheckExists(item: {
       edits: edits
     });
   });
+
+  // Release the parent row lock before reading immutable Git objects.
+  if (
+    Result.isFailure(result) ||
+    !result.value ||
+    load === 'refresh' ||
+    load === 'commit'
+  ) {
+    return result;
+  }
+
+  let { files, apiMergeDraft } = result.value;
+
+  if (isDefined(path) ? files.length > 0 : load === 'header') {
+    return result;
+  }
+
+  let snapshot: Result.Result<ToDiskMergeSnapshotOutput, SendToDiskError> =
+    await rpcService.sendToDisk({
+      request: {
+        operation: 'mergeSnapshot',
+        traceId: context.traceId,
+        input: {
+          baseProject: projectTabToBaseProject({
+            project: context.project,
+            tabService: tabService
+          }),
+          repoId: context.branch.repoId,
+          target: apiMergeDraft.targetCommit,
+          source: apiMergeDraft.sourceCommit,
+          action: isDefined(path)
+            ? { kind: 'file', path: path }
+            : load === 'validate'
+              ? { kind: 'validate', excludePaths: files.map(file => file.path) }
+              : { kind: 'list' }
+        }
+      }
+    });
+
+  if (Result.isFailure(snapshot)) {
+    return handleMergeDraftFailure({
+      db: db,
+      mergeDraftFullId: context.mergeDraftFullId,
+      revision: apiMergeDraft.revision,
+      error: snapshot.error
+    });
+  }
+
+  if (isDefined(path) && snapshot.value.files.length === 0) {
+    return Result.fail({ code: 'BACKEND_INVALID_REQUEST', displayData: [] });
+  }
+
+  if (isDefined(path) || load === 'validate') {
+    result.value.files = files
+      .concat(snapshot.value.files)
+      .sort((a, b) => a.path.localeCompare(b.path));
+  } else {
+    let stored: Set<string> = new Set(
+      apiMergeDraft.files.map(file => file.path)
+    );
+
+    let { targetPaths, sourceOnlyPaths } = snapshot.value;
+
+    [
+      { paths: targetPaths, hasTarget: true },
+      { paths: sourceOnlyPaths, hasTarget: false }
+    ].forEach(({ paths, hasTarget }) => {
+      paths.forEach(filePath => {
+        if (!stored.has(filePath)) {
+          apiMergeDraft.files.push({
+            path: filePath,
+            isConflict: false,
+            isInitialChange: false,
+            isChanged: false,
+            isUnresolved: false,
+            hasInitial: hasTarget,
+            hasTarget: hasTarget
+          });
+        }
+      });
+    });
+
+    apiMergeDraft.files.sort((a, b) => a.path.localeCompare(b.path));
+  }
+
+  return result;
 }
