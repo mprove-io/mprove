@@ -6,8 +6,12 @@ import type { DbService } from '#backend/services/db/db.service';
 import type { GetMergeDraftCheckExistsError } from '#backend/types/function-errors/get-merge-draft-check-exists-error';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
-import { mergeFileState } from '#common/functions/merge-file-state/merge-file-state';
+import {
+  type MergeFileStateOutput,
+  mergeFileState
+} from '#common/functions/merge-file-state/merge-file-state';
 import type { MergeDraft } from '#common/types/backend/parts/merge-draft/merge-draft';
+import type { MergeEdit } from '#common/types/disk/parts/repo/merge-edit';
 
 export async function getMergeDraftCheckExists(item: {
   db: DbService;
@@ -43,17 +47,23 @@ export async function getMergeDraftCheckExists(item: {
     data: mergeDraft.data
   };
 
-  if (
-    requireResolved &&
-    mergeDraft.data.files.some(
-      file =>
-        mergeFileState({
-          file: file,
-          edit: mergeDraft.data.edits.find(x => x.path === file.path)
-        }).isUnresolved
-    )
-  ) {
-    return Result.fail({ code: 'BACKEND_MERGE_DRAFT_UNRESOLVED' });
+  if (requireResolved) {
+    let isAnyFileUnresolved: boolean = mergeDraft.data.files.some(file => {
+      let edit: MergeEdit = mergeDraft.data.edits.find(
+        x => x.path === file.path
+      );
+
+      let state: MergeFileStateOutput = mergeFileState({
+        file: file,
+        edit: edit
+      });
+
+      return state.isUnresolved;
+    });
+
+    if (isAnyFileUnresolved) {
+      return Result.fail({ code: 'BACKEND_MERGE_DRAFT_UNRESOLVED' });
+    }
   }
 
   return Result.succeed(apiMergeDraft);
