@@ -5,10 +5,11 @@ import {
   index,
   json,
   pgTable,
+  text,
   uniqueIndex,
   varchar
 } from 'drizzle-orm/pg-core';
-import type { MergeDraftData } from '#common/types/disk/parts/repo/merge-draft-data';
+import type { BmlError } from '#common/types/blockml/diagnostics/bml-error';
 
 export const mergeDraftsTable = pgTable(
   'merge_drafts',
@@ -19,13 +20,18 @@ export const mergeDraftsTable = pgTable(
     projectId: varchar('project_id', { length: 32 }).notNull(),
     targetRepoId: varchar('target_repo_id', { length: 32 }).notNull(),
     targetBranchId: varchar('target_branch_id', { length: 32 }).notNull(),
+    targetCommit: varchar('target_commit', { length: 64 }).notNull(),
     sourceRepoId: varchar('source_repo_id', { length: 32 }).notNull(),
     sourceBranchId: varchar('source_branch_id', { length: 32 }).notNull(),
     isSourceRemote: boolean('is_source_remote').notNull(),
     userId: varchar('user_id', { length: 32 }).notNull(),
     sourceCommit: varchar('source_commit', { length: 64 }).notNull(),
     revision: varchar('revision', { length: 32 }).notNull(),
-    data: json('data').$type<MergeDraftData>().notNull(),
+    isPull: boolean('is_pull').notNull(),
+    isStale: boolean('is_stale').notNull(),
+    message: text('message').notNull(),
+    notice: text('notice'),
+    errors: json('errors').$type<BmlError[]>(),
     serverTs: bigint('server_ts', { mode: 'number' }).notNull()
   },
   table => [

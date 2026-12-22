@@ -31,15 +31,16 @@ import {
   type MergeFileStateOutput,
   mergeFileState
 } from '#common/functions/merge-file-state/merge-file-state';
-import type { MergeDraft } from '#common/types/backend/parts/merge-draft/merge-draft';
+import type { MergeDraftApi } from '#common/types/backend/parts/merge-draft/merge-draft';
+import type { MergeDraftFileApi } from '#common/types/backend/parts/merge-draft/merge-draft-file-api';
 import type { ToBackendGetMergeDraftRequest } from '#common/types/backend/routes/repos/get-merge-draft/get-merge-draft-request';
 import type { DiskFileLine } from '#common/types/disk/parts/file/disk-file-line';
 import type { FileStatus } from '#common/types/disk/parts/file/file-status';
-import type { MergeFile } from '#common/types/disk/parts/repo/merge-draft-data';
 import type {
   MergeChoice,
   MergeEdit
 } from '#common/types/disk/parts/repo/merge-edit';
+import type { MergeFile } from '#common/types/disk/parts/repo/merge-file';
 import type { Repo } from '#common/types/disk/parts/repo/repo';
 import type { NavState } from '#front/app/queries/nav.query';
 import { StructQuery } from '#front/app/queries/struct.query';
@@ -67,9 +68,11 @@ const actionValues = [
 
 type ResolveMergeAction = (typeof actionValues)[number];
 
-type DraftNode = { name: string; children?: DraftNode[]; file?: MergeFile };
-
-type DraftFileState = MergeFileStateOutput & { isEdited: boolean };
+type DraftNode = {
+  name: string;
+  children?: DraftNode[];
+  file?: MergeDraftFileApi;
+};
 
 const draftStatusValues = ['Unresolved', 'Resolved', 'Edited'] as const;
 
@@ -159,11 +162,17 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     keymap.of([indentWithTab])
   ];
   tab: DraftTab = 'Changes';
-  draft: MergeDraft;
+  draft: MergeDraftApi;
   selected: MergeFile;
+  selectedInfo: MergeDraftFileApi;
+  edit: MergeEdit;
+  isLoadingFile = false;
+  private fileRequest = 0;
+  private isFileDirty = false;
+  private isResetting = false;
   nodes: DraftNode[] = [];
   word = '';
-  filteredFiles: MergeFile[] = [];
+  filteredFiles: MergeDraftFileApi[] = [];
   readonly treeOptions = { actionMapping: { mouse: {} }, displayField: 'name' };
   key: string;
   isDirty = false;
@@ -211,6 +220,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
       clearTimeout(this.timer);
       this.modal?.nativeElement.close();
       this.draft = undefined;
+      this.clearSelection();
       this.isDirty = false;
       this.isBusy = false;
       this.isCommitting = false;
@@ -228,7 +238,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     }
   }
 
-  open(item: { draft: MergeDraft }) {
+  open(item: { draft: MergeDraftApi }) {
     let { draft } = item;
 
     this.error = '';
@@ -240,22 +250,23 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
         base === 'target'
           ? `${this.targetRepoLabel} / ${this.nav.branchId}`
           : base === 'source'
-            ? `${this.sourceRepoLabel} / ${draft.data.branch}`
+            ? `${this.sourceRepoLabel} / ${draft.sourceBranchId}`
             : 'Initial merge preview'
     }));
-    this.selected = undefined;
+    this.isFileDirty = false;
+    this.isResetting = false;
+    this.isSuperseded = false;
     this.selectTab({ tab: 'Changes' });
     this.isValidating = false;
     this.isValidationNeeded =
-      draft.data.edits.length > 0 && !Array.isArray(draft.data.errors);
+      draft.files.some(file => !!file.choice) && !Array.isArray(draft.errors);
     this.isDirty = false;
-    this.isSuperseded = false;
     this.version++;
     this.nodes = [];
 
     let levels: DraftNode[][] = [this.nodes];
 
-    this.draft.data.files.forEach(file => {
+    this.draft.files.forEach(file => {
       let parts: string[] = file.path.split('/');
 
       let name: string = parts.pop();
@@ -286,7 +297,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
       );
     });
 
-    this.preview.updatePart({ errors: this.draft.data.errors ?? [] });
+    this.preview.updatePart({ errors: this.draft.errors ?? [] });
     this.modal.nativeElement.showModal();
     this.cd.markForCheck();
   }
@@ -310,26 +321,84 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     return view;
   }
 
-  switchFile(item: { file?: MergeFile }): void {
+  switchFile(item: { file?: MergeDraftFileApi }): void {
     let { file } = item;
 
-    if (file === this.selected || this.isBusy || this.blockUnsavedAction()) {
+    if (
+      file === this.selectedInfo ||
+      this.isBusy ||
+      this.blockUnsavedAction()
+    ) {
       return;
     }
 
-    this.selectFile({ file: file });
+    void this.selectFile({ file: file });
   }
 
-  private selectFile(item: { file?: MergeFile }): void {
+  private clearSelection(): void {
+    this.fileRequest++;
+    this.isLoadingFile = false;
+    this.selected = undefined;
+    this.selectedInfo = undefined;
+    this.edit = undefined;
+  }
+
+  private async selectFile(item: { file?: MergeDraftFileApi }): Promise<void> {
     let { file } = item;
 
-    this.selected = file;
+    this.clearSelection();
 
     this.recentFiles.select({
       view: this.fileView,
       fileId: file?.path,
       path: file?.path
     });
+
+    if (!file || this.isSuperseded) {
+      return;
+    }
+
+    let request: number = this.fileRequest;
+
+    this.selectedInfo = file;
+    this.isLoadingFile = true;
+    this.error = '';
+
+    try {
+      let response: ApiResponseForRoute<'api/ToBackendGetMergeDraftFile'> =
+        await firstValueFrom(
+          this.api.req({
+            route: 'api/ToBackendGetMergeDraftFile',
+            payload: {
+              ...this.identity,
+              path: file.path,
+              revision: this.draft.revision
+            }
+          })
+        );
+
+      if (request !== this.fileRequest) {
+        return;
+      }
+
+      if (response.type === 'Success') {
+        this.selected = response.output.file;
+        this.edit = response.output.edit;
+      } else {
+        this.selectedInfo = undefined;
+        this.failed({ code: response.error.code });
+      }
+    } catch {
+      if (request === this.fileRequest) {
+        this.selectedInfo = undefined;
+        this.error = 'Could not load the file. Select it again to retry.';
+      }
+    } finally {
+      if (request === this.fileRequest) {
+        this.isLoadingFile = false;
+        this.cd.markForCheck();
+      }
+    }
   }
 
   switchTab(item: { tab: DraftTab }): void {
@@ -351,7 +420,14 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
 
     let path: string = this.recentFiles.state({ view: this.fileView })?.fileId;
 
-    this.selected = this.tabFiles.find(file => file.path === path);
+    let files: MergeDraftFileApi[] = this.tabFiles;
+
+    let file: MergeDraftFileApi =
+      files.find(x => x.path === path) ??
+      files.find(x => x.isUnresolved) ??
+      files[0];
+
+    void this.selectFile({ file: file });
   }
 
   searchFiles(item: { word: string }): void {
@@ -365,7 +441,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
       return;
     }
 
-    let files: MergeFile[] = this.draft.data.files;
+    let files: MergeDraftFileApi[] = this.draft.files;
 
     let paths: string[] = files.map(file => file.path);
 
@@ -384,7 +460,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     }
 
     let node: TreeNode = tree.treeModel.getNodeBy(
-      (candidate: TreeNode) => candidate.data.file === this.selected
+      (candidate: TreeNode) => candidate.data.file === this.selectedInfo
     );
 
     node?.ensureVisible();
@@ -396,63 +472,41 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
       ?.scrollIntoView({ block: 'nearest' });
   }
 
-  get tabFiles(): MergeFile[] {
-    let files: MergeFile[] =
-      this.tab === 'Files' ? this.draft.data.files : this.changed;
+  get tabFiles(): MergeDraftFileApi[] {
+    let files: MergeDraftFileApi[] =
+      this.tab === 'Files' ? this.draft.files : this.changed;
 
     return files;
   }
 
-  state(item: { file: MergeFile }): DraftFileState {
-    let { file } = item;
-
-    let edit: MergeEdit = this.draft.data.edits.find(x => x.path === file.path);
-
-    let state: DraftFileState = {
-      ...mergeFileState({ file: file, edit: edit }),
-      isEdited: !!edit
-    };
+  get selectedState(): MergeFileStateOutput {
+    let state: MergeFileStateOutput = mergeFileState({
+      file: this.selected,
+      edit: this.edit
+    });
 
     return state;
   }
 
-  get unresolved(): MergeFile[] {
-    let files: MergeFile[] = this.draft.data.files.filter(
-      file => this.state({ file: file }).isUnresolved
+  get unresolved(): MergeDraftFileApi[] {
+    let files: MergeDraftFileApi[] = this.draft.files.filter(
+      file => file.isUnresolved
     );
 
     return files;
   }
 
-  get changed(): MergeFile[] {
-    let files: MergeFile[] = this.draft.data.files.filter(file => {
-      let state: DraftFileState = this.state({ file: file });
-
-      return (
-        file.isConflict ||
-        state.isEdited ||
-        state.version?.oid !== file.target?.oid ||
-        state.version?.mode !== file.target?.mode ||
-        state.isUnresolved
-      );
-    });
-
-    return files;
-  }
-
-  get edit(): MergeEdit {
-    let edit: MergeEdit = this.draft.data.edits.find(
-      x => x.path === this.selected?.path
+  get changed(): MergeDraftFileApi[] {
+    let files: MergeDraftFileApi[] = this.draft.files.filter(
+      file => file.isChanged
     );
 
-    return edit;
+    return files;
   }
 
   get content(): string {
     let content: string =
-      this.edit?.content ??
-      this.state({ file: this.selected }).version?.content ??
-      '';
+      this.edit?.content ?? this.selectedState.version?.content ?? '';
 
     return content;
   }
@@ -514,6 +568,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     if (
       this.isBusy ||
       this.isSuperseded ||
+      !this.selected ||
       (choice !== 'manual' && choice === this.edit?.choice) ||
       (choice === 'manual' && content === this.content && !isReview)
     ) {
@@ -522,7 +577,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
 
     let path: string = this.selected.path;
 
-    this.draft.data.edits = this.draft.data.edits.filter(x => x.path !== path);
+    this.edit = undefined;
 
     if (
       choice &&
@@ -532,30 +587,37 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
         content === this.selected.initial?.content
       )
     ) {
-      this.draft.data.edits.push({
+      this.edit = {
         path: path,
         choice: choice,
         content: content
-      });
+      };
     }
+
+    this.isFileDirty = true;
+    this.selectedInfo.choice = this.edit?.choice;
+    this.selectedInfo.isUnresolved = this.selectedState.isUnresolved;
+    this.selectedInfo.isChanged =
+      this.selectedInfo.isInitialChange || !!this.edit;
 
     this.dirty({ isFileChange: true });
   }
 
-  fileStatus(item: {
-    file: MergeFile;
-    state: DraftFileState;
-  }): DraftFileStatus {
-    let { file, state } = item;
+  fileStatus(item: { file: MergeDraftFileApi }): DraftFileStatus {
+    let { file } = item;
 
     let status: DraftFileStatus;
 
-    if (state.isUnresolved) {
+    if (file.isUnresolved) {
       status = 'Unresolved';
-    } else if (state.isEdited) {
+    } else if (file.choice) {
       status = file.isConflict ? 'Resolved' : 'Edited';
     } else {
-      status = !state.version ? 'Deleted' : !file.target ? 'New' : 'Modified';
+      status = !file.hasInitial
+        ? 'Deleted'
+        : !file.hasTarget
+          ? 'New'
+          : 'Modified';
     }
 
     return status;
@@ -571,7 +633,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
   }
 
   get sourceRepoLabel(): string {
-    let label: string = this.draft.data.isRemote
+    let label: string = this.draft.isSourceRemote
       ? 'production'
       : this.targetRepoLabel;
 
@@ -598,7 +660,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
       return;
     }
 
-    message.value = this.draft.data.message;
+    message.value = this.draft.message;
 
     dialog.showModal();
   }
@@ -610,8 +672,8 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
       return;
     }
 
-    if (message !== this.draft.data.message) {
-      this.draft.data.message = message;
+    if (message !== this.draft.message) {
+      this.draft.message = message;
       this.dirty({ isFileChange: false });
     }
 
@@ -628,24 +690,29 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
         'Reset all edits and resolutions to the initial merge preview?'
       )
     ) {
-      let isFileChange: boolean = this.draft.data.edits.length > 0;
+      let isFileChange: boolean = this.draft.files.some(file => !!file.choice);
 
-      this.draft.data.edits = [];
-      this.draft.data.message = `Merged branch ${this.draft.data.isRemote ? 'origin/' : ''}${this.draft.data.branch} to ${this.nav.branchId}`;
-      this.selectTab({ tab: 'Changes' });
+      this.clearSelection();
+      this.isResetting = true;
+      this.draft.files.forEach(file => {
+        file.choice = undefined;
+        file.isChanged = file.isInitialChange;
+        file.isUnresolved = file.isConflict;
+      });
+      this.draft.message = `Merged branch ${this.draft.isSourceRemote ? 'origin/' : ''}${this.draft.sourceBranchId} to ${this.nav.branchId}`;
 
       this.dirty({ isFileChange: isFileChange });
     }
   }
 
-  goTo(item: DiskFileLine) {
+  async goTo(item: DiskFileLine) {
     let { fileId, fileName, lineNumber } = item;
 
     if (this.isBusy || this.blockUnsavedAction()) {
       return;
     }
 
-    let file: MergeFile = this.draft.data.files.find(
+    let file: MergeDraftFileApi = this.draft.files.find(
       x =>
         `${this.nav.projectId}/${x.path}` === fileId ||
         (!fileId && x.path.split('/').pop() === fileName)
@@ -654,7 +721,12 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
     if (file) {
       this.tab = 'Files';
       this.searchFiles({ word: '' });
-      this.selectFile({ file: file });
+      await this.selectFile({ file: file });
+
+      if (file !== this.selectedInfo || !this.selected) {
+        return;
+      }
+
       this.cd.detectChanges();
 
       setTimeout(() => {
@@ -680,7 +752,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
 
     if (isFileChange) {
       this.isValidationNeeded = true;
-      this.draft.data.errors = undefined;
+      this.draft.errors = undefined;
       this.preview.updatePart({ errors: [] });
     }
 
@@ -711,7 +783,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
       !this.isBusy &&
       !this.isSaving &&
       !this.isSuperseded &&
-      !this.draft.data.isStale &&
+      !this.draft.isStale &&
       !this.isValidationNeeded &&
       this.unresolved.length === 0;
 
@@ -726,9 +798,9 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
       repoId: repoId,
       branchId: branchId,
       envId: envId,
-      theirBranchId: this.draft.data.branch,
-      isTheirBranchRemote: this.draft.data.isRemote,
-      isPull: this.draft.data.isPull
+      theirBranchId: this.draft.sourceBranchId,
+      isTheirBranchRemote: this.draft.isSourceRemote,
+      isPull: this.draft.isPull
     };
 
     return input;
@@ -803,8 +875,13 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
               payload: {
                 ...this.identity,
                 revision: this.draft.revision,
-                edits: structuredClone(this.draft.data.edits),
-                message: this.draft.data.message
+                edit: this.isFileDirty ? this.edit : undefined,
+                clearPath:
+                  this.isFileDirty && !this.edit
+                    ? this.selected.path
+                    : undefined,
+                resetAll: this.isResetting,
+                message: this.draft.message
               }
             })
           );
@@ -821,6 +898,13 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
 
         this.draft.revision = saved.output.revision;
         this.isDirty = version !== this.version;
+        if (!this.isDirty) {
+          this.isFileDirty = false;
+          if (this.isResetting) {
+            this.isResetting = false;
+            this.selectTab({ tab: 'Changes' });
+          }
+        }
         clearTimeout(this.timer);
       }
 
@@ -962,8 +1046,8 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
         this.failed({ code: response.error.code });
       } else if (response.output.revision === this.draft.revision) {
         this.isValidationNeeded = false;
-        this.draft.data.errors = response.output.errors;
-        this.preview.updatePart({ errors: this.draft.data.errors });
+        this.draft.errors = response.output.errors;
+        this.preview.updatePart({ errors: this.draft.errors });
       }
     } catch {
       if (version === this.version) {
@@ -978,6 +1062,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
   }
 
   close() {
+    this.clearSelection();
     clearTimeout(this.timer);
     this.modal.nativeElement.close();
     this.draft = undefined;
@@ -997,6 +1082,7 @@ export class ResolveMergeDialogComponent implements OnChanges, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.clearSelection();
     this.generation++;
     this.version++;
 

@@ -14,6 +14,10 @@ export async function getMergeDraft(item: {
     Result.andThen(v =>
       getMergeDraftCheckExists({ db: v.db, context: v.context })
     ),
-    Result.map((v): ToBackendGetMergeDraftOutput => ({ mergeDraft: v }))
+    Result.map(
+      (v): ToBackendGetMergeDraftOutput => ({
+        mergeDraft: v.apiMergeDraft
+      })
+    )
   );
 }

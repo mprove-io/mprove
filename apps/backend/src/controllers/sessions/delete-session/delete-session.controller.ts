@@ -26,6 +26,7 @@ import { queriesTable } from '#backend/drizzle/postgres/tables/queries';
 import type { SessionTab } from '#backend/drizzle/postgres/tables/sessions';
 import { sessionsTable } from '#backend/drizzle/postgres/tables/sessions';
 import type { UserTab } from '#backend/drizzle/postgres/tables/users';
+import { deleteMergeDraftsWhere } from '#backend/functions/db/merge-drafts/delete-merge-drafts-where/delete-merge-drafts-where';
 import { projectTabToBaseProject } from '#backend/functions/db/projects/project-tab-to-base-project/project-tab-to-base-project';
 import { dbErrorToResult } from '#backend/functions/db-error-to-result/db-error-to-result';
 import { getRetryOption } from '#backend/functions/top/get-retry-option/get-retry-option';
@@ -277,20 +278,19 @@ export class DeleteSessionController {
                           )
                         );
 
-                      await tx
-                        .delete(mergeDraftsTable)
-                        .where(
-                          and(
-                            eq(
-                              mergeDraftsTable.projectId,
-                              v.freshSession.projectId
-                            ),
-                            or(
-                              eq(mergeDraftsTable.targetRepoId, v.sessionId),
-                              eq(mergeDraftsTable.sourceRepoId, v.sessionId)
-                            )
+                      await deleteMergeDraftsWhere({
+                        tx: tx,
+                        where: and(
+                          eq(
+                            mergeDraftsTable.projectId,
+                            v.freshSession.projectId
+                          ),
+                          or(
+                            eq(mergeDraftsTable.targetRepoId, v.sessionId),
+                            eq(mergeDraftsTable.sourceRepoId, v.sessionId)
                           )
-                        );
+                        )
+                      });
 
                       await tx
                         .delete(bridgesTable)

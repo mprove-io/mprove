@@ -977,6 +977,14 @@ import {
   zToBackendGetMergeDraftResponse
 } from '#common/types/backend/routes/repos/get-merge-draft/get-merge-draft-response';
 import {
+  type ToBackendGetMergeDraftFileRequest,
+  zToBackendGetMergeDraftFileRequest
+} from '#common/types/backend/routes/repos/get-merge-draft-file/get-merge-draft-file-request';
+import {
+  type ToBackendGetMergeDraftFileResponse,
+  zToBackendGetMergeDraftFileResponse
+} from '#common/types/backend/routes/repos/get-merge-draft-file/get-merge-draft-file-response';
+import {
   type ToBackendGetRepoRequest,
   zToBackendGetRepoRequest
 } from '#common/types/backend/routes/repos/get-repo/get-repo-request';
@@ -1934,6 +1942,10 @@ export type ToBackendOperationRegistry = ValidateOperationRegistry<{
     request: ToBackendGetMergeDraftRequest;
     response: ToBackendGetMergeDraftResponse;
   };
+  getMergeDraftFile: {
+    request: ToBackendGetMergeDraftFileRequest;
+    response: ToBackendGetMergeDraftFileResponse;
+  };
   saveMergeDraft: {
     request: ToBackendSaveMergeDraftRequest;
     response: ToBackendSaveMergeDraftResponse;
@@ -2649,6 +2661,10 @@ export const zToBackendOperationRegistry = {
   getMergeDraft: {
     request: zToBackendGetMergeDraftRequest,
     response: zToBackendGetMergeDraftResponse
+  },
+  getMergeDraftFile: {
+    request: zToBackendGetMergeDraftFileRequest,
+    response: zToBackendGetMergeDraftFileResponse
   },
   saveMergeDraft: {
     request: zToBackendSaveMergeDraftRequest,

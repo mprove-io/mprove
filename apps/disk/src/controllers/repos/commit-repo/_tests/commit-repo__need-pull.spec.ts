@@ -3,6 +3,7 @@ import { BRANCH_MAIN } from '#common/constants/top';
 
 import { makeId } from '#common/functions/make-id/make-id';
 import type { BaseProject } from '#common/types/backend/parts/project/base-project';
+import type { ToDiskGetCatalogNodesRequest } from '#common/types/disk/routes/catalogs/get-catalog-nodes/get-catalog-nodes-request';
 import type { ToDiskCreateFileRequest } from '#common/types/disk/routes/files/create-file/create-file-request';
 import type { ToDiskSaveFileRequest } from '#common/types/disk/routes/files/save-file/save-file-request';
 import type { ToDiskCreateOrgRequest } from '#common/types/disk/routes/orgs/create-org/create-org-request';
@@ -121,6 +122,17 @@ test('1', async t => {
       }
     };
 
+    let getCatalogNodesRequest: ToDiskGetCatalogNodesRequest = {
+      operation: 'getCatalogNodes',
+      traceId: traceId,
+      input: {
+        baseProject: baseProject,
+        repoId: 'r2',
+        branch: BRANCH_MAIN,
+        isFetch: true
+      }
+    };
+
     let r2_master_createFileRequest: ToDiskCreateFileRequest = {
       operation: 'createFile',
       traceId: traceId,
@@ -156,6 +168,9 @@ test('1', async t => {
       request: r1_master_commitRepoRequest
     });
     await messageService.processRequest({ request: r1_master_pushRepoRequest });
+
+    // Commit uses the local origin ref, so fetch r1's push without pulling it.
+    await messageService.processRequest({ request: getCatalogNodesRequest });
 
     await messageService.processRequest({
       request: r2_master_createFileRequest

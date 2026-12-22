@@ -13,13 +13,18 @@ export function mergeDraftEntToTab(item: {
     projectId: ent.projectId,
     targetRepoId: ent.targetRepoId,
     targetBranchId: ent.targetBranchId,
+    targetCommit: ent.targetCommit,
     sourceRepoId: ent.sourceRepoId,
     sourceBranchId: ent.sourceBranchId,
     isSourceRemote: ent.isSourceRemote,
     userId: ent.userId,
     sourceCommit: ent.sourceCommit,
     revision: ent.revision,
-    data: ent.data,
+    isPull: ent.isPull,
+    isStale: ent.isStale,
+    message: ent.message,
+    notice: ent.notice,
+    errors: ent.errors,
     serverTs: ent.serverTs
   };
 

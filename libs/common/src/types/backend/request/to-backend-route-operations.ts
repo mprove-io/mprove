@@ -122,6 +122,7 @@ export const toBackendRouteOperations = {
   'api/ToBackendGetDevRepoStatus': 'getDevRepoStatus',
   'api/ToBackendGetRepo': 'getRepo',
   'api/ToBackendGetMergeDraft': 'getMergeDraft',
+  'api/ToBackendGetMergeDraftFile': 'getMergeDraftFile',
   'api/ToBackendSaveMergeDraft': 'saveMergeDraft',
   'api/ToBackendDiscardMergeDraft': 'discardMergeDraft',
   'api/ToBackendValidateMergeDraft': 'validateMergeDraft',

@@ -22,6 +22,7 @@ import { mergeDraftsTable } from '#backend/drizzle/postgres/tables/merge-drafts'
 import { orgsTable } from '#backend/drizzle/postgres/tables/orgs';
 import { projectsTable } from '#backend/drizzle/postgres/tables/projects';
 import type { UserTab } from '#backend/drizzle/postgres/tables/users';
+import { deleteMergeDraftsWhere } from '#backend/functions/db/merge-drafts/delete-merge-drafts-where/delete-merge-drafts-where';
 import { checkUserIsOrgOwner } from '#backend/functions/db/orgs/check-user-is-org-owner/check-user-is-org-owner';
 import { getRetryOption } from '#backend/functions/top/get-retry-option/get-retry-option';
 import { ThrottlerUserIdGuard } from '#backend/guards/throttler-user-id/throttler-user-id.guard';
@@ -117,9 +118,10 @@ export class DeleteOrgController {
                   .delete(branchesTable)
                   .where(inArray(branchesTable.projectId, v.projectIds));
 
-                await tx
-                  .delete(mergeDraftsTable)
-                  .where(inArray(mergeDraftsTable.projectId, v.projectIds));
+                await deleteMergeDraftsWhere({
+                  tx: tx,
+                  where: inArray(mergeDraftsTable.projectId, v.projectIds)
+                });
 
                 await tx
                   .delete(bridgesTable)

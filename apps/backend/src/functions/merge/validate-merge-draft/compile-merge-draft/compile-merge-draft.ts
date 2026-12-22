@@ -6,6 +6,7 @@ import {
   type RebuildBlockmlStructOutput,
   rebuildBlockmlStruct
 } from '#backend/functions/blockml/rebuild-blockml-struct/rebuild-blockml-struct';
+import type { GetMergeDraftCheckExistsOutput } from '#backend/functions/merge/get-merge-draft-check-exists/get-merge-draft-check-exists';
 import type { DbService } from '#backend/services/db/db.service';
 import type { RpcService } from '#backend/services/rpc/rpc.service';
 import type { TabService } from '#backend/services/tab/tab.service';
@@ -18,11 +19,10 @@ import { mergeFileState } from '#common/functions/merge-file-state/merge-file-st
 import type { RebuildBlockmlStructError } from '#common/types/backend/function-errors/rebuild-blockml-struct-error';
 import type { BmlError } from '#common/types/blockml/diagnostics/bml-error';
 import type { DiskCatalogFile } from '#common/types/disk/parts/catalog/disk-catalog-file';
-import type { MergeDraftData } from '#common/types/disk/parts/repo/merge-draft-data';
 import { extractMproveDir } from '#node-common/functions/extract-mprove-dir/extract-mprove-dir';
 
 export async function compileMergeDraft(item: {
-  draft: MergeDraftData;
+  draft: GetMergeDraftCheckExistsOutput;
   projectId: string;
   repoId: string;
   orgId: string;

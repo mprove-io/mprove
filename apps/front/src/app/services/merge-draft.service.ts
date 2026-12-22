@@ -1,13 +1,13 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import type { MergeDraft } from '#common/types/backend/parts/merge-draft/merge-draft';
+import type { MergeDraftApi } from '#common/types/backend/parts/merge-draft/merge-draft';
 import type { ToBackendMergeRepoOutput } from '#common/types/backend/routes/repos/merge-repo/merge-repo-output';
 import { NavQuery } from '#front/app/queries/nav.query';
 import { RepoQuery } from '#front/app/queries/repo.query';
 import { StructQuery } from '#front/app/queries/struct.query';
 import { UserQuery } from '#front/app/queries/user.query';
 
-export type PendingMerge = { key: string; draft: MergeDraft };
+export type PendingMerge = { key: string; draft: MergeDraftApi };
 
 @Injectable({ providedIn: 'root' })
 export class MergeDraftService {

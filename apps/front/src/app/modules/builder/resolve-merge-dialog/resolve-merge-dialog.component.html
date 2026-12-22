@@ -4,9 +4,9 @@
   (click)="$event.target === modal ? action({ action: 'close' }) : undefined"
   (cancel)="$event.preventDefault(); action({ action: 'close' })"
 >
-  @if (draft?.data; as data) {
+  @if (draft) {
     @let unresolvedCount = unresolved.length;
-    @let version = selected ? state({ file: selected }).version : undefined;
+    @let version = selected ? selectedState.version : undefined;
     @let hasText =
       selected &&
       (version?.content != null ||
@@ -67,7 +67,7 @@
               ></m-form-picker>
             </div>
           }
-          @if (data.isStale && !isSuperseded) {
+          @if (draft.isStale && !isSuperseded) {
             <div class="title-group flex min-w-0 items-center gap-3">
               <span mOverflowTooltip role="status"
                 >Refresh to review the latest changes</span
@@ -231,7 +231,7 @@
                   <button
                     class="file-row rounded-m-md flex h-11 w-full cursor-pointer items-center py-1 pr-2 text-left text-base"
                     [ngClass]="
-                      node.data.file && selected === node.data.file
+                      node.data.file && selectedInfo === node.data.file
                         ? 'bg-selected-row'
                         : 'hover:bg-m-basic-hover'
                     "
@@ -240,7 +240,7 @@
                       node.hasChildren ? !!node.isExpanded : null
                     "
                     [attr.aria-pressed]="
-                      node.data.file ? selected === node.data.file : null
+                      node.data.file ? selectedInfo === node.data.file : null
                     "
                     [attr.aria-label]="node.data.file?.path ?? node.data.name"
                     (click)="
@@ -268,10 +268,7 @@
                     <span mOverflowTooltip class="ml-2 min-w-[2px] truncate">{{
                       node.data.name
                     }}</span>
-                    @if (
-                      node.data.file &&
-                      state({ file: node.data.file }).isUnresolved
-                    ) {
+                    @if (node.data.file && node.data.file.isUnresolved) {
                       <span class="text-r1 ml-2" title="Needs resolution"
                         >!</span
                       >
@@ -282,11 +279,10 @@
             } @else {
               @for (file of word ? filteredFiles : tabFiles; track file.path) {
                 @let parts = file.path.split('/');
-                @let fileState = state({ file: file });
-                @let status = fileStatus({ file: file, state: fileState });
+                @let status = fileStatus({ file: file });
                 <button
                   class="change-row rounded-m-md aria-pressed:bg-selected-row aria-[pressed=false]:hover:bg-m-basic-hover ml-6 mr-5 flex min-w-0 shrink-0 cursor-pointer items-center gap-3 py-2 pl-3 pr-6 text-left text-base first:mt-4"
-                  [attr.aria-pressed]="selected === file"
+                  [attr.aria-pressed]="selectedInfo === file"
                   (click)="switchFile({ file: file })"
                 >
                   <span class="flex min-w-0 flex-1 flex-col">
@@ -302,19 +298,19 @@
                     </span>
                   </span>
                   <span
-                    [class.invisible]="!!word && !fileState.isUnresolved"
+                    [class.invisible]="!!word && !file.isUnresolved"
                     class="w-[6em] shrink-0 whitespace-nowrap text-right"
                     [class]="
-                      fileState.isUnresolved
+                      file.isUnresolved
                         ? 'text-r1'
-                        : fileState.isEdited
+                        : file.choice
                           ? 'text-g700'
                           : 'text-s400'
                     "
                     [title]="
-                      fileState.isUnresolved
+                      file.isUnresolved
                         ? 'Needs resolution'
-                        : fileState.isEdited
+                        : file.choice
                           ? 'Edited or resolved in this merge draft'
                           : 'Automatic merge change'
                     "
@@ -347,7 +343,7 @@
                     class="min-w-0"
                     [mergeFiles]="tabFiles"
                     [mergeView]="fileView"
-                    [selectedMerge]="selected"
+                    [selectedMerge]="selectedInfo"
                     [isBusy]="isBusy"
                     (mergeSelected)="switchFile({ file: $event })"
                   >
@@ -427,7 +423,9 @@
                 </div>
               </div>
             }
-            @if (selected) {
+            @if (isLoadingFile) {
+              <p class="p-6" role="status">Loading file…</p>
+            } @else if (selected) {
               @if (edit?.choice === 'review') {
                 <div class="flex items-center gap-3 px-4 py-2">
                   Both versions changed. In Changes, select “Initial merge
@@ -475,7 +473,7 @@
                       [modifiedExtensions]="modified"
                       [originalValue]="file[comparisonBase]?.content ?? ''"
                       [modifiedValue]="content"
-                      [disabled]="isBusy || !state({ file: file }).version"
+                      [disabled]="isBusy || !version"
                       (modifiedValueChange)="
                         change({ choice: 'manual', content: $event })
                       "
@@ -484,9 +482,7 @@
                 }
               } @else {
                 <p class="p-6">{{
-                  state({ file: selected }).version
-                    ? 'Binary or non-text file'
-                    : 'Deleted in draft'
+                  version ? 'Binary or non-text file' : 'Deleted in draft'
                 }}</p>
               }
             } @else if (!isCommitting) {
@@ -502,7 +498,7 @@
               class="bg-m0 rounded-m-lg relative overflow-auto shadow"
               [attr.aria-busy]="isValidating"
             >
-              @if (data.errors?.length) {
+              @if (draft.errors?.length) {
                 <m-blockml-errors
                   [isDraft]="true"
                   [isProduction]="false"
@@ -513,7 +509,7 @@
                 ></m-blockml-errors>
               } @else if (!isValidating) {
                 <div class="flex h-full flex-col items-center justify-center">
-                  @if (data.errors) {
+                  @if (draft.errors) {
                     <m-completed-ring></m-completed-ring>
                     <div class="text-s500 mt-4 text-xl"
                       >Mprove Files are valid</div
@@ -529,7 +525,7 @@
                     [attr.aria-busy]="isSaving && !isBusy"
                     [class.mt-7]="isValidationNeeded"
                     [ngClass]="
-                      data.errors
+                      draft.errors
                         ? 'panel-outline-action mt-5'
                         : 'bg-m600 text-m0 rounded-m-md h-11 border border-transparent px-5 py-2 text-lg focus:outline-none disabled:cursor-default'
                     "
@@ -569,23 +565,23 @@
           >
           <button
             class="commit-hash text-s500 text-lg"
-            [title]="'Copy target commit: ' + data.target"
-            (click)="copyCommit({ commit: data.target })"
-            >{{ data.target.slice(0, 7) }}</button
+            [title]="'Copy target commit: ' + draft.targetCommit"
+            (click)="copyCommit({ commit: draft.targetCommit })"
+            >{{ draft.targetCommit.slice(0, 7) }}</button
           >
           <m-arrow-left-icon class="text-s500 mx-2"></m-arrow-left-icon>
           <span class="text-s500 mr-1 text-lg">Source</span>
           <span
             class="text-s500 truncate text-lg font-semibold"
-            [title]="sourceRepoLabel + ' / ' + data.branch"
+            [title]="sourceRepoLabel + ' / ' + draft.sourceBranchId"
             ><span class="repo-label">{{ sourceRepoLabel }} / </span
-            >{{ data.branch }}</span
+            >{{ draft.sourceBranchId }}</span
           >
           <button
             class="commit-hash text-s500 text-lg"
-            [title]="'Copy source commit: ' + data.source"
-            (click)="copyCommit({ commit: data.source })"
-            >{{ data.source.slice(0, 7) }}</button
+            [title]="'Copy source commit: ' + draft.sourceCommit"
+            (click)="copyCommit({ commit: draft.sourceCommit })"
+            >{{ draft.sourceCommit.slice(0, 7) }}</button
           >
         </div>
       </footer>

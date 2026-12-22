@@ -2,8 +2,8 @@ import { z } from 'zod';
 import { assertTypesEqual } from '#common/functions/assert-types-equal/assert-types-equal';
 import {
   type MergeFile,
-  zMergeDraftData
-} from '#common/types/disk/parts/repo/merge-draft-data';
+  zMergeFile
+} from '#common/types/disk/parts/repo/merge-file';
 
 export type ToDiskPreviewMergeOutput = {
   kind: 'preview';
@@ -19,11 +19,11 @@ export type ToDiskPreviewMergeOutput = {
 export const zToDiskPreviewMergeOutput = z
   .object({
     kind: z.literal('preview'),
-    mergeDraft: zMergeDraftData.pick({
-      target: true,
-      source: true,
-      files: true,
-      message: true
+    mergeDraft: z.object({
+      target: z.string(),
+      source: z.string(),
+      files: z.array(zMergeFile),
+      message: z.string()
     }),
     integratedSources: z.array(z.string())
   })

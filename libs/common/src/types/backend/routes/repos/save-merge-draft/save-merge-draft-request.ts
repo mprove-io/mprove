@@ -12,7 +12,9 @@ export type ToBackendSaveMergeDraftRequest = {
   input: {
     isPull: boolean;
     revision: string;
-    edits: MergeEdit[];
+    edit?: MergeEdit;
+    clearPath?: string;
+    resetAll?: boolean;
     message: string;
     projectId: string;
     repoId: string;
@@ -29,10 +31,12 @@ export let zToBackendSaveMergeDraftRequest = z
     traceId: z.string(),
     idempotencyKey: z.string(),
     input: z
-      .object({
+      .strictObject({
         isPull: z.boolean(),
         revision: z.string().min(1),
-        edits: z.array(zMergeEdit),
+        edit: zMergeEdit.nullish(),
+        clearPath: z.string().min(1).nullish(),
+        resetAll: z.boolean().nullish(),
         message: z.string().max(4096),
         projectId: z.string(),
         repoId: z.string(),

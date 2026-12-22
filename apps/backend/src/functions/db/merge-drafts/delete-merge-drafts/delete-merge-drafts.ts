@@ -1,5 +1,6 @@
 import { and, eq, or } from 'drizzle-orm';
 import { mergeDraftsTable as drafts } from '#backend/drizzle/postgres/tables/merge-drafts';
+import { deleteMergeDraftsWhere } from '#backend/functions/db/merge-drafts/delete-merge-drafts-where/delete-merge-drafts-where';
 import type { DbService } from '#backend/services/db/db.service';
 
 export async function deleteMergeDrafts(item: {
@@ -13,10 +14,10 @@ export async function deleteMergeDrafts(item: {
   }
 
   // Never remove edits saved during a Git RPC.
-  return db.drizzle
-    .delete(drafts)
-    .where(
-      or(
+  return db.drizzle.transaction(tx =>
+    deleteMergeDraftsWhere({
+      tx: tx,
+      where: or(
         ...snapshots.map(snapshot =>
           and(
             eq(drafts.mergeDraftFullId, snapshot.mergeDraftFullId),
@@ -24,7 +25,6 @@ export async function deleteMergeDrafts(item: {
           )
         )
       )
-    )
-    .returning({ mergeDraftFullId: drafts.mergeDraftFullId })
-    .then(xs => xs.map(x => x.mergeDraftFullId));
+    })
+  );
 }

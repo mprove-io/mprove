@@ -6,11 +6,9 @@ import {
   type MergeFileStateOutput,
   mergeFileState
 } from '#common/functions/merge-file-state/merge-file-state';
-import type {
-  MergeFile,
-  MergeVersion
-} from '#common/types/disk/parts/repo/merge-draft-data';
 import type { MergeEdit } from '#common/types/disk/parts/repo/merge-edit';
+import type { MergeFile } from '#common/types/disk/parts/repo/merge-file';
+import type { MergeVersion } from '#common/types/disk/parts/repo/merge-version';
 
 export class MergeGit {
   constructor(private cwd: string) {}

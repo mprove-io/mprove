@@ -3,7 +3,10 @@ import type { ConfigService } from '@nestjs/config';
 import { Result } from '@praha/byethrow';
 import type { BackendConfig } from '#backend/config/backend-config';
 import type { MergeContext } from '#backend/functions/merge/authorize-merge/authorize-merge';
-import { getMergeDraftCheckExists } from '#backend/functions/merge/get-merge-draft-check-exists/get-merge-draft-check-exists';
+import {
+  type GetMergeDraftCheckExistsOutput,
+  getMergeDraftCheckExists
+} from '#backend/functions/merge/get-merge-draft-check-exists/get-merge-draft-check-exists';
 import { compileMergeDraft } from '#backend/functions/merge/validate-merge-draft/compile-merge-draft/compile-merge-draft';
 import type { DbService } from '#backend/services/db/db.service';
 import type { RpcService } from '#backend/services/rpc/rpc.service';
@@ -11,7 +14,6 @@ import type { TabService } from '#backend/services/tab/tab.service';
 import type { CompileMergeDraftError } from '#backend/types/function-errors/compile-merge-draft-error';
 import type { GetMergeDraftCheckExistsError } from '#backend/types/function-errors/get-merge-draft-check-exists-error';
 import type { ValidateMergeDraftError } from '#backend/types/function-errors/validate-merge-draft-error';
-import type { MergeDraft } from '#common/types/backend/parts/merge-draft/merge-draft';
 import type { ToBackendValidateMergeDraftOutput } from '#common/types/backend/routes/repos/validate-merge-draft/validate-merge-draft-output';
 import type { BmlError } from '#common/types/blockml/diagnostics/bml-error';
 
@@ -29,13 +31,15 @@ export async function validateMergeDraft(item: {
 > {
   let { db, cs, tabService, rpcService, logger, context, revision } = item;
 
-  let draftResult: Result.Result<MergeDraft, GetMergeDraftCheckExistsError> =
-    await getMergeDraftCheckExists({
-      db: db,
-      context: context,
-      revision: revision,
-      requireResolved: true
-    });
+  let draftResult: Result.Result<
+    GetMergeDraftCheckExistsOutput,
+    GetMergeDraftCheckExistsError
+  > = await getMergeDraftCheckExists({
+    db: db,
+    context: context,
+    revision: revision,
+    load: 'validate'
+  });
 
   if (Result.isFailure(draftResult)) {
     return draftResult;
@@ -43,7 +47,7 @@ export async function validateMergeDraft(item: {
 
   let compiled: Result.Result<BmlError[], CompileMergeDraftError> =
     await compileMergeDraft({
-      draft: draftResult.value.data,
+      draft: draftResult.value,
       projectId: context.branch.projectId,
       orgId: context.project.orgId,
       repoId: context.branch.repoId,

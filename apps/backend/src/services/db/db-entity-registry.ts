@@ -31,6 +31,8 @@ import { mconfigEntToTab } from '#backend/functions/db/mconfigs/mconfig-ent-to-t
 import { mconfigTabToEnt } from '#backend/functions/db/mconfigs/mconfig-tab-to-ent/mconfig-tab-to-ent';
 import { memberEntToTab } from '#backend/functions/db/members/member-ent-to-tab/member-ent-to-tab';
 import { memberTabToEnt } from '#backend/functions/db/members/member-tab-to-ent/member-tab-to-ent';
+import { mergeDraftFileEntToTab } from '#backend/functions/db/merge-draft-files/merge-draft-file-ent-to-tab/merge-draft-file-ent-to-tab';
+import { mergeDraftFileTabToEnt } from '#backend/functions/db/merge-draft-files/merge-draft-file-tab-to-ent/merge-draft-file-tab-to-ent';
 import { mergeDraftEntToTab } from '#backend/functions/db/merge-drafts/merge-draft-ent-to-tab/merge-draft-ent-to-tab';
 import { mergeDraftTabToEnt } from '#backend/functions/db/merge-drafts/merge-draft-tab-to-ent/merge-draft-tab-to-ent';
 import { modelFieldLeafEntToTab } from '#backend/functions/db/model-field-leafs/model-field-leaf-ent-to-tab/model-field-leaf-ent-to-tab';
@@ -353,6 +355,17 @@ export const dbEntityRegistry = {
     } satisfies BackendMergeDraftDoesNotExistError,
     entToTab: mergeDraftEntToTab,
     tabToEnt: mergeDraftTabToEnt
+  },
+  mergeDraftFiles: {
+    encryptionPolicy: 'none' as const satisfies DbEncryptionPolicy,
+    table: schemaPostgres.mergeDraftFilesTable,
+    identityKey:
+      'mergeDraftFileFullId' as const satisfies keyof typeof schemaPostgres.mergeDraftFilesTable.$inferSelect,
+    notFoundError: {
+      code: 'BACKEND_MERGE_DRAFT_DOES_NOT_EXIST'
+    } satisfies BackendMergeDraftDoesNotExistError,
+    entToTab: mergeDraftFileEntToTab,
+    tabToEnt: mergeDraftFileTabToEnt
   },
   models: {
     encryptionPolicy: 'metadata' as const satisfies DbEncryptionPolicy,

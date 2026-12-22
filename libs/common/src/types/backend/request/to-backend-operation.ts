@@ -123,6 +123,7 @@ export const toBackendOperations = [
   'getDevRepoStatus',
   'getRepo',
   'getMergeDraft',
+  'getMergeDraftFile',
   'saveMergeDraft',
   'discardMergeDraft',
   'validateMergeDraft',

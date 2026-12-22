@@ -37,6 +37,7 @@ import { structsTable } from '#backend/drizzle/postgres/tables/structs';
 import type { UserTab } from '#backend/drizzle/postgres/tables/users';
 import { usersTable } from '#backend/drizzle/postgres/tables/users';
 import { getDconfigHashSecret } from '#backend/functions/db/dconfigs/get-dconfig-hash-secret/get-dconfig-hash-secret';
+import { deleteMergeDraftsWhere } from '#backend/functions/db/merge-drafts/delete-merge-drafts-where/delete-merge-drafts-where';
 import { makeHash } from '#backend/functions/hash/make-hash/make-hash';
 import { getRetryOption } from '#backend/functions/top/get-retry-option/get-retry-option';
 import { TestRoutesGuard } from '#backend/guards/test-routes/test-routes.guard';
@@ -210,15 +211,14 @@ export class DeleteRecordsController {
                   .delete(usersTable)
                   .where(inArray(usersTable.userId, v.userIds));
 
-                await tx
-                  .delete(mergeDraftsTable)
-                  .where(
-                    or(
-                      inArray(mergeDraftsTable.userId, v.userIds),
-                      inArray(mergeDraftsTable.targetRepoId, v.userIds),
-                      inArray(mergeDraftsTable.sourceRepoId, v.userIds)
-                    )
-                  );
+                await deleteMergeDraftsWhere({
+                  tx: tx,
+                  where: or(
+                    inArray(mergeDraftsTable.userId, v.userIds),
+                    inArray(mergeDraftsTable.targetRepoId, v.userIds),
+                    inArray(mergeDraftsTable.sourceRepoId, v.userIds)
+                  )
+                });
 
                 await tx
                   .delete(avatarsTable)
@@ -252,9 +252,10 @@ export class DeleteRecordsController {
                   .delete(branchesTable)
                   .where(inArray(branchesTable.projectId, v.projectIds));
 
-                await tx
-                  .delete(mergeDraftsTable)
-                  .where(inArray(mergeDraftsTable.projectId, v.projectIds));
+                await deleteMergeDraftsWhere({
+                  tx: tx,
+                  where: inArray(mergeDraftsTable.projectId, v.projectIds)
+                });
 
                 await tx
                   .delete(bridgesTable)

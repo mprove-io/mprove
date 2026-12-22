@@ -18,6 +18,7 @@ import { mergeDraftsTable } from '#backend/drizzle/postgres/tables/merge-drafts'
 import { projectsTable } from '#backend/drizzle/postgres/tables/projects';
 import type { UserTab } from '#backend/drizzle/postgres/tables/users';
 import { getMemberCheckIsAdmin } from '#backend/functions/db/members/get-member-check-is-admin/get-member-check-is-admin';
+import { deleteMergeDraftsWhere } from '#backend/functions/db/merge-drafts/delete-merge-drafts-where/delete-merge-drafts-where';
 import { projectTabToBaseProject } from '#backend/functions/db/projects/project-tab-to-base-project/project-tab-to-base-project';
 import { getRetryOption } from '#backend/functions/top/get-retry-option/get-retry-option';
 import { ThrottlerUserIdGuard } from '#backend/guards/throttler-user-id/throttler-user-id.guard';
@@ -123,18 +124,17 @@ export class DeleteMemberController {
                   )
                 );
 
-              await tx
-                .delete(mergeDraftsTable)
-                .where(
-                  and(
-                    eq(mergeDraftsTable.projectId, v.projectId),
-                    or(
-                      eq(mergeDraftsTable.userId, v.member.memberId),
-                      eq(mergeDraftsTable.targetRepoId, v.member.memberId),
-                      eq(mergeDraftsTable.sourceRepoId, v.member.memberId)
-                    )
+              await deleteMergeDraftsWhere({
+                tx: tx,
+                where: and(
+                  eq(mergeDraftsTable.projectId, v.projectId),
+                  or(
+                    eq(mergeDraftsTable.userId, v.member.memberId),
+                    eq(mergeDraftsTable.targetRepoId, v.member.memberId),
+                    eq(mergeDraftsTable.sourceRepoId, v.member.memberId)
                   )
-                );
+                )
+              });
 
               await tx
                 .delete(bridgesTable)

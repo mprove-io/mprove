@@ -1,17 +1,15 @@
+import type { GetMergeDraftCheckExistsOutput } from '#backend/functions/merge/get-merge-draft-check-exists/get-merge-draft-check-exists';
 import { mergeFileState } from '#common/functions/merge-file-state/merge-file-state';
-import type {
-  MergeDraftData,
-  MergeFile
-} from '#common/types/disk/parts/repo/merge-draft-data';
 import type { MergeEdit } from '#common/types/disk/parts/repo/merge-edit';
+import type { MergeFile } from '#common/types/disk/parts/repo/merge-file';
 
 export function reapplyMergeEdits(item: {
-  current: MergeDraftData;
-  draft: MergeDraftData;
+  current: GetMergeDraftCheckExistsOutput;
+  draft: GetMergeDraftCheckExistsOutput;
 }): void {
   let { current, draft } = item;
 
-  draft.message = current.message;
+  draft.apiMergeDraft.message = current.apiMergeDraft.message;
 
   current.edits.forEach(edit => {
     let previous: MergeFile = current.files.find(
@@ -48,7 +46,7 @@ export function reapplyMergeEdits(item: {
     draft.edits.push(retained);
   });
 
-  draft.notice = draft.files.some(x => x.isConflict)
+  draft.apiMergeDraft.notice = draft.files.some(x => x.isConflict)
     ? 'Merge refreshed. Review edits that overlap incoming changes.'
     : 'Git now merges cleanly. Review your previous edits before committing.';
 }

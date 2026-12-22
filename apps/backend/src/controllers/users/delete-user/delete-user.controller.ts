@@ -20,6 +20,7 @@ import type { ProjectTab } from '#backend/drizzle/postgres/tables/projects';
 import { projectsTable } from '#backend/drizzle/postgres/tables/projects';
 import type { UserTab } from '#backend/drizzle/postgres/tables/users';
 import { usersTable } from '#backend/drizzle/postgres/tables/users';
+import { deleteMergeDraftsWhere } from '#backend/functions/db/merge-drafts/delete-merge-drafts-where/delete-merge-drafts-where';
 import { projectTabToBaseProject } from '#backend/functions/db/projects/project-tab-to-base-project/project-tab-to-base-project';
 import { checkUserIsNotRestricted } from '#backend/functions/db/users/check-user-is-not-restricted/check-user-is-not-restricted';
 import { getRetryOption } from '#backend/functions/top/get-retry-option/get-retry-option';
@@ -165,15 +166,14 @@ export class DeleteUserController {
                 .delete(usersTable)
                 .where(eq(usersTable.userId, v.user.userId));
 
-              await tx
-                .delete(mergeDraftsTable)
-                .where(
-                  or(
-                    eq(mergeDraftsTable.userId, v.user.userId),
-                    eq(mergeDraftsTable.targetRepoId, v.user.userId),
-                    eq(mergeDraftsTable.sourceRepoId, v.user.userId)
-                  )
-                );
+              await deleteMergeDraftsWhere({
+                tx: tx,
+                where: or(
+                  eq(mergeDraftsTable.userId, v.user.userId),
+                  eq(mergeDraftsTable.targetRepoId, v.user.userId),
+                  eq(mergeDraftsTable.sourceRepoId, v.user.userId)
+                )
+              });
 
               await tx
                 .delete(membersTable)

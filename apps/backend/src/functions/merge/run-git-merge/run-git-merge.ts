@@ -1,9 +1,13 @@
 import { Result } from '@praha/byethrow';
+import type { MergeDraftFileTab } from '#backend/drizzle/postgres/tables/merge-draft-files';
 import { deleteMergeDrafts } from '#backend/functions/db/merge-drafts/delete-merge-drafts/delete-merge-drafts';
 import { writeMergeDraft } from '#backend/functions/db/merge-drafts/write-merge-draft/write-merge-draft';
 import { projectTabToBaseProject } from '#backend/functions/db/projects/project-tab-to-base-project/project-tab-to-base-project';
 import type { MergeContext } from '#backend/functions/merge/authorize-merge/authorize-merge';
-import { getMergeDraftCheckExists } from '#backend/functions/merge/get-merge-draft-check-exists/get-merge-draft-check-exists';
+import {
+  type GetMergeDraftCheckExistsOutput,
+  getMergeDraftCheckExists
+} from '#backend/functions/merge/get-merge-draft-check-exists/get-merge-draft-check-exists';
 import {
   type DraftSnapshot,
   getMergeDraftSnapshots
@@ -17,16 +21,17 @@ import type { GetMergeDraftCheckExistsError } from '#backend/types/function-erro
 import type { RunGitMergeError } from '#backend/types/function-errors/run-git-merge-error';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import { makeId } from '#common/functions/make-id/make-id';
+import { mergeFileState } from '#common/functions/merge-file-state/merge-file-state';
 import type { SendToDiskError } from '#common/types/backend/function-errors/send-to-disk-error';
-import type { MergeDraft } from '#common/types/backend/parts/merge-draft/merge-draft';
-import type { MergeDraftData } from '#common/types/disk/parts/repo/merge-draft-data';
+import type { MergeDraftApi } from '#common/types/backend/parts/merge-draft/merge-draft';
+import type { MergeEdit } from '#common/types/disk/parts/repo/merge-edit';
 import type { ToDiskMergeRepoOutput } from '#common/types/disk/routes/repos/merge-repo/merge-repo-output';
 
 const mergeActionValues = ['resume', 'refresh', 'commit'] as const;
 
 export type RunGitMergeOutput =
   | Extract<ToDiskMergeRepoOutput, { kind: 'completed' }>
-  | { kind: 'preview'; mergeDraft: MergeDraft }
+  | { kind: 'preview'; mergeDraft: MergeDraftApi }
   | { kind: 'integrated' };
 
 export async function runGitMerge(item: {
@@ -47,20 +52,22 @@ export async function runGitMerge(item: {
     mergeDraftFullId
   } = context;
 
-  let draftResult: Result.Result<MergeDraft, GetMergeDraftCheckExistsError> =
-    await getMergeDraftCheckExists({
-      db: db,
-      context: context,
-      revision: revision,
-      allowCreate: action === 'resume',
-      requireResolved: action === 'commit'
-    });
+  let draftResult: Result.Result<
+    GetMergeDraftCheckExistsOutput,
+    GetMergeDraftCheckExistsError
+  > = await getMergeDraftCheckExists({
+    db: db,
+    context: context,
+    revision: revision,
+    allowCreate: action === 'resume',
+    load: action === 'resume' ? 'metadata' : action
+  });
 
   if (Result.isFailure(draftResult)) {
     return draftResult;
   }
 
-  let current: MergeDraft = draftResult.value;
+  let current: MergeDraftApi = draftResult.value?.apiMergeDraft;
 
   // Use the owner's checked revision even if a save lands before this query.
   let snapshots: DraftSnapshot[] = await getMergeDraftSnapshots({
@@ -74,7 +81,7 @@ export async function runGitMerge(item: {
   if (isDefined(current)) {
     snapshots.push({
       mergeDraftFullId: mergeDraftFullId,
-      sourceCommit: current.data.source,
+      sourceCommit: current.sourceCommit,
       revision: current.revision
     });
   }
@@ -109,10 +116,10 @@ export async function runGitMerge(item: {
               input: {
                 ...mergeInput,
                 userAlias: context.user.alias,
-                target: current.data.target,
-                source: current.data.source,
-                edits: current.data.edits,
-                message: current.data.message
+                target: current.targetCommit,
+                source: current.sourceCommit,
+                edits: draftResult.value.edits,
+                message: current.message
               }
             }
           })
@@ -128,7 +135,7 @@ export async function runGitMerge(item: {
       return diskResult;
     }
 
-    if (diskResult.value.integratedSources.includes(current.data.source)) {
+    if (diskResult.value.integratedSources.includes(current.sourceCommit)) {
       current = undefined;
     }
   }
@@ -184,22 +191,14 @@ export async function runGitMerge(item: {
     return Result.succeed(diskResult.value);
   }
 
-  let data: MergeDraftData = {
-    ...diskResult.value.mergeDraft,
-    branch: sourceBranchId,
-    isRemote: isSourceRemote,
-    isPull: current?.data.isPull ?? context.isPull,
-    edits: [],
-    isStale: false
-  };
+  let { target, source, files, message } = diskResult.value.mergeDraft;
 
   if (current && action !== 'refresh') {
     let isStale =
-      current.data.target !== data.target ||
-      current.data.source !== data.source;
+      current.targetCommit !== target || current.sourceCommit !== source;
 
-    if (current.data.isStale !== isStale) {
-      current.data.isStale = isStale;
+    if (current.isStale !== isStale) {
+      current.isStale = isStale;
 
       let isUpdated: boolean = await writeMergeDraft({
         db: db,
@@ -207,9 +206,7 @@ export async function runGitMerge(item: {
         change: {
           operation: 'update',
           revision: current.revision,
-          apply: mergeDraft => {
-            mergeDraft.data.isStale = isStale;
-          }
+          values: { isStale: isStale }
         }
       });
 
@@ -221,11 +218,64 @@ export async function runGitMerge(item: {
     return Result.succeed({ kind: 'preview', mergeDraft: current });
   }
 
+  let apiMergeDraft: MergeDraftApi = {
+    targetCommit: target,
+    sourceCommit: source,
+    sourceBranchId: sourceBranchId,
+    isSourceRemote: isSourceRemote,
+    revision: makeId(),
+    isPull: current?.isPull ?? context.isPull,
+    isStale: false,
+    message: message,
+    files: []
+  };
+
+  let edits: MergeEdit[] = [];
+
   if (current) {
-    reapplyMergeEdits({ current: current.data, draft: data });
+    reapplyMergeEdits({
+      current: draftResult.value,
+      draft: { apiMergeDraft: apiMergeDraft, files: files, edits: edits }
+    });
   }
 
-  let nextRevision: string = makeId();
+  let editByPath: Map<string, MergeEdit> = new Map(
+    edits.map(edit => [edit.path, edit])
+  );
+
+  let serverTs: number = makeTsNumber();
+
+  let mergeDraftFiles: MergeDraftFileTab[] = files.map(file => {
+    let edit: MergeEdit = editByPath.get(file.path);
+
+    return {
+      mergeDraftFullId: mergeDraftFullId,
+      path: file.path,
+      isConflict: file.isConflict,
+      isInitialChange:
+        file.isConflict ||
+        file.initial?.oid !== file.target?.oid ||
+        file.initial?.mode !== file.target?.mode,
+      isUnresolved: mergeFileState({ file: file, edit: edit }).isUnresolved,
+      target: file.target ?? null,
+      source: file.source ?? null,
+      initial: file.initial ?? null,
+      choice: edit?.choice ?? null,
+      content: edit?.content ?? null,
+      serverTs: serverTs
+    };
+  });
+
+  apiMergeDraft.files = mergeDraftFiles.map(file => ({
+    path: file.path,
+    isConflict: file.isConflict,
+    isInitialChange: file.isInitialChange,
+    isChanged: file.isInitialChange || isDefined(file.choice),
+    isUnresolved: file.isUnresolved,
+    hasInitial: isDefined(file.initial),
+    hasTarget: isDefined(file.target),
+    choice: file.choice ?? undefined
+  }));
 
   let isSaved: boolean = await writeMergeDraft({
     db: db,
@@ -234,26 +284,37 @@ export async function runGitMerge(item: {
       ? {
           operation: 'update',
           revision: current.revision,
-          apply: mergeDraft => {
-            mergeDraft.revision = nextRevision;
-            mergeDraft.data = data;
-            mergeDraft.sourceCommit = data.source;
+          mergeDraftFiles: mergeDraftFiles,
+          values: {
+            revision: apiMergeDraft.revision,
+            targetCommit: target,
+            sourceCommit: source,
+            isStale: false,
+            message: apiMergeDraft.message,
+            notice: apiMergeDraft.notice ?? null,
+            errors: null
           }
         }
       : {
           operation: 'insert',
+          mergeDraftFiles: mergeDraftFiles,
           mergeDraft: {
+            sourceBranchId: sourceBranchId,
+            isSourceRemote: isSourceRemote,
+            targetCommit: target,
+            sourceCommit: source,
+            revision: apiMergeDraft.revision,
+            isPull: apiMergeDraft.isPull,
+            isStale: false,
+            message: apiMergeDraft.message,
             projectId: targetBranch.projectId,
             targetRepoId: targetBranch.repoId,
             targetBranchId: targetBranch.branchId,
             sourceRepoId: sourceRepoId,
-            sourceBranchId: sourceBranchId,
-            isSourceRemote: isSourceRemote,
             userId: context.user.userId,
-            sourceCommit: data.source,
-            revision: nextRevision,
-            data: data,
-            serverTs: makeTsNumber()
+            notice: null,
+            errors: null,
+            serverTs: serverTs
           }
         }
   });
@@ -264,6 +325,6 @@ export async function runGitMerge(item: {
 
   return Result.succeed({
     kind: 'preview',
-    mergeDraft: { revision: nextRevision, data: data }
+    mergeDraft: apiMergeDraft
   });
 }

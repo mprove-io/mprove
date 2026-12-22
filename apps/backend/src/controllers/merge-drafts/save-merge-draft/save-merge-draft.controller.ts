@@ -60,7 +60,9 @@ export class SaveMergeDraftController {
           db: this.db,
           context: v.context,
           revision: v.input.revision,
-          edits: v.input.edits,
+          edit: v.input.edit,
+          clearPath: v.input.clearPath,
+          resetAll: v.input.resetAll,
           message: v.input.message
         })
       )

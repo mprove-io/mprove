@@ -13,6 +13,7 @@ import * as givens from '#backend/drizzle/postgres/tables/givens';
 import * as kits from '#backend/drizzle/postgres/tables/kits';
 import * as mconfigs from '#backend/drizzle/postgres/tables/mconfigs';
 import * as members from '#backend/drizzle/postgres/tables/members';
+import * as mergeDraftFiles from '#backend/drizzle/postgres/tables/merge-draft-files';
 import * as mergeDrafts from '#backend/drizzle/postgres/tables/merge-drafts';
 import * as modelFieldLeafs from '#backend/drizzle/postgres/tables/model-field-leafs';
 import * as models from '#backend/drizzle/postgres/tables/models';
@@ -49,6 +50,7 @@ export const schemaPostgres = {
   ...mconfigs,
   ...members,
   ...mergeDrafts,
+  ...mergeDraftFiles,
   ...modelFieldLeafs,
   ...models,
   ...notes,

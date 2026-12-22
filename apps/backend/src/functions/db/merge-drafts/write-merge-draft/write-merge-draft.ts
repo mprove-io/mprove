@@ -1,22 +1,38 @@
-import { and, eq, type SQL } from 'drizzle-orm';
+import { and, eq, isNotNull, type SQL, sql } from 'drizzle-orm';
+import {
+  type MergeDraftFileTab,
+  mergeDraftFilesTable as rows
+} from '#backend/drizzle/postgres/tables/merge-draft-files';
 import {
   mergeDraftsTable as drafts,
-  type MergeDraftEnt,
   type MergeDraftTab
 } from '#backend/drizzle/postgres/tables/merge-drafts';
+import { makeTsNumber } from '#backend/functions/ts/make-ts-number/make-ts-number';
 import type { DbService } from '#backend/services/db/db.service';
 import { isDefined } from '#common/functions/is-defined/is-defined';
-import { isUndefined } from '#common/functions/is-undefined/is-undefined';
+import type { MergeChoice } from '#common/types/disk/parts/repo/merge-edit';
 
 export async function writeMergeDraft(item: {
   db: DbService;
   mergeDraftFullId: string;
   change:
-    | { operation: 'insert'; mergeDraft: MergeDraftTab }
+    | {
+        operation: 'insert';
+        mergeDraft: MergeDraftTab;
+        mergeDraftFiles: MergeDraftFileTab[];
+      }
     | {
         operation: 'update';
         revision: string;
-        apply: (mergeDraft: MergeDraftTab) => void;
+        values: Partial<MergeDraftTab>;
+        mergeDraftFiles?: MergeDraftFileTab[];
+        resetAll?: boolean;
+        fileChange?: {
+          path: string;
+          choice?: MergeChoice;
+          content?: string;
+          isUnresolved: boolean;
+        };
       };
 }): Promise<boolean> {
   let { db, mergeDraftFullId, change } = item;
@@ -40,27 +56,64 @@ export async function writeMergeDraft(item: {
       let isInserted =
         isDefined(inserted) && inserted.revision === change.mergeDraft.revision;
 
-      return isInserted;
+      if (!isInserted) {
+        return false;
+      }
+    } else {
+      let updated: { revision: string }[] = await tx
+        .update(drafts)
+        .set({ ...change.values, serverTs: makeTsNumber() })
+        .where(and(identity, eq(drafts.revision, change.revision)))
+        .returning({ revision: drafts.revision });
+
+      if (updated.length === 0) {
+        return false;
+      }
+
+      let owner: SQL = eq(rows.mergeDraftFullId, mergeDraftFullId);
+
+      if (isDefined(change.mergeDraftFiles)) {
+        await tx.delete(rows).where(owner);
+      } else if (change.resetAll) {
+        let reset: Partial<MergeDraftFileTab> = {
+          choice: null,
+          content: null,
+          serverTs: makeTsNumber()
+        };
+
+        await tx
+          .update(rows)
+          .set({
+            ...reset,
+            isUnresolved: sql<boolean>`${rows.isConflict}`
+          })
+          .where(and(owner, isNotNull(rows.choice)));
+      } else if (isDefined(change.fileChange)) {
+        let { path, choice, content, isUnresolved } = change.fileChange;
+
+        let values: Partial<MergeDraftFileTab> = {
+          choice: choice ?? null,
+          content: content ?? null,
+          isUnresolved: isUnresolved,
+          serverTs: makeTsNumber()
+        };
+
+        await tx
+          .update(rows)
+          .set(values)
+          .where(and(owner, eq(rows.path, path)));
+      }
     }
 
-    // Staleness can change without advancing the revision. Apply edits to the locked row.
-    let [mergeDraftEnt]: MergeDraftEnt[] = await tx
-      .select()
-      .from(drafts)
-      .where(and(identity, eq(drafts.revision, change.revision)))
-      .for('update');
-
-    if (isUndefined(mergeDraftEnt)) {
-      return false;
+    // Keep multi-row inserts below PostgreSQL's bind parameter limit.
+    if (isDefined(change.mergeDraftFiles)) {
+      for (let i = 0; i < change.mergeDraftFiles.length; i += 500) {
+        await db.txWriteUnwrap({
+          tx: tx,
+          insert: { mergeDraftFiles: change.mergeDraftFiles.slice(i, i + 500) }
+        });
+      }
     }
-
-    let mergeDraft: MergeDraftTab = db.mergeDrafts.entToTabUnwrap({
-      ent: mergeDraftEnt
-    });
-
-    change.apply(mergeDraft);
-
-    await db.txWriteUnwrap({ tx: tx, update: { mergeDrafts: [mergeDraft] } });
 
     return true;
   });

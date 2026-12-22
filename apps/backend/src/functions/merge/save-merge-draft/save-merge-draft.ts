@@ -1,45 +1,49 @@
 import { Result } from '@praha/byethrow';
 import { writeMergeDraft } from '#backend/functions/db/merge-drafts/write-merge-draft/write-merge-draft';
 import type { MergeContext } from '#backend/functions/merge/authorize-merge/authorize-merge';
-import { getMergeDraftCheckExists } from '#backend/functions/merge/get-merge-draft-check-exists/get-merge-draft-check-exists';
+import {
+  type GetMergeDraftCheckExistsOutput,
+  getMergeDraftCheckExists
+} from '#backend/functions/merge/get-merge-draft-check-exists/get-merge-draft-check-exists';
 import type { DbService } from '#backend/services/db/db.service';
 import type { GetMergeDraftCheckExistsError } from '#backend/types/function-errors/get-merge-draft-check-exists-error';
 import type { SaveMergeDraftError } from '#backend/types/function-errors/save-merge-draft-error';
+import { isDefined } from '#common/functions/is-defined/is-defined';
 import { makeId } from '#common/functions/make-id/make-id';
-import type { MergeDraft } from '#common/types/backend/parts/merge-draft/merge-draft';
+import { mergeFileState } from '#common/functions/merge-file-state/merge-file-state';
 import type { ToBackendSaveMergeDraftOutput } from '#common/types/backend/routes/repos/save-merge-draft/save-merge-draft-output';
-import type { MergeDraftData } from '#common/types/disk/parts/repo/merge-draft-data';
 import type { MergeEdit } from '#common/types/disk/parts/repo/merge-edit';
 
 export async function saveMergeDraft(item: {
   db: DbService;
   context: MergeContext;
   revision: string;
-  edits: MergeEdit[];
+  edit?: MergeEdit;
+  clearPath?: string;
+  resetAll?: boolean;
   message: string;
 }): Result.ResultAsync<ToBackendSaveMergeDraftOutput, SaveMergeDraftError> {
-  let { db, context, revision, edits, message } = item;
+  let { db, context, revision, edit, clearPath, resetAll, message } = item;
 
-  let draftResult: Result.Result<MergeDraft, GetMergeDraftCheckExistsError> =
-    await getMergeDraftCheckExists({
-      db: db,
-      context: context,
-      revision: revision
-    });
+  let path: string = edit?.path ?? clearPath;
+
+  if ((edit && clearPath) || (resetAll && isDefined(path))) {
+    return Result.fail({ code: 'BACKEND_INVALID_REQUEST', displayData: [] });
+  }
+
+  let draftResult: Result.Result<
+    GetMergeDraftCheckExistsOutput,
+    GetMergeDraftCheckExistsError
+  > = await getMergeDraftCheckExists({
+    db: db,
+    context: context,
+    load: 'header',
+    path: path,
+    revision: revision
+  });
 
   if (Result.isFailure(draftResult)) {
     return draftResult;
-  }
-
-  let draft: MergeDraftData = draftResult.value.data;
-
-  let paths: Set<string> = new Set(draft.files.map(file => file.path));
-
-  if (edits.some(edit => !paths.delete(edit.path))) {
-    return Result.fail({
-      code: 'BACKEND_INVALID_REQUEST',
-      displayData: []
-    });
   }
 
   let nextRevision: string = makeId();
@@ -50,11 +54,23 @@ export async function saveMergeDraft(item: {
     change: {
       operation: 'update',
       revision: revision,
-      apply: mergeDraft => {
-        mergeDraft.revision = nextRevision;
-        mergeDraft.data.edits = edits;
-        mergeDraft.data.message = message;
-      }
+      values: {
+        revision: nextRevision,
+        message: message,
+        errors: resetAll || isDefined(path) ? null : undefined
+      },
+      resetAll: resetAll,
+      fileChange: isDefined(path)
+        ? {
+            path: path,
+            choice: edit?.choice,
+            content: edit?.content,
+            isUnresolved: mergeFileState({
+              file: draftResult.value.files[0],
+              edit: edit
+            }).isUnresolved
+          }
+        : undefined
     }
   });
 

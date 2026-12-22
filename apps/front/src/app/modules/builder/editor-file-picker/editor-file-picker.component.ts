@@ -1,6 +1,6 @@
 import { Component, Input, type OnChanges, output } from '@angular/core';
+import type { MergeDraftFileApi } from '#common/types/backend/parts/merge-draft/merge-draft-file-api';
 import type { DiskFileChange } from '#common/types/disk/parts/file/disk-file-change';
-import type { MergeFile } from '#common/types/disk/parts/repo/merge-draft-data';
 import type { BuilderLeft } from '#common/types/front/builder/builder-left';
 import type { FileItem } from '#common/types/front/builder/file-item';
 import { getFileItems } from '#front/app/functions/get-file-items';
@@ -104,12 +104,12 @@ export class EditorFilePickerComponent implements OnChanges {
   @Input() file?: FileState;
   @Input() builderLeft?: BuilderLeft;
   @Input() isSecond = false;
-  @Input() mergeFiles?: MergeFile[];
+  @Input() mergeFiles?: MergeDraftFileApi[];
   @Input() mergeView?: FileView;
-  @Input() selectedMerge?: MergeFile;
+  @Input() selectedMerge?: MergeDraftFileApi;
   @Input() isBusy = false;
 
-  readonly mergeSelected = output<MergeFile>();
+  readonly mergeSelected = output<MergeDraftFileApi>();
 
   options: SearchablePickerOption[] = [];
   recentOptions: SearchablePickerOption[] = [];
@@ -195,7 +195,7 @@ export class EditorFilePickerComponent implements OnChanges {
     let { value } = item;
 
     if (this.mergeFiles) {
-      let file: MergeFile = this.mergeFiles.find(x => x.path === value);
+      let file: MergeDraftFileApi = this.mergeFiles.find(x => x.path === value);
 
       if (file) {
         this.mergeSelected.emit(file);

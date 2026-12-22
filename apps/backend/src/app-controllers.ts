@@ -90,6 +90,7 @@ import { GetMembersListController } from './controllers/members/get-members-list
 import { CommitMergeDraftController } from './controllers/merge-drafts/commit-merge-draft/commit-merge-draft.controller';
 import { DiscardMergeDraftController } from './controllers/merge-drafts/discard-merge-draft/discard-merge-draft.controller';
 import { GetMergeDraftController } from './controllers/merge-drafts/get-merge-draft/get-merge-draft.controller';
+import { GetMergeDraftFileController } from './controllers/merge-drafts/get-merge-draft-file/get-merge-draft-file.controller';
 import { RefreshMergeDraftController } from './controllers/merge-drafts/refresh-merge-draft/refresh-merge-draft.controller';
 import { SaveMergeDraftController } from './controllers/merge-drafts/save-merge-draft/save-merge-draft.controller';
 import { ValidateMergeDraftController } from './controllers/merge-drafts/validate-merge-draft/validate-merge-draft.controller';
@@ -343,6 +344,7 @@ export const appControllers = [
   CommitMergeDraftController,
   DiscardMergeDraftController,
   GetMergeDraftController,
+  GetMergeDraftFileController,
   RefreshMergeDraftController,
   SaveMergeDraftController,
   ValidateMergeDraftController,
