@@ -51,6 +51,8 @@ body {
 }
 
 :root {
+  // Match the report grid at the target 150% browser zoom.
+  --mprove-scrollbar-size: 6px;
   --mprove-text-color: rgb(0 0 0 / 85%);
   --mprove-radius-medium: 0.3125rem;
   --mprove-radius-large: 0.375rem;
@@ -857,8 +859,8 @@ button[m-query-action].bg-m600[aria-busy='true'] {
 
 // scroll for other places (non ngx-scrollbar)
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: var(--mprove-scrollbar-size);
+  height: var(--mprove-scrollbar-size);
 }
 
 ::-webkit-scrollbar-thumb {
@@ -866,70 +868,50 @@ button[m-query-action].bg-m600[aria-busy='true'] {
   background-color: rgba(0, 0, 0, 0.15);
 }
 
-// thin scroll for chat textarea
-.thin-scrollbar::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-  background: transparent;
+ng-scrollbar,
+.thin-scrollbar,
+.cm-scroller,
+.cm-mergeView {
+  --scrollbar-thumb-color: rgb(0 0 0 / 15%);
+  --scrollbar-thumb-hover-color: rgb(0 0 0 / 25%);
+  --scrollbar-track-color: transparent;
+  --scrollbar-thumb-shape: var(--mprove-radius-medium);
 }
 
-.thin-scrollbar::-webkit-scrollbar-thumb {
-  border-radius: var(--mprove-radius-medium);
-  background-color: transparent;
-}
+.thin-scrollbar,
+.cm-scroller,
+.cm-mergeView {
+  &::-webkit-scrollbar {
+    background: transparent;
+  }
 
-.thin-scrollbar:hover::-webkit-scrollbar-thumb {
-  background-color: rgb(0 0 0 / 15%);
-}
+  &::-webkit-scrollbar-thumb {
+    border-radius: var(--scrollbar-thumb-shape);
+    background: transparent;
+  }
 
-.thin-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
+  &::-webkit-scrollbar-track,
+  &::-webkit-scrollbar-corner {
+    background: var(--scrollbar-track-color);
+  }
 
-.thin-scrollbar::-webkit-scrollbar-corner {
-  background: transparent;
-}
+  &:hover::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb-color);
+  }
 
-.thin-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
-}
+  &:hover::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover-color);
+  }
 
-.thin-scrollbar:hover {
-  scrollbar-color: rgb(0 0 0 / 15%) transparent;
-}
+  // Standard scrollbar properties override custom WebKit sizing.
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
 
-// codemirror scroll for WebKit browsers (Chrome, Safari)
-.cm-scroller::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-  background: transparent;
-}
-
-.cm-scroller::-webkit-scrollbar-thumb {
-  border-radius: var(--mprove-radius-medium);
-  background: transparent;
-}
-
-.cm-scroller::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.cm-scroller::-webkit-scrollbar-corner {
-  background: transparent;
-}
-
-.cm-scroller {
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
-}
-
-.cm-editor:hover .cm-scroller::-webkit-scrollbar-thumb {
-  background: rgb(0 0 0 / 15%);
-}
-
-.cm-editor:hover .cm-scroller {
-  scrollbar-color: rgb(0 0 0 / 15%) transparent;
+    &:hover {
+      scrollbar-color: var(--scrollbar-thumb-color) var(--scrollbar-track-color);
+    }
+  }
 }
 
 .cm-scroller > .cm-content {
@@ -972,11 +954,7 @@ m-file-editor .cm-tooltip-hover:has(.cm-tooltip-lint) {
 }
 
 ng-scrollbar {
-  --scrollbar-thumb-color: rgb(0 0 0 / 15%);
-  --scrollbar-thumb-hover-color: rgb(0 0 0 / 25%);
-  --scrollbar-track-color: transparent;
-  --scrollbar-thumb-shape: var(--mprove-radius-medium);
-  --scrollbar-thickness: 10;
+  --scrollbar-track-thickness: var(--mprove-scrollbar-size);
   --scrollbar-hover-opacity-transition-enter-duration: 200ms;
   --scrollbar-hover-opacity-transition-leave-duration: 500ms;
   --scrollbar-hover-opacity-transition-leave-delay: 0ms;
@@ -1756,7 +1734,11 @@ ngneat-dialog .aligned-fields {
 }
 
 .tile-parameter-list {
-  @apply block [scrollbar-color:transparent_transparent] [scrollbar-width:thin] group-hover/tile:[scrollbar-color:rgb(0_0_0/15%)_transparent] [&::-webkit-scrollbar-thumb]:bg-transparent group-hover/tile:[&::-webkit-scrollbar-thumb]:bg-black/15;
+  @apply block [&::-webkit-scrollbar-thumb]:bg-transparent group-hover/tile:[&::-webkit-scrollbar-thumb]:bg-black/15;
+
+  @supports not selector(::-webkit-scrollbar) {
+    @apply [scrollbar-color:transparent_transparent] [scrollbar-width:thin] group-hover/tile:[scrollbar-color:rgb(0_0_0/15%)_transparent];
+  }
 
   > .parameter-toolbar-panel {
     @apply w-max max-w-none;

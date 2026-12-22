@@ -665,31 +665,29 @@ export class ChartPivotTableComponent implements OnChanges {
         background: var(--tbw-pivot-group-bg, var(--tbw-color-row-alt)) !important;
       }
 
-      .tbw-scroll-area,
-      .faux-vscroll {
-        scrollbar-width: thin;
+      @supports not selector(::-webkit-scrollbar) {
+        .tbw-scroll-area,
+        .faux-vscroll {
+          scrollbar-width: thin;
+          scrollbar-color: var(--tbw-color-border, #d1d5db) transparent;
+        }
       }
 
       .faux-vscroll {
         background: transparent !important;
         height: calc(100% - 62px);
         margin-top: 62px;
-        width: 8px;
+        width: var(--mprove-scrollbar-size);
       }
 
       .faux-vscroll-spacer {
         background: transparent !important;
       }
 
-      .tbw-scroll-area,
-      .faux-vscroll {
-        scrollbar-color: var(--tbw-color-border, #d1d5db) transparent;
-      }
-
       .tbw-scroll-area::-webkit-scrollbar,
       .faux-vscroll::-webkit-scrollbar {
-        height: 8px;
-        width: 8px;
+        height: var(--mprove-scrollbar-size);
+        width: var(--mprove-scrollbar-size);
       }
 
       .tbw-scroll-area::-webkit-scrollbar-thumb,
@@ -699,7 +697,9 @@ export class ChartPivotTableComponent implements OnChanges {
 
       @media (hover: hover) {
         .tbw-grid-root:not(:hover) .faux-vscroll {
-          scrollbar-color: transparent transparent;
+          @supports not selector(::-webkit-scrollbar) {
+            scrollbar-color: transparent transparent;
+          }
 
           &::-webkit-scrollbar-thumb {
             background: transparent;
