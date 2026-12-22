@@ -17,16 +17,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, type FormControl, type FormGroup } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
-import { from, interval, of, Subscription } from 'rxjs';
-import {
-  concatMap,
-  delay,
-  filter,
-  map,
-  startWith,
-  take,
-  tap
-} from 'rxjs/operators';
+import { interval, of, Subscription } from 'rxjs';
+import { concatMap, filter, map, startWith, take, tap } from 'rxjs/operators';
 import { CHARTS_PAGE_TITLE } from '#common/constants/page-titles';
 import {
   DEFAULT_LIMIT,
@@ -57,12 +49,8 @@ import type { SpaceNodeX } from '#common/types/backend/parts/space-node-x';
 import type { SpaceUnit } from '#common/types/backend/parts/space-unit';
 import type { ModelTreeLevel } from '#common/types/backend/parts/ui/model-tree-level';
 import type { ToBackendSetFavoriteRequest } from '#common/types/backend/routes/favorites/set-favorite/set-favorite-request';
-import type { ToBackendCancelQueriesOutput } from '#common/types/backend/routes/queries/cancel-queries/cancel-queries-output';
-import type { ToBackendCancelQueriesRequest } from '#common/types/backend/routes/queries/cancel-queries/cancel-queries-request';
 import type { ToBackendGetQueryOutput } from '#common/types/backend/routes/queries/get-query/get-query-output';
 import type { ToBackendGetQueryRequest } from '#common/types/backend/routes/queries/get-query/get-query-request';
-import type { ToBackendRunQueriesOutput } from '#common/types/backend/routes/queries/run-queries/run-queries-output';
-import type { ToBackendRunQueriesRequest } from '#common/types/backend/routes/queries/run-queries/run-queries-request';
 import type { ToBackendRunQueriesDryOutput } from '#common/types/backend/routes/queries/run-queries-dry/run-queries-dry-output';
 import type { ToBackendRunQueriesDryRequest } from '#common/types/backend/routes/queries/run-queries-dry/run-queries-dry-request';
 import type { ChartType } from '#common/types/blockml/parts/chart/chart-type';
@@ -75,6 +63,7 @@ import { chartTypeIconPath } from '#front/app/constants/chart-type-icon-path';
 import { getSelectValid } from '#front/app/functions/get-select-valid';
 import type { EditChartValue } from '#front/app/modules/models/edit-chart-value-dialog/edit-chart-value-dialog.component';
 import type { SearchNode } from '#front/app/modules/shared/catalog-search/search-node';
+import { QueryAction } from '#front/app/modules/shared/query-action/query-action';
 import type { SearchablePickerOption } from '#front/app/modules/shared/searchable-picker/searchable-picker.component';
 import { ChartQuery } from '#front/app/queries/chart.query';
 import { ChartsQuery } from '#front/app/queries/charts.query';
@@ -164,12 +153,7 @@ export class ModelsComponent implements OnInit, OnDestroy {
 
   restrictedUserAlias = RESTRICTED_USER_ALIAS;
 
-  spinnerNameModelRun: string = 'ModelRun';
-
-  spinnerNameModelCancel: string = 'ModelCancel';
-
-  isRunButtonPressed = false;
-  isCancelButtonPressed = false;
+  readonly queryAction: QueryAction = new QueryAction();
 
   lastUrl: string;
 
@@ -585,9 +569,6 @@ export class ModelsComponent implements OnInit, OnDestroy {
 
   checkRunning$: Subscription;
 
-  runButtonTimerSubscription: Subscription;
-  cancelButtonTimerSubscription: Subscription;
-
   timezoneForm: FormGroup<{
     timezone: FormControl<string>;
   }> = this.fb.group({
@@ -759,6 +740,8 @@ export class ModelsComponent implements OnInit, OnDestroy {
       .pipe(
         concatMap(() => {
           if (this.query?.status === 'Running') {
+            let polledQuery: Query = this.query;
+
             let nav = this.navQuery.getValue();
 
             let payload: ToBackendGetQueryRequest['input'] = {
@@ -777,7 +760,7 @@ export class ModelsComponent implements OnInit, OnDestroy {
               })
               .pipe(
                 tap(resp => {
-                  if (resp.type !== 'Success') {
+                  if (resp.type !== 'Success' || this.query !== polledQuery) {
                     return;
                   }
 
@@ -878,7 +861,7 @@ export class ModelsComponent implements OnInit, OnDestroy {
       this.isAutoRun === true
     ) {
       setTimeout(() => {
-        this.run();
+        this.run({ isCancel: false });
       }, 0);
     }
   }
@@ -928,7 +911,7 @@ export class ModelsComponent implements OnInit, OnDestroy {
           this.mconfig?.select.length > 0 &&
           this.query?.status !== 'Running'
         ) {
-          this.run();
+          this.run({ isCancel: false });
         }
       }
     });
@@ -1047,56 +1030,40 @@ export class ModelsComponent implements OnInit, OnDestroy {
     }
   }
 
-  run() {
-    this.startRunButtonTimer();
+  get isCancelAvailable(): boolean {
+    let isCancelable: boolean =
+      this.query?.status === 'Running' && this.refreshSeconds === 0;
 
-    let nav = this.navQuery.getValue();
+    return isCancelable;
+  }
 
-    let payload: ToBackendRunQueriesRequest['input'] = {
-      projectId: nav.projectId,
-      repoId: nav.repoId,
-      branchId: nav.branchId,
-      envId: nav.envId,
-      mconfigIds: [this.mconfig.mconfigId]
-    };
+  run(item: { isCancel: boolean }): void {
+    let { isCancel } = item;
 
-    this.apiService
-      .req({
-        route: 'api/ToBackendRunQueries',
-        payload: payload
-      })
-      .pipe(
-        tap(resp => {
-          if (resp.type !== 'Success') {
-            return;
-          }
+    let mconfigId: string = this.mconfig.mconfigId;
 
-          let output: ToBackendRunQueriesOutput = resp.output;
+    this.queryAction.execute({
+      apiService: this.apiService,
+      mconfigId: mconfigId,
+      query: this.query,
+      isCancel: isCancel,
+      isCancelAvailable: this.isCancelAvailable,
+      update: query => {
+        if (
+          this.mconfig?.mconfigId !== mconfigId ||
+          this.query?.queryId !== query.queryId
+        ) {
+          return;
+        }
 
-          let { runningQueries } = output;
-
-          if (
-            this.isQueryIdTheSameAndStatusOrServerTsChanged(runningQueries[0])
-          ) {
-            let query = Object.assign(runningQueries[0], {
-              sql: this.query.sql,
-              data: this.query.data
-            });
-
-            let newTile = Object.assign({}, this.chart.tiles[0], {
-              query: query
-            });
-
-            let newChart = Object.assign({}, this.chart, {
-              tiles: [newTile]
-            });
-
-            this.chartQuery.update(newChart);
-          }
-        }),
-        take(1)
-      )
-      .subscribe();
+        if (this.isQueryIdTheSameAndStatusOrServerTsChanged(query)) {
+          this.chartQuery.update({
+            ...this.chart,
+            tiles: [{ ...this.chart.tiles[0], query: query }]
+          });
+        }
+      }
+    });
   }
 
   runDry() {
@@ -1153,53 +1120,6 @@ export class ModelsComponent implements OnInit, OnDestroy {
         }),
         take(1),
         this.spinnerService.appTrack()
-      )
-      .subscribe();
-  }
-
-  cancel() {
-    this.startCancelButtonTimer();
-
-    let nav = this.navQuery.getValue();
-
-    let payload: ToBackendCancelQueriesRequest['input'] = {
-      projectId: nav.projectId,
-      repoId: nav.repoId,
-      branchId: nav.branchId,
-      envId: nav.envId,
-      mconfigIds: [this.mconfig.mconfigId]
-    };
-
-    this.apiService
-      .req({
-        route: 'api/ToBackendCancelQueries',
-        payload: payload
-      })
-      .pipe(
-        tap(resp => {
-          if (resp.type !== 'Success') {
-            return;
-          }
-
-          let output: ToBackendCancelQueriesOutput = resp.output;
-
-          let { queries } = output;
-          if (
-            queries.length > 0 &&
-            this.isQueryIdTheSameAndStatusOrServerTsChanged(queries[0])
-          ) {
-            let newTile = Object.assign({}, this.chart.tiles[0], {
-              query: queries[0]
-            });
-
-            let newChart = Object.assign({}, this.chart, {
-              tiles: [newTile]
-            });
-
-            this.chartQuery.update(newChart);
-          }
-        }),
-        take(1)
       )
       .subscribe();
   }
@@ -1383,48 +1303,6 @@ export class ModelsComponent implements OnInit, OnDestroy {
       (respQuery.status !== this.chart.tiles[0].query.status ||
         respQuery.serverTs !== this.chart.tiles[0].query.serverTs) // serverTs can be prev when New->Running
     );
-  }
-
-  startRunButtonTimer() {
-    this.isRunButtonPressed = true;
-    this.spinnerService.localShow({ name: this.spinnerNameModelRun });
-    this.cd.detectChanges();
-
-    this.runButtonTimerSubscription = from([0])
-      .pipe(
-        concatMap(v => of(v).pipe(delay(1000))),
-        startWith(1),
-        tap(x => {
-          if (x === 0) {
-            this.spinnerService.localHide({ name: this.spinnerNameModelRun });
-            this.isRunButtonPressed = false;
-            this.cd.detectChanges();
-          }
-        })
-      )
-      .subscribe();
-  }
-
-  startCancelButtonTimer() {
-    this.isCancelButtonPressed = true;
-    this.spinnerService.localShow({ name: this.spinnerNameModelCancel });
-    this.cd.detectChanges();
-
-    this.runButtonTimerSubscription = from([0])
-      .pipe(
-        concatMap(v => of(v).pipe(delay(1000))),
-        startWith(1),
-        tap(x => {
-          if (x === 0) {
-            this.spinnerService.localHide({
-              name: this.spinnerNameModelCancel
-            });
-            this.isCancelButtonPressed = false;
-            this.cd.detectChanges();
-          }
-        })
-      )
-      .subscribe();
   }
 
   addParameter() {
@@ -1975,8 +1853,6 @@ export class ModelsComponent implements OnInit, OnDestroy {
     this.modelQuery.reset();
 
     this.refreshSubscription?.unsubscribe();
-    this.runButtonTimerSubscription?.unsubscribe();
-    this.cancelButtonTimerSubscription?.unsubscribe();
 
     if (isDefined(this.checkRunning$)) {
       this.checkRunning$?.unsubscribe();

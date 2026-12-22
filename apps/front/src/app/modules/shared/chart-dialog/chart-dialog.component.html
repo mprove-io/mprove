@@ -100,7 +100,10 @@
     </div>
 
     <div class="ml-auto flex flex-row items-center justify-end">
-      <div *ngIf="!!query" class="ml-5 flex flex-row items-center justify-end">
+      <div
+        *ngIf="!!query && !queryAction.pending()"
+        class="ml-5 flex flex-row items-center justify-end"
+      >
         <m-query-status
           [query]="query"
           [showDataRowsLength]="true"
@@ -121,23 +124,13 @@
       </div> -->
 
       <button
-        data-cy="chartDialogRunButton"
-        class="text-m0 rounded-m-md ml-5 flex h-12 w-24 flex-shrink-0 items-center justify-center text-base font-medium focus:outline-none"
-        [ngClass]="{
-          'bg-s400 cursor-default':
-            isRunButtonPressed === true || query?.status === 'Running',
-          'bg-m600 cursor-pointer':
-            isRunButtonPressed === false && query?.status !== 'Running'
-        }"
-        (click)="run()"
-        [disabled]="isRunButtonPressed === true || query?.status === 'Running'"
-      >
-        <div *ngIf="isRunButtonPressed === false">Run</div>
-        <m-loading-spinner
-          size="medium"
-          *ngIf="isRunButtonPressed"
-        ></m-loading-spinner>
-      </button>
+        m-query-action
+        testId="chartDialog"
+        class="ml-5"
+        [action]="queryAction"
+        [isCancelAvailable]="query?.status === 'Running'"
+        (click)="run({ isCancel: query?.status === 'Running' })"
+      ></button>
 
       <ng-template #templateChartDialogExplore>
         <div *ngIf="isExplorer === false">Explorer role required</div>

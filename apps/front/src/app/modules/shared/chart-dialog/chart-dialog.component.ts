@@ -11,15 +11,8 @@ import { DialogRef } from '@ngneat/dialog';
 import { TippyDirective } from '@ngneat/helipopper';
 import { NgScrollbarModule } from 'ngx-scrollbar';
 import { UiSwitchModule } from 'ngx-ui-switch';
-import { from, interval, of, Subscription } from 'rxjs';
-import {
-  concatMap,
-  delay,
-  finalize,
-  startWith,
-  take,
-  tap
-} from 'rxjs/operators';
+import { interval, of, Subscription } from 'rxjs';
+import { concatMap, finalize, take, tap } from 'rxjs/operators';
 import { EMPTY_CHART_ID, TRIPLE_UNDERSCORE } from '#common/constants/top';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isDefinedAndNotEmpty } from '#common/functions/is-defined-and-not-empty/is-defined-and-not-empty';
@@ -35,14 +28,13 @@ import type { ToBackendGetModelOutput } from '#common/types/backend/routes/model
 import type { ToBackendGetModelRequest } from '#common/types/backend/routes/models/get-model/get-model-request';
 import type { ToBackendGetQueryOutput } from '#common/types/backend/routes/queries/get-query/get-query-output';
 import type { ToBackendGetQueryRequest } from '#common/types/backend/routes/queries/get-query/get-query-request';
-import type { ToBackendRunQueriesOutput } from '#common/types/backend/routes/queries/run-queries/run-queries-output';
-import type { ToBackendRunQueriesRequest } from '#common/types/backend/routes/queries/run-queries/run-queries-request';
 import type { ChartType } from '#common/types/blockml/parts/chart/chart-type';
 import type { ModelField } from '#common/types/blockml/parts/model/model-field';
 import type { Query } from '#common/types/blockml/parts/query/query';
 import type { Timeframe } from '#common/types/shared/time/timeframe';
+import { QueryAction } from '#front/app/modules/shared/query-action/query-action';
 import { MemberQuery } from '#front/app/queries/member.query';
-import { NavQuery, NavState } from '#front/app/queries/nav.query';
+import { NavQuery } from '#front/app/queries/nav.query';
 import { StructQuery } from '#front/app/queries/struct.query';
 import { ApiService } from '#front/app/services/api.service';
 import { ChartService } from '#front/app/services/chart.service';
@@ -103,7 +95,7 @@ export class ChartDialogComponent implements OnInit, OnDestroy {
   fieldsListLoading = false;
 
   isShowInit = true;
-  isRunButtonPressed = false;
+  readonly queryAction: QueryAction = new QueryAction();
 
   groupMetricChartType: ChartType = 'line';
 
@@ -129,8 +121,6 @@ export class ChartDialogComponent implements OnInit, OnDestroy {
     })
   );
 
-  runButtonTimerSubscription: Subscription;
-
   constructor(
     private spinnerService: SpinnerService,
     public ref: DialogRef<ChartDialogData>,
@@ -144,8 +134,6 @@ export class ChartDialogComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnDestroy() {
-    this.runButtonTimerSubscription?.unsubscribe();
-
     if (isDefined(this.checkRunning$)) {
       this.checkRunning$?.unsubscribe();
     }
@@ -234,6 +222,8 @@ export class ChartDialogComponent implements OnInit, OnDestroy {
           let nav = this.navQuery.getValue();
 
           if (this.query?.status === 'Running') {
+            let polledQuery: Query = this.query;
+
             let payload: ToBackendGetQueryRequest['input'] = {
               projectId: nav.projectId,
               branchId: nav.branchId,
@@ -252,7 +242,7 @@ export class ChartDialogComponent implements OnInit, OnDestroy {
               })
               .pipe(
                 tap(resp => {
-                  if (resp.type !== 'Success') {
+                  if (resp.type !== 'Success' || this.query !== polledQuery) {
                     return;
                   }
 
@@ -335,55 +325,37 @@ export class ChartDialogComponent implements OnInit, OnDestroy {
     }
   }
 
-  run() {
-    this.startRunButtonTimer();
+  run(item: { isCancel: boolean }): void {
+    let { isCancel } = item;
 
-    let nav: NavState;
-    this.navQuery
-      .select()
-      .pipe(
-        tap(x => {
-          nav = x;
-        }),
-        take(1)
-      )
-      .subscribe();
+    let mconfigId: string = this.mconfig.mconfigId;
 
-    let payload: ToBackendRunQueriesRequest['input'] = {
-      projectId: nav.projectId,
-      repoId: nav.repoId,
-      branchId: nav.branchId,
-      envId: nav.envId,
-      mconfigIds: [this.mconfig.mconfigId]
-    };
+    this.queryAction.execute({
+      apiService: this.ref.data.apiService,
+      mconfigId: mconfigId,
+      query: this.query,
+      isCancel: isCancel,
+      update: query => {
+        if (
+          this.mconfig?.mconfigId !== mconfigId ||
+          this.query?.queryId !== query.queryId
+        ) {
+          return;
+        }
 
-    let apiService = this.ref.data.apiService;
+        this.query = query;
 
-    apiService
-      .req({
-        route: 'api/ToBackendRunQueries',
-        payload: payload
-      })
-      .pipe(
-        tap(resp => {
-          if (resp.type !== 'Success') {
-            return;
-          }
+        this.qData =
+          this.mconfig.queryId === query.queryId
+            ? this.dataService.makeQData({
+                query: query,
+                mconfig: this.mconfig
+              })
+            : [];
 
-          let output: ToBackendRunQueriesOutput = resp.output;
-
-          let { runningQueries } = output;
-
-          this.query = Object.assign(runningQueries[0], {
-            sql: this.query.sql,
-            data: this.query.data
-          });
-
-          this.cd.detectChanges();
-        }),
-        take(1)
-      )
-      .subscribe();
+        this.cd.detectChanges();
+      }
+    });
   }
 
   goToModel(modelId: string, canAccessModel: boolean) {
@@ -397,24 +369,6 @@ export class ChartDialogComponent implements OnInit, OnDestroy {
       modelId: modelId,
       chartId: EMPTY_CHART_ID
     });
-  }
-
-  startRunButtonTimer() {
-    this.isRunButtonPressed = true;
-    this.cd.detectChanges();
-
-    this.runButtonTimerSubscription = from([0])
-      .pipe(
-        concatMap(v => of(v).pipe(delay(1000))),
-        startWith(1),
-        tap(x => {
-          if (x === 0) {
-            this.isRunButtonPressed = false;
-            this.cd.detectChanges();
-          }
-        })
-      )
-      .subscribe();
   }
 
   openGroupMetricBy(): void {
@@ -566,7 +520,7 @@ export class ChartDialogComponent implements OnInit, OnDestroy {
             this.cd.detectChanges();
 
             if (this.query.status !== 'Completed') {
-              this.run();
+              this.run({ isCancel: false });
             }
           }),
           take(1)

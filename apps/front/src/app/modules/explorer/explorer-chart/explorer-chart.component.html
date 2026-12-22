@@ -10,7 +10,7 @@
 
         <div class="flex flex-1 flex-row items-center justify-end">
           <div
-            *ngIf="!!query"
+            *ngIf="!!query && !queryAction.pending()"
             class="ml-5 flex flex-row items-center justify-end"
           >
             <m-query-status
@@ -22,17 +22,13 @@
           </div>
 
           <button
-            data-cy="explorerChartRunButton"
-            class="text-m0 rounded-m-md ml-5 flex h-12 w-24 flex-shrink-0 items-center justify-center text-base font-medium focus:outline-none"
-            [ngClass]="{
-              'bg-s400 cursor-default': query?.status === 'Running',
-              'bg-m600 cursor-pointer': query?.status !== 'Running'
-            }"
-            [disabled]="query?.status === 'Running'"
-            (click)="run()"
-          >
-            <div>Run</div>
-          </button>
+            m-query-action
+            testId="explorerChart"
+            class="ml-5"
+            [action]="queryAction"
+            [isCancelAvailable]="query?.status === 'Running'"
+            (click)="run({ isCancel: query?.status === 'Running' })"
+          ></button>
 
           <button
             data-cy="explorerChartExploreButton"

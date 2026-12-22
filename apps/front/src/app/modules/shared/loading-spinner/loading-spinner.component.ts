@@ -31,7 +31,7 @@ type LoadingSpinnerSize = (typeof loadingSpinnerSizeValues)[number];
       align-items: center;
       vertical-align: middle;
       --diameter: 20px;
-      --stroke: 3px;
+      --stroke: 2.5px;
     }
 
     :host([data-size='small']) {

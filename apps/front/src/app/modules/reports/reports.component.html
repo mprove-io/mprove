@@ -222,7 +222,7 @@
             class="flex min-w-0 flex-1 flex-row items-center justify-end"
           >
             <m-query-status
-              *ngIf="!!lastCompletedQuery"
+              *ngIf="!!lastCompletedQuery && !queryAction.pending()"
               class="text-s500 ml-5 min-w-0 font-semibold"
               [query]="lastCompletedQuery"
               [showDataRowsLength]="false"
@@ -249,42 +249,17 @@
               ></m-auto-run-picker>
 
               <button
-                type="button"
-                data-cy="metricsRunButton"
-                class="text-m0 rounded-m-md ml-6 mr-8 flex h-12 w-24 items-center justify-center text-base font-medium focus:outline-none"
-                [ngClass]="{
-                  'bg-m600':
-                    notEmptySelectQueriesLength > 0 &&
-                    (report?.rangeStart < report?.rangeEnd ||
-                      report?.timeRangeFraction?.type !== 'TsIsBetween'),
-                  'cursor-default':
-                    notEmptySelectQueriesLength === 0 ||
-                    isRunButtonPressed === true ||
-                    (report?.rangeStart >= report?.rangeEnd &&
-                      report?.timeRangeFraction?.type === 'TsIsBetween'),
-                  'bg-s400':
-                    notEmptySelectQueriesLength === 0 ||
-                    (report?.timeRangeFraction?.type === 'TsIsBetween' &&
-                      report?.rangeStart >= report?.rangeEnd)
-                }"
-                (click)="run()"
-                [disabled]="
+                m-query-action
+                testId="metrics"
+                class="ml-6 mr-8"
+                [action]="queryAction"
+                [isInvalid]="
                   notEmptySelectQueriesLength === 0 ||
-                  isRunButtonPressed === true ||
                   (report?.timeRangeFraction?.type === 'TsIsBetween' &&
                     report?.rangeStart >= report?.rangeEnd)
                 "
-              >
-                <div *ngIf="isRunButtonPressed === false">Run</div>
-                <div
-                  *ngIf="isRunButtonPressed === true"
-                  class="relative flex h-9 w-9 flex-shrink-0"
-                >
-                  <m-loading-spinner
-                    [name]="spinnerNameReportMetricsRun"
-                  ></m-loading-spinner>
-                </div>
-              </button>
+                (click)="run()"
+              ></button>
             </div>
           </div>
         </div>

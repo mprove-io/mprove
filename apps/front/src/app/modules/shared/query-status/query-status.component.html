@@ -79,8 +79,7 @@
   <div *ngIf="query?.status === 'Running'" class="flex min-w-0 items-center">
     <div [tp]="t5" tpOnlyTextOverflow class="truncate">
       <ng-template #t5>
-        <span>Running - seconds</span>
-        <span class="ml-1 w-8">{{ runSecondsAgo }}</span>
+        <span>Running - {{ runSecondsAgo }}s</span>
       </ng-template>
 
       <ng-container *ngTemplateOutlet="t5"></ng-container>

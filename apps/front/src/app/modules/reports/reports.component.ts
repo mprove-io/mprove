@@ -20,7 +20,6 @@ import {
   combineLatest,
   concatMap,
   filter,
-  finalize,
   interval,
   of,
   Subscription,
@@ -70,6 +69,7 @@ import { frontFormatTsUnix } from '#front/app/functions/front-format-ts-unix';
 import { makeQueryParams } from '#front/app/functions/make-query-params';
 import { spaceUnitToReportUnit } from '#front/app/functions/space/space-unit-to-report-unit';
 import type { SearchNode } from '#front/app/modules/shared/catalog-search/search-node';
+import { QueryAction } from '#front/app/modules/shared/query-action/query-action';
 import { FilteredReportsQuery } from '#front/app/queries/filtered-reports.query';
 import { MemberQuery } from '#front/app/queries/member.query';
 import { NavQuery } from '#front/app/queries/nav.query';
@@ -627,11 +627,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
 
   checkRunning$: Subscription;
 
-  isRunButtonPressed = false;
-
-  spinnerNameReportMetricsRun: string = 'ReportMetricsRun';
-
-  runButtonTimerSubscription: Subscription;
+  readonly queryAction: QueryAction = new QueryAction();
 
   private timer: any;
 
@@ -784,10 +780,11 @@ export class ReportsComponent implements OnInit, OnDestroy {
   }
 
   run() {
-    this.stopCheckRunning();
+    if (isDefined(this.queryAction.pending())) {
+      return;
+    }
 
-    this.isRunButtonPressed = true;
-    this.cd.detectChanges();
+    this.stopCheckRunning();
 
     let nav = this.navQuery.getValue();
 
@@ -845,15 +842,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
           this.cd.detectChanges();
         }),
         tap(() => this.startCheckRunning()),
-        take(1),
-        finalize(() => {
-          this.isRunButtonPressed = false;
-
-          this.cd.detectChanges();
-        }),
-        this.spinnerService.localTrack({
-          name: this.spinnerNameReportMetricsRun
-        })
+        this.queryAction.track({ isCancel: false })
       )
       .subscribe();
   }
@@ -1335,6 +1324,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
         this.cd.detectChanges();
 
         if (
+          this.runningQueriesLength === 0 &&
           this.notEmptySelectQueriesLength > 0 &&
           (this.report?.timeRangeFraction.type !== 'TsIsBetween' ||
             this.report?.rangeStart < this.report?.rangeEnd)

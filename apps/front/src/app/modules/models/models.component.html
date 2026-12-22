@@ -130,16 +130,21 @@
             <div
               class="text-s1 mr-8 flex min-w-0 flex-row items-center text-base"
             >
-              <!-- <div *ngIf="isRunningDry === true">Calculating ... </div> -->
-              <!-- <div *ngIf="isRunning === true">Running ... </div> -->
-              <!-- <div *ngIf="isCanceling === true">Canceling ... </div> -->
-
-              <div *ngIf="!!dryQueryEstimate" class="text-s400 font-semibold"
+              <div
+                *ngIf="
+                  !!dryQueryEstimate &&
+                  !queryAction.pending() &&
+                  query?.status !== 'Running'
+                "
+                class="text-s400 font-semibold"
                 >Estimate - {{ dryDataSize }} - {{ dryTimeAgo$ | async }}
               </div>
 
               <m-query-status
-                *ngIf="!dryQueryEstimate"
+                *ngIf="
+                  !queryAction.pending() &&
+                  (!dryQueryEstimate || query?.status === 'Running')
+                "
                 class="min-w-0 font-semibold"
                 [ngClass]="{
                   'text-s500': query?.status === 'Completed',
@@ -169,60 +174,23 @@
               ></m-auto-run-picker>
 
               <div
-                *ngIf="query?.status !== 'Running'"
                 tp="Select Model Fields"
                 class="ml-6"
-                [tpIsEnabled]="mconfig?.select.length === 0"
+                [tpIsEnabled]="
+                  mconfig?.select.length === 0 &&
+                  !isCancelAvailable &&
+                  !queryAction.pending()
+                "
               >
                 <button
-                  type="button"
-                  data-cy="modelRunButton"
-                  class="text-m0 rounded-m-md flex h-12 w-24 items-center justify-center text-base font-medium focus:outline-none"
-                  [ngClass]="{
-                    'bg-m600': mconfig?.select.length > 0,
-                    'cursor-default':
-                      mconfig?.select.length === 0 ||
-                      isRunButtonPressed === true,
-                    'bg-s400': mconfig?.select.length === 0
-                  }"
-                  (click)="run()"
-                  [disabled]="
-                    mconfig?.select.length === 0 || isRunButtonPressed === true
-                  "
-                >
-                  <div *ngIf="isRunButtonPressed === false">Run</div>
-                  <div
-                    *ngIf="isRunButtonPressed === true"
-                    class="relative flex h-9 w-9 flex-shrink-0"
-                  >
-                    <m-loading-spinner
-                      [name]="spinnerNameModelRun"
-                    ></m-loading-spinner>
-                  </div>
-                </button>
+                  m-query-action
+                  testId="model"
+                  [action]="queryAction"
+                  [isInvalid]="mconfig?.select.length === 0"
+                  [isCancelAvailable]="isCancelAvailable"
+                  (click)="run({ isCancel: isCancelAvailable })"
+                ></button>
               </div>
-
-              <button
-                type="button"
-                *ngIf="query?.status === 'Running'"
-                data-cy="modelCancelButton"
-                class="bg-r600 text-m0 rounded-m-md ml-6 flex h-12 w-24 items-center justify-center py-2 text-base font-medium focus:outline-none"
-                [ngClass]="{
-                  'cursor-default': isCancelButtonPressed === true
-                }"
-                (click)="cancel()"
-                [disabled]="isCancelButtonPressed === true"
-              >
-                <div *ngIf="isCancelButtonPressed === false">Cancel</div>
-                <div
-                  *ngIf="isCancelButtonPressed === true"
-                  class="relative flex h-9 w-9 flex-shrink-0"
-                >
-                  <m-loading-spinner
-                    [name]="spinnerNameModelCancel"
-                  ></m-loading-spinner>
-                </div>
-              </button>
 
               <!-- <div class="relative ml-5">
               <m-query-options

@@ -19,10 +19,9 @@ import type { MconfigX } from '#common/types/backend/parts/mconfig/mconfig-x';
 import type { TileX } from '#common/types/backend/parts/tile/tile-x';
 import type { ToBackendGetQueryOutput } from '#common/types/backend/routes/queries/get-query/get-query-output';
 import type { ToBackendGetQueryRequest } from '#common/types/backend/routes/queries/get-query/get-query-request';
-import type { ToBackendRunQueriesOutput } from '#common/types/backend/routes/queries/run-queries/run-queries-output';
-import type { ToBackendRunQueriesRequest } from '#common/types/backend/routes/queries/run-queries/run-queries-request';
 import type { Query } from '#common/types/blockml/parts/query/query';
 import { getSelectValid } from '#front/app/functions/get-select-valid';
+import { QueryAction } from '#front/app/modules/shared/query-action/query-action';
 import { NavQuery, type NavState } from '#front/app/queries/nav.query';
 import { ApiService } from '#front/app/services/api.service';
 import { ChartService } from '#front/app/services/chart.service';
@@ -71,6 +70,8 @@ export class ExplorerChartComponent implements OnInit, OnChanges, OnDestroy {
 
   isGivens = false;
 
+  readonly queryAction: QueryAction = new QueryAction();
+
   checkRunning$: Subscription;
 
   constructor(
@@ -98,6 +99,12 @@ export class ExplorerChartComponent implements OnInit, OnChanges, OnDestroy {
 
     if (changes.query || changes.mconfig) {
       this.updateChartData();
+
+      if (this.query?.status === 'Running') {
+        this.startCheckRunning();
+      } else {
+        this.stopCheckRunning();
+      }
     }
   }
 
@@ -156,45 +163,37 @@ export class ExplorerChartComponent implements OnInit, OnChanges, OnDestroy {
     return JSON.stringify(appliedGivens, null, 2);
   }
 
-  run() {
-    this.stopCheckRunning();
+  run(item: { isCancel: boolean }): void {
+    let { isCancel } = item;
 
-    let nav = this.navQuery.getValue();
+    let mconfigId: string = this.mconfig.mconfigId;
 
-    let payload: ToBackendRunQueriesRequest['input'] = {
-      projectId: nav.projectId,
-      repoId: nav.repoId,
-      branchId: nav.branchId,
-      envId: nav.envId,
-      mconfigIds: [this.mconfig.mconfigId]
-    };
+    this.queryAction.execute({
+      apiService: this.apiService,
+      mconfigId: mconfigId,
+      query: this.query,
+      isCancel: isCancel,
+      update: query => {
+        if (
+          this.mconfig?.mconfigId !== mconfigId ||
+          this.query?.queryId !== query.queryId
+        ) {
+          return;
+        }
 
-    this.apiService
-      .req({
-        route: 'api/ToBackendRunQueries',
-        payload: payload
-      })
-      .pipe(
-        tap(resp => {
-          if (resp.type !== 'Success') {
-            return;
-          }
+        this.query = query;
 
-          let output: ToBackendRunQueriesOutput = resp.output;
+        this.updateChartData();
 
-          let runningQuery = output.runningQueries[0];
-
-          this.query = Object.assign(runningQuery, {
-            sql: this.query.sql,
-            data: this.query.data
-          });
-
-          this.updateChartData();
+        if (query.status === 'Running') {
           this.startCheckRunning();
-          this.cd.detectChanges();
-        })
-      )
-      .subscribe();
+        } else {
+          this.stopCheckRunning();
+        }
+
+        this.cd.detectChanges();
+      }
+    });
   }
 
   startCheckRunning() {
@@ -224,12 +223,6 @@ export class ExplorerChartComponent implements OnInit, OnChanges, OnDestroy {
           return EMPTY;
         }),
         tap(resp => {
-          if (resp.type !== 'Success') {
-            this.stopCheckRunning();
-
-            return;
-          }
-
           if (resp.type === 'Success') {
             let output: ToBackendGetQueryOutput = resp.output;
 

@@ -13,8 +13,8 @@ import {
 import { FormBuilder, type FormControl, type FormGroup } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
-import { finalize, from, interval, of, Subscription } from 'rxjs';
-import { concatMap, delay, filter, startWith, take, tap } from 'rxjs/operators';
+import { finalize, interval, of, Subscription } from 'rxjs';
+import { concatMap, filter, take, tap } from 'rxjs/operators';
 import { DASHBOARDS_PAGE_TITLE } from '#common/constants/page-titles';
 import {
   PATH_DASHBOARD,
@@ -44,6 +44,7 @@ import type { Query } from '#common/types/blockml/parts/query/query';
 import { makeTrackChangeId } from '#front/app/functions/make-track-change-id';
 import { spaceUnitToDashboardUnit } from '#front/app/functions/space/space-unit-to-dashboard-unit';
 import type { SearchNode } from '#front/app/modules/shared/catalog-search/search-node';
+import { QueryAction } from '#front/app/modules/shared/query-action/query-action';
 import { DashboardQuery } from '#front/app/queries/dashboard.query';
 import { DashboardUnitsQuery } from '#front/app/queries/dashboard-units.query';
 import { DashboardUnitsFilteredQuery } from '#front/app/queries/dashboard-units-filtered.query';
@@ -78,8 +79,6 @@ export class DashboardsComponent implements OnInit, OnDestroy {
   restrictedUserAlias = RESTRICTED_USER_ALIAS;
 
   pageTitle = DASHBOARDS_PAGE_TITLE;
-
-  spinnerNameDashboardsRun: string = 'DashboardsRun';
 
   readonly isAddTileLoading: WritableSignal<boolean> = signal(false);
 
@@ -256,7 +255,7 @@ export class DashboardsComponent implements OnInit, OnDestroy {
 
   checkRunning$: Subscription;
 
-  isRunButtonPressed = false;
+  readonly queryAction: QueryAction = new QueryAction();
 
   isCompleted = true;
   lastCompletedQuery: Query;
@@ -347,8 +346,6 @@ export class DashboardsComponent implements OnInit, OnDestroy {
       this.cd.detectChanges();
     })
   );
-
-  runButtonTimerSubscription: Subscription;
 
   constructor(
     private spinnerService: SpinnerService,
@@ -892,15 +889,23 @@ export class DashboardsComponent implements OnInit, OnDestroy {
         this.refreshProgress = 0;
         this.cd.detectChanges();
 
-        this.run();
+        if (
+          this.dashboard.tiles.findIndex(
+            tile => tile.query?.status === 'Running'
+          ) < 0
+        ) {
+          this.run();
+        }
       }
     });
   }
 
   run() {
-    this.stopCheckRunning();
+    if (isDefined(this.queryAction.pending())) {
+      return;
+    }
 
-    this.startRunButtonTimer();
+    this.stopCheckRunning();
 
     let nav: NavState;
     this.navQuery
@@ -950,7 +955,7 @@ export class DashboardsComponent implements OnInit, OnDestroy {
           this.cd.detectChanges();
         }),
         tap(() => this.startCheckRunning()),
-        take(1)
+        this.queryAction.track({ isCancel: false })
       )
       .subscribe();
   }
@@ -1013,28 +1018,6 @@ export class DashboardsComponent implements OnInit, OnDestroy {
       );
   }
 
-  startRunButtonTimer() {
-    this.isRunButtonPressed = true;
-    this.spinnerService.localShow({ name: this.spinnerNameDashboardsRun });
-    this.cd.detectChanges();
-
-    this.runButtonTimerSubscription = from([0])
-      .pipe(
-        concatMap(v => of(v).pipe(delay(2000))),
-        startWith(1),
-        tap(x => {
-          if (x === 0) {
-            this.spinnerService.localHide({
-              name: this.spinnerNameDashboardsRun
-            });
-            this.isRunButtonPressed = false;
-            this.cd.detectChanges();
-          }
-        })
-      )
-      .subscribe();
-  }
-
   checkQueries() {
     let newQueriesLength = [
       ...this.dashboard.tiles.filter(
@@ -1078,7 +1061,6 @@ export class DashboardsComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.addTileSubscription?.unsubscribe();
     this.refreshSubscription?.unsubscribe();
-    this.runButtonTimerSubscription?.unsubscribe();
 
     this.stopCheckRunning();
   }

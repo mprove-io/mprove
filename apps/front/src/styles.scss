@@ -785,7 +785,8 @@ m-validation:not(.absolute) {
   background-color: theme('backgroundColor.s400');
 }
 
-m-builder button.bg-m600:enabled[aria-busy='true'] {
+m-builder button.bg-m600:enabled[aria-busy='true'],
+button[m-query-action].bg-m600[aria-busy='true'] {
   background-color: theme('backgroundColor.m600');
 }
 
@@ -1794,6 +1795,7 @@ li.pagination-next.disabled.ng-star-inserted {
 
 :is(
     button.bg-r600,
+    button[m-query-action].bg-m600[aria-busy='true'],
     button:is(.bg-m600, .auth-primary):not(:disabled, [aria-disabled='true'])
   ) {
   --loading-track: rgb(255 255 255 / 20%);
