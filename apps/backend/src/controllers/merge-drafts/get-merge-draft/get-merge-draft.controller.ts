@@ -4,7 +4,6 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Result } from '@praha/byethrow';
 import type { BackendConfig } from '#backend/config/backend-config';
-import { getMergeDraft } from '#backend/controllers/merge-drafts/get-merge-draft/get-merge-draft/get-merge-draft';
 import {
   type ToBackendGetMergeDraftRequestDto,
   ToBackendGetMergeDraftResponseDto
@@ -12,6 +11,7 @@ import {
 import { AttachUser } from '#backend/decorators/attach-user/attach-user.decorator';
 import type { UserTab } from '#backend/drizzle/postgres/tables/users';
 import { authorizeMerge } from '#backend/functions/merge/authorize-merge/authorize-merge';
+import { runGitMerge } from '#backend/functions/merge/run-git-merge/run-git-merge';
 import { ThrottlerUserIdGuard } from '#backend/guards/throttler-user-id/throttler-user-id.guard';
 import { DbService } from '#backend/services/db/db.service';
 import { RpcService } from '#backend/services/rpc/rpc.service';
@@ -19,6 +19,7 @@ import { TabService } from '#backend/services/tab/tab.service';
 import type { BackendResultForOperation } from '#backend/types/backend-result-for-operation';
 import { THROTTLE_CUSTOM } from '#common/constants/top-backend';
 import type { ToBackendRoute } from '#common/types/backend/request/to-backend-route';
+import type { ToBackendGetMergeDraftOutput } from '#common/types/backend/routes/repos/get-merge-draft/get-merge-draft-output';
 
 @ApiTags('MergeDrafts')
 @UseGuards(ThrottlerUserIdGuard)
@@ -60,13 +61,21 @@ export class GetMergeDraftController {
         })
       ),
       Result.andThen(v =>
-        getMergeDraft({
+        runGitMerge({
+          action: 'get',
           db: this.db,
           rpcService: this.rpcService,
           tabService: this.tabService,
           context: v.context
         })
-      )
+      ),
+      Result.map((v): ToBackendGetMergeDraftOutput => {
+        if (v.kind !== 'preview') {
+          throw new Error('Unexpected merge completion while reading a draft');
+        }
+
+        return { mergeDraft: v.mergeDraft };
+      })
     );
   }
 }

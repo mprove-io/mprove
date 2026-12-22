@@ -1,5 +1,7 @@
 import { Result } from '@praha/byethrow';
+import { and, eq, ne } from 'drizzle-orm';
 import type { MergeDraftFileTab } from '#backend/drizzle/postgres/tables/merge-draft-files';
+import { mergeDraftsTable as drafts } from '#backend/drizzle/postgres/tables/merge-drafts';
 import { deleteMergeDrafts } from '#backend/functions/db/merge-drafts/delete-merge-drafts/delete-merge-drafts';
 import { writeMergeDraft } from '#backend/functions/db/merge-drafts/write-merge-draft/write-merge-draft';
 import { projectTabToBaseProject } from '#backend/functions/db/projects/project-tab-to-base-project/project-tab-to-base-project';
@@ -9,10 +11,6 @@ import {
   getMergeDraftCheckExists
 } from '#backend/functions/merge/get-merge-draft-check-exists/get-merge-draft-check-exists';
 import { handleMergeDraftFailure } from '#backend/functions/merge/handle-merge-draft-failure/handle-merge-draft-failure';
-import {
-  type DraftSnapshot,
-  getMergeDraftSnapshots
-} from '#backend/functions/merge/run-git-merge/get-merge-draft-snapshots/get-merge-draft-snapshots';
 import { reapplyMergeEdits } from '#backend/functions/merge/run-git-merge/reapply-merge-edits/reapply-merge-edits';
 import { makeTsNumber } from '#backend/functions/ts/make-ts-number/make-ts-number';
 import type { DbService } from '#backend/services/db/db.service';
@@ -28,6 +26,12 @@ import type { SendToDiskError } from '#common/types/backend/function-errors/send
 import type { MergeDraftApi } from '#common/types/backend/parts/merge-draft/merge-draft';
 import type { MergeEdit } from '#common/types/disk/parts/repo/merge-edit';
 import type { ToDiskMergeRepoOutput } from '#common/types/disk/routes/repos/merge-repo/merge-repo-output';
+
+type DraftSnapshot = {
+  mergeDraftFullId: string;
+  sourceCommit: string;
+  revision: string;
+};
 
 const mergeActionValues = ['resume', 'get', 'refresh', 'commit'] as const;
 
@@ -72,15 +76,24 @@ export async function runGitMerge(item: {
 
   let current: MergeDraftApi = draftResult.value?.apiMergeDraft;
 
-  // Use the owner's checked revision even if a save lands before this query.
-  let snapshots: DraftSnapshot[] = await getMergeDraftSnapshots({
-    db: db,
-    projectId: targetBranch.projectId,
-    targetRepoId: targetBranch.repoId,
-    targetBranchId: targetBranch.branchId,
-    mergeDraftFullId: mergeDraftFullId
-  });
+  // Avoid loading every user's file contents for revision-guarded cleanup.
+  let snapshots: DraftSnapshot[] = await db.drizzle
+    .select({
+      mergeDraftFullId: drafts.mergeDraftFullId,
+      sourceCommit: drafts.sourceCommit,
+      revision: drafts.revision
+    })
+    .from(drafts)
+    .where(
+      and(
+        eq(drafts.projectId, targetBranch.projectId),
+        eq(drafts.targetRepoId, targetBranch.repoId),
+        eq(drafts.targetBranchId, targetBranch.branchId),
+        ne(drafts.mergeDraftFullId, mergeDraftFullId)
+      )
+    );
 
+  // Use the owner's checked revision even if a save lands before this query.
   if (isDefined(current)) {
     snapshots.push({
       mergeDraftFullId: mergeDraftFullId,
