@@ -765,6 +765,10 @@
   .searchable-picker-results {
     // Match the search field's 1px border and 10px text inset.
     --picker-search-inset: 11px;
+
+    .rail-item:has(> .standard-checkbox-box:first-child) {
+      --picker-search-inset: 0px;
+    }
   }
 
   .searchable-picker-action-row {

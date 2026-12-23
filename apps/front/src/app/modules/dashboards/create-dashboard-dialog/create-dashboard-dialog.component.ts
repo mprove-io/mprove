@@ -31,8 +31,10 @@ import type { ToBackendGetRolesOutput } from '#common/types/backend/routes/roles
 import type { ToBackendGetRolesRequest } from '#common/types/backend/routes/roles/get-roles/get-roles-request';
 import type { Space } from '#common/types/blockml/parts/space';
 import type { SpaceExtra } from '#common/types/front/ui/space-extra';
+import type { AccessRoleCombined } from '#common/types/shared/access-role-combined';
 import { makeUnitDisplayPath } from '#front/app/functions/make-unit-display-path';
 import { makeSpaceExtras } from '#front/app/functions/space/make-space-extras';
+import type { AccessRolesPickerComponent } from '#front/app/modules/shared/access-roles-picker/access-roles-picker.component';
 import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { DashboardUnitsQuery } from '#front/app/queries/dashboard-units.query';
 import { MemberQuery } from '#front/app/queries/member.query';
@@ -64,7 +66,7 @@ export type CreateDashboardDialogData = {
 })
 export class CreateDashboardDialogComponent implements OnInit {
   @ViewChild('dashboardsCreateDialogRoleSelect', { static: false })
-  dashboardsCreateDialogRoleSelectElement: FormPickerComponent;
+  dashboardsCreateDialogRoleSelectElement: AccessRolesPickerComponent;
 
   @ViewChild('dashboardsCreateDialogSpaceSelect', { static: false })
   dashboardsCreateDialogSpaceSelectElement: FormPickerComponent;
@@ -92,8 +94,7 @@ export class CreateDashboardDialogComponent implements OnInit {
   roles: Role[] = [];
   selectedAccessRoles: string[] = [];
   selectedSpace: string;
-  combinedAccessRoles: string[] = [];
-  combinedAccessRolesText = '';
+  combinedAccessRoles: AccessRoleCombined[] = [];
   spacesPlusEmpty: SpaceExtra[] = [makeCopy(EMPTY_SPACE)];
   canSpecifyDashboardSpace = false;
 
@@ -158,17 +159,30 @@ export class CreateDashboardDialogComponent implements OnInit {
   }
 
   updateCombinedAccessRoles() {
-    let selectedSpace = this.struct?.spaces?.find(
+    let selectedSpace: Space = this.struct?.spaces?.find(
       x => x.space === this.selectedSpace
     );
 
-    this.combinedAccessRoles = [
-      ...new Set([
-        ...(selectedSpace?.accessRolesCombined.map(x => x.role) ?? []),
-        ...this.selectedAccessRoles
-      ])
-    ];
-    this.combinedAccessRolesText = this.combinedAccessRoles.join(', ');
+    let combinedAccessRoles: AccessRoleCombined[] = (
+      selectedSpace?.accessRolesCombined ?? []
+    ).map(x => ({
+      role: x.role,
+      isDirect: false
+    }));
+
+    this.selectedAccessRoles.forEach(role => {
+      let existingRole: AccessRoleCombined = combinedAccessRoles.find(
+        x => x.role === role
+      );
+
+      if (existingRole) {
+        existingRole.isDirect = true;
+      } else {
+        combinedAccessRoles.push({ role: role, isDirect: true });
+      }
+    });
+
+    this.combinedAccessRoles = combinedAccessRoles;
   }
 
   updatePath() {

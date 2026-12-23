@@ -95,35 +95,14 @@
     </div>
 
     <div class="flex min-w-0 flex-col items-start">
-      <div [tp]="templateAccessRoles" [tpIsEnabled]="roles.length === 0">
-        <ng-template #templateAccessRoles>
-          <div>Project has no roles</div>
-        </ng-template>
-
-        <m-form-picker
-          #dashboardsCreateDialogRoleSelect
-          data-cy="dashboardsCreateDialogRoleSelect"
-          class="min-h-11"
-          [items]="roles"
-          [multiple]="true"
-          [searchable]="true"
-          [clearable]="true"
-          [(ngModel)]="selectedAccessRoles"
-          (selectionChange)="accessRolesChange()"
-          bindLabel="roleId"
-          bindValue="roleId"
-        >
-          <ng-template #pickerLabel #pickerOption let-item="item">
-            <div mOverflowTooltip class="ml-1 truncate text-base">{{
-              item.roleId
-            }}</div>
-          </ng-template>
-        </m-form-picker>
-
-        <div class="text-s400 ml-[14px] mt-2 w-96 text-base">
-          {{ combinedAccessRolesText }}
-        </div>
-      </div>
+      <m-access-roles-picker
+        #dashboardsCreateDialogRoleSelect
+        pickerId="dashboardsCreateDialogRoleSelect"
+        [roles]="roles"
+        [combinedAccessRoles]="combinedAccessRoles"
+        [(selectedAccessRoles)]="selectedAccessRoles"
+        (selectionChange)="accessRolesChange()"
+      ></m-access-roles-picker>
     </div>
   </div>
 
