@@ -1469,8 +1469,9 @@ ngneat-dialog .aligned-fields {
       @apply relative;
 
       &::before {
-        @apply bg-s300 pointer-events-none absolute inset-x-0 h-px;
+        @apply pointer-events-none absolute inset-x-0 h-px;
 
+        background-color: #dcd9d5;
         top: calc(-1 * var(--parameter-toolbar-divider-spacing) - 1px);
         content: '';
       }
@@ -1615,12 +1616,12 @@ ngneat-dialog .aligned-fields {
 }
 
 .parameter-toolbar-panel {
-  @apply bg-s200 text-s2 rounded-m-md w-fit max-w-full border px-3 py-1.5;
+  @apply text-s2 rounded-m-md w-fit max-w-full border px-3 py-1.5;
 
   --parameter-toolbar-divider-spacing: #{theme('spacing.1')};
-  border-color: color-mix(in srgb, var(--ui-line-color) 60%, transparent);
+  background-color: var(--table-header-background);
+  border-color: color-mix(in srgb, var(--table-outline-color) 60%, transparent);
 
-  --parameter-toolbar-hover-background: theme('backgroundColor.s200');
   --parameter-toolbar-listener-width: theme('spacing.8');
 
   > .parameter-toolbar-filters {
@@ -1638,7 +1639,8 @@ ngneat-dialog .aligned-fields {
     padding-block: var(--parameter-toolbar-divider-spacing);
 
     > .parameter-toolbar-filters {
-      @apply bg-s200 rounded-m-md min-w-0 flex-auto border px-3 py-1.5;
+      @apply rounded-m-md min-w-0 flex-auto border px-3 py-1.5;
+      background-color: var(--table-header-background);
       border-color: inherit;
 
       &:not(:has(> m-parameter-chip)) {
@@ -1728,7 +1730,7 @@ ngneat-dialog .aligned-fields {
       [aria-expanded='true'],
       [aria-pressed='true']
     ) {
-    @apply bg-s300;
+    @apply bg-m-basic-hover;
   }
 }
 
