@@ -738,11 +738,19 @@
                       class="list-toolbar-action text-s500 disabled:text-s300 flex w-10 items-center justify-center enabled:cursor-pointer"
                       (click)="editListeners()"
                       [disabled]="
+                        isEditListenersLoading() ||
                         activeReport.rows.length === 0 ||
                         activeReport.fields.length === 0
                       "
                     >
-                      <m-link-icon aria-hidden="true"></m-link-icon>
+                      @if (isEditListenersLoading()) {
+                        <m-loading-spinner
+                          size="small"
+                          aria-label="Loading models"
+                        ></m-loading-spinner>
+                      } @else {
+                        <m-link-icon aria-hidden="true"></m-link-icon>
+                      }
                     </button>
                   </div>
 

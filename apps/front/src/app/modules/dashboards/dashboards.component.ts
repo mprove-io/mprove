@@ -44,6 +44,7 @@ import type { Query } from '#common/types/blockml/parts/query/query';
 import { makeTrackChangeId } from '#front/app/functions/make-track-change-id';
 import { spaceUnitToDashboardUnit } from '#front/app/functions/space/space-unit-to-dashboard-unit';
 import type { SearchNode } from '#front/app/modules/shared/catalog-search/search-node';
+import { getListenerModels } from '#front/app/modules/shared/listeners-table/get-listener-models';
 import { QueryAction } from '#front/app/modules/shared/query-action/query-action';
 import { DashboardQuery } from '#front/app/queries/dashboard.query';
 import { DashboardUnitsQuery } from '#front/app/queries/dashboard-units.query';
@@ -83,6 +84,10 @@ export class DashboardsComponent implements OnInit, OnDestroy {
   readonly isAddTileLoading: WritableSignal<boolean> = signal(false);
 
   private addTileSubscription?: Subscription;
+
+  private editListenersSubscription?: Subscription;
+
+  readonly isEditListenersLoading: WritableSignal<boolean> = signal(false);
 
   pathDashboardsList = PATH_DASHBOARDS_LIST;
   pathDashboards = PATH_DASHBOARDS;
@@ -806,12 +811,28 @@ export class DashboardsComponent implements OnInit, OnDestroy {
       .subscribe();
   }
 
-  editListeners() {
-    this.myDialogService.showDashboardEditListeners({
-      dashboardService: this.dashboardService,
+  editListeners(): void {
+    let dashboard: DashboardX = this.dashboard;
+
+    this.editListenersSubscription?.unsubscribe();
+
+    this.isEditListenersLoading.set(true);
+
+    this.editListenersSubscription = getListenerModels({
       apiService: this.apiService,
-      dashboard: this.dashboard
-    });
+      nav: this.navQuery.getValue(),
+      modelIds: dashboard.tiles.map(tile => tile.modelId)
+    })
+      .pipe(finalize(() => this.isEditListenersLoading.set(false)))
+      .subscribe(models => {
+        if (this.dashboard?.dashboardId === dashboard.dashboardId) {
+          this.myDialogService.showDashboardEditListeners({
+            dashboardService: this.dashboardService,
+            models: models,
+            dashboard: dashboard
+          });
+        }
+      });
   }
 
   toggleShowLeft() {
@@ -1060,6 +1081,7 @@ export class DashboardsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.addTileSubscription?.unsubscribe();
+    this.editListenersSubscription?.unsubscribe();
     this.refreshSubscription?.unsubscribe();
 
     this.stopCheckRunning();

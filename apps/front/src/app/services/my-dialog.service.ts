@@ -356,6 +356,12 @@ export type ErrorDialogData = {
 
 const compactFormDialogWidth = 'min(100%, 560px)';
 
+const editListenersDialogSize = {
+  width: 'max-content',
+  minWidth: compactFormDialogWidth,
+  maxWidth: 'min(90vw, 100%)'
+};
+
 @Injectable({ providedIn: 'root' })
 export class MyDialogService {
   constructor(private dialogService: DialogService) {}
@@ -626,8 +632,7 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: '90vw',
-      height: '87vh'
+      ...editListenersDialogSize
     });
   }
 
@@ -636,8 +641,7 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: '90vw',
-      height: '87vh'
+      ...editListenersDialogSize
     });
   }
 

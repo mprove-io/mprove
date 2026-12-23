@@ -1,0 +1,136 @@
+<m-standard-table
+  style="container-type: normal"
+  class="shadow-none [&_.standard-table-content]:pl-0 [&_.standard-table]:w-max [&_.standard-table]:max-w-none"
+  [isEmpty]="false"
+  emptyMessage=""
+>
+  <ng-template>
+    <thead>
+      <tr>
+        <th class="text-left">{{ firstHeader() }}</th>
+        <th class="text-left" *ngFor="let field of fields()">
+          <!-- Match the compact trigger padding and the icon's leading margin. -->
+          <div
+            class="searchable-picker-compact ml-1 flex min-w-[10rem] items-center gap-3 ps-[var(--popup-list-padding-inline)] text-[length:var(--popup-list-font-size)] leading-[var(--popup-list-line-height)]"
+          >
+            @if (field.storeResult) {
+              <m-type-custom-icon
+                class="flex size-5 shrink-0 items-center justify-center"
+                [size]="2"
+                [tp]="field.storeResult"
+              ></m-type-custom-icon>
+            } @else {
+              <m-field-result
+                class="flex size-5 shrink-0 items-center justify-center"
+                [size]="2"
+                [result]="field.result"
+              ></m-field-result>
+            }
+            {{ field.label }}
+            <ng-container
+              *ngTemplateOutlet="fieldHeader(); context: { $implicit: field }"
+            ></ng-container>
+          </div>
+        </th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr class="align-top" *ngFor="let row of rows()">
+        <td>
+          <div
+            mOverflowTooltip
+            class="mt-2 line-clamp-3 cursor-default whitespace-normal break-words"
+          >
+            <ng-container
+              *ngTemplateOutlet="rowLabel(); context: { $implicit: row }"
+            ></ng-container>
+          </div>
+        </td>
+
+        <td class="group space-y-4" *ngFor="let field of fields()">
+          @let mappings = row.mconfigListenSwap[field.id];
+          @for (mapping of mappings; track $index; let i = $index) {
+            <div class="flex flex-row">
+              <m-form-picker
+                #fieldSelect
+                data-cy="fieldSelect"
+                class="text-base [&_.form-picker-placeholder]:ml-1"
+                [items]="row.modelFields[field.id]"
+                compact
+                popupWidth="var(--field-picker-popup-width)"
+                selectionPlaceholder="None"
+                [clearable]="false"
+                [searchable]="true"
+                [searchFn]="fieldSearchFn"
+                [(ngModel)]="mappings[i]"
+                bindLabel="id"
+                bindValue="id"
+              >
+                <ng-template #pickerLabel let-item="item">
+                  <div class="ml-1 flex flex-row items-center">
+                    <m-field-result
+                      class="flex size-5 shrink-0 items-center justify-center"
+                      [size]="2"
+                      [fieldClass]="item.fieldClass"
+                      [result]="item.result"
+                      [isEmpty]="!item.id"
+                    ></m-field-result>
+
+                    <m-field-label
+                      *ngIf="!!item.id"
+                      [column]="item"
+                      class="ml-3 flex"
+                    ></m-field-label>
+                  </div>
+                </ng-template>
+
+                <ng-template #pickerOption let-item="item">
+                  <div
+                    class="-ms-[var(--picker-search-inset,0px)] flex items-center"
+                  >
+                    <m-field-result
+                      *ngIf="!!item.id"
+                      class="flex size-5 shrink-0 items-center justify-center"
+                      [size]="2"
+                      [fieldClass]="item.fieldClass"
+                      [result]="item.result"
+                    ></m-field-result>
+
+                    <m-field-label
+                      [column]="item"
+                      class="flex"
+                      [class]="item.id ? 'ml-3' : 'ml-8'"
+                    ></m-field-label>
+                  </div>
+                </ng-template>
+              </m-form-picker>
+
+              <button
+                *ngIf="i === 0"
+                class="standard-table-icon-action text-s500 invisible ml-5 group-hover:visible"
+                (click)="mappings.push(undefined)"
+              >
+                <m-add-icon></m-add-icon>
+              </button>
+
+              <button
+                *ngIf="i > 0"
+                class="standard-table-icon-action text-s500 invisible ml-5 group-hover:visible"
+                (click)="
+                  removeListener({
+                    event: $event,
+                    mappings: mappings,
+                    index: i
+                  })
+                "
+              >
+                <m-delete-icon></m-delete-icon>
+              </button>
+            </div>
+          }
+        </td>
+      </tr>
+    </tbody>
+  </ng-template>
+</m-standard-table>

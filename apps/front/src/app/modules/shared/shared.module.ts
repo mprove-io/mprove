@@ -152,6 +152,7 @@ import { UserIconComponent } from './icons/user-icon/user-icon.component';
 import { ViewGridIconComponent } from './icons/view-grid-icon/view-grid-icon.component';
 import { ViewListIconComponent } from './icons/view-list-icon/view-list-icon.component';
 import { WrenchIconComponent } from './icons/wrench-icon/wrench-icon.component';
+import { ListenersTableComponent } from './listeners-table/listeners-table.component';
 import { LoadingDotsComponent } from './loading-dots/loading-dots.component';
 import { LoadingSpinnerComponent } from './loading-spinner/loading-spinner.component';
 import { LogoComponent } from './logo/logo.component';
@@ -344,6 +345,7 @@ let sharedComponents = [
   DashboardSaveAsDialogComponent,
   ReportAddRowDialogComponent,
   DashboardEditListenersDialogComponent,
+  ListenersTableComponent,
   ReportEditListenersDialogComponent,
   SpaceOptionsComponent,
   SpacePickerComponent,

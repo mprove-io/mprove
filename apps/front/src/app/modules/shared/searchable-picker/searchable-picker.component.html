@@ -299,7 +299,10 @@
         </div>
       } @empty {
         @if (emptyMessage()) {
-          <div class="searchable-picker-empty" role="status">
+          <div
+            class="searchable-picker-empty popup-list-row text-s500 flex items-center font-normal"
+            role="status"
+          >
             {{ emptyMessage() }}
           </div>
         }

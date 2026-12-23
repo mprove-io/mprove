@@ -10,7 +10,9 @@ import {
   ElementRef,
   OnDestroy,
   OnInit,
-  ViewChild
+  signal,
+  ViewChild,
+  type WritableSignal
 } from '@angular/core';
 import { FormBuilder, type FormControl, type FormGroup } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
@@ -20,6 +22,7 @@ import {
   combineLatest,
   concatMap,
   filter,
+  finalize,
   interval,
   of,
   Subscription,
@@ -69,6 +72,7 @@ import { frontFormatTsUnix } from '#front/app/functions/front-format-ts-unix';
 import { makeQueryParams } from '#front/app/functions/make-query-params';
 import { spaceUnitToReportUnit } from '#front/app/functions/space/space-unit-to-report-unit';
 import type { SearchNode } from '#front/app/modules/shared/catalog-search/search-node';
+import { getListenerModels } from '#front/app/modules/shared/listeners-table/get-listener-models';
 import { QueryAction } from '#front/app/modules/shared/query-action/query-action';
 import { FilteredReportsQuery } from '#front/app/queries/filtered-reports.query';
 import { MemberQuery } from '#front/app/queries/member.query';
@@ -132,6 +136,11 @@ export class ReportsComponent implements OnInit, OnDestroy {
   refreshSeconds = 0;
   refreshProgress = 0;
   refreshSubscription: Subscription;
+
+  private editListenersSubscription?: Subscription;
+
+  readonly isEditListenersLoading: WritableSignal<boolean> = signal(false);
+
   refreshId: string;
 
   isAutoRun = true;
@@ -1014,11 +1023,29 @@ export class ReportsComponent implements OnInit, OnDestroy {
   }
 
   editListeners(): void {
-    this.myDialogService.showReportEditListeners({
-      reportService: this.reportService,
+    let report: ReportX = this.report;
+
+    this.editListenersSubscription?.unsubscribe();
+
+    this.isEditListenersLoading.set(true);
+
+    this.editListenersSubscription = getListenerModels({
       apiService: this.apiService,
-      report: this.report
-    });
+      nav: this.navQuery.getValue(),
+      modelIds: report.rows
+        .filter(row => isDefined(row.mconfig))
+        .map(row => row.mconfig.modelId)
+    })
+      .pipe(finalize(() => this.isEditListenersLoading.set(false)))
+      .subscribe(models => {
+        if (this.report?.reportId === report.reportId) {
+          this.myDialogService.showReportEditListeners({
+            reportService: this.reportService,
+            models: models,
+            report: report
+          });
+        }
+      });
   }
 
   setShowMetricsParameters(item: { isShown: boolean }): void {
@@ -1468,6 +1495,8 @@ export class ReportsComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.editListenersSubscription?.unsubscribe();
+
     this.searchMetricsWord = undefined;
     this.uiQuery.updatePart({ searchMetricsWord: undefined });
 

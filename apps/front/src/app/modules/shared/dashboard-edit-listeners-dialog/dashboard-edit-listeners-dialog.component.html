@@ -1,182 +1,34 @@
-<div class="bg-m0 flex h-[87vh] w-[90vw] flex-col p-9">
+<div class="bg-m0 flex max-h-[87vh] min-h-[min(300px,87vh)] flex-col p-9">
   <div
     data-cy="editListenDialogTitle"
-    class="text-s2 mt-5 cursor-default text-left text-2xl font-semibold"
+    class="dialog-heading [--dialog-section-gap:0.5rem]"
     >Edit Listeners</div
   >
 
-  <div
-    data-cy="editListenDialogInfo"
-    class="text-s1 mb-6 mt-2 cursor-default text-left text-xl"
+  <div data-cy="editListenDialogInfo" class="text-s1 break-words text-lg"
     >Map dashboard filters to tile's model fields</div
   >
 
-  <div class="flex flex-1 flex-row items-center justify-center" *ngIf="!models">
-    <div class="relative flex h-9 w-9 flex-shrink-0">
-      <m-loading-spinner
-        [name]="spinnerNameDashboardEditListeners"
-      ></m-loading-spinner>
-    </div>
-  </div>
+  <m-listeners-table
+    firstHeader="Tile"
+    [rows]="dashboard.tiles"
+    [fields]="dashboard.fields"
+    [fieldHeader]="fieldHeader"
+    [rowLabel]="rowLabel"
+  ></m-listeners-table>
 
-  <div
-    class="divide-s500 flex flex-grow flex-col divide-y overflow-auto"
-    *ngIf="!!models"
-  >
-    <div class="text-s1 mb-3 flex cursor-default flex-row space-x-5 text-base">
-      <div class="flex w-[500px] flex-shrink-0 font-semibold"> Tile</div>
+  <ng-template #fieldHeader let-dashboardField>
+    <span
+      *ngIf="dashboardField.storeResult || dashboardField.storeFilter"
+      class="font-normal"
+    >
+      ({{ dashboardField.storeResult ?? dashboardField.storeFilter }})</span
+    >
+  </ng-template>
 
-      <div
-        class="flex w-[480px] flex-shrink-0 flex-row"
-        *ngFor="let dashboardField of dashboard.fields"
-      >
-        <div class="flex truncate font-semibold">
-          <div mOverflowTooltip class="truncate">
-            {{ dashboardField.label }}</div
-          >
-        </div>
-
-        <div class="ml-2 flex flex-shrink-0">
-          <div>
-            ({{
-              dashboardField.result ??
-                dashboardField.storeResult ??
-                dashboardField.storeFilter
-            }})</div
-          >
-        </div>
-      </div>
-    </div>
-
-    <form [formGroup]="listenForm">
-      <div
-        class="text-s1 border-s300 flex flex-row space-x-5 py-4 text-base"
-        [ngStyle]="
-          tile.title !== dashboard.tiles[dashboard.tiles.length - 1].title && {
-            'border-bottom-width': '1px'
-          }
-        "
-        *ngFor="let tile of dashboard.tiles; let tileIndex = index"
-      >
-        <div
-          class="flex w-[500px] flex-shrink-0 flex-row items-start justify-start"
-        >
-          <div class="items-start truncate">
-            <div mOverflowTooltip class="mt-2 cursor-default truncate">
-              {{ tile.title }}
-            </div>
-          </div>
-        </div>
-
-        <div
-          class="group flex w-[480px] flex-shrink-0 flex-col space-y-4"
-          *ngFor="let dashboardField of dashboard.fields"
-        >
-          <div
-            class="flex flex-row"
-            *ngFor="
-              let y of tile.mconfigListenSwap[dashboardField.id];
-              let i = index
-            "
-          >
-            <m-form-picker
-              #fieldSelect
-              data-cy="fieldSelect"
-              class="text-base"
-              [items]="tile.modelFields[dashboardField.id]"
-              compact
-              popupWidth="var(--field-picker-popup-width)"
-              selectionPlaceholder="None"
-              [clearable]="false"
-              [searchable]="true"
-              [searchFn]="fieldSearchFn"
-              formControlName="{{ tileIndex }}-----{{
-                dashboardField.id
-              }}-----{{ i }}"
-              (change)="
-                listenerChange({
-                  dashboardFieldId: dashboardField.id,
-                  tile: tile,
-                  tileIndex: tileIndex,
-                  i: i,
-                  items: tile.modelFields[dashboardField.id],
-                  selected: $event
-                })
-              "
-              bindLabel="id"
-              bindValue="id"
-            >
-              <ng-template #pickerLabel let-item="item">
-                <div class="ml-1 flex flex-row items-center">
-                  <m-field-result
-                    class="h-5 w-5"
-                    [size]="2"
-                    [fieldClass]="item.fieldClass"
-                    [result]="item.result"
-                    [isEmpty]="!item.id"
-                  ></m-field-result>
-
-                  <m-field-label
-                    *ngIf="!!item.id"
-                    [column]="item"
-                    class="ml-3 flex"
-                  ></m-field-label>
-                </div>
-              </ng-template>
-
-              <ng-template #pickerOption let-item="item">
-                <div class="ml-1 flex flex-row items-center">
-                  <m-field-result
-                    *ngIf="!!item.id"
-                    class="h-5 w-5"
-                    [size]="2"
-                    [fieldClass]="item.fieldClass"
-                    [result]="item.result"
-                  ></m-field-result>
-
-                  <m-field-label
-                    [column]="item"
-                    class="flex"
-                    [class.ml-3]="!!item.id"
-                  ></m-field-label>
-                </div>
-              </ng-template>
-            </m-form-picker>
-
-            <button
-              *ngIf="i === 0"
-              class="hover:bg-m-basic-hover rounded-m-md invisible ml-5 flex h-9 w-9 flex-shrink-0 items-center justify-center focus:outline-none group-hover:visible"
-              (click)="
-                addListener({
-                  tile: tile,
-                  tileIndex: tileIndex,
-                  dashboardFieldId: dashboardField.id
-                })
-              "
-            >
-              <m-add-icon></m-add-icon>
-            </button>
-
-            <button
-              *ngIf="i > 0"
-              class="hover:bg-m-basic-hover rounded-m-md invisible ml-5 flex h-9 w-9 flex-shrink-0 items-center justify-center focus:outline-none group-hover:visible"
-              (click)="
-                removeListener({
-                  event: $event,
-                  tile: tile,
-                  tileIndex: tileIndex,
-                  index: i,
-                  dashboardFieldId: dashboardField.id
-                })
-              "
-            >
-              <m-delete-icon></m-delete-icon>
-            </button>
-          </div>
-        </div>
-      </div>
-    </form>
-  </div>
+  <ng-template #rowLabel let-tile>
+    <div class="max-w-[22rem]">{{ tile.title }}</div>
+  </ng-template>
 
   <div class="mt-9">
     <button
@@ -196,5 +48,3 @@
     >
   </div>
 </div>
-
-<div *ngIf="nav$ | async"></div>

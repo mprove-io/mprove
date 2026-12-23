@@ -1,40 +1,20 @@
-import {
-  ChangeDetectorRef,
-  Component,
-  HostListener,
-  OnInit,
-  ViewChildren
-} from '@angular/core';
-import { FormBuilder, FormControl, type FormGroup } from '@angular/forms';
-import uFuzzy from '@leeoniya/ufuzzy';
+import { Component, type OnInit } from '@angular/core';
 import { DialogRef } from '@ngneat/dialog';
-import { take, tap } from 'rxjs/operators';
-import { EMPTY_MCONFIG_FIELD } from '#common/constants/top-front';
 import { isDefined } from '#common/functions/is-defined/is-defined';
-import { isDefinedAndNotEmpty } from '#common/functions/is-defined-and-not-empty/is-defined-and-not-empty';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import { makeCopy } from '#common/functions/make-copy/make-copy';
 import { makeId } from '#common/functions/make-id/make-id';
 import type { DashboardX } from '#common/types/backend/parts/dashboard/dashboard-x';
-import type { ToBackendGetModelsOutput } from '#common/types/backend/routes/models/get-models/get-models-output';
-import type { ToBackendGetModelsRequest } from '#common/types/backend/routes/models/get-models/get-models-request';
-import type { Dashboard } from '#common/types/blockml/parts/dashboard/dashboard';
 import type { Model } from '#common/types/blockml/parts/model/model';
-import type { ModelField } from '#common/types/blockml/parts/model/model-field';
 import type { DashboardX2 } from '#common/types/front/dashboard/dashboard-x-2';
-import type { TileX2 } from '#common/types/front/tile/tile-x-2';
-import { isParameterListenerCompatible } from '#front/app/functions/is-parameter-listener-compatible';
-import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
-import { NavQuery, NavState } from '#front/app/queries/nav.query';
+import { prepareListenerRow } from '#front/app/modules/shared/listeners-table/prepare-listener-row';
 import { UiQuery } from '#front/app/queries/ui.query';
-import { ApiService } from '#front/app/services/api.service';
-import { DashboardService } from '#front/app/services/dashboard.service';
-import { SpinnerService } from '#front/app/services/spinner.service';
+import type { DashboardService } from '#front/app/services/dashboard.service';
 
 export type DashboardEditListenersDialogData = {
   dashboardService: DashboardService;
-  apiService: ApiService;
-  dashboard: Dashboard;
+  models: Model[];
+  dashboard: DashboardX;
 };
 
 @Component({
@@ -43,211 +23,50 @@ export type DashboardEditListenersDialogData = {
   templateUrl: './dashboard-edit-listeners-dialog.component.html'
 })
 export class DashboardEditListenersDialogComponent implements OnInit {
-  @ViewChildren('fieldSelect')
-  fieldSelectElements: FormPickerComponent[];
-
-  @HostListener('window:keyup.esc')
-  onEscKeyUp() {
-    this.fieldSelectElements.forEach(element => {
-      element?.close();
-    });
-  }
-
-  spinnerNameDashboardEditListeners: string = 'DashboardEditListeners';
-
-  models: Model[];
-
-  dashboard: any; // DashboardX2
-
-  nav: NavState;
-  nav$ = this.navQuery.select().pipe(
-    tap(x => {
-      this.nav = x;
-      this.cd.detectChanges();
-    })
-  );
-
-  listenForm: FormGroup<Record<string, FormControl<string>>> = this.fb.group(
-    {}
-  );
+  dashboard: DashboardX2;
 
   constructor(
     public ref: DialogRef<DashboardEditListenersDialogData>,
-    private fb: FormBuilder,
-    private navQuery: NavQuery,
-    private spinnerService: SpinnerService,
-    private uiQuery: UiQuery,
-    private cd: ChangeDetectorRef
+    private uiQuery: UiQuery
   ) {}
 
-  async ngOnInit() {
-    this.dashboard = makeCopy(this.ref.data.dashboard) as DashboardX;
+  ngOnInit() {
+    this.dashboard = makeCopy(this.ref.data.dashboard);
 
-    let nav: NavState;
-    this.navQuery
-      .select()
-      .pipe(
-        tap(x => {
-          nav = x;
-        }),
-        take(1)
-      )
-      .subscribe();
+    this.dashboard.tiles.forEach(tile => {
+      let model: Model = this.ref.data.models.find(
+        m => m.modelId === tile.modelId
+      );
 
-    let apiService: ApiService = this.ref.data.apiService;
+      let swap: Record<string, string[]> = {};
 
-    let payload: ToBackendGetModelsRequest['input'] = {
-      projectId: nav.projectId,
-      repoId: nav.repoId,
-      branchId: nav.branchId,
-      envId: nav.envId,
-      filterByModelIds: (this.dashboard as DashboardX2).tiles.map(
-        tile => tile.modelId
-      )
-    };
+      Object.keys(tile.listen).forEach(modelFieldId => {
+        let dashboardFieldId: string = tile.listen[modelFieldId];
 
-    apiService
-      .req({
-        route: 'api/ToBackendGetModels',
-        payload: payload
-      })
-      .pipe(
-        tap(resp => {
-          if (resp.type !== 'Success') {
-            return;
-          }
+        if (isUndefined(swap[dashboardFieldId])) {
+          swap[dashboardFieldId] = [modelFieldId];
+        } else {
+          swap[dashboardFieldId].push(modelFieldId);
+        }
+      });
 
-          let output: ToBackendGetModelsOutput = resp.output;
-
-          this.models = output.models;
-
-          (this.dashboard as DashboardX2).tiles.forEach((x, tileIndex) => {
-            let model = this.models.find(m => m.modelId === x.modelId);
-
-            let swap: { [a: string]: string[] } = {};
-
-            Object.keys(x.listen).forEach(modelFieldId => {
-              let dashboardFieldId = x.listen[modelFieldId];
-
-              if (isUndefined(swap[dashboardFieldId])) {
-                swap[dashboardFieldId] = [modelFieldId];
-              } else {
-                swap[dashboardFieldId].push(modelFieldId);
-              }
-            });
-
-            let modelFields: { [a: string]: ModelField[] } = {};
-
-            let emptyField = <ModelField>{
-              id: undefined,
-              topLabel: EMPTY_MCONFIG_FIELD.topLabel
-            };
-
-            (this.dashboard as DashboardX2).fields.forEach(dashField => {
-              modelFields[dashField.id] = [
-                emptyField,
-                ...model.fields.filter(field =>
-                  isParameterListenerCompatible({
-                    field: field,
-                    modelId: model.modelId,
-                    modelType: model.type,
-                    listenerField: dashField
-                  })
-                )
-              ];
-
-              if (isUndefined(swap[dashField.id])) {
-                swap[dashField.id] = [undefined];
-              }
-            });
-
-            (x as TileX2).modelFields = modelFields;
-
-            (x as TileX2).mconfigListenSwap = swap;
-
-            Object.keys(swap).forEach(dFieldId => {
-              swap[dFieldId].forEach((id, ind) => {
-                this.listenForm.addControl(
-                  `${tileIndex}-----${dFieldId}-----${ind}`,
-                  new FormControl<string>(id)
-                );
-              });
-            });
-          });
-
-          this.cd.detectChanges();
-        }),
-        this.spinnerService.localTrack({
-          name: this.spinnerNameDashboardEditListeners
-        })
-      )
-      .subscribe();
+      prepareListenerRow({
+        row: tile,
+        model: model,
+        fields: this.dashboard.fields,
+        swap: swap
+      });
+    });
 
     setTimeout(() => {
       (document.activeElement as HTMLElement).blur();
     }, 0);
   }
 
-  listenerChange(item: {
-    tile: TileX2;
-    tileIndex: number;
-    dashboardFieldId: string;
-    i: number;
-    items: any;
-    selected: any;
-  }) {
-    let { dashboardFieldId, tile, tileIndex, i, items, selected } = item;
-
-    tile.mconfigListenSwap[dashboardFieldId][i] =
-      this.listenForm.controls[
-        `${tileIndex}-----${dashboardFieldId}-----${i}`
-      ].value;
-  }
-
-  addListener(item: {
-    tile: TileX2;
-    tileIndex: number;
-    dashboardFieldId: string;
-  }) {
-    let { tile, tileIndex, dashboardFieldId } = item;
-
-    this.listenForm.addControl(
-      `${tileIndex}-----${dashboardFieldId}-----${tile.mconfigListenSwap[dashboardFieldId].length}`,
-      new FormControl<string>(undefined)
-    );
-
-    tile.mconfigListenSwap[dashboardFieldId].push(undefined);
-  }
-
-  removeListener(item: {
-    event: MouseEvent;
-    tile: TileX2;
-    tileIndex: number;
-    index: number;
-    dashboardFieldId: string;
-  }) {
-    let { event, tile, tileIndex, index, dashboardFieldId } = item;
-
-    event.stopPropagation();
-
-    let mappings = tile.mconfigListenSwap[dashboardFieldId];
-
-    let newMappings = [
-      ...mappings.slice(0, index),
-      ...mappings.slice(index + 1)
-    ];
-
-    tile.mconfigListenSwap[dashboardFieldId] = newMappings;
-
-    this.listenForm.removeControl(
-      `${tileIndex}-----${dashboardFieldId}-----${index}`
-    );
-  }
-
   apply() {
     this.ref.close();
 
-    (this.dashboard as DashboardX2).tiles.forEach(x => {
+    this.dashboard.tiles.forEach(x => {
       let newListen: { [a: string]: string } = {};
 
       Object.keys(x.mconfigListenSwap).forEach(dashboardFieldId => {
@@ -276,20 +95,6 @@ export class DashboardEditListenersDialogComponent implements OnInit {
       isQueryCache: false,
       cachedQueryMconfigIds: []
     });
-  }
-
-  fieldSearchFn(term: string, modelField: ModelField) {
-    let haystack = [
-      isDefinedAndNotEmpty(modelField.groupLabel)
-        ? `${modelField.topLabel} ${modelField.groupLabel} - ${modelField.label}`
-        : `${modelField.topLabel} ${modelField.label}`
-    ];
-
-    let opts = {};
-    let uf = new uFuzzy(opts);
-    let idxs = uf.filter(haystack, term);
-
-    return idxs != null && idxs.length > 0;
   }
 
   cancel() {
