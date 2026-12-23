@@ -15,7 +15,7 @@ import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/
   selector: 'm-access-roles-picker',
   standalone: false,
   templateUrl: './access-roles-picker.component.html',
-  host: { class: 'block w-96 max-w-full' }
+  host: { class: 'block max-w-full' }
 })
 export class AccessRolesPickerComponent {
   readonly pickerId = input.required<string>();
