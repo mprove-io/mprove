@@ -1326,6 +1326,10 @@ ngneat-dialog {
   max-inline-size: 100%;
 }
 
+.unit-title-input {
+  width: 360px;
+}
+
 .aligned-fields {
   display: grid;
   grid-template-columns: fit-content(40%) minmax(0, 1fr);

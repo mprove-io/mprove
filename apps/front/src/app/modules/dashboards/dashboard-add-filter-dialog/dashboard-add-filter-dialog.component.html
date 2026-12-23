@@ -272,29 +272,22 @@
         </form>
       </div>
 
-      <div
-        class="aligned-field-row mt-6 items-start"
-        *ngIf="modelTypeForm.get('modelType').value === 'Malloy'"
-      >
-        <div class="flex flex-col">
+      @let isMalloy = modelTypeForm.get('modelType').value === 'Malloy';
+      @let isSuggestVisible =
+        isMalloy && fieldResultForm.get('fieldResult').value === 'string';
+      <div class="aligned-field-row items-start" [class.mt-6]="isMalloy">
+        <div class="flex flex-col" [class.invisible]="!isSuggestVisible">
           <div
-            *ngIf="fieldResultForm.get('fieldResult').value !== 'string'"
-            class="text-s1 flex h-10 items-center whitespace-nowrap text-base"
-          ></div>
-
-          <div
-            *ngIf="fieldResultForm.get('fieldResult').value === 'string'"
-            class="text-s1 flex h-10 items-center whitespace-nowrap text-base"
+            class="text-s1 flex items-center whitespace-nowrap text-base"
+            [class.h-10]="isMalloy"
+            [class.h-0]="!isMalloy"
             >Suggest values from</div
           >
         </div>
 
         <div
           class="relative flex h-9 w-9 flex-shrink-0"
-          *ngIf="
-            !suggestFieldsLoaded &&
-            fieldResultForm.get('fieldResult').value === 'string'
-          "
+          *ngIf="isSuggestVisible && !suggestFieldsLoaded"
         >
           <m-loading-spinner
             [name]="spinnerNameDashboardFilterSuggestFields"
@@ -302,10 +295,7 @@
         </div>
 
         <form
-          *ngIf="
-            suggestFieldsLoaded &&
-            fieldResultForm.get('fieldResult').value === 'string'
-          "
+          *ngIf="isSuggestVisible && suggestFieldsLoaded"
           [formGroup]="suggestFieldForm"
           class="min-w-0 max-w-full"
         >
