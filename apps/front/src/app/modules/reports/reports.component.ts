@@ -1016,12 +1016,6 @@ export class ReportsComponent implements OnInit, OnDestroy {
     });
   }
 
-  addMetric(): void {
-    this.myDialogService.showReportAddRow({
-      apiService: this.apiService
-    });
-  }
-
   editListeners(): void {
     let report: ReportX = this.report;
 

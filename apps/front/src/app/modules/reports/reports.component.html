@@ -785,21 +785,6 @@
               class="flex min-h-20 min-w-0 shrink-0 flex-wrap content-center items-center gap-x-5 gap-y-2 px-5 py-4 [&_button.searchable-picker-trigger]:px-1.5"
               role="group"
             >
-              <div
-                class="flex h-10 shrink-0 items-center"
-                [tp]="templateExplorer"
-                [tpIsEnabled]="isExplorer === false"
-              >
-                <button
-                  type="button"
-                  data-cy="metricsAddRowButton"
-                  class="panel-outline-action"
-                  (click)="addMetric()"
-                  [disabled]="isExplorer === false"
-                  >Add Metric</button
-                >
-              </div>
-
               <div class="flex h-10 shrink-0 items-center gap-2">
                 <div class="text-s1 text-ui-19 font-semibold">Detail</div>
 

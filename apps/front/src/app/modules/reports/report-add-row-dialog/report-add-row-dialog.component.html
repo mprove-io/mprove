@@ -52,23 +52,30 @@
       </button>
     </div>
 
-    <div class="flex min-h-44 min-w-0 flex-col items-start">
+    <div
+      class="aligned-fields min-h-[calc(2*(30px+theme(spacing.6)))] min-w-0 px-2.5"
+    >
       @if (rowType === 'metric') {
-        <m-searchable-picker
-          class="light-toolbar-hover inline-flex min-w-0 max-w-full"
-          label="Metric"
-          compact
-          emptyMessage="No metrics found"
-          testId="newMetricSelect"
-          popupWidth="var(--field-picker-popup-width)"
-          resultListHeight="var(--field-picker-results-height)"
-          align="start"
-          [useToolbarTextStyle]="true"
-          [options]="metricOptions"
-          [optionTemplate]="metricOption"
-          [value]="newMetricId"
-          (valueChange)="newMetricId = $event"
-        ></m-searchable-picker>
+        <div class="aligned-field-row min-h-[30px] items-center gap-x-1">
+          <div>Metric</div>
+
+          <m-searchable-picker
+            class="light-toolbar-hover inline-flex min-w-0 max-w-full justify-self-start"
+            label="Metric"
+            triggerClass="!text-base/5"
+            compact
+            emptyMessage="No metrics found"
+            testId="newMetricSelect"
+            popupWidth="var(--field-picker-popup-width)"
+            resultListHeight="var(--field-picker-results-height)"
+            align="start"
+            [useToolbarTextStyle]="true"
+            [options]="metricOptions"
+            [optionTemplate]="metricOption"
+            [value]="newMetricId"
+            (valueChange)="newMetricId = $event"
+          ></m-searchable-picker>
+        </div>
 
         <ng-template #metricOption let-option>
           @if (metricById.get(option.value); as metric) {
@@ -91,17 +98,19 @@
             }}</span>
           }
         </ng-template>
+      } @else if (rowType === 'empty') {
+        <div class="text-s1 flex min-h-[30px] items-center text-base">
+          An empty row will be added to the report
+        </div>
       }
 
       <div
         *ngIf="namedRowTypes.includes(rowType)"
-        class="grid w-full max-w-[600px] shrink-0 grid-cols-[85px_minmax(0,1fr)] items-start gap-y-1 px-2.5"
+        class="aligned-field-row items-center"
       >
-        <label
-          for="report-add-row-name"
-          class="text-s1 flex h-11 items-center font-semibold"
-          >Name</label
-        >
+        <label for="report-add-row-name" class="mb-6">{{
+          rowType === 'header' ? 'Header' : 'Name'
+        }}</label>
 
         <div [formGroup]="newNameForm" class="flex min-w-0 flex-col">
           <input
@@ -119,20 +128,18 @@
 
           <m-validation [control]="newNameForm.controls['name']"></m-validation>
         </div>
+      </div>
 
-        @if (rowType === 'formula') {
-          <label
-            for="report-add-row-formula"
-            class="text-s1 flex h-11 items-center font-semibold"
-            >Formula</label
-          >
+      @if (rowType === 'formula') {
+        <div class="aligned-field-row items-center">
+          <label for="report-add-row-formula" class="mb-6">Formula</label>
 
           <div [formGroup]="newFormulaForm" class="flex min-w-0 flex-col">
             <textarea
               id="report-add-row-formula"
               data-cy="newFormulaInput"
-              rows="2"
-              class="form-input border-s3 focus:border-m600 placeholder-s400 rounded-m-md w-full resize-none border font-mono text-lg transition-[border-color] focus:!border"
+              rows="1"
+              class="form-input border-s3 focus:border-m600 rounded-m-md max-h-[300px] min-h-[30px] w-full resize-none px-[10px] py-[5px] font-mono text-[12px]/[18px] [field-sizing:content]"
               [ngClass]="{
                 'border-r600':
                   newFormulaForm.controls['formula'].invalid &&
@@ -143,12 +150,11 @@
             ></textarea>
 
             <m-validation
-              class="mt-1"
               [control]="newFormulaForm.controls['formula']"
             ></m-validation>
           </div>
-        }
-      </div>
+        </div>
+      }
     </div>
   </div>
 

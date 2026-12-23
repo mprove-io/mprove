@@ -18,15 +18,14 @@
       '': params.data.rowType === 'header'
     }"
   >
-    <div class="flex max-w-min truncate">
-      <m-row-metric-label
-        [name]="params.value"
-        [isMetric]="false"
-        [isAddPrefixRowId]="false"
-        [isWrap]="false"
-        [rowId]="params.data.rowId"
-      ></m-row-metric-label>
-    </div>
+    <m-row-metric-label
+      class="block"
+      [name]="params.value"
+      [isMetric]="false"
+      [isAddPrefixRowId]="false"
+      [isWrap]="false"
+      [rowId]="params.data.rowId"
+    ></m-row-metric-label>
   </div>
 
   <div *ngIf="params.data.rowType === 'metric'" class="font-ms">
@@ -49,9 +48,9 @@
           [timeNodeLabel]="params.data.timeNodeLabel"
           [timeFieldLabel]="params.data.timeFieldLabel"
           [topLabel]="params.data.topLabel"
-          class="flex"
+          class="block min-w-0"
           [ngClass]="{
-            'hover:bg-m-basic-hover min-w-0 cursor-pointer px-3':
+            'hover:bg-m-basic-hover cursor-pointer px-3':
               isMetricNameOnlyClickable
           }"
           (click)="isMetricNameOnlyClickable && showDialog($event)"
