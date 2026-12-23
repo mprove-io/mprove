@@ -4,6 +4,8 @@
 
 <div
   class="group/metric-cell relative px-2.5"
+  [class.suppress-cell-hover]="rowPanel.isOpen() || isEditHoverSuppressed"
+  (pointermove)="isEditHoverSuppressed = false"
   [class.cursor-pointer]="
     !isMetricNameOnlyClickable &&
     (params.data.rowType === 'metric' || params.data.rowType === 'formula')
@@ -50,8 +52,11 @@
           [topLabel]="params.data.topLabel"
           class="block min-w-0"
           [ngClass]="{
-            'hover:bg-m-basic-hover cursor-pointer px-3':
-              isMetricNameOnlyClickable
+            'cursor-pointer px-3': isMetricNameOnlyClickable,
+            'hover:bg-m-basic-hover':
+              isMetricNameOnlyClickable &&
+              !rowPanel.isOpen() &&
+              !isEditHoverSuppressed
           }"
           (click)="isMetricNameOnlyClickable && showDialog($event)"
         ></m-row-metric-label
@@ -87,15 +92,20 @@
   <button
     #rowTrigger
     type="button"
-    class="text-s500 rounded-m-md absolute end-2.5 top-0.5 flex h-[22px] w-8 cursor-pointer items-center justify-center opacity-0 focus-visible:opacity-100 group-hover/metric-cell:opacity-100 [@media(hover:none)]:opacity-100"
+    class="text-s500 rounded-m-md absolute end-2.5 top-0.5 flex h-[22px] w-8 cursor-pointer items-center justify-center opacity-0 focus-visible:opacity-100 active:!opacity-0 aria-expanded:invisible [@media(hover:none)]:opacity-100"
     [ngClass]="{
-      'hover:bg-m-basic-hover': params.data.showMetricsParameters === true,
-      'hover:bg-m-basic-hover-extra': params.data.showMetricsParameters !== true
+      'group-hover/metric-cell:opacity-100': !isEditHoverSuppressed,
+      'hover:bg-m-basic-hover':
+        !isEditHoverSuppressed && params.data.showMetricsParameters === true,
+      'hover:bg-m-basic-hover-extra':
+        !isEditHoverSuppressed && params.data.showMetricsParameters !== true
     }"
     aria-haspopup="dialog"
     aria-label="Edit row"
     [attr.aria-expanded]="rowPanel.isOpen()"
-    (click)="$event.stopPropagation(); rowPanel.toggle()"
+    (click)="
+      $event.stopPropagation(); isEditHoverSuppressed = true; rowPanel.toggle()
+    "
   >
     <m-edit-icon aria-hidden="true"></m-edit-icon>
   </button>
@@ -106,7 +116,7 @@
   [trigger]="rowTrigger"
   label="Edit row"
   [content]="rowDetails"
-  preferSide
+  align="center"
 ></m-popup-panel>
 
 <ng-template #rowDetails>

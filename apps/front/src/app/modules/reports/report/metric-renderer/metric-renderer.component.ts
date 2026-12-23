@@ -26,6 +26,8 @@ export class MetricRendererComponent implements ICellRendererAngularComp {
 
   report: ReportX;
 
+  isEditHoverSuppressed = false;
+
   showMetricsModelName = false;
   showMetricsTimeFieldName = false;
 

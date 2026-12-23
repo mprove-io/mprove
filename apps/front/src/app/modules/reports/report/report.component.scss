@@ -11,7 +11,9 @@
   --ag-row-hover-color: var(--m-basic-hover);
 }
 
-:host ::ng-deep .report-metric-cell-hoverable:hover,
+:host
+  ::ng-deep
+  .report-metric-cell-hoverable:hover:not(:has(.suppress-cell-hover)),
 :host ::ng-deep .report-chart-cell:hover,
 :host ::ng-deep .report-data-cell:hover {
   @apply bg-m-basic-hover;

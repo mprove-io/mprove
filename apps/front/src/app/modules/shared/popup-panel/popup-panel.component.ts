@@ -63,15 +63,28 @@ export class PopupPanelComponent {
   readonly label = input.required<string>();
   readonly content = input.required<TemplateRef<unknown>>();
   readonly preferSide = input(false, { transform: booleanAttribute });
+  readonly align = input<ConnectedPosition['overlayX']>('end');
   readonly modal = input(true, { transform: booleanAttribute });
 
   readonly isOpen = signal(false);
 
-  readonly positions = computed<ConnectedPosition[]>(() =>
-    this.preferSide()
-      ? [...sidePositions, ...verticalPositions]
-      : verticalPositions
-  );
+  readonly positions = computed<ConnectedPosition[]>(() => {
+    let align: ConnectedPosition['overlayX'] = this.align();
+
+    let alignedPositions: ConnectedPosition[] = verticalPositions.map(
+      position => ({
+        ...position,
+        originX: align,
+        overlayX: align
+      })
+    );
+
+    let positions: ConnectedPosition[] = this.preferSide()
+      ? [...sidePositions, ...alignedPositions]
+      : alignedPositions;
+
+    return positions;
+  });
 
   toggle(): void {
     this.isOpen.set(!this.isOpen());
