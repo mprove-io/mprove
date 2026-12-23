@@ -12,16 +12,14 @@ import {
   FormBuilder,
   type FormControl,
   type FormGroup,
-  FormsModule,
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
 import { DialogRef } from '@ngneat/dialog';
 import { TippyDirective } from '@ngneat/helipopper';
 import { take, tap } from 'rxjs/operators';
-import { EMPTY_SPACE, EMPTY_SPACE_NAME } from '#common/constants/top-front';
+import { EMPTY_SPACE_NAME } from '#common/constants/top-front';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
-import { makeCopy } from '#common/functions/make-copy/make-copy';
 import { makeId } from '#common/functions/make-id/make-id';
 import type { DashboardX } from '#common/types/backend/parts/dashboard/dashboard-x';
 import type { Role } from '#common/types/backend/parts/role';
@@ -29,13 +27,9 @@ import type { ToBackendSaveCreateDashboardOutput } from '#common/types/backend/r
 import type { ToBackendSaveCreateDashboardRequest } from '#common/types/backend/routes/dashboards/save-create-dashboard/save-create-dashboard-request';
 import type { ToBackendGetRolesOutput } from '#common/types/backend/routes/roles/get-roles/get-roles-output';
 import type { ToBackendGetRolesRequest } from '#common/types/backend/routes/roles/get-roles/get-roles-request';
-import type { Space } from '#common/types/blockml/parts/space';
-import type { SpaceExtra } from '#common/types/front/ui/space-extra';
-import type { AccessRoleCombined } from '#common/types/shared/access-role-combined';
 import { makeUnitDisplayPath } from '#front/app/functions/make-unit-display-path';
-import { makeSpaceExtras } from '#front/app/functions/space/make-space-extras';
 import type { AccessRolesPickerComponent } from '#front/app/modules/shared/access-roles-picker/access-roles-picker.component';
-import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
+import type { SpacePickerComponent } from '#front/app/modules/shared/space-picker/space-picker.component';
 import { DashboardUnitsQuery } from '#front/app/queries/dashboard-units.query';
 import { MemberQuery } from '#front/app/queries/member.query';
 import { NavQuery, NavState } from '#front/app/queries/nav.query';
@@ -56,20 +50,14 @@ export type CreateDashboardDialogData = {
   templateUrl: './create-dashboard-dialog.component.html',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [
-    CommonModule,
-    FormsModule,
-    ReactiveFormsModule,
-    SharedModule,
-    TippyDirective
-  ]
+  imports: [CommonModule, ReactiveFormsModule, SharedModule, TippyDirective]
 })
 export class CreateDashboardDialogComponent implements OnInit {
   @ViewChild('dashboardsCreateDialogRoleSelect', { static: false })
   dashboardsCreateDialogRoleSelectElement: AccessRolesPickerComponent;
 
   @ViewChild('dashboardsCreateDialogSpaceSelect', { static: false })
-  dashboardsCreateDialogSpaceSelectElement: FormPickerComponent;
+  dashboardsCreateDialogSpaceSelectElement: SpacePickerComponent;
 
   @HostListener('window:keyup.esc')
   onEscKeyUp() {
@@ -79,8 +67,6 @@ export class CreateDashboardDialogComponent implements OnInit {
   }
 
   @ViewChild('dashboardTitle') dashboardTitleElement: ElementRef;
-
-  emptySpaceName = EMPTY_SPACE_NAME;
 
   dashboard: DashboardX;
   newDashboardPath: string;
@@ -94,8 +80,6 @@ export class CreateDashboardDialogComponent implements OnInit {
   roles: Role[] = [];
   selectedAccessRoles: string[] = [];
   selectedSpace: string;
-  combinedAccessRoles: AccessRoleCombined[] = [];
-  spacesPlusEmpty: SpaceExtra[] = [makeCopy(EMPTY_SPACE)];
   canSpecifyDashboardSpace = false;
 
   newDashboardId = makeId();
@@ -127,7 +111,6 @@ export class CreateDashboardDialogComponent implements OnInit {
     tap(x => {
       this.struct = x;
       if (this.selectedSpace !== undefined) {
-        this.updateCombinedAccessRoles();
         this.updatePath();
       }
       this.cd.detectChanges();
@@ -148,43 +131,6 @@ export class CreateDashboardDialogComponent implements OnInit {
     private cd: ChangeDetectorRef
   ) {}
 
-  makeSpaceExtrasPlusEmpty(item: { spaces: Space[] }): SpaceExtra[] {
-    let { spaces } = item;
-
-    let spaceExtras: SpaceExtra[] = makeSpaceExtras({
-      spaces: spaces ?? []
-    });
-
-    return [makeCopy(EMPTY_SPACE), ...spaceExtras];
-  }
-
-  updateCombinedAccessRoles() {
-    let selectedSpace: Space = this.struct?.spaces?.find(
-      x => x.space === this.selectedSpace
-    );
-
-    let combinedAccessRoles: AccessRoleCombined[] = (
-      selectedSpace?.accessRolesCombined ?? []
-    ).map(x => ({
-      role: x.role,
-      isDirect: false
-    }));
-
-    this.selectedAccessRoles.forEach(role => {
-      let existingRole: AccessRoleCombined = combinedAccessRoles.find(
-        x => x.role === role
-      );
-
-      if (existingRole) {
-        existingRole.isDirect = true;
-      } else {
-        combinedAccessRoles.push({ role: role, isDirect: true });
-      }
-    });
-
-    this.combinedAccessRoles = combinedAccessRoles;
-  }
-
   updatePath() {
     let alias = this.userQuery.getValue().alias;
     let nav = this.navQuery.getValue();
@@ -204,29 +150,19 @@ export class CreateDashboardDialogComponent implements OnInit {
   }
 
   spaceChange() {
-    this.updateCombinedAccessRoles();
     this.updatePath();
-  }
-
-  accessRolesChange() {
-    this.updateCombinedAccessRoles();
   }
 
   ngOnInit() {
     this.nav = this.navQuery.getValue();
     this.struct = this.structQuery.getValue();
 
-    this.spacesPlusEmpty = this.makeSpaceExtrasPlusEmpty({
-      spaces: this.struct.spaces
-    });
-
     let member = this.memberQuery.getValue();
 
     this.canSpecifyDashboardSpace =
       member.isAdmin === true || member.isEditor === true;
 
-    this.selectedSpace = EMPTY_SPACE.space;
-    this.updateCombinedAccessRoles();
+    this.selectedSpace = EMPTY_SPACE_NAME;
     this.updatePath();
 
     this.loadRoles();

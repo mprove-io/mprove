@@ -60,6 +60,9 @@
     "
     [cdkConnectedOverlayPositions]="positions()"
     [cdkConnectedOverlayViewportMargin]="8"
+    [cdkConnectedOverlayFlexibleDimensions]="coverTrigger()"
+    [cdkConnectedOverlayGrowAfterOpen]="coverTrigger()"
+    [cdkConnectedOverlayMinHeight]="coverTrigger() ? 120 : undefined"
     [cdkConnectedOverlayPush]="true"
     [cdkConnectedOverlayHasBackdrop]="!isTriggerToggleEnabled()"
     cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
@@ -69,6 +72,8 @@
   >
     <div
       class="rail-popup searchable-picker-popup"
+      [class.flex]="coverTrigger()"
+      [class.flex-col]="coverTrigger()"
       [class.searchable-picker-compact]="compact()"
       [class.popup-ultra-compact]="ultraCompactPopup()"
       [style.--searchable-picker-width]="popupWidth()"
@@ -103,7 +108,9 @@
         ? 'flex min-h-0 flex-auto flex-col pt-2'
         : isInline()
           ? 'flex h-full flex-col'
-          : ''
+          : coverTrigger()
+            ? 'flex min-h-0 flex-col'
+            : ''
     "
     (keydown)="moveFocus({ event: $event, resultList: searchResults })"
   >
@@ -222,6 +229,9 @@
       [class.flex-auto]="isCentered()"
       [class.content-start]="isCentered()"
       [class.max-h-72]="!isDialogSized && isResultListScrollable()"
+      [style.min-height]="
+        coverTrigger() ? 'var(--picker-option-row-height)' : null
+      "
       [class.overflow-y-auto]="isResultListScrollable()"
       [style.height]="isResultListScrollable() ? resultListHeight() : null"
       [style.max-height]="

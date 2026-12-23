@@ -44,7 +44,6 @@ import type { ToBackendGetRolesOutput } from '#common/types/backend/routes/roles
 import type { ToBackendGetRolesRequest } from '#common/types/backend/routes/roles/get-roles/get-roles-request';
 import type { Chart } from '#common/types/blockml/parts/chart/chart';
 import type { Model } from '#common/types/blockml/parts/model/model';
-import type { AccessRoleCombined } from '#common/types/shared/access-role-combined';
 import { makeUnitDisplayPath } from '#front/app/functions/make-unit-display-path';
 import { setValueAndMark } from '#front/app/functions/set-value-and-mark';
 import { getEditSpace } from '#front/app/functions/space/get-edit-space';
@@ -138,7 +137,6 @@ export class ChartSaveAsDialogComponent implements OnInit, OnDestroy {
   roles: Role[] = [];
   selectedAccessRoles: string[] = [];
   selectedSpace: string;
-  combinedAccessRoles: AccessRoleCombined[] = [];
   canSpecifyChartSpace = false;
   struct: StructState;
 
@@ -156,38 +154,8 @@ export class ChartSaveAsDialogComponent implements OnInit, OnDestroy {
     private cd: ChangeDetectorRef
   ) {}
 
-  updateCombinedAccessRoles() {
-    let selectedSpace = this.struct?.spaces?.find(
-      x => x.space === this.selectedSpace
-    );
-
-    let combinedAccessRoles = (selectedSpace?.accessRolesCombined ?? []).map(
-      x => ({
-        role: x.role,
-        isDirect: false
-      })
-    );
-
-    this.selectedAccessRoles.forEach(role => {
-      let existingRole = combinedAccessRoles.find(x => x.role === role);
-
-      if (existingRole) {
-        existingRole.isDirect = true;
-      } else {
-        combinedAccessRoles.push({ role: role, isDirect: true });
-      }
-    });
-
-    this.combinedAccessRoles = combinedAccessRoles;
-  }
-
   spaceChange() {
-    this.updateCombinedAccessRoles();
     this.updateNewChartPath();
-  }
-
-  accessRolesChange() {
-    this.updateCombinedAccessRoles();
   }
 
   ngOnInit() {
@@ -202,7 +170,6 @@ export class ChartSaveAsDialogComponent implements OnInit, OnDestroy {
 
     this.selectedAccessRoles = [...(this.chart.accessRoles || [])];
     this.selectedSpace = getEditSpace({ space: this.chart.space });
-    this.updateCombinedAccessRoles();
 
     setValueAndMark({
       control: this.titleForm.controls['title'],

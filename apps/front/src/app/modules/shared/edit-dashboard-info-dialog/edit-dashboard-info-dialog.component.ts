@@ -27,7 +27,6 @@ import type { ToBackendSaveModifyDashboardRequest } from '#common/types/backend/
 import type { ToBackendGetRolesOutput } from '#common/types/backend/routes/roles/get-roles/get-roles-output';
 import type { ToBackendGetRolesRequest } from '#common/types/backend/routes/roles/get-roles/get-roles-request';
 import type { RepoType } from '#common/types/disk/parts/repo/repo-type';
-import type { AccessRoleCombined } from '#common/types/shared/access-role-combined';
 import { isUnitInfoUnchanged } from '#front/app/functions/is-unit-info-unchanged';
 import { makeUnitDisplayPath } from '#front/app/functions/make-unit-display-path';
 import { setValueAndMark } from '#front/app/functions/set-value-and-mark';
@@ -97,7 +96,6 @@ export class EditDashboardInfoDialogComponent implements OnInit {
   roles: Role[] = [];
   selectedAccessRoles: string[] = [];
   selectedSpace: string;
-  combinedAccessRoles: AccessRoleCombined[] = [];
   canChangeSpace = false;
   struct: StructState;
 
@@ -114,38 +112,8 @@ export class EditDashboardInfoDialogComponent implements OnInit {
     private cd: ChangeDetectorRef
   ) {}
 
-  updateCombinedAccessRoles() {
-    let selectedSpace = this.struct?.spaces?.find(
-      x => x.space === this.selectedSpace
-    );
-
-    let combinedAccessRoles = (selectedSpace?.accessRolesCombined ?? []).map(
-      x => ({
-        role: x.role,
-        isDirect: false
-      })
-    );
-
-    this.selectedAccessRoles.forEach(role => {
-      let existingRole = combinedAccessRoles.find(x => x.role === role);
-
-      if (existingRole) {
-        existingRole.isDirect = true;
-      } else {
-        combinedAccessRoles.push({ role: role, isDirect: true });
-      }
-    });
-
-    this.combinedAccessRoles = combinedAccessRoles;
-  }
-
   spaceChange() {
-    this.updateCombinedAccessRoles();
     this.updateDashboardPath();
-  }
-
-  accessRolesChange() {
-    this.updateCombinedAccessRoles();
   }
 
   ngOnInit() {
@@ -165,7 +133,6 @@ export class EditDashboardInfoDialogComponent implements OnInit {
     this.selectedSpace = getEditSpace({
       space: this.ref.data.dashboardUnit.space
     });
-    this.updateCombinedAccessRoles();
     this.updateDashboardPath();
 
     this.loadRoles();

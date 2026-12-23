@@ -9,14 +9,12 @@
     class="text-base"
     label="Access Roles"
     [coverTrigger]="true"
-    popupWidth="24rem"
+    popupWidth="34rem"
     [items]="roles()"
     [multiple]="true"
     [searchable]="true"
-    [(ngModel)]="selectedAccessRoles"
-    (open)="rolesAtOpen = combinedAccessRoles()"
-    (close)="rolesAtOpen = undefined"
-    (selectionChange)="selectionChange.emit()"
+    [(ngModel)]="draftRoles"
+    (close)="draftRoles.set(selectedAccessRoles())"
     bindLabel="roleId"
     bindValue="roleId"
   >
@@ -25,20 +23,30 @@
     </ng-template>
 
     <ng-template #pickerHeader>
-      @if (combinedAccessRoles().length > 0) {
-        <div class="mb-2 flex max-h-24 flex-wrap gap-1 overflow-y-auto">
+      <div class="mb-3 flex items-center gap-3">
+        <div class="flex min-w-0 flex-1 flex-wrap gap-1">
           <ng-container
             *ngTemplateOutlet="roleChips; context: { isPopup: true }"
           ></ng-container>
         </div>
-      }
+        <button
+          class="bg-m600 text-m0 rounded-m-md shrink-0 px-3 py-2 text-base font-medium"
+          type="button"
+          (click)="apply()"
+          >Apply</button
+        >
+        <button
+          class="border-m600 text-m600 rounded-m-md shrink-0 border px-3 py-2 text-base font-medium"
+          type="button"
+          (click)="close()"
+          >Cancel</button
+        >
+      </div>
     </ng-template>
 
     <ng-template #roleChips let-isPopup="isPopup">
       @let visibleRoles =
-        isPopup
-          ? combinedAccessRoles()
-          : (rolesAtOpen ?? combinedAccessRoles());
+        isPopup ? draftCombinedRoles() : combinedAccessRoles();
       @for (accessRole of visibleRoles; track accessRole.role) {
         @let isRemovable = isPopup && accessRole.isDirect;
         <span
@@ -64,7 +72,7 @@
               [attr.aria-label]="'Remove ' + accessRole.role"
               (click)="
                 roleSelect.removeChip({
-                  index: selectedAccessRoles().indexOf(accessRole.role)
+                  index: draftRoles().indexOf(accessRole.role)
                 })
               "
             >
@@ -87,7 +95,7 @@
     </ng-template>
 
     <ng-template #pickerOption let-item="item">
-      @let isSelected = selectedAccessRoles().includes(item.roleId);
+      @let isSelected = draftRoles().includes(item.roleId);
       <span
         class="standard-checkbox-box border-m600 text-m0"
         aria-hidden="true"

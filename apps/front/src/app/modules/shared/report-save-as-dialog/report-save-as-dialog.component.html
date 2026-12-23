@@ -190,9 +190,9 @@
         #reportSaveAsDialogRoleSelect
         pickerId="reportSaveAsDialogRoleSelect"
         [roles]="roles"
-        [combinedAccessRoles]="combinedAccessRoles"
+        [spaces]="struct.spaces"
+        [selectedSpace]="selectedSpace"
         [(selectedAccessRoles)]="selectedAccessRoles"
-        (selectionChange)="accessRolesChange()"
       ></m-access-roles-picker>
     </div>
   </div>

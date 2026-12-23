@@ -29,7 +29,6 @@ import type { ToBackendSaveModifyDashboardRequest } from '#common/types/backend/
 import type { ToBackendGetRolesOutput } from '#common/types/backend/routes/roles/get-roles/get-roles-output';
 import type { ToBackendGetRolesRequest } from '#common/types/backend/routes/roles/get-roles/get-roles-request';
 import type { Dashboard } from '#common/types/blockml/parts/dashboard/dashboard';
-import type { AccessRoleCombined } from '#common/types/shared/access-role-combined';
 import { makeUnitDisplayPath } from '#front/app/functions/make-unit-display-path';
 import { getEditSpace } from '#front/app/functions/space/get-edit-space';
 import type { AccessRolesPickerComponent } from '#front/app/modules/shared/access-roles-picker/access-roles-picker.component';
@@ -92,7 +91,6 @@ export class DashboardSaveAsDialogComponent implements OnInit {
   roles: Role[] = [];
   selectedAccessRoles: string[] = [];
   selectedSpace: string;
-  combinedAccessRoles: AccessRoleCombined[] = [];
   canSpecifyReportSpace = false;
 
   alias: string;
@@ -139,38 +137,8 @@ export class DashboardSaveAsDialogComponent implements OnInit {
     private cd: ChangeDetectorRef
   ) {}
 
-  updateCombinedAccessRoles() {
-    let selectedSpace = this.struct?.spaces?.find(
-      x => x.space === this.selectedSpace
-    );
-
-    let combinedAccessRoles = (selectedSpace?.accessRolesCombined ?? []).map(
-      x => ({
-        role: x.role,
-        isDirect: false
-      })
-    );
-
-    this.selectedAccessRoles.forEach(role => {
-      let existingRole = combinedAccessRoles.find(x => x.role === role);
-
-      if (existingRole) {
-        existingRole.isDirect = true;
-      } else {
-        combinedAccessRoles.push({ role: role, isDirect: true });
-      }
-    });
-
-    this.combinedAccessRoles = combinedAccessRoles;
-  }
-
   spaceChange() {
-    this.updateCombinedAccessRoles();
     this.updatePaths();
-  }
-
-  accessRolesChange() {
-    this.updateCombinedAccessRoles();
   }
 
   ngOnInit() {
@@ -195,7 +163,6 @@ export class DashboardSaveAsDialogComponent implements OnInit {
     this.selectedSpace = this.canSpecifyReportSpace
       ? getEditSpace({ space: this.dashboard.space })
       : EMPTY_SPACE.space;
-    this.updateCombinedAccessRoles();
 
     let nav: NavState;
     this.navQuery
@@ -260,7 +227,6 @@ export class DashboardSaveAsDialogComponent implements OnInit {
     this.selectedDashboardPath = '';
     this.selectedAccessRoles = [];
     this.selectedSpace = EMPTY_SPACE.space;
-    this.updateCombinedAccessRoles();
     this.updatePaths();
   }
 
@@ -271,7 +237,6 @@ export class DashboardSaveAsDialogComponent implements OnInit {
     this.titleForm.controls['title'].setValue(undefined);
     this.selectedAccessRoles = [];
     this.selectedSpace = EMPTY_SPACE.space;
-    this.updateCombinedAccessRoles();
     this.updatePaths();
   }
 
@@ -474,7 +439,6 @@ export class DashboardSaveAsDialogComponent implements OnInit {
       this.titleForm.controls['title'].setValue(selectedDashboard.title);
       this.selectedAccessRoles = [...(selectedDashboard.accessRoles || [])];
       this.selectedSpace = getEditSpace({ space: selectedDashboard.space });
-      this.updateCombinedAccessRoles();
       this.updatePaths();
       this.cd.detectChanges();
     }

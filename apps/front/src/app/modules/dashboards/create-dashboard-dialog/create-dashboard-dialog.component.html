@@ -44,35 +44,14 @@
         <div>Only Admins and Editors can change space</div>
       </ng-template>
 
-      <m-form-picker
+      <m-space-picker
         #dashboardsCreateDialogSpaceSelect
-        data-cy="dashboardsCreateDialogSpaceSelect"
-        class="text-base"
-        [class.report-space-select-disabled]="
-          canSpecifyDashboardSpace === false
-        "
-        [items]="spacesPlusEmpty"
-        [multiple]="false"
-        [searchable]="true"
-        [clearable]="false"
-        [disabled]="canSpecifyDashboardSpace === false"
-        [(ngModel)]="selectedSpace"
-        (change)="spaceChange()"
-        bindLabel="label"
-        bindValue="space"
-      >
-        <ng-template #pickerLabel let-item="item">
-          <div mOverflowTooltip class="ml-1 truncate text-base">{{
-            item.space === emptySpaceName ? '' : item.label
-          }}</div>
-        </ng-template>
-
-        <ng-template #pickerOption let-item="item">
-          <div mOverflowTooltip class="ml-1 truncate text-base">{{
-            item.label
-          }}</div>
-        </ng-template>
-      </m-form-picker>
+        pickerId="dashboardsCreateDialogSpaceSelect"
+        [spaces]="struct.spaces"
+        [canChangeSpace]="canSpecifyDashboardSpace"
+        [(selectedSpace)]="selectedSpace"
+        (spaceChange)="spaceChange()"
+      ></m-space-picker>
     </div>
   </div>
 
@@ -84,9 +63,9 @@
         #dashboardsCreateDialogRoleSelect
         pickerId="dashboardsCreateDialogRoleSelect"
         [roles]="roles"
-        [combinedAccessRoles]="combinedAccessRoles"
+        [spaces]="struct.spaces"
+        [selectedSpace]="selectedSpace"
         [(selectedAccessRoles)]="selectedAccessRoles"
-        (selectionChange)="accessRolesChange()"
       ></m-access-roles-picker>
     </div>
   </div>

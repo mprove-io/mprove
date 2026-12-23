@@ -192,9 +192,9 @@
         #dashboardSaveAsDialogRoleSelect
         pickerId="dashboardSaveAsDialogRoleSelect"
         [roles]="roles"
-        [combinedAccessRoles]="combinedAccessRoles"
+        [spaces]="struct.spaces"
+        [selectedSpace]="selectedSpace"
         [(selectedAccessRoles)]="selectedAccessRoles"
-        (selectionChange)="accessRolesChange()"
       ></m-access-roles-picker>
     </div>
   </div>
