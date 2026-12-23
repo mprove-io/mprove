@@ -646,7 +646,7 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: 800
+      width: 700
     });
   }
 
