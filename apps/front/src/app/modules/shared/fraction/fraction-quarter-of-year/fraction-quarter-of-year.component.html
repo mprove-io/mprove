@@ -22,7 +22,7 @@
 
       <ng-template #pickerOption let-item="item">
         <div
-          class="flex flex-row gap-1"
+          class="fraction-type-option flex flex-row gap-1"
           [ngClass]="{
             'text-yellow-700': item.operator === fractionOperatorAnd
           }"
@@ -63,7 +63,9 @@
       </ng-template>
 
       <ng-template #pickerOption let-item="item">
-        <div mOverflowTooltip class="truncate">{{ item.label }}</div>
+        <div mOverflowTooltip class="fraction-fixed-option truncate">{{
+          item.label
+        }}</div>
       </ng-template>
     </m-form-picker>
   </div>

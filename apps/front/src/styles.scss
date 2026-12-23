@@ -1527,6 +1527,15 @@ ngneat-dialog .aligned-fields {
   }
 }
 
+.popup-option-list:has(.fraction-type-option, .fraction-fixed-option) {
+  --popup-list-font-size: theme('fontSize.base');
+  --popup-list-line-height: 24px;
+
+  &.overflow-y-auto {
+    max-height: min(600px, 80dvh);
+  }
+}
+
 .fraction-ts-controls {
   :is(
       m-searchable-picker,
@@ -1616,7 +1625,7 @@ ngneat-dialog .aligned-fields {
 }
 
 .parameter-toolbar-panel {
-  @apply text-s2 rounded-m-md w-fit max-w-full border px-3 py-1.5;
+  @apply text-s1 rounded-m-md w-fit max-w-full border px-3 py-1.5;
 
   --parameter-toolbar-divider-spacing: #{theme('spacing.1')};
   background-color: var(--table-header-background);
@@ -1650,7 +1659,7 @@ ngneat-dialog .aligned-fields {
   }
 
   .parameter-toolbar-header {
-    @apply text-s1 text-ui-19 flex min-h-10 min-w-0 flex-wrap items-center gap-x-2 gap-y-1;
+    @apply text-ui-19 flex min-h-10 min-w-0 flex-wrap items-center gap-x-2 gap-y-1;
 
     > :has(> .list-toolbar-action) {
       @apply ms-5;
@@ -1717,6 +1726,10 @@ ngneat-dialog .aligned-fields {
   m-fraction div[class~='h-9'][class~='items-center'],
   m-fraction .list-toolbar-action {
     @apply text-base;
+  }
+
+  .parameter-toolbar-label,
+  m-fraction .list-toolbar-action {
     color: inherit;
   }
 

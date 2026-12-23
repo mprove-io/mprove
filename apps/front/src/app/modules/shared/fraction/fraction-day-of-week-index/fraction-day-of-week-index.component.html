@@ -7,7 +7,6 @@
       #fractionDayOfWeekIndexTypeSelect
       data-cy="fractionDayOfWeekIndexTypeSelect"
       class="fraction-type-select"
-      resultListMaxHeight="min(26rem, 70dvh)"
       [items]="fractionDayOfWeekIndexTypesList"
       [clearable]="false"
       [searchable]="false"
@@ -23,7 +22,7 @@
 
       <ng-template #pickerOption let-item="item">
         <div
-          class="flex flex-row gap-1"
+          class="fraction-type-option flex flex-row gap-1"
           [ngClass]="{
             'text-yellow-700': item.operator === fractionOperatorAnd
           }"
