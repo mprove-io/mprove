@@ -53,7 +53,6 @@
     @apply rounded-m-md;
 
     padding-inline: var(--rail-item-padding-inline) 12px;
-    transition: background-color 120ms ease;
 
     &:is(:hover, :focus-visible) {
       background: var(--rail-hover);
@@ -236,8 +235,6 @@
 
   .rail-account-trigger,
   &.side-menu .rail-picker-select .form-picker-trigger {
-    transition: background-color 120ms ease;
-
     &:is(:hover, :focus-visible):not(:disabled, [aria-expanded='true']) {
       background: var(--rail-hover);
     }
@@ -627,9 +624,6 @@
   .rail-item,
   .rail-popup-trigger {
     cursor: pointer;
-    transition:
-      background-color 120ms ease,
-      color 120ms ease;
   }
 
   .rail-popup-trigger:hover:not(:disabled, [aria-expanded='true']),

@@ -10,7 +10,6 @@ m-auth-card {
   --auth-accent-ink: #0069a8; // Mprove favicon blue.
   --auth-accent-soft: #f0f9ff; // Mprove m50.
   --auth-danger: #bb5750;
-  --auth-ease: cubic-bezier(0.2, 0, 0, 1);
 
   display: flex;
   min-height: 100%;
@@ -124,7 +123,6 @@ m-auth-card {
     color: var(--auth-surface);
     font-weight: 500;
     text-align: center;
-    transition: background-color 120ms var(--auth-ease);
 
     &:hover:not(:disabled) {
       background: var(--auth-accent-ink);

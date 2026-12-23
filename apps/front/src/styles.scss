@@ -955,8 +955,9 @@ m-file-editor .cm-tooltip-hover:has(.cm-tooltip-lint) {
 
 ng-scrollbar {
   --scrollbar-track-thickness: var(--mprove-scrollbar-size);
-  --scrollbar-hover-opacity-transition-enter-duration: 200ms;
-  --scrollbar-hover-opacity-transition-leave-duration: 500ms;
+  --scrollbar-track-wrapper-transition: none;
+  --scrollbar-hover-opacity-transition-enter-duration: 0ms;
+  --scrollbar-hover-opacity-transition-leave-duration: 0ms;
   --scrollbar-hover-opacity-transition-leave-delay: 0ms;
 }
 

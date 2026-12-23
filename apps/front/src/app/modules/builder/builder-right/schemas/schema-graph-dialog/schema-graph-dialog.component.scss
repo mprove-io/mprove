@@ -147,7 +147,6 @@
   border: 1px solid #e5e7eb;
   cursor: pointer;
   opacity: 0;
-  transition: opacity 0.15s;
   .node-column:hover & {
     opacity: 1;
   }
