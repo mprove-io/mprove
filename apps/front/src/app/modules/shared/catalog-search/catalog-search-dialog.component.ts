@@ -34,7 +34,7 @@ type SearchRow = {
   templateUrl: './catalog-search-dialog.component.html'
 })
 export class CatalogSearchDialogComponent {
-  readonly minLength = 2;
+  readonly minLength = 1;
 
   readonly placeholder =
     this.ref.data.label === 'Models'
