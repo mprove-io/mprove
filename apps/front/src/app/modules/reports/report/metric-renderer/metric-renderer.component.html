@@ -3,7 +3,7 @@
   params.data.showMetricsParameters === true;
 
 <div
-  class="relative px-2.5"
+  class="group/metric-cell relative px-2.5"
   [class.cursor-pointer]="
     !isMetricNameOnlyClickable &&
     (params.data.rowType === 'metric' || params.data.rowType === 'formula')
@@ -85,17 +85,36 @@
   </div>
 
   <button
+    #rowTrigger
     type="button"
-    class="text-s500 rounded-m-md absolute end-2.5 top-0.5 flex h-[22px] w-8 cursor-pointer items-center justify-center [&_svg]:size-5"
+    class="text-s500 rounded-m-md absolute end-2.5 top-0.5 flex h-[22px] w-8 cursor-pointer items-center justify-center opacity-0 focus-visible:opacity-100 group-hover/metric-cell:opacity-100 [@media(hover:none)]:opacity-100"
     [ngClass]="{
       'hover:bg-m-basic-hover': params.data.showMetricsParameters === true,
       'hover:bg-m-basic-hover-extra': params.data.showMetricsParameters !== true
     }"
     aria-haspopup="dialog"
-    (click)="openRowDetails({ event: $event })"
+    aria-label="Edit row"
+    [attr.aria-expanded]="rowPanel.isOpen()"
+    (click)="$event.stopPropagation(); rowPanel.toggle()"
   >
-    <m-dots-vertical-icon aria-hidden="true"></m-dots-vertical-icon>
+    <m-edit-icon aria-hidden="true"></m-edit-icon>
   </button>
 </div>
+
+<m-popup-panel
+  #rowPanel
+  [trigger]="rowTrigger"
+  label="Edit row"
+  [content]="rowDetails"
+  preferSide
+></m-popup-panel>
+
+<ng-template #rowDetails>
+  <m-row
+    [reportId]="report.reportId"
+    [rowId]="params.data.rowId"
+    (closed)="rowPanel.close()"
+  ></m-row>
+</ng-template>
 
 <div *ngIf="uiQuery$ | async"></div>

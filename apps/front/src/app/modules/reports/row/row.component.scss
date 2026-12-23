@@ -1,0 +1,32 @@
+.row-editor {
+  --mprove-spacing-scale: calc(2 / 3);
+  --mprove-line-height-scale: calc(2 / 3);
+  --mprove-font-base: calc(1rem * 2 / 3);
+
+  font-size: var(--mprove-font-base);
+
+  ui-switch {
+    zoom: calc(2 / 3);
+  }
+
+  m-validation:not(:has(.validation-message)) {
+    display: none;
+  }
+}
+
+.row-fields {
+  display: grid;
+  grid-template-columns: min(96px, 40%) minmax(0, 1fr);
+  align-items: start;
+  gap: 6px 8px;
+  min-width: 0;
+
+  > span {
+    font-weight: 600;
+    line-height: 26px;
+  }
+
+  > m-validation {
+    grid-column: 2;
+  }
+}

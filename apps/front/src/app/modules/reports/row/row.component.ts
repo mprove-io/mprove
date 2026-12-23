@@ -1,16 +1,10 @@
-import {
-  ChangeDetectorRef,
-  Component,
-  HostListener,
-  ViewChild
-} from '@angular/core';
+import { ChangeDetectorRef, Component, input, output } from '@angular/core';
 import {
   FormBuilder,
   type FormControl,
   type FormGroup,
   Validators
 } from '@angular/forms';
-import { DialogRef } from '@ngneat/dialog';
 import { tap } from 'rxjs/operators';
 import {
   EMPTY_FORMAT_NUMBER,
@@ -21,28 +15,24 @@ import type { ReportX } from '#common/types/backend/parts/report/report-x';
 import type { Row } from '#common/types/blockml/parts/report/row/row';
 import type { RowChange } from '#common/types/blockml/parts/report/row/row-change';
 import { setValueAndMark } from '#front/app/functions/set-value-and-mark';
-import type { FormPickerComponent } from '#front/app/modules/shared/form-picker/form-picker.component';
 import { ReportQuery } from '#front/app/queries/report.query';
 import { StructQuery } from '#front/app/queries/struct.query';
 import { DataService } from '#front/app/services/data.service';
 import { ReportService } from '#front/app/services/report.service';
 import { ValidationService } from '#front/app/services/validation.service';
 
-export type RowDialogData = { reportId: string; rowId: string };
-
 @Component({
   standalone: false,
   selector: 'm-row',
+  styleUrl: './row.component.scss',
   templateUrl: './row.component.html'
 })
 export class RowComponent {
-  @ViewChild('formatNumberSelect', { static: false })
-  formatNumberSelectElement: FormPickerComponent;
+  readonly reportId = input.required<string>();
 
-  @HostListener('window:keyup.esc')
-  onEscKeyUp() {
-    this.formatNumberSelectElement?.close();
-  }
+  readonly rowId = input.required<string>();
+
+  readonly closed = output<void>();
 
   formulaForm: FormGroup<{
     formula: FormControl<string>;
@@ -81,20 +71,22 @@ export class RowComponent {
     ])
   });
 
+  readonly manualFormat = 'Manual';
+
+  selectedFormat: string;
+
   isShowFormatOptions = false;
 
   row?: Row;
   report$ = this.reportQuery.select().pipe(
     tap(report => {
       let row: Row =
-        report.reportId === this.ref.data.reportId
-          ? report.rows.find(
-              candidate => candidate.rowId === this.ref.data.rowId
-            )
+        report.reportId === this.reportId()
+          ? report.rows.find(candidate => candidate.rowId === this.rowId())
           : undefined;
 
       if (!isDefined(row)) {
-        this.ref.close();
+        this.closed.emit();
 
         return;
       }
@@ -108,10 +100,11 @@ export class RowComponent {
       let struct = this.structQuery.getValue();
 
       this.formatNumberExamples = FORMAT_NUMBER_EXAMPLES.map(example => ({
-        ...example,
+        value: example.id,
+        id: example.id,
         output:
           example.id === EMPTY_FORMAT_NUMBER
-            ? 'Empty'
+            ? 'None'
             : this.dataService.d3FormatValue({
                 value: example.input,
                 formatNumber: example.id,
@@ -123,6 +116,11 @@ export class RowComponent {
                 thousandsSeparator: struct.mproveConfig.thousandsSeparator
               })
       }));
+
+      this.formatNumberExamples.splice(1, 0, {
+        value: this.manualFormat,
+        output: this.manualFormat
+      });
 
       if (row.rowType === 'formula') {
         setValueAndMark({
@@ -139,9 +137,19 @@ export class RowComponent {
       }
 
       if (row.rowType === 'formula' || row.rowType === 'metric') {
+        let format: string = row.formatNumber ?? EMPTY_FORMAT_NUMBER;
+
+        if (this.selectedFormat !== this.manualFormat) {
+          this.selectedFormat = FORMAT_NUMBER_EXAMPLES.some(
+            x => x.id === format
+          )
+            ? format
+            : this.manualFormat;
+        }
+
         setValueAndMark({
           control: this.formatNumberForm.controls['formatNumber'],
-          value: row.formatNumber
+          value: format
         });
 
         setValueAndMark({
@@ -159,11 +167,10 @@ export class RowComponent {
     })
   );
 
-  formatNumberExamples: any = [];
+  formatNumberExamples: { value: string; id?: string; output: string }[] = [];
 
   constructor(
     private cd: ChangeDetectorRef,
-    private ref: DialogRef<RowDialogData>,
     private structQuery: StructQuery,
     private fb: FormBuilder,
     private reportService: ReportService,
@@ -219,12 +226,25 @@ export class RowComponent {
     });
   }
 
-  formatNumberBlur() {
-    (document.activeElement as HTMLElement).blur();
+  selectFormat(item: { value: string }): void {
+    let { value } = item;
 
+    this.selectedFormat = value;
+
+    if (value !== this.manualFormat) {
+      this.formatNumberForm.controls.formatNumber.setValue(value);
+
+      this.formatNumberBlur();
+    }
+  }
+
+  formatNumberBlur() {
     let value = this.formatNumberForm.controls['formatNumber'].value;
 
-    if (!this.formatNumberForm.valid || this.row.formatNumber === value) {
+    if (
+      !this.formatNumberForm.valid ||
+      (this.row.formatNumber ?? EMPTY_FORMAT_NUMBER) === value
+    ) {
       return;
     }
 
@@ -304,7 +324,7 @@ export class RowComponent {
       reportFields: report.fields,
       chart: undefined
     });
-    this.ref.close();
+    this.closed.emit();
   }
 
   toggleShowFormatOptions() {

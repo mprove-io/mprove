@@ -1,86 +1,109 @@
-<div class="flex w-full flex-col p-5 pe-14" *ngIf="row as row">
-  <div class="flex flex-wrap items-start">
-    <div class="flex h-11 flex-row items-center text-lg">
-      <div class="text-s1 flex items-center font-semibold">Row</div>
-
-      <div class="ml-5 flex w-[26px] items-center">{{ row.rowId }}</div>
-
-      <div class="ml-5 flex flex-row">
-        <button
-          type="button"
-          data-cy="deleteRowButton"
-          class="hover:bg-m-basic-hover text-s500 rounded-m-md flex h-9 w-9 flex-shrink-0 items-center justify-center focus:outline-none"
-          (click)="deleteRow()"
-        >
-          <m-trash-icon></m-trash-icon>
-        </button>
-      </div>
+<div
+  *ngIf="row as row"
+  class="row-editor filter-editor-ultra-compact searchable-picker-compact text-s1 flex w-[380px] max-w-full flex-col gap-[6px]"
+>
+  <div class="row-fields">
+    <span class="font-semibold">Row</span>
+    <div class="flex items-center gap-3">
+      <span>{{ row.rowId }}</span>
+      <button
+        type="button"
+        data-cy="deleteRowButton"
+        class="standard-table-icon-action text-s500 cursor-pointer"
+        aria-label="Delete row"
+        tp="Delete row"
+        (click)="deleteRow()"
+      >
+        <m-trash-icon></m-trash-icon>
+      </button>
     </div>
-
-    <div class="ml-9 flex h-11 flex-row items-center space-x-5">
-      <div class="text-s1 flex items-center font-semibold">Type</div>
-
-      <div class="flex items-center">{{ row.rowType | capitalize }}</div>
-    </div>
-
-    <div
-      class="ml-8 flex h-11 flex-row items-center"
-      *ngIf="row.rowType !== 'empty' && row.rowType !== 'header'"
-    >
-      <label class="chart-setting-switch">
-        <span class="chart-setting-label">Format #</span>
-
-        <ui-switch
-          data-cy="rowFormatButton"
-          class="flex items-center"
-          color="#64BD63"
-          [checked]="isShowFormatOptions"
-          (change)="toggleShowFormatOptions()"
-        ></ui-switch>
-      </label>
-    </div>
+    <span class="font-semibold">Type</span>
+    <div class="self-center">{{ row.rowType | capitalize }}</div>
   </div>
 
-  <div class="divide-s300 ml-[20px] mr-[20px] mt-7 divide-y">
-    <div></div>
-    <div></div>
-  </div>
+  @if (row.rowType === 'formula' || row.rowType === 'header') {
+    <div [formGroup]="nameForm" class="row-fields mt-[10px]">
+      <span id="row-name-label">{{
+        row.rowType === 'header' ? 'Header' : 'Name'
+      }}</span>
+      <input
+        aria-labelledby="row-name-label"
+        autocomplete="off"
+        data-cy="nameInput"
+        class="form-input border-s3 focus:border-m600 rounded-m-md w-full"
+        [class.border-r600]="
+          nameForm.controls.name.invalid && nameForm.controls.name.touched
+        "
+        formControlName="name"
+        (blur)="nameBlur()"
+      />
+      <m-validation [control]="nameForm.controls.name"></m-validation>
+    </div>
+  }
 
-  <div
-    class="mt-7 flex flex-col"
-    *ngIf="
-      isShowFormatOptions === true &&
-      (row.rowType === 'formula' || row.rowType === 'metric')
-    "
-  >
-    <div class="flex flex-wrap items-start gap-x-10 gap-y-7">
-      <div class="flex flex-wrap items-center gap-x-2 gap-y-5">
-        <div class="text-s1 flex flex-shrink-0 items-center font-semibold"
-          >Format Number</div
-        >
+  @if (row.rowType === 'formula') {
+    <div [formGroup]="formulaForm" class="row-fields">
+      <span id="row-formula-label">Formula SQL</span>
+      <textarea
+        aria-labelledby="row-formula-label"
+        data-cy="formulaInput"
+        rows="1"
+        class="form-input border-s3 focus:border-m600 placeholder-s400 rounded-m-md max-h-[150px] min-h-[26px] w-full resize-none px-[6px] py-[3px] font-mono text-[12px]/[18px] [field-sizing:content]"
+        [class.border-r600]="
+          formulaForm.controls.formula.invalid &&
+          formulaForm.controls.formula.touched
+        "
+        formControlName="formula"
+        placeholder="$A + $B"
+        (blur)="formulaBlur()"
+      ></textarea>
+      <m-validation [control]="formulaForm.controls.formula"></m-validation>
+    </div>
+  }
 
-        <form
-          [formGroup]="formatNumberForm"
-          class="relative flex flex-wrap gap-y-3"
-        >
+  @if (row.rowType === 'formula' || row.rowType === 'metric') {
+    @let formatNumber = formatNumberForm.controls.formatNumber;
+
+    <label class="chart-setting-switch -ms-3 mt-[10px] !w-fit">
+      <span class="text-s1 font-semibold">Format</span>
+      <ui-switch
+        data-cy="rowFormatButton"
+        ariaLabel="Format"
+        class="flex cursor-pointer items-center"
+        color="#64BD63"
+        [checked]="isShowFormatOptions"
+        (change)="toggleShowFormatOptions()"
+      ></ui-switch>
+    </label>
+
+    @if (isShowFormatOptions) {
+      <div class="row-fields">
+        <span id="row-format-label">Format Number</span>
+        <div class="flex min-w-0 items-start gap-2">
           <m-form-picker
-            #formatNumberSelect
             data-cy="formatNumberSelect"
-            class="format-number-select h-15 mr-5 text-base"
+            label="Format Number"
+            selectionPlaceholder="None"
+            compact
+            class="min-w-0 [&_button]:h-[26px]"
             [items]="formatNumberExamples"
             [clearable]="false"
             [searchable]="false"
-            (change)="formatNumberBlur()"
-            bindLabel="label"
-            bindValue="id"
-            formControlName="formatNumber"
+            (ngModelChange)="selectFormat({ value: $event })"
+            bindLabel="output"
+            bindValue="value"
+            [ngModel]="selectedFormat"
           >
             <ng-template #pickerLabel let-item="item">
-              <m-format-number
-                [inputItem]="item"
-                [isOption]="false"
-                class="ml-1 flex"
-              ></m-format-number>
+              @if (item.id) {
+                <m-format-number
+                  [inputItem]="item"
+                  [isOption]="false"
+                  class="ml-1 flex"
+                ></m-format-number>
+              } @else {
+                {{ item.output }}
+              }
             </ng-template>
 
             <ng-template #pickerOption let-item="item">
@@ -91,170 +114,80 @@
               ></m-format-number>
             </ng-template>
           </m-form-picker>
-
-          <div class="relative">
+          @if (selectedFormat === manualFormat) {
             <input
+              aria-labelledby="row-format-label"
               autocomplete="off"
               data-cy="formatNumberInput"
-              class="form-input border-s3 focus:border-m600 rounded-m-md w-[150px] resize-none"
-              [ngClass]="{
-                'border-r600':
-                  formatNumberForm.controls['formatNumber'].invalid &&
-                  formatNumberForm.controls['formatNumber'].touched
-              }"
-              formControlName="formatNumber"
-              placeholder=""
+              class="form-input border-s3 focus:border-m600 rounded-m-md min-w-0 flex-1"
+              [class.border-r600]="formatNumber.invalid && formatNumber.touched"
+              [formControl]="formatNumber"
               (blur)="formatNumberBlur()"
             />
-            <m-validation
-              class="absolute -bottom-[22px] left-0"
-              [control]="formatNumberForm.controls['formatNumber']"
-            ></m-validation>
-          </div>
-        </form>
+          }
+        </div>
+        <m-validation [control]="formatNumber"></m-validation>
       </div>
 
-      <div
-        class="flex h-11 flex-row items-center space-x-5"
-        *ngIf="
-          !!formatNumberForm.controls['formatNumber'].value &&
-          formatNumberForm.controls['formatNumber'].value?.indexOf('$') > -1
-        "
-      >
-        <div class="text-s1 flex flex-shrink-0 items-center font-semibold"
-          >Currency Prefix</div
-        >
+      @let isCurrencyEnabled = formatNumber.value?.includes('$');
 
-        <div [formGroup]="currencyPrefixForm" class="relative flex w-[100px]">
+      <div class="row-fields">
+        <span
+          id="row-prefix-label"
+          class="col-start-1"
+          [class.text-s400]="!isCurrencyEnabled"
+          [attr.tabindex]="isCurrencyEnabled ? null : 0"
+          tp="Include $ in Format Number to enable Currency Prefix"
+          [tpIsEnabled]="!isCurrencyEnabled"
+          >Currency Prefix</span
+        >
+        <div *ngIf="isCurrencyEnabled" [formGroup]="currencyPrefixForm">
           <input
+            aria-labelledby="row-prefix-label"
             autocomplete="off"
             data-cy="currencyPrefixInput"
-            class="form-input border-s3 focus:border-m600 rounded-m-md w-full resize-none"
-            [ngClass]="{
-              'border-r600':
-                currencyPrefixForm.controls['currencyPrefix'].invalid &&
-                currencyPrefixForm.controls['currencyPrefix'].touched
-            }"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-full"
+            [class.border-r600]="
+              currencyPrefixForm.controls.currencyPrefix.invalid &&
+              currencyPrefixForm.controls.currencyPrefix.touched
+            "
             formControlName="currencyPrefix"
-            placeholder=""
             (blur)="currencyPrefixBlur()"
           />
           <m-validation
-            class="absolute -bottom-[22px] left-0"
-            [control]="currencyPrefixForm.controls['currencyPrefix']"
+            [control]="currencyPrefixForm.controls.currencyPrefix"
           ></m-validation>
         </div>
-      </div>
 
-      <div
-        class="flex h-11 flex-row items-center space-x-5"
-        *ngIf="
-          !!formatNumberForm.controls['formatNumber'].value &&
-          formatNumberForm.controls['formatNumber'].value?.indexOf('$') > -1
-        "
-      >
-        <div class="text-s1 flex flex-shrink-0 items-center font-semibold"
-          >Currency Suffix</div
+        <span
+          id="row-suffix-label"
+          class="col-start-1"
+          [class.text-s400]="!isCurrencyEnabled"
+          [attr.tabindex]="isCurrencyEnabled ? null : 0"
+          tp="Include $ in Format Number to enable Currency Suffix"
+          [tpIsEnabled]="!isCurrencyEnabled"
+          >Currency Suffix</span
         >
-
-        <div [formGroup]="currencySuffixForm" class="relative flex w-[100px]">
+        <div *ngIf="isCurrencyEnabled" [formGroup]="currencySuffixForm">
           <input
+            aria-labelledby="row-suffix-label"
             autocomplete="off"
             data-cy="currencySuffixInput"
-            class="form-input border-s3 focus:border-m600 rounded-m-md w-full resize-none"
-            [ngClass]="{
-              'border-r600':
-                currencySuffixForm.controls['currencySuffix'].invalid &&
-                currencySuffixForm.controls['currencySuffix'].touched
-            }"
+            class="form-input border-s3 focus:border-m600 rounded-m-md w-full"
+            [class.border-r600]="
+              currencySuffixForm.controls.currencySuffix.invalid &&
+              currencySuffixForm.controls.currencySuffix.touched
+            "
             formControlName="currencySuffix"
-            placeholder=""
             (blur)="currencySuffixBlur()"
           />
           <m-validation
-            class="absolute -bottom-[22px] left-0"
-            [control]="currencySuffixForm.controls['currencySuffix']"
+            [control]="currencySuffixForm.controls.currencySuffix"
           ></m-validation>
         </div>
       </div>
-    </div>
-
-    <div class="divide-s300 ml-[20px] mr-[20px] mt-7 divide-y">
-      <div></div>
-      <div></div>
-    </div>
-  </div>
-
-  <div
-    *ngIf="row.rowType !== 'empty' && row.rowType !== 'metric'"
-    class="mt-7 flex h-11 flex-row items-center space-x-5"
-  >
-    <div
-      class="text-s1 flex flex-shrink-0 items-center font-semibold"
-      [ngClass]="{
-        'w-[110px]': row.rowType === 'formula',
-        'w-[70px]': row.rowType === 'header'
-      }"
-      >Name</div
-    >
-
-    <div
-      [formGroup]="nameForm"
-      class="relative flex w-full max-w-[550px] flex-1"
-    >
-      <input
-        autocomplete="off"
-        data-cy="nameInput"
-        class="form-input border-s3 focus:border-m600 rounded-m-md w-full min-w-[100px] resize-none"
-        [ngClass]="{
-          'border-r600':
-            nameForm.controls['name'].invalid &&
-            nameForm.controls['name'].touched
-        }"
-        formControlName="name"
-        placeholder=""
-        (blur)="nameBlur()"
-      />
-      <m-validation
-        class="absolute -bottom-[22px] left-0"
-        [control]="nameForm.controls['name']"
-      ></m-validation>
-    </div>
-  </div>
-
-  <div
-    *ngIf="row.rowType === 'formula'"
-    class="mt-7 flex flex-1 flex-row items-start space-x-5"
-  >
-    <div
-      class="text-s1 mt-3 flex w-[110px] flex-shrink-0 items-center font-semibold"
-      >Formula SQL</div
-    >
-
-    <div [formGroup]="formulaForm" class="relative flex max-w-[550px] flex-1">
-      <textarea
-        data-cy="formulaInput"
-        class="form-input border-s3 focus:border-m600 placeholder-s400 rounded-m-md max-h-[150px] min-h-[95px] w-full min-w-[300px] resize-y font-mono"
-        [ngClass]="{
-          'border-r600':
-            formulaForm.controls['formula'].invalid &&
-            formulaForm.controls['formula'].touched
-        }"
-        formControlName="formula"
-        placeholder="$A + $B"
-        (blur)="formulaBlur()"
-      ></textarea>
-      <m-validation
-        class="absolute -bottom-[22px] left-0"
-        [control]="formulaForm.controls['formula']"
-      ></m-validation>
-    </div>
-  </div>
-
-  <div class="divide-s300 ml-[20px] mr-[20px] divide-y">
-    <div></div>
-    <div></div>
-  </div>
+    }
+  }
 </div>
 
 <div *ngIf="report$ | async"></div>

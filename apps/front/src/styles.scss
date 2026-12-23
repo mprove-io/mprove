@@ -729,8 +729,14 @@ input:is(
   }
 }
 
-textarea:is(.form-input, .form-textarea):not(:focus) {
-  border-color: var(--ui-line-color);
+textarea:is(.form-input, .form-textarea) {
+  @apply focus:border-m600;
+
+  transition: border-color 150ms cubic-bezier(0.2, 0, 0, 1);
+
+  &:not(:focus) {
+    border-color: var(--ui-line-color);
+  }
 }
 
 :is(input, textarea)::placeholder {
@@ -792,10 +798,8 @@ button[m-query-action].bg-m600[aria-busy='true'] {
 }
 
 @media (forced-colors: none) {
-  .form-textarea:focus {
-    border-width: 1.5px;
-    --tw-ring-offset-shadow: 0 0 transparent;
-    --tw-ring-shadow: 0 0 transparent;
+  textarea:is(.form-input, .form-textarea):focus {
+    box-shadow: none;
   }
 
   // Mark keyboard focus without a border on controls that don't edit text.

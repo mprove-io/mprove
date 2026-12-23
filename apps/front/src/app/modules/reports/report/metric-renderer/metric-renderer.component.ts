@@ -1,5 +1,4 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
-import { DialogService } from '@ngneat/dialog';
 import { ICellRendererAngularComp } from 'ag-grid-angular';
 import { ICellRendererParams } from 'ag-grid-community';
 import { tap } from 'rxjs';
@@ -14,7 +13,6 @@ import { UiQuery } from '#front/app/queries/ui.query';
 import { ApiService } from '#front/app/services/api.service';
 import { DataService } from '#front/app/services/data.service';
 import { MyDialogService } from '#front/app/services/my-dialog.service';
-import { RowComponent, type RowDialogData } from '../../row/row.component';
 
 @Component({
   standalone: false,
@@ -42,7 +40,6 @@ export class MetricRendererComponent implements ICellRendererAngularComp {
 
   constructor(
     private cd: ChangeDetectorRef,
-    private dialogService: DialogService,
     private structQuery: StructQuery,
     private uiQuery: UiQuery,
     private reportQuery: ReportQuery,
@@ -66,10 +63,10 @@ export class MetricRendererComponent implements ICellRendererAngularComp {
   update(params: ICellRendererParams<DataRow>) {
     this.params = params;
 
+    this.report = this.reportQuery.getValue();
+
     if (this.params.data.rowType === 'metric') {
       let struct = this.structQuery.getValue();
-
-      this.report = this.reportQuery.getValue();
 
       this.metric = struct.metrics.find(
         y => y.metricId === this.params.data.metricId
@@ -81,23 +78,6 @@ export class MetricRendererComponent implements ICellRendererAngularComp {
     this.myDialogService.showRowAddFilter({
       apiService: this.apiService,
       reportSelectedNode: this.params.node
-    });
-  }
-
-  openRowDetails(item: { event: MouseEvent }): void {
-    let { event } = item;
-
-    event.stopPropagation();
-
-    let data: RowDialogData = {
-      reportId: this.reportQuery.getValue().reportId,
-      rowId: this.params.data.rowId
-    };
-
-    this.dialogService.open(RowComponent, {
-      data: data,
-      width: 'min(1100px, 95vw)',
-      maxHeight: '90vh'
     });
   }
 
