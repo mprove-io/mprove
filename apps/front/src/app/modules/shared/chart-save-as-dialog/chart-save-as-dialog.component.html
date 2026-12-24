@@ -5,8 +5,12 @@
 >
   <div
     data-cy="chartSaveAsDialogTitle"
-    class="text-s2 mb-9 mt-5 flex-grow text-left text-2xl font-semibold"
+    class="text-s2 mt-5 flex-grow text-left text-2xl font-semibold"
     >Save As</div
+  >
+
+  <div class="text-s2 mb-9 mt-5 flex-grow text-left text-base font-normal"
+    >{{ chart.draft === true ? 'Draft' : 'Chart' }} {{ chart.chartId }}</div
   >
 
   <div
@@ -35,7 +39,7 @@
     class="mt-5 flex h-9 flex-row items-center"
   >
     <div
-      class="flex cursor-pointer flex-row items-center"
+      class="flex shrink-0 cursor-pointer flex-row items-center"
       (click)="tileOfDashboardOnClick()"
     >
       <button
@@ -54,7 +58,7 @@
       >
     </div>
 
-    <div class="flex flex-row items-center">
+    <div class="flex min-w-0 flex-row items-center">
       <div
         class="relative mx-5 flex h-9 w-9 flex-shrink-0"
         *ngIf="!dashboardUnits && chartSaveAs === 'TILE_OF_DASHBOARD'"
@@ -67,6 +71,8 @@
         data-cy="chartSaveAsDialogDashboardSelect"
         *ngIf="!!dashboardUnits && chartSaveAs === 'TILE_OF_DASHBOARD'"
         class="text-base"
+        popupWidth="max-content"
+        popupMinWidth="min(24rem, calc(100vw - 1rem))"
         [items]="dashboardUnits"
         [searchable]="false"
         [clearable]="false"
@@ -76,80 +82,54 @@
         bindLabel="title"
         bindValue="dashboardId"
       >
-        <ng-template #pickerLabel #pickerOption let-item="item">
+        <ng-template #pickerLabel let-item="item">
+          <span mOverflowTooltip class="flex-1 truncate">
+            {{ item.title || item.dashboardId }}
+          </span>
+          @if (item.author) {
+            <span mOverflowTooltip class="ml-3 truncate font-semibold">
+              {{ item.author }}
+            </span>
+          }
+        </ng-template>
+
+        <ng-template #pickerOption let-item="item">
           <div
-            class="ml-1 flex flex-row"
+            class="flex min-w-0 max-w-[40rem] flex-auto items-center gap-5 pl-1 pr-4"
             [tpIsEnabled]="item.canEditOrDeleteDashboard === false"
             tp="Dashboard can be modified by author and project members with ProjectAdmin or FilesEditor role. Try to save dashboard as new to become an author."
           >
-            <div class="flex truncate">
-              <div mOverflowTooltip class="truncate">
-                {{ item.title || item.dashboardId }}
-              </div>
+            <div mOverflowTooltip class="min-w-0 flex-auto truncate">
+              {{ item.title || item.dashboardId }}
             </div>
-            <div class="flex flex-grow"></div>
-            <div class="ml-5 mr-5 flex flex-shrink-0 font-semibold">{{
-              item.author
-            }}</div>
+            <div
+              mOverflowTooltip
+              class="max-w-[50%] shrink-0 truncate text-right font-semibold"
+            >
+              {{ item.author }}
+            </div>
           </div>
         </ng-template>
       </m-form-picker>
+
+      <div
+        class="relative ml-2 h-9 w-9 shrink-0"
+        *ngIf="chartSaveAs === 'TILE_OF_DASHBOARD' && !!selectedDashboardId"
+      >
+        <m-loading-spinner
+          size="small"
+          [name]="spinnerNameChartSaveAsDashboard"
+        ></m-loading-spinner>
+      </div>
     </div>
   </div>
 
-  <div class="aligned-field-group mt-8 min-h-[135px]">
-    <ng-container *ngIf="chartSaveAs === 'NEW_CHART'">
-      <div class="aligned-field-row items-start">
-        <div class="flex flex-col">
-          <div
-            class="text-s1 flex h-10 shrink-0 items-center whitespace-nowrap text-base"
-            >Space</div
-          >
-        </div>
-
-        <div
-          class="flex min-w-0 flex-col items-start"
-          tp="Admin or Editor role required"
-          [tpIsEnabled]="canSpecifyChartSpace === false"
-        >
-          <m-space-picker
-            #chartSaveAsDialogSpaceSelect
-            pickerId="chartSaveAsDialogSpaceSelect"
-            [spaces]="struct.spaces"
-            [canChangeSpace]="canSpecifyChartSpace"
-            [(selectedSpace)]="selectedSpace"
-            (spaceChange)="spaceChange()"
-          ></m-space-picker>
-        </div>
-      </div>
-
-      <div class="aligned-field-row mt-5 items-start">
-        <div class="flex flex-col">
-          <div
-            class="text-s1 flex h-10 shrink-0 items-center whitespace-nowrap text-base"
-            >Access Roles</div
-          >
-        </div>
-
-        <div class="flex min-w-0 flex-col items-start">
-          <m-access-roles-picker
-            #chartSaveAsDialogRoleSelect
-            pickerId="chartSaveAsDialogRoleSelect"
-            [roles]="roles"
-            [spaces]="struct.spaces"
-            [selectedSpace]="selectedSpace"
-            [(selectedAccessRoles)]="selectedAccessRoles"
-          ></m-access-roles-picker>
-        </div>
-      </div>
-    </ng-container>
-
-    <ng-container *ngIf="chartSaveAs === 'TILE_OF_DASHBOARD'">
+  <div *ngIf="chartSaveAs === 'TILE_OF_DASHBOARD' && !!selectedDashboardId">
+    <div class="mt-5">
       <div class="ml-12 flex h-9 flex-col">
         <div
           data-cy="chartSaveAsDialogNewChartCheckbox"
           class="flex h-9 w-fit cursor-pointer flex-row items-center"
-          *ngIf="!!selectedDashboardId"
           (click)="newTileOnClick()"
         >
           <div
@@ -169,10 +149,9 @@
         <div
           data-cy="chartSaveAsDialogNewTileOfDashboardCheckbox"
           class="flex h-9 flex-row items-center"
-          *ngIf="!!selectedDashboardId"
         >
           <div
-            class="flex cursor-pointer flex-row items-center"
+            class="flex shrink-0 cursor-pointer flex-row items-center"
             (click)="replaceExistingTileOnClick()"
           >
             <button
@@ -191,19 +170,7 @@
             >
           </div>
 
-          <div class="flex flex-row items-center">
-            <div
-              class="relative flex h-9 w-9 flex-shrink-0"
-              *ngIf="
-                !selectedDashboardLoaded &&
-                tileSaveAs === 'REPLACE_EXISTING_TILE'
-              "
-            >
-              <m-loading-spinner
-                [name]="spinnerNameChartSaveAsDashboard"
-              ></m-loading-spinner>
-            </div>
-
+          <div class="flex min-w-0 flex-row items-center">
             <m-form-picker
               #chartSaveAsDialogTileSelect
               data-cy="chartSaveAsDialogTileSelect"
@@ -212,6 +179,8 @@
                 tileSaveAs === 'REPLACE_EXISTING_TILE'
               "
               class="text-base"
+              popupWidth="max-content"
+              popupMinWidth="min(24rem, calc(100vw - 1rem))"
               [items]="selectedDashboard?.tiles || []"
               [searchable]="false"
               [clearable]="false"
@@ -228,23 +197,24 @@
               </ng-template>
 
               <ng-template #pickerOption let-item="item">
-                <div mOverflowTooltip class="ml-1 truncate">{{
-                  item.title
-                }}</div>
+                <div
+                  mOverflowTooltip
+                  class="ml-1 mr-4 max-w-[40rem] truncate"
+                  >{{ item.title }}</div
+                >
               </ng-template>
             </m-form-picker>
           </div>
         </div>
       </div>
-    </ng-container>
+    </div>
   </div>
 
-  <div class="text-s400 mt-9 h-7 text-base">
-    <div *ngIf="chartSaveAs === 'NEW_CHART'">{{ newChartPath }}</div>
-
-    <div *ngIf="chartSaveAs === 'TILE_OF_DASHBOARD' && !!selectedDashboardId">{{
-      selectedDashboardPath
-    }}</div>
+  <div
+    *ngIf="chartSaveAs === 'NEW_CHART' || !!selectedDashboardId"
+    class="text-s400 mt-9 h-7 text-base"
+  >
+    {{ chartSaveAs === 'NEW_CHART' ? newChartPath : selectedDashboardPath }}
   </div>
 
   <div class="aligned-field-row mt-9 items-start">
@@ -256,63 +226,83 @@
     </div>
 
     <div [formGroup]="titleForm" class="flex min-w-0 flex-col items-start">
-      <textarea
+      <input
+        autocomplete="off"
         spellcheck="false"
         data-cy="chartSaveAsDialogTitleInput"
-        class="unit-title-input form-input border-s3 focus:border-m600 rounded-m-md h-[120px] resize-none"
+        class="unit-title-input form-input border-s3 focus:border-m600 rounded-m-md h-10"
         [ngClass]="{
           'border-r600':
             titleForm.controls['title'].invalid &&
             titleForm.controls['title'].touched
         }"
         formControlName="title"
-      ></textarea>
+      />
       <m-validation [control]="titleForm.controls['title']"></m-validation>
     </div>
   </div>
 
-  <!-- <div class="flex h-9 flex-row items-start">
-    <div
-      class="flex flex-col"
-      *ngIf="chartSaveAs === 'NEW_CHART'"
-    >
-      <div class="text-s1 flex h-9 w-32 items-center text-base"
-        >Access Roles</div
+  <ng-container *ngIf="chartSaveAs === 'NEW_CHART'">
+    <div class="aligned-field-row mt-2 items-start">
+      <div class="flex flex-col">
+        <div
+          class="text-s1 flex h-10 shrink-0 items-center whitespace-nowrap text-base"
+          >Space</div
+        >
+      </div>
+
+      <div
+        class="flex min-w-0 flex-col items-start"
+        tp="Admin or Editor role required"
+        [tpIsEnabled]="canSpecifyChartSpace === false"
       >
+        <m-space-picker
+          #chartSaveAsDialogSpaceSelect
+          pickerId="chartSaveAsDialogSpaceSelect"
+          [spaces]="struct.spaces"
+          [canChangeSpace]="canSpecifyChartSpace"
+          [(selectedSpace)]="selectedSpace"
+          (spaceChange)="spaceChange()"
+        ></m-space-picker>
+      </div>
     </div>
 
-    <div
-      [formGroup]="rolesForm"
-      class="ml-5 flex flex-col items-start"
-      *ngIf="chartSaveAs === 'NEW_CHART'"
-    >
-      <input
-        autocomplete="off"
-        spellcheck="false"
-        data-cy="chartSaveAsDialogRolesInput"
-        class="form-input border-s3 focus:border-m600 h-9 w-96 rounded-m-md"
-        [ngClass]="{
-          'border-r600':
-            rolesForm.controls['roles'].invalid &&
-            rolesForm.controls['roles'].touched
-        }"
-        formControlName="roles"
-      />
-      <m-validation [control]="rolesForm.controls['roles']"></m-validation>
+    <div class="aligned-field-row mt-8 items-start">
+      <div class="flex flex-col">
+        <div
+          class="text-s1 flex h-10 shrink-0 items-center whitespace-nowrap text-base"
+          >Access Roles</div
+        >
+      </div>
+
+      <div class="flex min-w-0 flex-col items-start">
+        <m-access-roles-picker
+          #chartSaveAsDialogRoleSelect
+          pickerId="chartSaveAsDialogRoleSelect"
+          [roles]="roles"
+          [spaces]="struct.spaces"
+          [selectedSpace]="selectedSpace"
+          [(selectedAccessRoles)]="selectedAccessRoles"
+        ></m-access-roles-picker>
+      </div>
     </div>
-  </div> -->
+  </ng-container>
 
   <div class="mt-9">
+    @let isLoading = isLoadingDashboard();
+    @let isSaveMuted = isLoading ? isSaveMutedBeforeLoad : isSaveDisabled();
+
     <button
       data-cy="chartSaveAsDialogSaveButton"
-      class="bg-m600 text-m0 rounded-m-md w-28 py-3 text-base font-medium focus:outline-none"
+      class="text-m0 rounded-m-md w-28 py-3 text-base font-medium focus:outline-none"
       type="button"
       [ngClass]="{
-        'bg-m600': isSaveDisabled() === false,
-        'bg-s400 cursor-default': isSaveDisabled() === true
+        'bg-m600': !isSaveMuted,
+        'bg-s400 cursor-default': isSaveMuted
       }"
       (click)="validation.show(); save()"
-      [disabled]="isSaveDisabled()"
+      [attr.aria-busy]="isLoading"
+      [disabled]="isLoading || isSaveMuted"
       >Save</button
     >
 

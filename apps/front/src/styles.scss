@@ -811,6 +811,7 @@ m-validation:not(.absolute) {
 }
 
 m-builder button.bg-m600:enabled[aria-busy='true'],
+m-chart-save-as-dialog button.bg-m600[aria-busy='true'],
 button[m-query-action].bg-m600[aria-busy='true'] {
   background-color: theme('backgroundColor.m600');
 }

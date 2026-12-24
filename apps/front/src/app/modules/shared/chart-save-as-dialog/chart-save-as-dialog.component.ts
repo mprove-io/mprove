@@ -101,6 +101,8 @@ export class ChartSaveAsDialogComponent implements OnInit, OnDestroy {
 
   selectedDashboardLoaded = false;
 
+  isSaveMutedBeforeLoad = true;
+
   spinnerNameChartSaveAs: string = 'ChartSaveAs';
 
   chart: ChartX;
@@ -309,6 +311,7 @@ export class ChartSaveAsDialogComponent implements OnInit, OnDestroy {
 
   tileOfDashboardOnClick() {
     this.chartSaveAs = 'TILE_OF_DASHBOARD';
+    this.isSaveMutedBeforeLoad = true;
     this.selectedDashboardId = undefined;
     this.selectedDashboardPath = '';
     this.selectedDashboard = undefined;
@@ -330,7 +333,21 @@ export class ChartSaveAsDialogComponent implements OnInit, OnDestroy {
     this.titleForm.get('title').updateValueAndValidity();
   }
 
+  isLoadingDashboard(): boolean {
+    let isLoading: boolean =
+      isDefined(this.selectedDashboardId) &&
+      this.spinnerService.isLocalVisible({
+        name: this.spinnerNameChartSaveAsDashboard
+      });
+
+    return isLoading;
+  }
+
   selectedDashboardChange() {
+    if (!this.isLoadingDashboard()) {
+      this.isSaveMutedBeforeLoad = this.isSaveDisabled();
+    }
+
     this.selectedTileTitle = undefined;
     this.selectedDashboard = undefined;
     this.setSelectedDashboard();
