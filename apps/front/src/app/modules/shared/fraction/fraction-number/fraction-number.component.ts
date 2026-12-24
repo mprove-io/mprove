@@ -48,9 +48,9 @@ export class FractionNumberComponent implements OnInit {
     this.fractionBetweenOptionSelectElement?.close();
   }
 
-  defaultNumberValues = '100, 200, 300';
-  defaultNumberValue1 = 100;
-  defaultNumberValue2 = 200;
+  defaultNumberValues = '20, 30, 40';
+  defaultNumberValue1 = 20;
+  defaultNumberValue2 = 50;
 
   @Input() isDisabled: boolean;
   @Input() fraction: Fraction;
@@ -150,19 +150,19 @@ export class FractionNumberComponent implements OnInit {
 
   fractionNumberBetweenOptionsList: FractionNumberBetweenOptionItem[] = [
     {
-      label: '[inclusive]',
+      label: 'inclusive',
       value: 'Inclusive'
     },
     {
-      label: '[left inclusive)',
+      label: 'left inclusive',
       value: 'LeftInclusive'
     },
     {
-      label: '(right inclusive]',
+      label: 'right inclusive',
       value: 'RightInclusive'
     },
     {
-      label: '(exclusive)',
+      label: 'exclusive',
       value: 'Exclusive'
     }
   ];
