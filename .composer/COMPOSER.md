@@ -20,6 +20,7 @@
 
 - project/rules.md
 - project/rules/typecheck-and-lint.md
+- project/rules/localhost-login.md
 - project/rules/s-viewer-releases.md
 - project/rules/entity-and-tab-variable-names.md
 

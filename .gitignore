@@ -71,3 +71,5 @@ coverage/
 .nyc_output
 
 .turbo/
+
+notes/login-dev.md

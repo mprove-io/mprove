@@ -233,6 +233,11 @@ pnpm --dir extra/composer install
 
 Always use top `pnpm check` for typecheck or lint.
 
+### Localhost login
+
+When checking Mprove on `localhost`, you may use the credentials in
+`notes/login-dev.md` to sign in. Keep the credentials private.
+
 ### S Viewer releases
 
 For every delivered update that changes `extra/s-viewer/`, bump the extension
