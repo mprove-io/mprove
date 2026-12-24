@@ -1,6 +1,7 @@
 import { DOUBLE_UNDERSCORE } from '#common/constants/top';
 
 import { isDefined } from '#common/functions/is-defined/is-defined';
+import type { ModelField } from '#common/types/blockml/parts/model/model-field';
 import type { ModelNode } from '#common/types/blockml/parts/model/model-node';
 
 import {
@@ -11,8 +12,14 @@ import { getLabel } from './get-label/get-label';
 
 export function applyTreeDoubleUnderscore(item: {
   nodes: ModelNode[];
+  fields: ModelField[];
 }): ModelNode[] {
-  let { nodes } = item;
+  let { nodes, fields } = item;
+
+  let fieldById: Map<string, ModelField> = new Map(
+    fields.map(field => [field.id, field])
+  );
+
   let result: ExtractTreeFieldsOutput = extractTreeFieldsRecursive({
     nodes: nodes,
     fieldGroupNode: undefined
@@ -65,6 +72,8 @@ export function applyTreeDoubleUnderscore(item: {
       parentNode = fieldGroupNode;
     }
 
+    let pathLabels: string[] = [rootNode.label];
+
     treeParts.slice(1, -1).forEach((treePart, index) => {
       let siblingNodes = parentNode?.children ?? [];
       let treePath = treeParts.slice(0, index + 2).join(DOUBLE_UNDERSCORE);
@@ -86,10 +95,19 @@ export function applyTreeDoubleUnderscore(item: {
         siblingNodes.push(treeNode);
       }
 
+      pathLabels.push(treeNode.label);
+
       parentNode = treeNode;
     });
 
     fieldNode.label = getLabel({ value: treeParts.at(-1) ?? '' });
+
+    let field: ModelField = fieldById.get(fieldNode.id);
+
+    if (isDefined(field)) {
+      field.topLabel = pathLabels.join(' ');
+      field.label = fieldNode.label;
+    }
 
     let parentNodeIsDefined = isDefined(parentNode);
     if (parentNodeIsDefined) {

@@ -152,7 +152,10 @@ export function wrapModels(item: {
         });
 
         if (treeDoubleUnderscore === true) {
-          nodes = applyTreeDoubleUnderscore({ nodes: nodes });
+          nodes = applyTreeDoubleUnderscore({
+            nodes: nodes,
+            fields: apiFields
+          });
         }
       }
     }
