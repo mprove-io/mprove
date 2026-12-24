@@ -102,6 +102,7 @@ export class SearchablePickerComponent {
   readonly popupMinWidth = input<string>();
   readonly popupPaddingInline = input<string>();
   readonly compact = input(false, { transform: booleanAttribute });
+  readonly fieldPicker = input(false, { transform: booleanAttribute });
   readonly ultraCompactPopup = input(
     inject(ULTRA_COMPACT_POPUP, { optional: true }) === true,
     { transform: booleanAttribute }
@@ -132,6 +133,10 @@ export class SearchablePickerComponent {
   readonly closed = output<void>();
   readonly searchChange = output<string>();
   readonly valueChange = output<string>();
+
+  readonly pickerWidth: Signal<string> = computed(() =>
+    this.fieldPicker() ? 'max-content' : this.popupWidth()
+  );
 
   readonly positions = computed<ConnectedPosition[]>(() => {
     let verticalPositions: ConnectedPosition[] = [
@@ -396,7 +401,7 @@ export class SearchablePickerComponent {
     if (normalizedTerm === '') {
       this.searchWidth = undefined;
     } else if (
-      this.popupWidth() === 'max-content' &&
+      this.pickerWidth() === 'max-content' &&
       isUndefined(this.searchWidth)
     ) {
       let popup: HTMLDivElement = this.popup()?.nativeElement;

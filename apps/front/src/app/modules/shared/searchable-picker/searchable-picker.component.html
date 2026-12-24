@@ -1,7 +1,11 @@
+@let isCompact = fieldPicker() || compact();
+@let listHeight =
+  fieldPicker() ? 'var(--field-picker-results-height)' : resultListHeight();
+
 @if (isInline()) {
   <div
     class="searchable-picker-inline h-full w-full"
-    [class.searchable-picker-compact]="compact()"
+    [class.searchable-picker-compact]="isCompact"
   >
     <ng-container *ngTemplateOutlet="pickerContent"></ng-container>
   </div>
@@ -20,7 +24,7 @@
       [class]="
         triggerClass() + (useToolbarTextStyle() ? ' text-s500' : ' text-s1')
       "
-      [class.searchable-picker-compact]="compact()"
+      [class.searchable-picker-compact]="isCompact"
       [attr.data-cy]="testId()"
       aria-haspopup="dialog"
       [attr.aria-expanded]="
@@ -75,9 +79,10 @@
       class="rail-popup searchable-picker-popup"
       [class.flex]="coverTrigger()"
       [class.flex-col]="coverTrigger()"
-      [class.searchable-picker-compact]="compact()"
+      [class.searchable-picker-compact]="isCompact"
       [class.popup-ultra-compact]="ultraCompactPopup()"
-      [style.--searchable-picker-width]="searchWidth ?? popupWidth()"
+      [class.field-picker-popup]="fieldPicker()"
+      [style.--searchable-picker-width]="searchWidth ?? pickerWidth()"
       [style.--popup-menu-padding-start]="popupPaddingInline()"
       [style.min-width]="popupMinWidth()"
       role="dialog"
@@ -234,7 +239,7 @@
         coverTrigger() ? 'var(--picker-option-row-height)' : null
       "
       [class.overflow-y-auto]="isResultListScrollable()"
-      [style.height]="isResultListScrollable() ? resultListHeight() : null"
+      [style.height]="isResultListScrollable() ? listHeight : null"
       [style.max-height]="
         isResultListScrollable() ? resultListMaxHeight() : null
       "

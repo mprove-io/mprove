@@ -356,6 +356,12 @@ export type ErrorDialogData = {
 
 const compactFormDialogWidth = 'min(100%, 560px)';
 
+const fieldDialogSize = {
+  width: 'max-content',
+  minWidth: 'min(500px, 90vw, 100%)',
+  maxWidth: 'min(900px, 90vw, 100%)'
+};
+
 const editListenersDialogSize = {
   width: 'max-content',
   minWidth: compactFormDialogWidth,
@@ -517,7 +523,7 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: 900
+      ...fieldDialogSize
     });
   }
 
@@ -526,7 +532,7 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: 900
+      ...fieldDialogSize
     });
   }
 
@@ -535,7 +541,7 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: 900
+      ...fieldDialogSize
     });
   }
 
@@ -544,7 +550,7 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: 900
+      ...fieldDialogSize
     });
   }
 
@@ -589,7 +595,7 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: 700
+      ...fieldDialogSize
     });
   }
 
@@ -614,7 +620,7 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: 700
+      ...fieldDialogSize
     });
   }
 
@@ -623,7 +629,7 @@ export class MyDialogService {
       enableClose: false,
       closeButton: false,
       data: item,
-      width: 700
+      ...fieldDialogSize
     });
   }
 

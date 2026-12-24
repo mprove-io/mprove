@@ -16,6 +16,7 @@ import uFuzzy from '@leeoniya/ufuzzy';
 import { DialogRef } from '@ngneat/dialog';
 import { TippyDirective } from '@ngneat/helipopper';
 
+import { DOUBLE_UNDERSCORE } from '#common/constants/top';
 import { isDefinedAndNotEmpty } from '#common/functions/is-defined-and-not-empty/is-defined-and-not-empty';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
 import { setChartFields } from '#common/functions/set-chart-fields/set-chart-fields';
@@ -25,6 +26,7 @@ import { sortFieldsOnSelectChange } from '#common/functions/sort-fields-on-selec
 import type { ChartX } from '#common/types/backend/parts/chart/chart-x';
 import type { ModelField } from '#common/types/blockml/parts/model/model-field';
 import type { ModelFieldY } from '#common/types/blockml/parts/model/model-field-y';
+import type { ModelNode } from '#common/types/blockml/parts/model/model-node';
 import { ApiService } from '#front/app/services/api.service';
 import { ChartService } from '#front/app/services/chart.service';
 import { StructService } from '#front/app/services/struct.service';
@@ -77,7 +79,19 @@ export class ChartsAddColumnFieldDialogComponent implements OnInit {
 
     this.fields = this.ref.data.fields;
 
-    this.matchFields = this.fields
+    let fieldById: Map<string, ModelFieldY> = new Map(
+      this.fields.map(field => [field.id, field])
+    );
+
+    this.structService.model.nodes.forEach(root => {
+      this.applyTreeLabelsRecursive({
+        nodes: root.children ?? [],
+        topLabel: root.label,
+        fieldById: fieldById
+      });
+    });
+
+    this.matchFields = Array.from(fieldById.values())
       .filter(x => x.hidden === false && x.fieldClass !== 'filter')
       .sort((a, b) =>
         a.fieldClass !== 'dimension' && b.fieldClass === 'dimension'
@@ -86,6 +100,43 @@ export class ChartsAddColumnFieldDialogComponent implements OnInit {
             ? 1
             : 0
       );
+  }
+
+  private applyTreeLabelsRecursive(item: {
+    nodes: ModelNode[];
+    topLabel: string;
+    fieldById: Map<string, ModelFieldY>;
+  }): void {
+    let { nodes, topLabel, fieldById } = item;
+
+    nodes.forEach(node => {
+      if (!node.isField) {
+        this.applyTreeLabelsRecursive({
+          nodes: node.children ?? [],
+          topLabel: node.id.startsWith('tree.')
+            ? `${topLabel} ${node.label}`
+            : topLabel,
+          fieldById: fieldById
+        });
+
+        return;
+      }
+
+      let field: ModelFieldY = fieldById.get(node.id);
+
+      let isTreeField: boolean = node.id.includes(DOUBLE_UNDERSCORE);
+
+      if (isUndefined(field) || !isTreeField) {
+        return;
+      }
+
+      fieldById.set(node.id, {
+        ...field,
+        topLabel: topLabel,
+        label: node.label,
+        partLabel: `${topLabel} ${node.label}`
+      });
+    });
   }
 
   selectFieldChange() {

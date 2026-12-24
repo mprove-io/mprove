@@ -178,7 +178,7 @@
           class="text-base"
           [loading]="selectedModelLoading"
           [items]="storeFiltersList"
-          compact
+          fieldPicker
           [clearable]="false"
           [searchable]="false"
           (change)="storeFilterChange()"
@@ -308,9 +308,7 @@
             [searchFn]="searchFn"
             label="Suggest values from"
             bindLabel="topLabel"
-            compact
-            popupWidth="var(--field-picker-popup-width)"
-            resultListHeight="var(--field-picker-results-height)"
+            fieldPicker
             formControlName="suggestField"
           >
             <ng-template #pickerLabel #pickerOption let-item="item">

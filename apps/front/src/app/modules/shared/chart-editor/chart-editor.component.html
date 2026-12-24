@@ -381,10 +381,9 @@
       <m-searchable-picker
         class="min-w-0"
         label="X Field"
-        compact
+        fieldPicker
         emptyMessage="No fields found"
         testId="xFieldSelect"
-        popupWidth="var(--field-picker-popup-width)"
         align="start"
         [options]="xFieldOptions"
         [value]="chart.xField"
@@ -406,10 +405,9 @@
       <m-searchable-picker
         class="min-w-0"
         label="Size Field"
-        compact
+        fieldPicker
         emptyMessage="No fields found"
         testId="sizeFieldSelect"
-        popupWidth="var(--field-picker-popup-width)"
         align="start"
         [options]="sizeFieldOptions"
         [value]="chart.sizeField ?? ''"
@@ -435,10 +433,9 @@
         "
         class="min-w-0"
         label="Multi Field"
-        compact
+        fieldPicker
         emptyMessage="No fields found"
         testId="multiFieldSelect"
-        popupWidth="var(--field-picker-popup-width)"
         align="start"
         [options]="multiFieldOptions"
         [value]="
@@ -471,10 +468,9 @@
       <m-searchable-picker
         class="min-w-0"
         label="Y Field"
-        compact
+        fieldPicker
         emptyMessage="No fields found"
         testId="yFieldSelect"
-        popupWidth="var(--field-picker-popup-width)"
         align="start"
         [options]="yFieldOptions"
         [value]="chart.yFields[0]"

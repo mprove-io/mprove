@@ -63,11 +63,9 @@
             class="light-toolbar-hover inline-flex min-w-0 max-w-full justify-self-start"
             label="Metric"
             triggerClass="!text-base/5"
-            compact
+            fieldPicker
             emptyMessage="No metrics found"
             testId="newMetricSelect"
-            popupWidth="var(--field-picker-popup-width)"
-            resultListHeight="var(--field-picker-results-height)"
             align="start"
             [useToolbarTextStyle]="true"
             [options]="metricOptions"
@@ -77,7 +75,7 @@
           ></m-searchable-picker>
         </div>
 
-        <ng-template #metricOption let-option>
+        <ng-template #metricOption let-option let-isTrigger="isTrigger">
           @if (metricById.get(option.value); as metric) {
             <m-field-result
               class="flex size-6 shrink-0 items-center justify-center"
@@ -90,10 +88,11 @@
               [metric]="metric"
               [isShowTop]="true"
               [isShowTime]="true"
-              class="text-s1 min-w-0 text-base/5"
+              class="text-s1 min-w-0"
+              [ngClass]="{ 'text-base/5': isTrigger }"
             ></m-metric-field-label>
           } @else {
-            <span mOverflowTooltip class="text-s1 truncate text-base/5">{{
+            <span mOverflowTooltip class="text-s1 truncate">{{
               option.label
             }}</span>
           }

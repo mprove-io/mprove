@@ -6,21 +6,18 @@
       >Add Column</div
     >
 
-    <div class="flex flex-col">
-      <div
-        class="mt-9 flex min-w-[2px] max-w-[1000px] flex-grow flex-row items-start"
-      >
-        <form
-          [formGroup]="addFieldForm"
-          class="min-w-[2px] max-w-[800px] flex-grow"
-        >
+    <form [formGroup]="addFieldForm" class="aligned-fields min-w-0 px-2.5">
+      <div class="aligned-field-row min-h-[30px] items-center gap-x-3">
+        <div>Field</div>
+
+        <div class="min-w-0">
           <m-form-picker
             #columnFieldSelect
             data-cy="columnFieldSelect"
-            class="charts-add-column-select min-w-0 text-base"
+            class="min-w-0 text-base"
+            label="Field"
             [items]="matchFields"
-            compact
-            popupWidth="var(--field-picker-popup-width)"
+            fieldPicker
             [clearable]="false"
             [searchable]="true"
             [searchFn]="searchFn"
@@ -63,12 +60,12 @@
               </div>
             </ng-template>
           </m-form-picker>
-        </form>
+        </div>
       </div>
-    </div>
+    </form>
   </div>
 
-  <div class="mt-14 flex flex-row items-center">
+  <div class="dialog-actions items-center">
     <ng-template #templateAddColumn>
       <div *ngIf="isFieldAlreadySelected === true"
         >This column is already selected</div

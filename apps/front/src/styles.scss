@@ -72,7 +72,6 @@ body {
     var(--ui-line-color),
     #{theme('borderColor.s500')} 25%
   );
-  --field-picker-popup-width: 40rem;
   --field-picker-results-height: min(12rem, 32dvh);
   --popup-list-row-height: 32px;
   --popup-list-padding-inline: 10px;
@@ -222,6 +221,25 @@ hr.border-s300,
 
 .searchable-picker-trigger.list-toolbar-action {
   padding-inline: var(--popup-list-padding-inline);
+}
+
+.rail-popup.searchable-picker-popup.field-picker-popup {
+  min-width: min(25rem, 100vw - 1rem);
+
+  .rail-item {
+    padding-inline-end: calc(var(--popup-menu-padding-start) + 48px);
+  }
+}
+
+:is(.searchable-picker-trigger, .field-picker-popup) {
+  div:has(> m-field-label),
+  m-field-label {
+    min-width: 0;
+  }
+
+  m-field-result {
+    flex-shrink: 0;
+  }
 }
 
 .searchable-picker-group-label {
