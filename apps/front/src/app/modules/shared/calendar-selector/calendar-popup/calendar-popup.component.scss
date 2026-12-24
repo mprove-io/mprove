@@ -9,6 +9,19 @@
   &.calendar-popup-quarter {
     --calendar-popup-width: 13.5rem;
   }
+
+  &.calendar-popup-year {
+    --calendar-popup-width: 11rem;
+
+    .calendar-header {
+      grid-template-columns: 1fr auto 1fr;
+      justify-items: center;
+    }
+
+    .calendar-columns {
+      height: min(240px, calc(100dvh - 5rem));
+    }
+  }
 }
 
 .calendar-header {
@@ -83,6 +96,14 @@ button.calendar-set {
 
   &:only-child {
     @apply w-full border-l-0 pl-0;
+
+    cdk-virtual-scroll-viewport {
+      scrollbar-gutter: stable both-edges;
+    }
+
+    button {
+      margin-inline: auto;
+    }
   }
 
   cdk-virtual-scroll-viewport {

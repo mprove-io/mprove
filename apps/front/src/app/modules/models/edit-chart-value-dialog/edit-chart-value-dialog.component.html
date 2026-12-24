@@ -12,6 +12,7 @@
       [attr.inputmode]="isNumeric ? 'numeric' : null"
       class="form-input border-s3 focus:border-m600 rounded-m-md mt-9"
       [ngClass]="{
+        'w-[200px] max-w-full': kind === 'limit',
         'border-r600': valueControl.invalid && valueControl.touched
       }"
       formControlName="value"
