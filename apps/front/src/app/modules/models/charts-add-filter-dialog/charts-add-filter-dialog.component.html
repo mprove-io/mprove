@@ -6,15 +6,16 @@
       >Add Filter</div
     >
 
-    <div class="flex flex-col">
-      <div
-        class="mt-9 flex min-w-[2px] max-w-[1000px] flex-grow flex-row items-start"
-      >
-        <form [formGroup]="addFilterForm" class="min-w-0 flex-grow">
+    <form [formGroup]="addFilterForm" class="aligned-fields min-w-0">
+      <div class="aligned-field-row min-h-[30px] items-center gap-x-3">
+        <div>Field</div>
+
+        <div class="min-w-0">
           <m-form-picker
             #chartsAddFilterSelect
             data-cy="chartsAddFilterSelect"
-            class="charts-add-column-select min-w-0 text-base"
+            class="min-w-0 text-base"
+            label="Field"
             [items]="sortedFieldsY"
             fieldPicker
             [clearable]="false"
@@ -59,12 +60,12 @@
               </div>
             </ng-template>
           </m-form-picker>
-        </form>
+        </div>
       </div>
-    </div>
+    </form>
   </div>
 
-  <div class="mt-14 flex flex-row items-center">
+  <div class="dialog-actions items-center">
     <ng-template #templateAddFilter>
       <div *ngIf="isFieldAlreadyFiltered === true"
         >This field is already filtered</div
