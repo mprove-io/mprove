@@ -580,6 +580,7 @@ export class ChartPivotTableComponent implements OnChanges {
       .pivot-grand-total-row .cell,
       .pivot-label,
       .pivot-count {
+        color: var(--tbw-color-fg);
         font-family: 'Montserrat', sans-serif;
       }
 
@@ -756,6 +757,7 @@ export class ChartPivotTableComponent implements OnChanges {
       }
 
       .m-pivot-column-header-measure {
+        color: var(--mprove-text-color);
         font-family: 'Montserrat', sans-serif;
         font-weight: 600;
       }

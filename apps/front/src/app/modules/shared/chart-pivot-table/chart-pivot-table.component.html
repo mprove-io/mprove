@@ -7,15 +7,18 @@
       @for (headerItem of measureHeaderItems; track headerItem.text) {
         @for (part of headerItem.parts; track part.label) {
           <span
-            [class.text-sm]="!part.isName"
-            [class.font-semibold]="part.isName"
+            [class]="
+              part.isName
+                ? 'font-semibold text-[color:var(--mprove-text-color)]'
+                : 'text-s1'
+            "
           >
             {{ part.label }}
           </span>
         }
 
         @if (!$last) {
-          <span class="opacity-70">, </span>
+          <span class="text-s1">, </span>
         }
       }
     </div>
@@ -29,8 +32,11 @@
         <div mOverflowTooltip class="truncate">
           @for (part of headerItem.parts; track part.label) {
             <span
-              [class.text-sm]="!part.isName"
-              [class.font-semibold]="part.isName"
+              [class]="
+                part.isName
+                  ? 'font-semibold text-[color:var(--mprove-text-color)]'
+                  : 'text-s1'
+              "
             >
               {{ part.label }}
             </span>
@@ -42,7 +48,7 @@
 
   <tbw-grid
     data-tbw-grid
-    class="block min-h-0 w-full flex-1"
+    class="block min-h-0 w-full flex-1 [--tbw-color-fg:theme(textColor.s1)]"
     [rows]="rows"
     [gridConfig]="gridConfig"
     [customStyles]="customStyles"

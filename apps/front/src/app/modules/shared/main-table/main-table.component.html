@@ -5,7 +5,7 @@
   visibility="hover"
   appearance="compact"
 >
-  <table class="mb-3 me-3 border-separate border-spacing-0">
+  <table class="text-s1 mb-3 me-3 border-separate border-spacing-0">
     <thead
       mDataTableHeader
       #header="mDataTableHeader"
@@ -254,7 +254,9 @@
               column.topLabel | capitalize
             }}</div>
 
-            <div class="flex flex-row text-left font-semibold">
+            <div
+              class="flex flex-row text-left font-semibold text-[color:var(--mprove-text-color)]"
+            >
               <div *ngIf="column.groupLabel"
                 >{{ column.groupLabel | capitalize }} -
                 {{ column.label | capitalize }}</div
@@ -275,7 +277,7 @@
           mOverflowTooltip
           data-cy="mainTableCell"
           *ngFor="let column of mconfigFields"
-          class="font-ms text-s2 max-w-[350px] truncate px-5 text-base"
+          class="font-ms max-w-[350px] truncate px-5 text-base"
           [class.text-right]="column.result === 'number'"
         >
           {{
