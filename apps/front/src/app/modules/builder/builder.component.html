@@ -137,6 +137,12 @@
         >
           <div class="flex flex-1"></div>
 
+          @if (nav?.repoType === 'production') {
+            <div class="text-ui-17 text-right font-semibold text-gray-500">
+              To edit files, select the dev repo
+            </div>
+          }
+
           @if (isEditor && nav?.repoType !== 'production') {
             <div class="text-s500 flex shrink-0 items-center gap-1 text-base">
               <m-loading-spinner

@@ -21,11 +21,12 @@
       }
     </m-editor-file-picker>
     <div
+      class="light-toolbar-hover ml-auto shrink-0 last:mr-6"
       tp="Selected file has error"
       [tpIsEnabled]="isSelectedFileValid === false"
     >
       <button
-        class="ml-5 flex flex-shrink-0 flex-row items-center focus:outline-none"
+        class="list-toolbar-action ml-5 flex items-center gap-1 whitespace-nowrap text-lg enabled:cursor-pointer"
         [ngClass]="{
           'text-s400': isSelectedFileValid === false,
           'text-m600': isSelectedFileValid === true
@@ -45,26 +46,15 @@
       >
         <m-arrow-narrow-right-icon></m-arrow-narrow-right-icon>
 
-        <div class="ml-2 text-lg">
+        <span>
           {{
             (file?.name | goFromFileExt) === 'malloy' ||
             (file?.name | goFromFileExt) === 'store'
               ? 'Model'
               : (file?.name | goFromFileExt | capitalize)
-          }}</div
+          }}</span
         >
       </button>
-    </div>
-
-    <div class="flex flex-1"></div>
-
-    <div
-      *ngIf="!secondFile && nav?.repoType === 'production'"
-      class="ml-5 mr-6 flex flex-shrink-0 flex-col font-semibold"
-    >
-      <div class="text-ui-17 flex text-gray-500">
-        To make changes, select the dev repo branch
-      </div>
     </div>
 
     @if (
