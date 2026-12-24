@@ -121,7 +121,10 @@
     (keydown)="moveFocus({ event: $event, resultList: searchResults })"
   >
     @if (showPopupTitle()) {
-      <div class="searchable-picker-header px-2 py-1 text-base font-semibold">
+      <div
+        class="searchable-picker-header px-2 py-1 text-base font-semibold"
+        [style.text-indent.px]="isSearchEnabled() ? 11 : 0"
+      >
         {{ label() }}
       </div>
     }

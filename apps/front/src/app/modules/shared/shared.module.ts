@@ -15,6 +15,7 @@ import { NgxEchartsModule } from 'ngx-echarts';
 import { NgScrollbarModule } from 'ngx-scrollbar';
 import { UiSwitchModule } from 'ngx-ui-switch';
 import { FieldOptionsComponent } from '../models/model-tree/field-options/field-options.component';
+import { BranchValidationIconComponent } from '../navbar/branch-validation-icon/branch-validation-icon.component';
 import { MiniChartRendererComponent } from '../reports/report/mini-chart-renderer/mini-chart-renderer.component';
 import { ReportAddRowDialogComponent } from '../reports/report-add-row-dialog/report-add-row-dialog.component';
 import { SpaceOptionsComponent } from '../reports/space-options/space-options.component';
@@ -208,6 +209,7 @@ let sharedComponents = [
   LogoComponent,
   ValidationComponent,
   AvatarComponent,
+  BranchValidationIconComponent,
   BricksComponent,
   ParameterChipComponent,
   ParameterFiltersComponent,

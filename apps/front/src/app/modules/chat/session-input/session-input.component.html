@@ -29,7 +29,7 @@
       [placeholder]="
         sessionType === 'Explorer'
           ? 'Ask a question about your data…'
-          : 'Ask to create connection schemas, build Malloy models, and more…'
+          : 'Ask to create a schema for a DWH connection or build a Malloy model…'
       "
       aria-label="Chat message"
       [(ngModel)]="messageText"
@@ -70,9 +70,11 @@
       !(isRestrictedUser && sessionType === 'Explorer') &&
       (projectHasE2bApiKey || sessionType === 'Explorer')
     "
-    class="flex min-w-0 items-center only:flex-1 only:justify-center only:after:w-6 only:after:shrink-0"
+    class="group/controls flex min-w-0 items-center only:flex-1 only:justify-center only:after:w-6 only:after:shrink-0"
   >
-    <div class="flex w-6 shrink-0 justify-center">
+    <div
+      class="flex w-6 shrink-0 justify-center empty:hidden group-only/controls:flex"
+    >
       <m-loading-spinner *ngIf="modelsLoading" size="small"></m-loading-spinner>
     </div>
 
@@ -86,8 +88,8 @@
       class="session-agents-select min-w-0 text-base"
       [items]="agents"
       [clearable]="false"
-      [searchable]="true"
-      [searchFn]="agentsSearchFn"
+      [searchable]="false"
+      showPopupTitle
       [(ngModel)]="agent"
       (ngModelChange)="onAgentSelect()"
       [disabled]="disabled"
@@ -105,6 +107,7 @@
       [clearable]="false"
       [searchable]="true"
       [searchFn]="modelsSearchFn"
+      searchPlaceholder="Search provider / model"
       [loading]="modelsLoading"
       [showLoadingIndicator]="false"
       [isCentered]="true"
@@ -125,7 +128,7 @@
       </ng-template>
 
       <ng-template #pickerGroup let-providerId="group">
-        <div class="flex items-center gap-2 ps-3">
+        <div class="-ms-[var(--picker-search-inset)] flex items-center gap-2">
           <m-provider-icon
             [providerId]="providerId"
             class="text-s500 w-5 shrink-0"
@@ -135,7 +138,9 @@
       </ng-template>
 
       <ng-template #pickerOption let-item="item">
-        <div class="flex items-center gap-2 truncate ps-10">
+        <div
+          class="-ms-[var(--picker-search-inset)] flex items-center gap-2 truncate ps-7"
+        >
           <div class="flex min-w-0 items-center truncate">
             <span mOverflowTooltip class="truncate">{{ item.modelName }}</span>
           </div>
@@ -161,6 +166,7 @@
       (ngModelChange)="onVariantSelect()"
       [disabled]="disabled"
       placeholder="Thinking"
+      showPopupTitle
     >
       <ng-template #pickerOption let-item="item">
         <div class="flex items-center gap-2">

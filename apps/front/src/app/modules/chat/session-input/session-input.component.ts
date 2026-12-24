@@ -426,26 +426,14 @@ export class SessionInputComponent implements OnChanges {
       .subscribe();
   }
 
-  agentsSearchFn(term: string, agent: string) {
-    let haystack = [`${agent}`];
-    let opts = {};
-    let uf = new uFuzzy(opts);
-    let idxs = uf.filter(haystack, term);
-    return idxs != null && idxs.length > 0;
-  }
-
   modelsSearchFn(
     term: string,
     model: {
-      label: string;
-      modelId: string;
       modelName: string;
       providerName: string;
     }
   ) {
-    let haystack = [
-      `${model.providerName} ${model.modelName} ${model.modelId}`
-    ];
+    let haystack: string[] = [`${model.providerName} ${model.modelName}`];
     let opts = {};
     let uf = new uFuzzy(opts);
     let idxs = uf.filter(haystack, term);

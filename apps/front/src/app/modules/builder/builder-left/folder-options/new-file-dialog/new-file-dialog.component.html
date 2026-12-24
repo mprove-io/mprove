@@ -47,13 +47,13 @@
     <div class="mt-9 flex flex-row items-start justify-start">
       <div class="mt-[6px] text-base">Name</div>
 
-      <div class="ml-5 flex flex-col">
+      <div class="ml-5 flex min-w-0 flex-1 flex-col">
         <input
           #name
           autocomplete="off"
           spellcheck="false"
           data-cy="newFileDialogNameInput"
-          class="form-input border-s3 focus:border-m600 rounded-m-md h-[36px] w-[450px]"
+          class="form-input border-s3 focus:border-m600 rounded-m-md h-[36px] w-full"
           [ngClass]="{
             'border-r600':
               newForm.controls['name'].invalid &&

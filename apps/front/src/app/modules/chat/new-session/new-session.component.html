@@ -14,25 +14,55 @@
         <div
           *ngIf="chatScope === 'builder'"
           session-input-start-controls
-          class="flex min-w-0 flex-wrap items-center justify-center gap-y-2"
+          class="relative flex min-w-0 flex-wrap items-center justify-center gap-y-2"
         >
+          @if (branchesLoading || envsLoading) {
+            <m-loading-spinner
+              class="absolute end-full"
+              size="small"
+            ></m-loading-spinner>
+          }
+
           <m-form-picker
             #newSessionBranchSelect
             class="min-w-0 text-base"
             [items]="branches"
             [clearable]="false"
             [searchable]="true"
-            [searchFn]="branchesSearchFn"
+            searchPlaceholder="Search repo / branch"
+            notFoundText="No branches found"
+            popupWidth="max-content"
+            popupPaddingInline="8px"
+            resultListMaxHeight="min(28rem, 65dvh)"
+            popupMinWidth="min(18rem, calc(100vw - 1rem))"
             [(ngModel)]="initialBranch"
             [loading]="branchesLoading"
-            reserveLoadingSpace
+            [waitForLoad]="true"
+            [showLoadingIndicator]="false"
             (open)="openBranchSelect()"
             label="Base Branch"
             selectionPlaceholder="Select branch"
             showPopupTitle
-            bindLabel="extraName"
+            bindLabel="pickerLabel"
             bindValue="branchId"
-          ></m-form-picker>
+          >
+            <ng-template #pickerLabel let-item="item">
+              <span mOverflowTooltip class="truncate">{{
+                item.extraName
+              }}</span>
+            </ng-template>
+
+            <ng-template #pickerOption let-item="item">
+              <span class="flex min-w-0 flex-1 items-center gap-2">
+                <span mOverflowTooltip class="min-w-0 truncate">{{
+                  item.pickerLabel
+                }}</span>
+                <m-branch-validation-icon
+                  [status]="item.validationStatus"
+                ></m-branch-validation-icon>
+              </span>
+            </ng-template>
+          </m-form-picker>
 
           <m-form-picker
             #newSessionEnvSelect
@@ -42,7 +72,7 @@
             [searchable]="false"
             [(ngModel)]="baseEnvId"
             [loading]="envsLoading"
-            reserveLoadingSpace
+            [showLoadingIndicator]="false"
             (open)="openEnvSelect()"
             label="Env"
             selectionPlaceholder="Select env"
@@ -54,10 +84,6 @@
               <div mOverflowTooltip class="ml-1 truncate">
                 {{ item.envId }}</div
               >
-            </ng-template>
-
-            <ng-template #pickerOption let-item="item">
-              <div mOverflowTooltip class="ml-1 truncate">{{ item.envId }}</div>
             </ng-template>
           </m-form-picker>
         </div>

@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, Inject, OnInit } from '@angular/core';
-import uFuzzy from '@leeoniya/ufuzzy';
 import { finalize, take, tap } from 'rxjs/operators';
 import { PROD_REPO_ID } from '#common/constants/top';
+import type { BranchValidationStatus } from '#common/types/backend/parts/branches/branch-validation-status';
 import type { EnvsItem } from '#common/types/backend/parts/envs-item';
 import type { SessionApi } from '#common/types/backend/parts/session/session-api';
 import type { SessionType } from '#common/types/backend/parts/session/session-type';
@@ -13,6 +13,7 @@ import type { ToBackendCreateEditorSessionOutput } from '#common/types/backend/r
 import type { ToBackendCreateEditorSessionRequest } from '#common/types/backend/routes/sessions/create-editor-session/create-editor-session-request';
 import type { ToBackendCreateExplorerSessionOutput } from '#common/types/backend/routes/sessions/create-explorer-session/create-explorer-session-output';
 import type { ToBackendCreateExplorerSessionRequest } from '#common/types/backend/routes/sessions/create-explorer-session/create-explorer-session-request';
+import type { RepoType } from '#common/types/disk/parts/repo/repo-type';
 import { makeAscendingId } from '#front/app/functions/make-ascending-id';
 import { makeBranchExtraName } from '#front/app/functions/make-branch-extra-name';
 import { splitModelExtraId } from '#front/app/functions/split-model-extra-id';
@@ -28,6 +29,13 @@ import { UiService } from '#front/app/services/ui.service';
 import type { ApiResponseForRoute } from '#front/app/types/api-response-for-route';
 import { CHAT_SCOPE, ChatScope } from '../chat-scope.token';
 
+type BaseBranch = {
+  branchId: string;
+  extraName: string;
+  pickerLabel: string;
+  validationStatus?: BranchValidationStatus;
+};
+
 @Component({
   standalone: false,
   selector: 'm-new-session',
@@ -42,7 +50,7 @@ export class NewSessionComponent implements OnInit {
   variant = 'default';
 
   initialBranch: string;
-  branches: { branchId: string; extraName: string }[] = [];
+  branches: BaseBranch[] = [];
   branchesLoading = false;
 
   baseEnvId: string;
@@ -71,18 +79,7 @@ export class NewSessionComponent implements OnInit {
     this.initialBranch = isProduction ? nav.branchId : nav.projectDefaultBranch;
     this.baseEnvId = nav.envId;
 
-    let user = this.userQuery.getValue();
-
-    let extraName = makeBranchExtraName({
-      repoType: 'production',
-      branchId: this.initialBranch,
-      alias: user.alias
-    });
-    let branchItem = { branchId: this.initialBranch, extraName: extraName };
-    let isBranchExist: boolean = this.branches.some(
-      b => b.branchId === branchItem.branchId
-    );
-    this.branches = isBranchExist ? this.branches : [branchItem];
+    this.branches = [this.makeBaseBranch({ branchId: this.initialBranch })];
 
     let envsItem: EnvsItem = {
       envId: this.baseEnvId,
@@ -107,7 +104,6 @@ export class NewSessionComponent implements OnInit {
     this.branchesLoading = true;
 
     let nav = this.navQuery.getValue();
-    let user = this.userQuery.getValue();
 
     let payload: ToBackendGetBranchesListRequest['input'] = {
       projectId: nav.projectId
@@ -128,14 +124,19 @@ export class NewSessionComponent implements OnInit {
 
           this.branches = output.branchesList
             .filter(b => b.repoType === 'production')
-            .map(b => ({
-              branchId: b.branchId,
-              extraName: makeBranchExtraName({
-                repoType: b.repoType,
+            .sort((a, b) => {
+              if (a.branchId === nav.projectDefaultBranch) return -1;
+
+              if (b.branchId === nav.projectDefaultBranch) return 1;
+
+              return a.branchId.localeCompare(b.branchId);
+            })
+            .map(b =>
+              this.makeBaseBranch({
                 branchId: b.branchId,
-                alias: user.alias
+                validationStatus: b.validationStatus
               })
-            }));
+            );
         }),
         take(1),
         finalize(() => {
@@ -189,31 +190,33 @@ export class NewSessionComponent implements OnInit {
       if (isProduction) {
         this.initialBranch = branchId;
 
-        let user = this.userQuery.getValue();
-        let extraName = makeBranchExtraName({
-          repoType: 'production',
-          branchId: branchId,
-          alias: user.alias
-        });
-        let newBranchItem = { branchId: branchId, extraName: extraName };
-        let isBranchExist: boolean = this.branches.some(
-          b => b.branchId === branchId
-        );
-
-        this.branches = isBranchExist ? this.branches : [newBranchItem];
+        if (this.branches.findIndex(b => b.branchId === branchId) < 0) {
+          this.branches = [this.makeBaseBranch({ branchId: branchId })];
+        }
       }
     })
   );
 
-  branchesSearchFn(
-    term: string,
-    branch: { branchId: string; extraName: string }
-  ) {
-    let haystack = [`${branch.extraName}`];
-    let opts = {};
-    let uf = new uFuzzy(opts);
-    let idxs = uf.filter(haystack, term);
-    return idxs != null && idxs.length > 0;
+  private makeBaseBranch(item: {
+    branchId: string;
+    validationStatus?: BranchValidationStatus;
+  }): BaseBranch {
+    let { branchId, validationStatus } = item;
+
+    let repoType: RepoType = 'production';
+
+    let branch: BaseBranch = {
+      branchId: branchId,
+      extraName: makeBranchExtraName({
+        repoType: repoType,
+        branchId: branchId,
+        alias: this.userQuery.getValue().alias
+      }),
+      pickerLabel: `${repoType} / ${branchId}`,
+      validationStatus: validationStatus
+    };
+
+    return branch;
   }
 
   sendMessage(text: string) {
