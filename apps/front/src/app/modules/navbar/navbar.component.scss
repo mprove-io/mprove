@@ -765,6 +765,17 @@
     }
   }
 
+  // Align field icons and labels with both edges of the search box.
+  .rail-item:has(m-field-result, m-field-label) {
+    --picker-search-inset: 0px;
+    padding-inline-end: var(--popup-menu-padding-start);
+  }
+
+  // Form pickers can share a wrapper with the closed selector's label.
+  .rail-item > :has(> m-field-result:first-child) {
+    margin-inline-start: 0;
+  }
+
   .searchable-picker-action-row {
     border-radius: 0;
   }

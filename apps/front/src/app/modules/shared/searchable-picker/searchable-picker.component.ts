@@ -281,6 +281,7 @@ export class SearchablePickerComponent {
     }
   );
 
+  private readonly popup = viewChild<ElementRef<HTMLDivElement>>('popup');
   private readonly searchInput =
     viewChild<ElementRef<HTMLInputElement>>('searchInput');
   private readonly searchResults =
@@ -294,6 +295,7 @@ export class SearchablePickerComponent {
   private readonly popupDismissal = inject(PopupDismissalService);
   private dialogRef?: DialogRef;
   isOpen = false;
+  searchWidth?: string;
   activeIndex = 0;
 
   constructor(private cd: ChangeDetectorRef) {
@@ -327,6 +329,7 @@ export class SearchablePickerComponent {
     }
 
     this.term.set('');
+    this.searchWidth = undefined;
     this.activeIndex = 0;
     this.isOpen = true;
 
@@ -387,7 +390,23 @@ export class SearchablePickerComponent {
   search(item: { term: string }): void {
     let { term } = item;
 
-    this.term.set(term.trim().toLowerCase());
+    let normalizedTerm: string = term.trim().toLowerCase();
+
+    // Measure the full list before filtering, including any lazily loaded options.
+    if (normalizedTerm === '') {
+      this.searchWidth = undefined;
+    } else if (
+      this.popupWidth() === 'max-content' &&
+      isUndefined(this.searchWidth)
+    ) {
+      let popup: HTMLDivElement = this.popup()?.nativeElement;
+
+      if (popup) {
+        this.searchWidth = `${popup.getBoundingClientRect().width}px`;
+      }
+    }
+
+    this.term.set(normalizedTerm);
     this.activeIndex = 0;
     this.searchChange.emit(term);
   }

@@ -86,9 +86,7 @@
                 </ng-template>
 
                 <ng-template #pickerOption let-item="item">
-                  <div
-                    class="-ms-[var(--picker-search-inset,0px)] flex items-center"
-                  >
+                  <div class="flex items-center">
                     <m-field-result
                       *ngIf="!!item.id"
                       class="flex size-5 shrink-0 items-center justify-center"
@@ -100,7 +98,7 @@
                     <m-field-label
                       [column]="item"
                       class="flex"
-                      [class]="item.id ? 'ml-3' : 'ml-8'"
+                      [class.ml-3]="!!item.id"
                     ></m-field-label>
                   </div>
                 </ng-template>

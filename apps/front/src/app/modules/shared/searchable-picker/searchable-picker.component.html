@@ -71,12 +71,13 @@
     (detach)="close()"
   >
     <div
+      #popup
       class="rail-popup searchable-picker-popup"
       [class.flex]="coverTrigger()"
       [class.flex-col]="coverTrigger()"
       [class.searchable-picker-compact]="compact()"
       [class.popup-ultra-compact]="ultraCompactPopup()"
-      [style.--searchable-picker-width]="popupWidth()"
+      [style.--searchable-picker-width]="searchWidth ?? popupWidth()"
       [style.--popup-menu-padding-start]="popupPaddingInline()"
       [style.min-width]="popupMinWidth()"
       role="dialog"
