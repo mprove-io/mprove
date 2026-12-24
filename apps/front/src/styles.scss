@@ -635,7 +635,7 @@ dialog.error-dialog-layer {
   }
 
   .panel-toolbar-nav {
-    @apply flex shrink-0 flex-wrap items-center px-5 py-3;
+    @apply flex min-w-0 shrink-0 items-center px-5 py-3;
 
     :is(m-chart-options, m-dashboard-options, m-report-options) > button {
       @apply h-10;
@@ -1646,6 +1646,15 @@ ngneat-dialog .aligned-fields {
   }
 }
 
+.parameter-toolbar-panel .parameter-toolbar-header .panel-outline-action,
+.panel-outline-action.panel-toolbar-text-action {
+  @apply inline-flex h-10 items-center border-0 bg-transparent px-2.5 text-lg;
+
+  &:enabled:hover:not(:active) {
+    @apply bg-m-basic-hover;
+  }
+}
+
 .parameter-toolbar-panel {
   @apply text-s1 rounded-m-md w-fit max-w-full border px-3 py-1.5;
 
@@ -1695,11 +1704,6 @@ ngneat-dialog .aligned-fields {
       }
     }
 
-    .panel-outline-action {
-      @apply inline-flex h-10 items-center border-0 bg-transparent px-2.5 text-lg;
-    }
-
-    .panel-outline-action:enabled:hover:not(:active),
     .list-toolbar-action:enabled:hover {
       @apply bg-m-basic-hover;
     }

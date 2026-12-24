@@ -992,7 +992,7 @@
             <div class="flex min-h-0 flex-1 flex-col">
               @let rightIsShow = isQueryInfoOpen();
 
-              <div class="panel-toolbar-nav gap-x-5 gap-y-2">
+              <div class="panel-toolbar-nav flex-wrap gap-x-5 gap-y-2">
                 <div class="flex flex-auto flex-wrap items-center gap-y-2">
                   <m-panel-title class="shrink-0" title="Data"></m-panel-title>
 
@@ -1004,7 +1004,7 @@
                     <button
                       type="button"
                       data-cy="chartsAddColumnButton"
-                      class="panel-outline-action"
+                      class="panel-outline-action panel-toolbar-text-action"
                       [disabled]="canAccessChartModel === false"
                       (click)="addColumn()"
                     >
