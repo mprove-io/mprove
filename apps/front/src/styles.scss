@@ -1690,7 +1690,10 @@ ngneat-dialog .aligned-fields {
   }
 
   .parameter-toolbar-header {
-    @apply text-ui-19 flex min-h-10 min-w-0 flex-wrap items-center gap-x-2 gap-y-1;
+    @apply text-ui-19 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1;
+
+    // Reserve one filter row, including its vertical padding and borders.
+    min-height: calc(theme('spacing.7') + 2 * theme('spacing[1.5]') + 2px);
 
     > :has(> .list-toolbar-action) {
       @apply ms-5;
