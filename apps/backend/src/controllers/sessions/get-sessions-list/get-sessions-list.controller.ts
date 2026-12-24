@@ -2,7 +2,7 @@ import { Body, Controller, Post, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Result } from '@praha/byethrow';
-import { and, desc, eq, gte, inArray, lt, notInArray } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, lt, ne, notInArray } from 'drizzle-orm';
 import {
   type ToBackendGetSessionsListRequestDto,
   ToBackendGetSessionsListResponseDto
@@ -54,7 +54,7 @@ export class GetSessionsListController {
         currentSessionId: body.input.currentSessionId,
         includeArchived: body.input.includeArchived,
         archivedLimit: body.input.archivedLimit,
-        archivedLastCreatedTs: body.input.archivedLastCreatedTs,
+        archivedBeforeActivityTs: body.input.archivedBeforeActivityTs,
         sessionType: body.input.sessionType,
         userId: user.userId
       }),
@@ -100,7 +100,7 @@ export class GetSessionsListController {
           currentSessionId: v.currentSessionId,
           includeArchived: v.includeArchived,
           archivedLimit: v.archivedLimit,
-          archivedLastCreatedTs: v.archivedLastCreatedTs,
+          archivedBeforeActivityTs: v.archivedBeforeActivityTs,
           sessionType: v.sessionType
         })
       )
@@ -113,7 +113,7 @@ export class GetSessionsListController {
     currentSessionId?: string;
     includeArchived?: boolean;
     archivedLimit?: number;
-    archivedLastCreatedTs?: number;
+    archivedBeforeActivityTs?: number;
     sessionType: SessionType;
   }): Result.ResultAsync<ToBackendGetSessionsListOutput, GetSessionListError> {
     return Result.pipe(
@@ -129,7 +129,7 @@ export class GetSessionsListController {
             notInArray(sessionsTable.status, ['Deleted', 'Archived']),
             eq(sessionsTable.type, v.sessionType)
           ),
-          orderBy: [desc(sessionsTable.createdTs)]
+          orderBy: [desc(sessionsTable.lastActivityTs)]
         })
       ),
       Result.bind('baseConditions', v =>
@@ -137,18 +137,21 @@ export class GetSessionsListController {
           eq(sessionsTable.projectId, v.projectId),
           eq(sessionsTable.userId, v.userId),
           eq(sessionsTable.status, 'Archived'),
+          isDefined(v.currentSessionId)
+            ? ne(sessionsTable.sessionId, v.currentSessionId)
+            : undefined,
           eq(sessionsTable.type, v.sessionType)
         ])
       ),
       // All archived sessions above cursor (previously loaded + newly archived)
       Result.bind('aboveCursorSessions', async v =>
-        v.includeArchived === true && isDefined(v.archivedLastCreatedTs)
+        v.includeArchived === true && isDefined(v.archivedBeforeActivityTs)
           ? this.db.sessions.findMany({
               where: and(
                 ...v.baseConditions,
-                gte(sessionsTable.createdTs, v.archivedLastCreatedTs)
+                gte(sessionsTable.lastActivityTs, v.archivedBeforeActivityTs)
               ),
-              orderBy: [desc(sessionsTable.createdTs)]
+              orderBy: [desc(sessionsTable.lastActivityTs)]
             })
           : Result.succeed<SessionTab[]>([])
       ),
@@ -158,11 +161,11 @@ export class GetSessionsListController {
           ? this.db.sessions.findMany({
               where: and(
                 ...v.baseConditions,
-                isDefined(v.archivedLastCreatedTs)
-                  ? lt(sessionsTable.createdTs, v.archivedLastCreatedTs)
+                isDefined(v.archivedBeforeActivityTs)
+                  ? lt(sessionsTable.lastActivityTs, v.archivedBeforeActivityTs)
                   : undefined
               ),
-              orderBy: [desc(sessionsTable.createdTs)],
+              orderBy: [desc(sessionsTable.lastActivityTs)],
               limit: v.archivedPageLimit + 1
             })
           : Result.succeed<SessionTab[]>([])

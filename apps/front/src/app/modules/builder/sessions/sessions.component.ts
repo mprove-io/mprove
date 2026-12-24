@@ -17,6 +17,10 @@ import type { ToBackendGetSessionsListRequest } from '#common/types/backend/rout
 import type { ToBackendPauseEditorSessionOutput } from '#common/types/backend/routes/sessions/pause-editor-session/pause-editor-session-output';
 import type { ToBackendPauseEditorSessionRequest } from '#common/types/backend/routes/sessions/pause-editor-session/pause-editor-session-request';
 import type { SessionApiX } from '#common/types/front/session/session-api-x';
+import {
+  groupSessionsByDate,
+  type HistorySessionGroup
+} from '#front/app/functions/group-sessions-by-date';
 import { makeTitle } from '#front/app/functions/make-title';
 import { verticalPositions } from '#front/app/modules/shared/popup-panel/popup-panel.component';
 import { NavQuery } from '#front/app/queries/nav.query';
@@ -44,10 +48,11 @@ export class SessionsComponent implements OnInit {
   readonly popupPositions = verticalPositions;
 
   sessions: SessionApiX[] = [];
+  sessionGroups: HistorySessionGroup[] = [];
   sessionsLoaded = false;
   hasMoreArchived = false;
   isLoadingArchived = false;
-  archivedLastCreatedTs: number = undefined;
+  archivedBeforeActivityTs: number = undefined;
   currentSession: SessionApi;
   isRefreshing = false;
 
@@ -62,11 +67,9 @@ export class SessionsComponent implements OnInit {
             providerLabel: PROVIDER_NAME_BY_ID[s.providerId] || s.providerId
           })
         )
-        .sort((a, b) => {
-          let aArchived = a.status === 'Archived' ? 1 : 0;
-          let bArchived = b.status === 'Archived' ? 1 : 0;
-          return aArchived - bArchived || b.createdTs - a.createdTs;
-        });
+        .sort((a, b) => b.lastActivityTs - a.lastActivityTs);
+      this.sessionGroups = groupSessionsByDate({ sessions: this.sessions });
+
       this.cd.detectChanges();
     })
   );
@@ -180,7 +183,7 @@ export class SessionsComponent implements OnInit {
           }
 
           this.sessionsLoaded = true;
-          this.archivedLastCreatedTs = undefined;
+          this.archivedBeforeActivityTs = undefined;
         }),
         take(1),
         takeUntilDestroyed(this.destroyRef),
@@ -304,8 +307,8 @@ export class SessionsComponent implements OnInit {
     let sessions = this.sessionsQuery.getValue().sessions;
 
     if (
-      this.archivedLastCreatedTs !== undefined &&
-      session.createdTs >= this.archivedLastCreatedTs
+      this.archivedBeforeActivityTs !== undefined &&
+      session.lastActivityTs >= this.archivedBeforeActivityTs
     ) {
       // Move to archived section
       let others = sessions.filter(s => s.sessionId !== sessionId);
@@ -320,7 +323,7 @@ export class SessionsComponent implements OnInit {
       };
 
       let insertIdx = archived.findIndex(
-        s => s.createdTs < archivedSession.createdTs
+        s => s.lastActivityTs < archivedSession.lastActivityTs
       );
       if (insertIdx === -1) {
         archived.push(archivedSession);
@@ -329,8 +332,7 @@ export class SessionsComponent implements OnInit {
       }
 
       this.sessionsQuery.updatePart({
-        sessions: [...nonArchived, ...archived],
-        hasMoreArchived: true
+        sessions: [...nonArchived, ...archived]
       });
     } else {
       // Remove from list
@@ -358,7 +360,7 @@ export class SessionsComponent implements OnInit {
       projectId: projectId,
       includeArchived: true,
       archivedLimit: 10,
-      archivedLastCreatedTs: this.archivedLastCreatedTs,
+      archivedBeforeActivityTs: this.archivedBeforeActivityTs,
       currentSessionId: this.currentSession?.sessionId,
       sessionType: 'Editor'
     };
@@ -405,8 +407,8 @@ export class SessionsComponent implements OnInit {
           );
 
           if (archivedSessions.length > 0) {
-            this.archivedLastCreatedTs =
-              archivedSessions[archivedSessions.length - 1].createdTs;
+            this.archivedBeforeActivityTs =
+              archivedSessions[archivedSessions.length - 1].lastActivityTs;
           }
         }),
         take(1),

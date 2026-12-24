@@ -12,7 +12,7 @@ export type ToBackendGetSessionsListRequest = {
     currentSessionId?: string;
     includeArchived?: boolean;
     archivedLimit?: number;
-    archivedLastCreatedTs?: number;
+    archivedBeforeActivityTs?: number;
     sessionType: SessionType;
   };
 };
@@ -28,7 +28,7 @@ export let zToBackendGetSessionsListRequest = z
         currentSessionId: z.string().nullish(),
         includeArchived: z.boolean().nullish(),
         archivedLimit: z.number().nullish(),
-        archivedLastCreatedTs: z.number().nullish(),
+        archivedBeforeActivityTs: z.number().nullish(),
         sessionType: zSessionType
       })
       .meta({ id: 'ToBackendGetSessionsListInput' })

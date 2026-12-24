@@ -348,11 +348,11 @@
     }
   }
 
-  &:not(.side-menu) .explorer-history-header {
+  &:not(.side-menu) .session-history-header {
     block-size: calc(var(--top-nav-height) + 2px);
   }
 
-  &.side-menu .explorer-history-header {
+  &.side-menu .session-history-header {
     @apply mt-6 h-11;
   }
 

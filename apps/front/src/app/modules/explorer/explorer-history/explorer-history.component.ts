@@ -16,6 +16,10 @@ import type { SessionApi } from '#common/types/backend/parts/session/session-api
 import type { ToBackendGetSessionsListOutput } from '#common/types/backend/routes/sessions/get-sessions-list/get-sessions-list-output';
 import type { ToBackendGetSessionsListRequest } from '#common/types/backend/routes/sessions/get-sessions-list/get-sessions-list-request';
 import type { SessionApiX } from '#common/types/front/session/session-api-x';
+import {
+  groupSessionsByDate,
+  type HistorySessionGroup
+} from '#front/app/functions/group-sessions-by-date';
 import { makeTitle } from '#front/app/functions/make-title';
 import { verticalPositions } from '#front/app/modules/shared/popup-panel/popup-panel.component';
 import { NavQuery } from '#front/app/queries/nav.query';
@@ -30,11 +34,6 @@ import { MyDialogService } from '#front/app/services/my-dialog.service';
 import { NavigateService } from '#front/app/services/navigate.service';
 import { PopupDismissalService } from '#front/app/services/popup-dismissal.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
-
-type HistorySessionGroup = {
-  title: string;
-  sessions: SessionApiX[];
-};
 
 @Component({
   standalone: false,
@@ -63,8 +62,8 @@ export class ExplorerHistoryComponent implements OnInit {
         .map(s =>
           Object.assign({}, s, <SessionApiX>{ displayTitle: makeTitle(s) })
         )
-        .sort((a, b) => b.createdTs - a.createdTs);
-      this.sessionGroups = this.groupSessions({ sessions: this.sessions });
+        .sort((a, b) => b.lastActivityTs - a.lastActivityTs);
+      this.sessionGroups = groupSessionsByDate({ sessions: this.sessions });
 
       this.cd.detectChanges();
     })
@@ -122,53 +121,6 @@ export class ExplorerHistoryComponent implements OnInit {
           : 'session';
 
     return label;
-  }
-
-  groupSessions(item: { sessions: SessionApiX[] }) {
-    let now = Date.now();
-    let groups: HistorySessionGroup[] = [];
-
-    item.sessions.forEach(session => {
-      let title = this.makeGroupTitle({
-        createdTs: session.createdTs,
-        now: now
-      });
-      let group = groups.find(g => g.title === title);
-
-      if (group) {
-        group.sessions.push(session);
-      } else {
-        groups.push({ title: title, sessions: [session] });
-      }
-    });
-
-    return groups;
-  }
-
-  makeGroupTitle(item: { createdTs: number; now: number }) {
-    let date = new Date(item.createdTs);
-    let startOfWeekdayGroupsTs = this.makeStartOfWeekdayGroupsTs({
-      now: item.now
-    });
-
-    if (item.createdTs >= startOfWeekdayGroupsTs) {
-      return new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(date);
-    }
-
-    return new Intl.DateTimeFormat('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric'
-    }).format(date);
-  }
-
-  makeStartOfWeekdayGroupsTs(item: { now: number }) {
-    let date = new Date(item.now);
-
-    date.setHours(0, 0, 0, 0);
-    date.setDate(date.getDate() - 6);
-
-    return date.getTime();
   }
 
   loadSessions() {
