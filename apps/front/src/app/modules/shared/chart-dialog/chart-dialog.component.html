@@ -218,11 +218,13 @@
     [ngClass]="{
       'max-h-[24%] min-h-[24%]':
         showNav === true &&
-        (mconfig?.chart.type === 'line' ||
+        (!!ref.data.metricId ||
+          mconfig?.chart.type === 'line' ||
           mconfig?.chart.type === 'bar' ||
           mconfig?.chart.type === 'scatter'),
       'max-h-[23%] min-h-[23%]':
         showNav === true &&
+        !ref.data.metricId &&
         mconfig?.chart.type !== 'line' &&
         mconfig?.chart.type !== 'bar' &&
         mconfig?.chart.type !== 'scatter',
