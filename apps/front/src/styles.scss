@@ -517,6 +517,18 @@ dialog.error-dialog-layer {
     }
   }
 
+  m-sample-dialog .dialog-surface m-standard-table {
+    @apply rounded-none shadow-none;
+
+    ng-scrollbar {
+      @apply mt-0;
+    }
+
+    .standard-table-content {
+      @apply p-0;
+    }
+  }
+
   m-sample-table .standard-table {
     > thead > tr > th {
       @apply py-2;

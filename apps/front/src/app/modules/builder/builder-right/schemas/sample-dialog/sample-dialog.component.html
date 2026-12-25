@@ -1,8 +1,9 @@
-<div class="flex max-h-[80vh] min-h-[300px] flex-col">
+<div class="dialog-surface flex max-h-[80vh] min-h-[300px] flex-col">
+  <h2 class="dialog-heading">Sample</h2>
   <div
-    class="border-s200 flex flex-shrink-0 flex-row items-center border-b px-8 py-5"
+    class="mb-[var(--dialog-section-gap)] flex shrink-0 flex-wrap items-center gap-x-8 gap-y-3"
   >
-    <div class="flex flex-col">
+    <div class="flex min-w-0 flex-col [overflow-wrap:anywhere]">
       <span class="text-s500 text-base">{{ dataItem.title }}</span>
       <span class="text-s1 select-text text-lg font-medium">{{
         dataItem.subtitle
@@ -15,7 +16,7 @@
     <button
       *ngIf="!dataItem.columnName"
       type="button"
-      class="panel-outline-action ml-20"
+      class="panel-outline-action"
       [disabled]="!hasMore"
       (click)="loadNext()"
     >
@@ -24,7 +25,7 @@
 
     <div
       [class.invisible]="!isLoading"
-      class="ml-5 flex h-7 w-7 shrink-0 items-center justify-center"
+      class="flex h-7 w-7 shrink-0 items-center justify-center"
     >
       <m-loading-spinner size="small"></m-loading-spinner>
     </div>
