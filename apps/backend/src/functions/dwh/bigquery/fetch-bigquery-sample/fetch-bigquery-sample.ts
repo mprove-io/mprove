@@ -5,6 +5,7 @@ import {
 } from '@google-cloud/bigquery';
 import type { ConnectionTab } from '#backend/drizzle/postgres/tables/connections';
 import { optionsToBigqueryOptions } from '#backend/functions/dwh/bigquery/options-to-bigquery-options/options-to-bigquery-options';
+import { formatSampleCell } from '#backend/functions/dwh/format-sample-cell/format-sample-cell';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import type { FetchSampleResult } from '#common/types/backend/parts/connections/fetch-sample-result';
 
@@ -40,7 +41,7 @@ export async function fetchBigquerySample(item: {
       resultRows.length > 0 ? Object.keys(resultRows[0]) : [];
 
     let rows: string[][] = resultRows.map((row: any) =>
-      columnNames.map(col => (row[col] === null ? 'NULL' : String(row[col])))
+      columnNames.map(col => formatSampleCell({ value: row[col] }))
     );
 
     let fetchSampleResult: FetchSampleResult = {

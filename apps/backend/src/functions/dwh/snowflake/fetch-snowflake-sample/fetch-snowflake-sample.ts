@@ -3,6 +3,7 @@ import type { ConfigService } from '@nestjs/config';
 import snowflake from 'snowflake-sdk';
 import type { BackendConfig } from '#backend/config/backend-config';
 import type { ConnectionTab } from '#backend/drizzle/postgres/tables/connections';
+import { formatSampleCell } from '#backend/functions/dwh/format-sample-cell/format-sample-cell';
 import { optionsToSnowflakeOptions } from '#backend/functions/dwh/snowflake/options-to-snowflake-options/options-to-snowflake-options';
 import { snowflakeConnectionExecute } from '#backend/functions/dwh/snowflake/snowflake-connection-execute/snowflake-connection-execute';
 import { logToConsoleBackend } from '#backend/functions/top/log-to-console-backend/log-to-console-backend';
@@ -63,7 +64,7 @@ export async function fetchSnowflakeSample(item: {
       resultRows.length > 0 ? Object.keys(resultRows[0]) : [];
 
     let rows: string[][] = resultRows.map(row =>
-      columnNames.map(col => (row[col] === null ? 'NULL' : String(row[col])))
+      columnNames.map(col => formatSampleCell({ value: row[col] }))
     );
 
     let fetchSampleResult: FetchSampleResult = {

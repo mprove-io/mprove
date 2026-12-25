@@ -3,6 +3,7 @@ import type {
   PrestoQuery
 } from '@prestodb/presto-js-client';
 import type { ConnectionTab } from '#backend/drizzle/postgres/tables/connections';
+import { formatSampleCell } from '#backend/functions/dwh/format-sample-cell/format-sample-cell';
 import { optionsToPrestoClientConfig } from '#backend/functions/dwh/presto/options-to-presto-client-config/options-to-presto-client-config';
 import { PrestoClient } from '#backend/functions/dwh/presto/presto-client';
 import { isDefined } from '#common/functions/is-defined/is-defined';
@@ -56,7 +57,7 @@ export async function fetchPrestoSample(item: {
       resultRows.length > 0 ? Object.keys(resultRows[0]) : [];
 
     let rows: string[][] = resultRows.map(row =>
-      columnNames.map(col => (row[col] === null ? 'NULL' : String(row[col])))
+      columnNames.map(col => formatSampleCell({ value: row[col] }))
     );
 
     let fetchSampleResult: FetchSampleResult = {

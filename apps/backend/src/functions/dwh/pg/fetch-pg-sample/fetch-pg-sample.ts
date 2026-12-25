@@ -1,6 +1,7 @@
 import pgPromise from 'pg-promise';
 import type pg from 'pg-promise/typescript/pg-subset';
 import type { ConnectionTab } from '#backend/drizzle/postgres/tables/connections';
+import { formatSampleCell } from '#backend/functions/dwh/format-sample-cell/format-sample-cell';
 import { optionsToPgOptions } from '#backend/functions/dwh/pg/options-to-pg-options/options-to-pg-options';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import type { FetchSampleResult } from '#common/types/backend/parts/connections/fetch-sample-result';
@@ -42,7 +43,7 @@ export async function fetchPgSample(item: {
       resultRows.length > 0 ? Object.keys(resultRows[0]) : [];
 
     let rows: string[][] = resultRows.map(row =>
-      columnNames.map(col => (row[col] === null ? 'NULL' : String(row[col])))
+      columnNames.map(col => formatSampleCell({ value: row[col] }))
     );
 
     let fetchSampleResult: FetchSampleResult = {

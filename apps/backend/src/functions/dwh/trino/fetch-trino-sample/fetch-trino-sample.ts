@@ -5,6 +5,7 @@ import {
   type Iterator as TrinoIterator
 } from 'trino-client';
 import type { ConnectionTab } from '#backend/drizzle/postgres/tables/connections';
+import { formatSampleCell } from '#backend/functions/dwh/format-sample-cell/format-sample-cell';
 import { optionsToTrinoOptions } from '#backend/functions/dwh/trino/options-to-trino-options/options-to-trino-options';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import { isUndefined } from '#common/functions/is-undefined/is-undefined';
@@ -91,7 +92,7 @@ export async function fetchTrinoSample(item: {
       resultRows.length > 0 ? Object.keys(resultRows[0]) : [];
 
     let rows: string[][] = resultRows.map(row =>
-      columnNames.map(col => (row[col] === null ? 'NULL' : String(row[col])))
+      columnNames.map(col => formatSampleCell({ value: row[col] }))
     );
 
     let fetchSampleResult: FetchSampleResult = {

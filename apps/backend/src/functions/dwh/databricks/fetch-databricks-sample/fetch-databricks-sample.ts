@@ -11,6 +11,7 @@ import {
   optionsToDatabricksConfig
 } from '#backend/functions/dwh/databricks/options-to-databricks-config/options-to-databricks-config';
 import { quietLogger } from '#backend/functions/dwh/databricks/quiet-logger';
+import { formatSampleCell } from '#backend/functions/dwh/format-sample-cell/format-sample-cell';
 import { logToConsoleBackend } from '#backend/functions/top/log-to-console-backend/log-to-console-backend';
 import { ServerError } from '#common/classes/server-error/server-error';
 import { isDefined } from '#common/functions/is-defined/is-defined';
@@ -63,7 +64,7 @@ export async function fetchDatabricksSample(item: {
       resultRows.length > 0 ? Object.keys(resultRows[0]) : [];
 
     let rows: string[][] = resultRows.map(row =>
-      columnNames.map(col => (row[col] === null ? 'NULL' : String(row[col])))
+      columnNames.map(col => formatSampleCell({ value: row[col] }))
     );
 
     let fetchSampleResult: FetchSampleResult = {

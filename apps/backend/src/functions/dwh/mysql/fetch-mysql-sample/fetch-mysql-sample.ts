@@ -3,6 +3,7 @@ import type { ConfigService } from '@nestjs/config';
 import * as MYSQL from 'mysql2/promise';
 import type { BackendConfig } from '#backend/config/backend-config';
 import type { ConnectionTab } from '#backend/drizzle/postgres/tables/connections';
+import { formatSampleCell } from '#backend/functions/dwh/format-sample-cell/format-sample-cell';
 import { optionsToMysqlOptions } from '#backend/functions/dwh/mysql/options-to-mysql-options/options-to-mysql-options';
 import { logToConsoleBackend } from '#backend/functions/top/log-to-console-backend/log-to-console-backend';
 import { ServerError } from '#common/classes/server-error/server-error';
@@ -49,7 +50,7 @@ export async function fetchMysqlSample(item: {
       dataRows.length > 0 ? Object.keys(dataRows[0]) : [];
 
     let rows: string[][] = dataRows.map(row =>
-      columnNames.map(col => (row[col] === null ? 'NULL' : String(row[col])))
+      columnNames.map(col => formatSampleCell({ value: row[col] }))
     );
 
     let fetchSampleResult: FetchSampleResult = {

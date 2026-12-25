@@ -8,6 +8,7 @@ import {
   type OptionsToDuckdbOptionsOutput,
   optionsToDuckdbOptions
 } from '#backend/functions/dwh/duckdb/options-to-duckdb-options/options-to-duckdb-options';
+import { formatSampleCell } from '#backend/functions/dwh/format-sample-cell/format-sample-cell';
 import { isDefined } from '#common/functions/is-defined/is-defined';
 import type { FetchSampleResult } from '#common/types/backend/parts/connections/fetch-sample-result';
 
@@ -55,7 +56,7 @@ export async function fetchDuckdbSample(item: {
       resultRows.length > 0 ? Object.keys(resultRows[0]) : [];
 
     let rows: string[][] = resultRows.map(row =>
-      columnNames.map(col => (row[col] === null ? 'NULL' : String(row[col])))
+      columnNames.map(col => formatSampleCell({ value: row[col] }))
     );
 
     let fetchSampleResult: FetchSampleResult = {
