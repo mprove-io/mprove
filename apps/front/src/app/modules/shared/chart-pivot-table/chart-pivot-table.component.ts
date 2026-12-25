@@ -538,6 +538,8 @@ class PivotEmptyLastSortPlugin extends BaseGridPlugin {
   }
 }
 
+const pivotIndentWidth = (20 * 2) / 3;
+
 @Component({
   standalone: false,
   selector: 'm-chart-pivot-table',
@@ -601,7 +603,7 @@ export class ChartPivotTableComponent implements OnChanges, OnDestroy {
       .data-grid-row .cell {
         border-right: 1px solid var(--tbw-color-border, #d1d5db);
         border-bottom: 1px solid var(--tbw-color-border, #d1d5db);
-        padding-left: calc(20px * 2 / 3);
+        padding-left: ${pivotIndentWidth}px;
       }
 
       .header-row .cell {
@@ -830,7 +832,12 @@ export class ChartPivotTableComponent implements OnChanges, OnDestroy {
       }
 
       .pivot-group-row .pivot-label {
-        margin-left: 20px;
+        margin-left: ${pivotIndentWidth}px;
+      }
+
+      /* The grid adds a fixed 20px to leaf cells beyond the depth indent. */
+      .pivot-leaf-row .pivot-label {
+        margin-left: calc(${pivotIndentWidth}px - 20px);
       }
 
       .pivot-group-row .pivot-count {
@@ -988,6 +995,7 @@ export class ChartPivotTableComponent implements OnChanges, OnDestroy {
           showSortIndex: false
         },
         pivot: {
+          indentWidth: pivotIndentWidth,
           rowGroupFields: this.chart.pivotRows || [],
           columnGroupFields: this.chart.pivotColumns || [],
           animation: false,
