@@ -88,6 +88,7 @@ test('1', async t => {
         traceId: traceId,
         idempotencyKey: makeId(),
         input: {
+          target: { type: 'repo' },
           projectId: projectId,
           repoId: userId,
           branchId: branchId,

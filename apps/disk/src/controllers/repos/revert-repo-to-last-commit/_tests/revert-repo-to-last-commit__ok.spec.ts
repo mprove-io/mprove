@@ -90,6 +90,7 @@ test('1', async t => {
       operation: 'revertRepoToLastCommit',
       traceId: traceId,
       input: {
+        target: { type: 'repo' },
         baseProject: baseProject,
         repoId: 'r1',
         branch: BRANCH_MAIN

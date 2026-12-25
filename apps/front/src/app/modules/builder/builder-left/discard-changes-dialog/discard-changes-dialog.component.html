@@ -1,0 +1,40 @@
+<div class="bg-m0 flex flex-col p-9">
+  <div
+    data-cy="discardChangesDialogTitle"
+    class="text-s2 mt-5 flex-grow text-left text-2xl font-semibold"
+    >Discard Changes</div
+  >
+
+  <div class="text-s1 mt-6 text-lg">
+    @if (ref.data.status === 'New') {
+      Delete the new file
+    } @else if (ref.data.status === 'Deleted') {
+      Restore the deleted file
+    } @else if (ref.data.status === 'Renamed') {
+      Undo the rename and discard changes to
+    } @else {
+      Discard all uncommitted changes to
+    }
+    <span class="break-all font-semibold"> {{ ref.data.filePath }}</span
+    >?
+    <p class="mt-3">This cannot be undone.</p>
+  </div>
+
+  <div class="mt-6">
+    <button
+      data-cy="discardChangesDialogDiscardButton"
+      class="bg-r1 text-m0 rounded-m-md w-28 border py-3 text-base font-medium"
+      type="button"
+      (click)="discard()"
+      >Discard</button
+    >
+
+    <button
+      data-cy="discardChangesDialogCancelButton"
+      class="border-m600 text-m600 rounded-m-md ml-3 w-28 border py-3 text-base font-medium"
+      type="button"
+      (click)="ref.close()"
+      >Cancel</button
+    >
+  </div>
+</div>

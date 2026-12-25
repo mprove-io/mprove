@@ -48,7 +48,7 @@ export class RevertRepoToLastCommitController {
   @Post('api/ToBackendRevertRepoToLastCommit' satisfies ToBackendRoute)
   @ApiOperation({
     summary: 'RevertRepoToLastCommit',
-    description: 'Discard uncommitted changes and revert to the last commit'
+    description: 'Discard uncommitted changes for one file or the entire repo'
   })
   @ApiOkResponse({
     type: ToBackendRevertRepoToLastCommitResponseDto
@@ -62,6 +62,7 @@ export class RevertRepoToLastCommitController {
         projectId: body.input.projectId,
         repoId: body.input.repoId,
         branchId: body.input.branchId,
+        target: body.input.target,
         envId: body.input.envId,
         traceId: body.traceId,
         user: user
@@ -71,7 +72,7 @@ export class RevertRepoToLastCommitController {
           repoId: v.repoId,
           userId: v.user.userId,
           projectId: v.projectId,
-          allowProdRepo: true,
+          allowProdRepo: v.target.type === 'repo',
           db: this.db
         })
       ),
@@ -115,7 +116,8 @@ export class RevertRepoToLastCommitController {
                 project: v.project
               }),
               repoId: v.repoId,
-              branch: v.branchId
+              branch: v.branchId,
+              target: v.target
             }
           }
         })

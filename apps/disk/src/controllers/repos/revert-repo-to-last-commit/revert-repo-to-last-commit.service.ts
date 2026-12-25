@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Result } from '@praha/byethrow';
 import type { BaseProject } from '#common/types/backend/parts/project/base-project';
+import type { RevertTarget } from '#common/types/disk/parts/repo/revert-target';
 import type { ToDiskRevertRepoToLastCommitOutput } from '#common/types/disk/routes/repos/revert-repo-to-last-commit/revert-repo-to-last-commit-output';
 import type { ProjectLt } from '#common/types/shared/st-lt/projects/project-lt';
 import type { DiskConfig } from '#disk/config/disk-config';
@@ -25,6 +26,7 @@ export class RevertRepoToLastCommitService {
     baseProject: BaseProject;
     repoId: string;
     branch: string;
+    target: RevertTarget;
   }): Promise<DiskResultForOperation<'revertRepoToLastCommit'>> {
     let { baseProject, repoId } = item;
 
@@ -56,6 +58,7 @@ export class RevertRepoToLastCommitService {
         privateKeyEncrypted: privateKeyEncrypted,
         gitUrl: gitUrl,
         branch: item.branch,
+        target: item.target,
         projectLt: projectLt,
         orgPath: orgPath,
         remoteType: remoteType
@@ -92,7 +95,8 @@ export class RevertRepoToLastCommitService {
       ),
       Result.andThrough(v =>
         revertRepoToLastCommit({
-          repoDir: v.repoDir
+          repoDir: v.repoDir,
+          target: v.target
         })
       ),
       Result.bind('repoStatus', v =>

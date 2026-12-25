@@ -5,6 +5,10 @@ import { SPECIAL_ERROR } from '#common/constants/top-front';
 import type { ErrorData } from '#common/types/front/ui/error-data';
 import { EmailConfirmedDialogComponent } from '../modules/auth/main/03-confirm-email/email-confirmed-dialog/email-confirmed-dialog.component';
 import {
+  DiscardChangesDialogComponent,
+  type DiscardChangesDialogData
+} from '../modules/builder/builder-left/discard-changes-dialog/discard-changes-dialog.component';
+import {
   DeleteFileDialogComponent,
   DeleteFileDialogData
 } from '../modules/builder/builder-left/file-options/delete-file-dialog/delete-file-dialog.component';
@@ -1088,6 +1092,14 @@ export class MyDialogService {
   showDeleteFile(item: DeleteFileDialogData): void {
     this.dialogService.open(DeleteFileDialogComponent, {
       enableClose: false,
+      closeButton: false,
+      data: item
+    });
+  }
+
+  showDiscardChanges(item: DiscardChangesDialogData): void {
+    this.dialogService.open(DiscardChangesDialogComponent, {
+      enableClose: { escape: true, backdrop: false },
       closeButton: false,
       data: item
     });

@@ -4,6 +4,10 @@ import {
   type BaseProject,
   zBaseProject
 } from '#common/types/backend/parts/project/base-project';
+import {
+  type RevertTarget,
+  zRevertTarget
+} from '#common/types/disk/parts/repo/revert-target';
 
 export type ToDiskRevertRepoToLastCommitRequest = {
   operation: 'revertRepoToLastCommit';
@@ -12,6 +16,7 @@ export type ToDiskRevertRepoToLastCommitRequest = {
     baseProject: BaseProject;
     repoId: string;
     branch: string;
+    target: RevertTarget;
   };
 };
 
@@ -23,7 +28,8 @@ export let zToDiskRevertRepoToLastCommitRequest = z
       .object({
         baseProject: zBaseProject,
         repoId: z.string(),
-        branch: z.string()
+        branch: z.string(),
+        target: zRevertTarget
       })
       .meta({ id: 'ToDiskRevertRepoToLastCommitRequestInput' })
   })

@@ -87,6 +87,7 @@ export class RepoOptionsComponent {
     event.stopPropagation();
 
     let payload: ToBackendRevertRepoToLastCommitRequest['input'] = {
+      target: { type: 'repo' },
       projectId: this.nav.projectId,
       repoId: this.nav.repoId,
       branchId: this.nav.branchId,

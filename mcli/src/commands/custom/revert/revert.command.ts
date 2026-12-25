@@ -13,6 +13,7 @@ import {
   type RepoType,
   repoTypeValues
 } from '#common/types/disk/parts/repo/repo-type';
+import type { RevertTarget } from '#common/types/disk/parts/repo/revert-target';
 import { CustomCommand } from '#mcli/classes/custom-command/custom-command';
 import { type To, toValues } from '#mcli/commands/custom/revert/to';
 import { getApiKeyRepoId } from '#mcli/functions/get-api-key-repo-id/get-api-key-repo-id';
@@ -114,6 +115,9 @@ export class RevertCommand extends CustomCommand {
           ? 'api/ToBackendRevertRepoToLastCommit'
           : 'api/ToBackendRevertRepoToRemote',
       payload: {
+        ...(this.to === 'last-commit'
+          ? { target: { type: 'repo' } satisfies RevertTarget }
+          : {}),
         projectId: this.projectId,
         repoId: repoId,
         branchId: this.branch,

@@ -34,6 +34,7 @@ import { isDefinedAndNotEmpty } from '#common/functions/is-defined-and-not-empty
 import type { ToBackendMoveCatalogNodeOutput } from '#common/types/backend/routes/catalogs/move-catalog-node/move-catalog-node-output';
 import type { ToBackendMoveCatalogNodeRequest } from '#common/types/backend/routes/catalogs/move-catalog-node/move-catalog-node-request';
 import type { DiskCatalogNode } from '#common/types/disk/parts/catalog/disk-catalog-node';
+import type { DiskFileChange } from '#common/types/disk/parts/file/disk-file-change';
 import type { RepoStatus } from '#common/types/disk/parts/repo/repo-status';
 import type { BuilderLeft } from '#common/types/front/builder/builder-left';
 import type { FileItem } from '#common/types/front/builder/file-item';
@@ -46,6 +47,7 @@ import { StructQuery, StructState } from '#front/app/queries/struct.query';
 import { UiQuery } from '#front/app/queries/ui.query';
 import { UserQuery } from '#front/app/queries/user.query';
 import { ApiService } from '#front/app/services/api.service';
+import { MyDialogService } from '#front/app/services/my-dialog.service';
 import { NavigateService } from '#front/app/services/navigate.service';
 import { SpinnerService } from '#front/app/services/spinner.service';
 
@@ -153,6 +155,7 @@ export class BuilderLeftComponent implements OnDestroy {
   filteredFileItems: FileItem[] = [];
 
   constructor(
+    private myDialogService: MyDialogService,
     private spinnerService: SpinnerService,
     private repoQuery: RepoQuery,
     private projectQuery: ProjectQuery,
@@ -243,6 +246,23 @@ export class BuilderLeftComponent implements OnDestroy {
     this.navigateService.navigateToFileLine({
       builderLeft: 'ChangesToCommit',
       encodedFileId: fileId
+    });
+  }
+
+  discardChanges(item: { change: DiskFileChange }): void {
+    let { change } = item;
+
+    this.myDialogService.showDiscardChanges({
+      apiService: this.apiService,
+      projectId: this.nav.projectId,
+      repoId: this.nav.repoId,
+      branchId: this.nav.branchId,
+      envId: this.nav.envId,
+      fileId: change.fileId,
+      filePath: change.parentPath
+        ? `${change.parentPath}/${change.fileName}`
+        : change.fileName,
+      status: change.status
     });
   }
 
