@@ -1,4 +1,4 @@
-<div class="flex h-full w-full flex-col">
+<div class="flex h-full w-full flex-col" [class.opacity-0]="!isPivotReady()">
   @if (showMeasureListHeader && measureListHeader) {
     <div
       mOverflowTooltip
@@ -52,6 +52,8 @@
     [rows]="rows"
     [gridConfig]="gridConfig"
     [customStyles]="customStyles"
-    (column-resize)="pivotColumnResize($event)"
+    (tbwRender)="onPivotRender()"
+    (columnResize)="pivotColumnResize($event)"
+    (columnStateChange)="applyPendingColumnResize()"
   ></tbw-grid>
 </div>

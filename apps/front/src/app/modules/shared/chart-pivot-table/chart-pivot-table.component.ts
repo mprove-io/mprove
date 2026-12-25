@@ -1,14 +1,17 @@
 import {
   Component,
   EventEmitter,
-  HostListener,
   Input,
-  OnChanges,
-  Output
+  type OnChanges,
+  type OnDestroy,
+  Output,
+  signal,
+  type WritableSignal
 } from '@angular/core';
 import {
   BaseGridPlugin,
   type ColumnConfig,
+  type ColumnResizeDetail,
   type HeaderClickEvent
 } from '@toolbox-web/grid';
 import type { GridConfig } from '@toolbox-web/grid-angular';
@@ -25,11 +28,6 @@ import { DataService, type QDataRow } from '#front/app/services/data.service';
 
 type PivotTableRow = {
   [key: string]: string | number | null;
-};
-
-type PivotColumnResizeDetail = {
-  field: string;
-  width: number;
 };
 
 type PivotHeaderPart = {
@@ -534,9 +532,9 @@ class PivotEmptyLastSortPlugin extends BaseGridPlugin {
   selector: 'm-chart-pivot-table',
   templateUrl: './chart-pivot-table.component.html'
 })
-export class ChartPivotTableComponent implements OnChanges {
+export class ChartPivotTableComponent implements OnChanges, OnDestroy {
   private static themeLinkId = 'mprove-toolbox-grid-theme';
-  private pendingColumnResizeDetail: PivotColumnResizeDetail | undefined;
+  private pendingColumnResizeDetail?: ColumnResizeDetail;
   private mconfigFieldById = new Map<string, MconfigField>();
   private pivotValueFieldIds: string[] = [];
   private pivotValueFieldIdSet = new Set<string>();
@@ -560,6 +558,10 @@ export class ChartPivotTableComponent implements OnChanges {
 
   rows: PivotTableRow[] = [];
   gridConfig: GridConfig<PivotTableRow>;
+
+  readonly isPivotReady: WritableSignal<boolean> = signal(false);
+
+  private revealFrame = 0;
 
   measureListHeader: string;
   showMeasureListHeader: boolean;
@@ -598,26 +600,33 @@ export class ChartPivotTableComponent implements OnChanges {
 
       .header-row .cell .sort-indicator {
         align-items: center;
+        border-radius: var(--mprove-radius-medium);
         color: #64748b;
         display: inline-flex;
-        height: 32px;
+        flex: none;
+        height: calc(32px * 2 / 3);
         justify-content: center;
-        margin-left: 8px;
-        opacity: 0.8;
-        width: 32px;
-      }
-
-      .header-row .cell[aria-sort='none'] .sort-indicator {
+        margin-left: calc(8px * 2 / 3);
         opacity: 0;
+        width: calc(32px * 2 / 3);
       }
 
-      .header-row .cell[aria-sort='none']:hover .sort-indicator {
-        opacity: 0.8;
+      .header-row .cell .sort-indicator:hover {
+        background: var(--m-basic-hover);
+      }
+
+      .header-row .cell .resize-handle {
+        cursor: ew-resize;
+      }
+
+      .header-row .cell:hover .sort-indicator {
+        opacity: 1;
       }
 
       .header-row .cell[aria-sort='ascending'] .sort-indicator,
       .header-row .cell[aria-sort='descending'] .sort-indicator {
         color: #3b82f6;
+        opacity: 1;
       }
 
       .header-row .cell:first-child,
@@ -745,11 +754,6 @@ export class ChartPivotTableComponent implements OnChanges {
         gap: 0;
       }
 
-      .header-row .cell[data-field='__pivotLabel'] > .sort-indicator {
-        flex: 0 0 1.25em;
-        margin-left: 0.25em;
-      }
-
       .m-pivot-column-header-prefix {
         font-family: 'Montserrat', sans-serif;
         font-size: calc(0.875rem * 2 / 3);
@@ -793,11 +797,6 @@ export class ChartPivotTableComponent implements OnChanges {
     private structQuery: StructQuery
   ) {}
 
-  @HostListener('document:mouseup')
-  onDocumentMouseUp() {
-    this.applyPendingColumnResize();
-  }
-
   ngOnChanges() {
     this.preparePivotCaches();
     this.rows = this.makeRows();
@@ -814,25 +813,48 @@ export class ChartPivotTableComponent implements OnChanges {
     // this.setThemeStylesheet();
   }
 
-  pivotColumnResize(event: Event) {
-    let detail = (event as CustomEvent<PivotColumnResizeDetail>).detail;
-
-    if (!detail?.field || !Number.isFinite(detail.width)) {
+  onPivotRender(): void {
+    if (this.isPivotReady()) {
       return;
     }
 
-    this.pendingColumnResizeDetail = {
-      field: detail.field,
-      width: Math.round(detail.width)
-    };
+    // Wait for a frame without a grid render while pivot columns and rows settle.
+    cancelAnimationFrame(this.revealFrame);
+
+    this.revealFrame = requestAnimationFrame(() => {
+      this.revealFrame = requestAnimationFrame(() =>
+        this.isPivotReady.set(true)
+      );
+    });
   }
 
-  private applyPendingColumnResize() {
+  ngOnDestroy(): void {
+    cancelAnimationFrame(this.revealFrame);
+  }
+
+  pivotColumnResize(item: { field: string; width: number }): void {
+    let { field, width } = item;
+
+    let roundedWidth: number = Math.round(width);
+
+    let currentWidth: number =
+      field === '__pivotLabel'
+        ? this.getPivotFirstColumnWidth()
+        : this.getPivotValueColumnsWidth();
+
+    this.pendingColumnResizeDetail =
+      Number.isFinite(roundedWidth) && roundedWidth !== currentWidth
+        ? { field: field, width: roundedWidth }
+        : undefined;
+  }
+
+  applyPendingColumnResize(): void {
     if (!this.pendingColumnResizeDetail) {
       return;
     }
 
     let { field, width } = this.pendingColumnResizeDetail;
+
     this.pendingColumnResizeDetail = undefined;
 
     if (field === '__pivotLabel') {
@@ -947,7 +969,7 @@ export class ChartPivotTableComponent implements OnChanges {
         aria-hidden="true"
         viewBox="0 0 20 20"
         fill="currentColor"
-        style="height: 20px; width: 20px; transform: ${transform};"
+        style="height: calc(20px * 2 / 3); width: calc(20px * 2 / 3); transform: ${transform};"
       >
         <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
       </svg>

@@ -5,8 +5,8 @@ packages:
 minimumReleaseAge: 2880
 minimumReleaseAgeExclude:
   - '@malloydata/*'
-  - '@toolbox-web/grid-angular@1.9.0'
-  - '@toolbox-web/grid@2.17.1'
+  - '@toolbox-web/grid-angular@2.7.1'
+  - '@toolbox-web/grid@3.14.1'
   - '@turbo/darwin-64@2.11.6'
   - '@turbo/darwin-arm64@2.11.6'
   - '@turbo/linux-64@2.11.6'
@@ -28,8 +28,8 @@ catalog:
   '@ai-sdk/openai-compatible': 2.0.41
   '@acrodata/code-editor': 0.5.1
   '@ali-hm/angular-tree-component': 21.0.3
-  '@toolbox-web/grid': 2.17.1
-  '@toolbox-web/grid-angular': 1.9.0
+  '@toolbox-web/grid': 3.14.1
+  '@toolbox-web/grid-angular': 2.7.1
   '@angular-devkit/build-angular': 21.2.5
   '@angular-devkit/core': 21.2.5
   '@angular-devkit/schematics': 21.2.5
