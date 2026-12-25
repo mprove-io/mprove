@@ -618,8 +618,8 @@ export class ChartPivotTableComponent implements OnChanges, OnDestroy {
 
       .header-row .cell,
       .data-grid-row .cell {
-        border-right: 1px solid var(--tbw-color-border, #d1d5db);
-        border-bottom: 1px solid var(--tbw-color-border, #d1d5db);
+        border-right: 1px solid var(--data-table-gridline-color);
+        border-bottom: 1px solid var(--data-table-gridline-color);
         padding-left: ${pivotIndentWidth}px;
         padding-block: 0;
       }
@@ -664,11 +664,11 @@ export class ChartPivotTableComponent implements OnChanges, OnDestroy {
 
       .header-row .cell:first-child,
       .data-grid-row .cell:first-child {
-        border-left: 1px solid var(--tbw-color-border, #d1d5db);
+        border-left: 1px solid var(--data-table-gridline-color);
       }
 
       .header-row .cell {
-        border-top: 1px solid var(--tbw-color-border, #d1d5db);
+        border-top: 1px solid var(--data-table-gridline-color);
       }
 
       .header-row .cell:first-child {
@@ -709,14 +709,17 @@ export class ChartPivotTableComponent implements OnChanges, OnDestroy {
         min-width: 100%;
       }
 
-      .header-row .cell:first-child,
-      .header-row .cell:first-child:hover {
-        background: #cdecfe !important;
+      .header-row .cell {
+        --header-fill: #b6e1bc;
+        background: var(--header-fill) padding-box !important;
       }
 
-      .header-row .cell:not(:first-child),
-      .header-row .cell:not(:first-child):hover {
-        background: #b6e1bc !important;
+      .header-row .cell:first-child {
+        --header-fill: #cdecfe;
+      }
+
+      .header-row .cell:not(:last-child) {
+        border-right-color: color-mix(in srgb, var(--header-fill), var(--data-table-header-shade));
       }
 
       .pivot-group-row .cell,

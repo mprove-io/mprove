@@ -1,5 +1,4 @@
-// Match the pivot grid's --tbw-color-border.
-$cell-border: 1px solid light-dark(#d0d0d4, #454545);
+$cell-border: 1px solid var(--data-table-gridline-color);
 
 thead > tr > th {
   // A definite minimum lets the inner cell fill the tallest wrapped header.
@@ -27,16 +26,27 @@ tbody > tr > td {
 }
 
 .data-table-header-cell {
+  --header-fill: var(--table-header-background);
+
   border-block-start: $cell-border;
-  background-color: var(--table-header-background);
+  background-clip: padding-box;
+  background-color: var(--header-fill);
 
   &.dimension-header {
-    background-color: theme('backgroundColor.m150');
+    --header-fill: #{theme('backgroundColor.m150')};
   }
 
   &.measure-header {
-    background-color: theme('backgroundColor.g2');
+    --header-fill: #{theme('backgroundColor.g2')};
   }
+}
+
+thead > tr > th:not(:last-child) .data-table-header-cell {
+  border-inline-end-color: color-mix(
+    in srgb,
+    var(--header-fill),
+    var(--data-table-header-shade)
+  );
 }
 
 thead > tr > th:first-child .data-table-header-cell,

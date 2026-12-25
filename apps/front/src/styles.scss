@@ -53,6 +53,13 @@ body {
 :root {
   // Match the report grid at the target 150% browser zoom.
   --mprove-scrollbar-size: 6px;
+  --data-table-border-color: light-dark(#d0d0d4, #454545);
+  --data-table-header-shade: black 12%;
+  --data-table-gridline-color: color-mix(
+    in srgb,
+    var(--data-table-border-color) 60%,
+    transparent
+  );
   --table-scrollbar-gap: 4px;
   --table-scrollbar-inset: calc(
     var(--mprove-scrollbar-size) + var(--table-scrollbar-gap)
