@@ -247,7 +247,22 @@ class PivotGeneratedHeaderPlugin extends BaseGridPlugin<{
       container.appendChild(dimension);
     });
 
+    this.prepareHeaderLines({ container: container });
+
     return container;
+  }
+
+  private prepareHeaderLines(item: { container: HTMLElement }): void {
+    let { container } = item;
+
+    // Keep text and punctuation in reading order inside the RTL ellipsis box.
+    Array.from(container.children).forEach(line => {
+      let content: HTMLElement = document.createElement('bdi');
+
+      content.append(...Array.from(line.childNodes));
+
+      line.appendChild(content);
+    });
   }
 
   private makeRowGroupHeaderText() {
@@ -314,6 +329,8 @@ class PivotGeneratedHeaderPlugin extends BaseGridPlugin<{
 
       container.appendChild(row);
     });
+
+    this.prepareHeaderLines({ container: container });
 
     return container;
   }
@@ -604,15 +621,18 @@ export class ChartPivotTableComponent implements OnChanges, OnDestroy {
         border-right: 1px solid var(--tbw-color-border, #d1d5db);
         border-bottom: 1px solid var(--tbw-color-border, #d1d5db);
         padding-left: ${pivotIndentWidth}px;
+        padding-block: 0;
       }
 
       .header-row .cell {
+        align-items: flex-start;
         font-size: calc(1rem * 2 / 3);
         padding-block: calc(8px * 2 / 3);
       }
 
       .header-row .cell .sort-indicator {
         align-items: center;
+        align-self: center;
         border-radius: var(--mprove-radius-medium);
         color: #64748b;
         display: inline-flex;
@@ -770,31 +790,23 @@ export class ChartPivotTableComponent implements OnChanges, OnDestroy {
         background: transparent;
       }
 
-      .m-pivot-generated-header {
-        display: inline-flex;
-        flex-direction: column;
-        align-items: flex-start;
-        font-family: 'Montserrat', sans-serif;
-        justify-content: center;
-        font-size: calc(1rem * 2 / 3);
-        line-height: 1.35;
-        min-width: max-content;
-        text-align: left;
-      }
-
+      .m-pivot-generated-header,
       .m-pivot-row-group-header {
-        display: inline-flex;
-        flex-direction: column;
-        align-items: flex-start;
+        display: block;
         font-family: 'Montserrat', sans-serif;
-        justify-content: center;
         font-size: calc(1rem * 2 / 3);
-        line-height: 1.35;
+        line-height: 1.5;
         text-align: left;
       }
 
+      .m-pivot-generated-header > span,
       .m-pivot-row-group-header-line {
+        direction: rtl;
         display: block;
+        font-weight: 400;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
 
       .header-row .cell[data-field='__pivotLabel'] {
@@ -804,13 +816,16 @@ export class ChartPivotTableComponent implements OnChanges, OnDestroy {
 
       .m-pivot-column-header-prefix {
         font-family: 'Montserrat', sans-serif;
-        font-size: calc(0.875rem * 2 / 3);
         font-weight: 400;
       }
 
       .m-pivot-column-header-measure {
         color: var(--mprove-text-color);
         font-family: 'Montserrat', sans-serif;
+      }
+
+      .m-pivot-column-header-measure > bdi,
+      .m-pivot-row-group-header-line .m-pivot-column-header-measure {
         font-weight: 600;
       }
 
@@ -943,7 +958,7 @@ export class ChartPivotTableComponent implements OnChanges, OnDestroy {
 
   private makeGridConfig(): GridConfig<PivotTableRow> {
     return {
-      rowHeight: 23,
+      rowHeight: 22,
       icons: {
         sortAsc: this.makeSortIcon({ desc: false }),
         sortDesc: this.makeSortIcon({ desc: true }),

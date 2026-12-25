@@ -1,4 +1,5 @@
-$outline-color: color-mix(in srgb, var(--table-outline-color) 70%, transparent);
+// Match the pivot grid's --tbw-color-border.
+$cell-border: 1px solid light-dark(#d0d0d4, #454545);
 
 thead > tr > th {
   // A definite minimum lets the inner cell fill the tallest wrapped header.
@@ -15,48 +16,32 @@ tbody > tr > td {
   min-width: calc(230px / 1.5);
 }
 
+tbody > tr {
+  height: 22px;
+}
+
+.data-table-header-cell,
+tbody > tr > td {
+  border-inline-end: $cell-border;
+  border-block-end: $cell-border;
+}
+
 .data-table-header-cell {
-  --data-table-header-fill: var(--table-header-background);
-
-  border-inline-end: 1px solid
-    color-mix(in srgb, var(--ui-line-color) 60%, transparent);
-  border-block-start: 1px solid $outline-color;
-  border-block-end: 1px solid
-    color-mix(in srgb, var(--table-header-divider-color) 70%, transparent);
-
-  // Blend translucent borders against the same surface as the report header.
-  background:
-    linear-gradient(
-        var(--data-table-header-fill),
-        var(--data-table-header-fill)
-      )
-      padding-box,
-    var(--table-header-background) border-box;
+  border-block-start: $cell-border;
+  background-color: var(--table-header-background);
 
   &.dimension-header {
-    --data-table-header-fill: #{theme('backgroundColor.m150')};
+    background-color: theme('backgroundColor.m150');
   }
 
   &.measure-header {
-    --data-table-header-fill: #{theme('backgroundColor.g2')};
+    background-color: theme('backgroundColor.g2');
   }
-}
-
-tbody > tr > td {
-  border-block-end: 1px solid
-    color-mix(in srgb, var(--ui-line-color) 65%, transparent);
-  border-inline-end: 1px solid
-    color-mix(in srgb, var(--ui-line-color) 40%, transparent);
 }
 
 thead > tr > th:first-child .data-table-header-cell,
 tbody > tr > td:first-child {
-  border-inline-start: 1px solid $outline-color;
-}
-
-thead > tr > th:last-child .data-table-header-cell,
-tbody > tr > td:last-child {
-  border-inline-end-color: $outline-color;
+  border-inline-start: $cell-border;
 }
 
 thead > tr > th:first-child .data-table-header-cell {
@@ -65,11 +50,6 @@ thead > tr > th:first-child .data-table-header-cell {
 
 thead > tr > th:last-child .data-table-header-cell {
   @apply rounded-se-m-md;
-}
-
-table:has(> tbody:empty) .data-table-header-cell,
-tbody > tr:last-child > td {
-  border-block-end-color: $outline-color;
 }
 
 table:has(> tbody:empty) > thead > tr > th:first-child .data-table-header-cell,
