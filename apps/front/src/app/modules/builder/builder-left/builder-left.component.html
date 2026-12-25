@@ -259,9 +259,12 @@
           {{ isCommit ? 'Changes to commit' : 'Changes to push' }}
         </h3>
 
+        @let canDiscard =
+          isCommit && isEditor && nav?.repoType !== 'production';
         @for (change of changes; track change.fileId) {
           <div
-            class="rounded-m-md group flex w-full items-center pr-2"
+            class="rounded-m-md group flex w-full items-center"
+            [class.pr-2]="canDiscard"
             [ngClass]="{
               'bg-selected-row': rowFileId === change.fileId,
               'hover:bg-m-basic-hover': rowFileId !== change.fileId
@@ -269,7 +272,8 @@
           >
             <button
               type="button"
-              class="flex min-w-0 flex-1 cursor-pointer items-center px-3 py-2 text-left"
+              class="rounded-m-md flex min-w-0 flex-1 cursor-pointer items-center py-2 pl-3 text-left"
+              [ngClass]="canDiscard ? 'pr-3' : 'pr-6'"
               (click)="
                 isCommit
                   ? changeToCommitOnClick(change.fileId)
@@ -294,7 +298,7 @@
                 {{ change.status }}
               </span>
             </button>
-            @if (isCommit && isEditor && nav?.repoType !== 'production') {
+            @if (canDiscard) {
               <button
                 type="button"
                 data-cy="discardChangesButton"
