@@ -68,6 +68,17 @@ class PivotGeneratedHeaderPlugin extends BaseGridPlugin<{
 
   readonly name = 'myPivotGeneratedHeader';
 
+  override afterRender(): void {
+    let header: HTMLElement = this.gridElement.querySelector('.header');
+
+    if (header) {
+      this.gridElement.style.setProperty(
+        '--pivot-header-height',
+        `${header.offsetHeight}px`
+      );
+    }
+  }
+
   override processColumns(columns: readonly ColumnConfig[]): ColumnConfig[] {
     let processedColumns = columns.map(column => {
       if (column.field === '__pivotLabel') {
@@ -638,6 +649,22 @@ export class ChartPivotTableComponent implements OnChanges, OnDestroy {
         border-top: 1px solid var(--tbw-color-border, #d1d5db);
       }
 
+      .header-row .cell:first-child {
+        border-start-start-radius: var(--mprove-radius-medium);
+      }
+
+      .header-row .cell:last-child {
+        border-start-end-radius: var(--mprove-radius-medium);
+      }
+
+      .data-grid-row:last-child .cell:first-child {
+        border-end-start-radius: var(--mprove-radius-medium);
+      }
+
+      .data-grid-row:last-child .cell:last-child {
+        border-end-end-radius: var(--mprove-radius-medium);
+      }
+
       .pivot-group-row .cell:not(:first-child),
       .pivot-leaf-row .cell:not(:first-child),
       .pivot-grand-total-row .cell:not(:first-child) {
@@ -675,22 +702,35 @@ export class ChartPivotTableComponent implements OnChanges, OnDestroy {
         background: var(--tbw-pivot-group-bg, var(--tbw-color-row-alt)) !important;
       }
 
+      .tbw-grid-content {
+        column-gap: var(--table-scrollbar-gap);
+        flex: 0 1 auto;
+        width: fit-content;
+        max-width: 100%;
+      }
+
+      .tbw-scroll-area {
+        overflow-x: scroll;
+        padding-bottom: var(--table-scrollbar-gap);
+      }
+
       @supports not selector(::-webkit-scrollbar) {
         .tbw-scroll-area,
         .faux-vscroll {
           scrollbar-width: thin;
-          scrollbar-color: var(--tbw-color-border, #d1d5db) transparent;
+          scrollbar-color: var(--scrollbar-thumb-color) transparent;
         }
       }
 
       .faux-vscroll {
         background: transparent !important;
-        height: calc(100% - 62px);
-        margin-top: 62px;
+        margin-block: var(--pivot-header-height, 0px) var(--table-scrollbar-inset);
         width: var(--mprove-scrollbar-size);
       }
 
       .faux-vscroll-spacer {
+        /* The grid includes the header and bottom padding in its spacer. */
+        margin-top: calc(0px - var(--pivot-header-height, 0px) - var(--table-scrollbar-gap));
         background: transparent !important;
       }
 
@@ -702,11 +742,17 @@ export class ChartPivotTableComponent implements OnChanges, OnDestroy {
 
       .tbw-scroll-area::-webkit-scrollbar-thumb,
       .faux-vscroll::-webkit-scrollbar-thumb {
-        background: var(--tbw-color-border, #d1d5db);
+        background: var(--scrollbar-thumb-color);
+        border-radius: var(--scrollbar-thumb-shape);
+      }
+
+      .tbw-scroll-area::-webkit-scrollbar-thumb:hover,
+      .faux-vscroll::-webkit-scrollbar-thumb:hover {
+        background: var(--scrollbar-thumb-hover-color);
       }
 
       @media (hover: hover) {
-        .tbw-grid-root:not(:hover) .faux-vscroll {
+        .tbw-grid-content:not(:hover) :is(.tbw-scroll-area, .faux-vscroll) {
           @supports not selector(::-webkit-scrollbar) {
             scrollbar-color: transparent transparent;
           }
@@ -890,6 +936,7 @@ export class ChartPivotTableComponent implements OnChanges, OnDestroy {
 
   private makeGridConfig(): GridConfig<PivotTableRow> {
     return {
+      rowHeight: 23,
       icons: {
         sortAsc: this.makeSortIcon({ desc: false }),
         sortDesc: this.makeSortIcon({ desc: true }),

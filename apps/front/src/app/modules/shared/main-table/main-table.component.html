@@ -1,11 +1,13 @@
 <ng-scrollbar
-  class="block h-full min-h-0 w-fit max-w-full"
+  class="block h-fit max-h-full min-h-0 w-fit max-w-full"
   [style.--_vertical-inset-block-start.px]="header.height()"
   orientation="auto"
   visibility="hover"
   appearance="compact"
 >
-  <table class="text-s1 mb-3 me-3 border-separate border-spacing-0">
+  <table
+    class="text-s1 mb-[var(--table-scrollbar-inset)] me-[var(--table-scrollbar-inset)] border-separate border-spacing-0"
+  >
     <thead
       mDataTableHeader
       #header="mDataTableHeader"

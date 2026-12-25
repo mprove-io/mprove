@@ -186,7 +186,9 @@
     <m-chart-view
       class="rounded-m-md h-full w-full overflow-auto"
       [ngClass]="{
-        'pt-3': mconfig?.chart.type === 'table',
+        'pt-3':
+          mconfig?.chart.type === 'table' ||
+          mconfig?.chart.type === 'pivot_table',
         'max-w-max':
           (mconfig?.chart.type === 'table' ||
             mconfig?.chart.type === 'pivot_table') &&
@@ -200,7 +202,9 @@
           mconfig?.chart.type === 'bar' ||
           mconfig?.chart.type === 'scatter' ||
           mconfig?.chart.type === 'pie',
-        'pb-6 pt-5': mconfig?.chart.type !== 'table'
+        'pb-6 pt-5':
+          mconfig?.chart.type !== 'table' &&
+          mconfig?.chart.type !== 'pivot_table'
       }"
       [modelType]="mconfig?.modelType"
       [mconfigFields]="mconfig?.fields"

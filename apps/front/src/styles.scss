@@ -53,6 +53,10 @@ body {
 :root {
   // Match the report grid at the target 150% browser zoom.
   --mprove-scrollbar-size: 6px;
+  --table-scrollbar-gap: 4px;
+  --table-scrollbar-inset: calc(
+    var(--mprove-scrollbar-size) + var(--table-scrollbar-gap)
+  );
   --mprove-text-color: rgb(0 0 0 / 85%);
   --mprove-radius-medium: 0.3125rem;
   --mprove-radius-large: 0.375rem;
